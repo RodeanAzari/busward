@@ -9,7 +9,8 @@ This file is the source of truth for any Claude Code session working in this rep
 fully before writing code. Where it says **VERIFY**, the fact was not confirmed when this file
 was last revised (2026-11-18); confirm it, then replace the note with what you found.
 
-**Read in this order:** this file → `docs/BUILD_PLAN.md` (what to build next and how to know
+**Read in this order:** this file → `docs/PROGRESS.md` (where the build stands and what to do
+next) → `docs/BUILD_PLAN.md` (what to build next and how to know
 it is done) → `docs/DESIGN.md` and `design/` (what it looks like) → `docs/OPEN_QUESTIONS.md`
 (what is blocked on a human).
 
@@ -32,6 +33,11 @@ Transit" in the app name, icon or bundle ID (see §11 Legal and branding).
   secrets, invent the shape of LTC data (capture real fixtures instead), use LTC or Western
   logos, or add third-party analytics, ad-network or tracking SDKs. (Directly sold partner
   placements and banners are allowed under §2.6.)
+- **Update `docs/PROGRESS.md` at the end of every session** (and at each milestone checkpoint).
+  Keep only what a future session needs: the current milestone and state, environment
+  gotchas, what is waiting on founders, known issues, and the next steps in order. Rewrite it;
+  don't append a log. Remove anything finished or no longer true. History belongs in git and
+  `docs/DECISIONS.md`.
 - Keep `docs/DECISIONS.md` (dated, one paragraph each) and `docs/OPEN_QUESTIONS.md` current.
   When you resolve a **VERIFY** item, record the answer in DECISIONS.md and edit this file.
 - "Done" means: typecheck, lint and tests pass; new logic has tests; no new warnings; the
