@@ -1,0 +1,27 @@
+import { z } from 'zod';
+
+/** Every API error has this shape (CLAUDE.md §7.2). Never includes stack traces or internal IDs. */
+export const ErrorResponse = z.strictObject({
+  error: z.strictObject({
+    code: z.string(),
+    message: z.string(),
+  }),
+});
+export type ErrorResponse = z.infer<typeof ErrorResponse>;
+
+export const HealthResponse = z.strictObject({
+  status: z.literal('ok'),
+});
+export type HealthResponse = z.infer<typeof HealthResponse>;
+
+/**
+ * Feed freshness and static feed version (CLAUDE.md §7.2, §5.5).
+ * Feed fields are null until the poller and loader exist (milestone M1); null means "unknown",
+ * never "fine".
+ */
+export const StatusResponse = z.strictObject({
+  database: z.enum(['ok', 'unreachable']),
+  static_feed_version: z.string().nullable(),
+  realtime_feed_age_seconds: z.number().int().nonnegative().nullable(),
+});
+export type StatusResponse = z.infer<typeof StatusResponse>;

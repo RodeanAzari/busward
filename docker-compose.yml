@@ -1,0 +1,14 @@
+# Local development database only. Never used in production.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: bustle
+      POSTGRES_PASSWORD: bustle_local_only
+      POSTGRES_DB: bustle
+    ports:
+      - '5432:5432'
+    volumes:
+      - bustle-db:/var/lib/postgresql
+volumes:
+  bustle-db:

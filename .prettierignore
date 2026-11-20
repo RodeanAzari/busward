@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+design/
+data/fixtures/
+apps/server/drizzle/
+coverage/
+*.md
