@@ -62,3 +62,20 @@ listed in `OPEN_QUESTIONS.md` for confirmation).
   dark theme can follow.
 - **Security baseline (default).** OWASP MASVS for the app and the OWASP API Security Top 10 for
   the server, applied in `CLAUDE.md` §10, with a release gate in §12.0.
+
+## 2026-11-20
+
+- **Git host: GitHub, private repo (founder decision).** `RodeanAzari/bustle`.
+- **Toolchain versions (default).** Node 26.13 LTS, pnpm 12.17, TypeScript 6.0. TypeScript 7
+  (the Go-native compiler) was skipped because typescript-eslint supports only `<6.1`. Every
+  dependency and CI action is pinned to a release at least two weeks old, and Dependabot waits
+  14 days before proposing an update, so a compromised release has time to be caught (§10.6).
+- **No build step on the server (default).** Node 26 runs TypeScript directly (type stripping),
+  so the server and packages ship as `.ts` with no bundler or `tsx`. The cost: TypeScript-only
+  runtime syntax (enums, namespaces) is not allowed; `erasableSyntaxOnly` enforces this.
+- **esbuild install script denied (default).** pnpm blocks dependency install scripts by
+  default; esbuild (pulled in by drizzle-kit and Vitest) works without its script, so it stays
+  denied in `pnpm-workspace.yaml`.
+- **API paths are under `/v1` including health and status (default).** `/v1/health` is the
+  liveness check for the uptime monitor; `/v1/status` returns 503 when the database is
+  unreachable so monitors can also watch it.
