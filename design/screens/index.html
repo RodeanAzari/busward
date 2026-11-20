@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bustle reference screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #F7F3FF; color: #1E1433; font: 15px/1.5 Inter, system-ui, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font: 700 28px/1.2 Sora, system-ui, sans-serif; margin: 0 0 8px; }
+  h2 { font: 700 19px/1.3 Sora, system-ui, sans-serif; margin: 40px 0 2px; }
+  p { margin: 0 0 6px; color: #5B5170; max-width: 70ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px; margin-top: 14px; }
+  a.card { display: block; text-decoration: none; color: inherit; background: #fff; border: 1px solid #E2D6FA; border-radius: 16px; padding: 10px; }
+  a.card:hover, a.card:focus-visible { border-color: #6D28D9; outline: none; }
+  a.card img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid #E2D6FA; }
+  .name { font-weight: 600; margin-top: 8px; }
+  .num { color: #5B5170; font-variant-numeric: tabular-nums; }
+  .tag { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #EDE4FF; color: #4C1D95; }
+  .tag.launch { background: #6D28D9; color: #fff; }
+</style></head><body><main>
+<h1>Bustle reference screens</h1>
+<p>26 screens in the Grape style. Click one to open it; buttons inside each screen link to the next screen.</p>
+<p>The screens show the finished product. Only those tagged <strong>Launch</strong> are built first, and some of those show parts that arrive later. <code>docs/DESIGN.md</code> has the screen-by-screen list.</p>
+
+<h2>Onboarding</h2>
+<p>First run. All five ship at launch.</p>
+<div class="grid">
+<a class="card" href="01-welcome.html"><img src="../screenshots/01-welcome.png" alt="Welcome screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">01</span> Welcome</div><span class="tag launch">Launch</span></a>
+<a class="card" href="02-home-stop.html"><img src="../screenshots/02-home-stop.png" alt="Home stop screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">02</span> Home stop</div><span class="tag launch">Launch</span></a>
+<a class="card" href="03-upload-timetable.html"><img src="../screenshots/03-upload-timetable.png" alt="Upload timetable screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">03</span> Upload timetable</div><span class="tag launch">Launch</span></a>
+<a class="card" href="04-check-classes.html"><img src="../screenshots/04-check-classes.png" alt="Check classes screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">04</span> Check classes</div><span class="tag launch">Launch</span></a>
+<a class="card" href="05-turn-on-alerts.html"><img src="../screenshots/05-turn-on-alerts.png" alt="Turn on alerts screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">05</span> Turn on alerts</div><span class="tag launch">Launch</span></a>
+</div>
+<h2>Daily use</h2>
+<p>The four launch tabs, the live trip and missed-bus recovery.</p>
+<div class="grid">
+<a class="card" href="06-today.html"><img src="../screenshots/06-today.png" alt="Today screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">06</span> Today</div><span class="tag launch">Launch</span></a>
+<a class="card" href="07-trip.html"><img src="../screenshots/07-trip.png" alt="Live trip screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">07</span> Live trip</div><span class="tag launch">Launch</span></a>
+<a class="card" href="09-missed-bus.html"><img src="../screenshots/09-missed-bus.png" alt="Missed bus screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">09</span> Missed bus</div><span class="tag launch">Launch</span></a>
+<a class="card" href="16-schedule.html"><img src="../screenshots/16-schedule.png" alt="Schedule screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">16</span> Schedule</div><span class="tag launch">Launch</span></a>
+<a class="card" href="10-stops.html"><img src="../screenshots/10-stops.png" alt="Stops screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">10</span> Stops</div><span class="tag launch">Launch</span></a>
+<a class="card" href="11-settings.html"><img src="../screenshots/11-settings.png" alt="Settings screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">11</span> Settings</div><span class="tag launch">Launch</span></a>
+</div>
+<h2>Bus tracking, map and insights</h2>
+<p>Phase 2.</p>
+<div class="grid">
+<a class="card" href="08-wheres-my-bus.html"><img src="../screenshots/08-wheres-my-bus.png" alt="Where&#x27;s my bus screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">08</span> Where&#x27;s my bus</div><span class="tag">Phase 2</span></a>
+<a class="card" href="19-map.html"><img src="../screenshots/19-map.png" alt="Live map screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">19</span> Live map</div><span class="tag">Phase 2</span></a>
+<a class="card" href="12-insights.html"><img src="../screenshots/12-insights.png" alt="Commute insights screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">12</span> Commute insights</div><span class="tag">Phase 2</span></a>
+</div>
+<h2>Trip planner</h2>
+<p>Any address, leave at or arrive by. Phase 2.</p>
+<div class="grid">
+<a class="card" href="20-plan.html"><img src="../screenshots/20-plan.png" alt="Plan a trip screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">20</span> Plan a trip</div><span class="tag">Phase 2</span></a>
+<a class="card" href="21-plan-results.html"><img src="../screenshots/21-plan-results.png" alt="Trip options screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">21</span> Trip options</div><span class="tag">Phase 2</span></a>
+<a class="card" href="22-plan-trip.html"><img src="../screenshots/22-plan-trip.png" alt="Planned trip screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">22</span> Planned trip</div><span class="tag">Phase 2</span></a>
+</div>
+<h2>Coffee and food stops</h2>
+<p>Phase 2. Partner deals come after food stops.</p>
+<div class="grid">
+<a class="card" href="13-coffee-list.html"><img src="../screenshots/13-coffee-list.png" alt="Coffee nearby screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">13</span> Coffee nearby</div><span class="tag">Phase 2</span></a>
+<a class="card" href="14-trip-with-coffee.html"><img src="../screenshots/14-trip-with-coffee.png" alt="Trip with coffee screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">14</span> Trip with coffee</div><span class="tag">Phase 2</span></a>
+<a class="card" href="17-food-list.html"><img src="../screenshots/17-food-list.png" alt="Food nearby screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">17</span> Food nearby</div><span class="tag">Phase 2</span></a>
+<a class="card" href="18-lunch-added.html"><img src="../screenshots/18-lunch-added.png" alt="Lunch added screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">18</span> Lunch added</div><span class="tag">Phase 2</span></a>
+<a class="card" href="15-partner-deal.html"><img src="../screenshots/15-partner-deal.png" alt="Partner deal screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">15</span> Partner deal</div><span class="tag">Phase 2, after food stops</span></a>
+</div>
+<h2>Ride mode</h2>
+<p>Phase 3. Needs location.</p>
+<div class="grid">
+<a class="card" href="23-ride-permission.html"><img src="../screenshots/23-ride-permission.png" alt="Location permission screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">23</span> Location permission</div><span class="tag">Phase 3</span></a>
+<a class="card" href="24-ride-walking.html"><img src="../screenshots/24-ride-walking.png" alt="Ride mode: walking screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">24</span> Ride mode: walking</div><span class="tag">Phase 3</span></a>
+<a class="card" href="25-ride-on-bus.html"><img src="../screenshots/25-ride-on-bus.png" alt="Ride mode: on the bus screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">25</span> Ride mode: on the bus</div><span class="tag">Phase 3</span></a>
+<a class="card" href="26-ride-arrived.html"><img src="../screenshots/26-ride-arrived.png" alt="Ride mode: arrived screen" loading="lazy" width="390" height="844"><div class="name"><span class="num">26</span> Ride mode: arrived</div><span class="tag">Phase 3</span></a>
+</div>
+</main></body></html>
