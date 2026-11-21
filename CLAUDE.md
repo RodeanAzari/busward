@@ -396,28 +396,35 @@ What the terms say (confirmed 2026-11-13):
 - Data is "as is"; LTC accepts no liability for errors.
 - No API key is mentioned. No rate limit or update frequency is published.
 
-**First task in the repo: inspect the live feeds and record answers in DECISIONS.md.**
-The feeds could not be fetched from the environment that wrote this file. **VERIFY** all of:
+What the feeds do (inspected 2026-11-21; evidence in DECISIONS.md):
 
-1. Do the real-time hosts answer on `https://`? The page lists them as `http://`. Either way,
-   only the server fetches them. The mobile app never calls LTC directly.
-2. How often does the header `timestamp` advance? Set the poll interval to match (start at 30 s).
-3. Do `trip_id`s in Trip Updates match `trips.txt` in the current static zip exactly?
-4. Do stop time updates carry absolute `time`, `delay`, or both? Arrival, departure, or both?
-5. Do `CANCELED` trips and `SKIPPED` stops ever appear?
-6. Does Vehicle Positions include `occupancy_status`? If yes, full-bus warnings get much easier.
-7. Do Alerts carry `informed_entity` route/stop IDs we can filter on?
-8. How does the static feed handle service past midnight (`25:10:00` style times)?
-9. How often is the static zip replaced, and do `trip_id`s change when it is?
+1. Real-time is **HTTP only** (`https://` resets the connection). The static zip is HTTPS.
+   Only the server fetches them. The mobile app never calls LTC directly.
+2. The header timestamp advances every 30 s; poll every 30 s. All three real-time feeds share one header timestamp.
+   Conditional GETs (`If-Modified-Since`, `If-None-Match`) return 304 on every feed.
+3. Live `trip_id`s match only the static zip that covers today. LTC publishes the next zip
+   2–3 weeks early at the same single URL, so the schedule in force can become undownloadable.
+   (**VERIFY** on or after 2026-11-29 that live `trip_id`s match the 2026-11-29 zip exactly.)
+4. Stop time updates carry arrival and departure, always with absolute `time`, sometimes
+   `delay`, and always `scheduled_time`.
+5. `SKIPPED` stops and `ADDED`/`DUPLICATED` trips appear. `CANCELED` not yet seen; handle it anyway.
+6. Vehicle Positions include `occupancy_status` and `occupancy_percentage`.
+7. Alerts carry `informed_entity` with `route_id`, `stop_id` and sometimes `trip`. An end of
+   `32503698000` means open-ended.
+8. Service past midnight: static times reach `26:03:00`; RT `start_time` exceeds `24:00:00`
+   with the service day as `start_date`. Static times are space-padded (`" 6:04:00"`).
+9. Each new zip renumbers every `trip_id`.
 
 Polling rules:
 - One poller process for the whole system. Poll interval ≥ the feed's own refresh interval.
-- Send a descriptive `User-Agent` with a contact email. Use `If-Modified-Since`/ETag if supported.
+- Send a descriptive `User-Agent` with a contact email. Use conditional GETs.
 - Exponential backoff on errors (max 5 min). Never retry in a tight loop.
 - If the header timestamp is more than 120 s old, treat the feed as stale (§5.5).
-- Refresh the static zip daily at 03:30 America/Toronto; reload only if the file hash changed.
-  Keep the previous version loaded until the new one validates. On a new version, re-plan all
-  future commutes because trip IDs may have changed.
+- Refresh the static zip daily at 03:30 America/Toronto; load only if the file hash changed.
+  Archive every zip fetched (it cannot be downloaded again once replaced). Keep every loaded
+  version and pick the active one per service date from `feed_info` start/end dates; never
+  drop the version covering today because a newer one arrived. When the active version
+  changes, re-plan all future commutes because trip IDs change.
 
 ### 4.2 GTFS rules that are easy to get wrong
 

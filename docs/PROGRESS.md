@@ -3,12 +3,16 @@
 Where the build stands and what to do next. Keep it short: only what the next session needs.
 Update it at the end of every session (CLAUDE.md §1). History lives in git and `DECISIONS.md`.
 
-_Last updated: 2026-11-20_
+_Last updated: 2026-11-21_
 
 ## Current state
 
-- **Milestone:** M0, part 1 done. PR #1 (`chore/m0-scaffold`) is open with CI green and
-  needs a founder to review and merge it.
+- **Milestone:** M0 part 1 done; PR #1 (`chore/m0-scaffold`) open, CI green, needs a
+  founder to merge. M1 started: feed inspection done on `chore/m1-feed-inspection` (stacked
+  on PR #1); answers in `DECISIONS.md` 2026-11-21 and CLAUDE.md §4.1.
+- **Key M1 finding:** LTC's only static zip is the *next* schedule (from 2026-11-29); no
+  downloadable static feed matches today's live trip_ids. The logger keys on RT data alone;
+  the loader must keep and archive multiple feed versions.
 - **Built:**
   - monorepo layout and strict TypeScript
   - Fastify server with `GET /v1/health` and `GET /v1/status`
@@ -21,14 +25,17 @@ _Last updated: 2026-11-20_
 - Use the Linux Node in `~/.local/node` (Node 26.13.1, pnpm 12.17.0), never the Windows Node
   under `/mnt/c`. Until it is on PATH in `~/.bashrc`, prefix commands with
   `export PATH="$HOME/.local/node/bin:$PATH"`.
-- Docker and Postgres need a computer restart before they work. Then: `pnpm db:up`, copy
-  `.env.example` to `.env`, `pnpm db:migrate`.
+- Docker is still not reachable from WSL (2026-11-21: "command 'docker' could not be found in
+  this WSL 2 distro"). Turn on WSL integration in Docker Desktop → Settings → Resources → WSL
+  integration. Then: `pnpm db:up`, copy `.env.example` to `.env`, `pnpm db:migrate`.
+- LTC real-time hosts are `http://` only.
 
 ## Waiting on founders
 
 | # | Need | Blocks |
 |---|---|---|
-| — | Add the Node PATH line to `~/.bashrc`; restart the computer for Docker | Database work |
+| — | Add the Node PATH line to `~/.bashrc`; enable Docker Desktop WSL integration | Database work |
+| — | A project contact email for the poller's `User-Agent` (§4.1) | M1 poller in production |
 | H1 | Hosting provider, region (Canadian preferred), domain | M0 deploy + uptime monitor |
 | H2 | Who enrols with Apple and Google, as an individual or an organisation | M0 skeleton build, Play 14-day closed test |
 | H3 | Final app name and bundle ID | M0 Expo skeleton |
@@ -44,8 +51,13 @@ _Last updated: 2026-11-20_
 
 ## Next steps
 
-1. **M1: feed inspection** (approved, not blocked). Fetch the four LTC feeds and answer the
-   nine §4.1 VERIFY questions. Record the answers in `DECISIONS.md` and edit CLAUDE.md.
-2. After the restart: verify Postgres, migrations and `/status` against a real database.
-3. Once H3 is answered: the Expo skeleton with push registration (M0 part 2).
-4. Once H1 is answered: deploy, HTTPS health check, uptime monitor.
+1. **M1: `pnpm rt:capture`** saving static zips and RT snapshots to `data/fixtures/` (not
+   blocked). Decide fixture size policy first: one static zip is 4.7 MB, one Trip Updates
+   snapshot 2 MB.
+2. **M1: GTFS static loader** with multi-version selection by service date (§4.1). Parser
+   and service-day logic are testable without Postgres; loading needs Docker.
+3. **M1: poller + logger**, keyed on route, stop_id and RT `scheduled_time`.
+4. **On or after 2026-11-29:** capture a matching static + RT pair; confirm the trip_id match
+   (CLAUDE.md §4.1 item 3 VERIFY).
+5. Once H3 is answered: Expo skeleton with push registration (M0 part 2).
+6. Once H1 is answered: deploy, HTTPS health check, uptime monitor; logger runs in production.

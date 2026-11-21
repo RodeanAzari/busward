@@ -79,3 +79,49 @@ listed in `OPEN_QUESTIONS.md` for confirmation).
 - **API paths are under `/v1` including health and status (default).** `/v1/health` is the
   liveness check for the uptime monitor; `/v1/status` returns 503 when the database is
   unreachable so monitors can also watch it.
+
+## 2026-11-21
+
+- **LTC feed inspection (§4.1 VERIFY list, answered).** One snapshot of all four feeds on a
+  Saturday at 16:11 Toronto time, plus a 2.5-minute poll of Trip Updates every 5 s (15 samples). Findings:
+  1. **Real-time is HTTP only.** `https://gtfs.ltconline.ca` resets the connection; `http://`
+     works. Only the server fetches it. The payload is public, but a network attacker could
+     alter predictions in transit; there is no alternative, so we accept it and validate every
+     message with sanity bounds. The static zip is served over HTTPS.
+  2. **Cadence: the header timestamp advances in exact 30 s steps.** The file is served 2–28 s
+     after its timestamp. Poll every 30 s (the §4.1 starting value) with conditional GETs.
+     All three feeds share one header timestamp. `If-Modified-Since` and `If-None-Match`
+     both return 304 (also on the static zip), so the poller uses conditional GETs.
+  3. **`trip_id` match: 0 of 776.** The only published zip (feed_version
+     `2026 November_20261111`, Last-Modified 2026-11-12) covers 2026-11-29 to 2027-02-06. The
+     schedule running today is no longer downloadable. Route IDs all match; 389 of 36,012 stop
+     updates use stop IDs absent from the new zip. Re-check the trip_id match on or after
+     2026-11-29.
+  4. **Stop time updates carry arrival and departure, always with absolute `time`**; `delay`
+     on about 22% of events. Every event also carries `scheduled_time` (the experimental
+     GTFS-RT field), so a scheduled time is known without the static feed.
+  5. **`SKIPPED` stops appear** (2,396 in one snapshot). Trips marked `ADDED` (6) and
+     `DUPLICATED` (6) appear. **No `CANCELED` trips seen yet**; keep capturing, especially
+     weekday mornings and bad weather.
+  6. **Vehicle Positions include `occupancy_status` and `occupancy_percentage`** on every
+     vehicle (mostly `MANY_SEATS_AVAILABLE`/`EMPTY` on a Saturday). This changes P2-2: full-bus
+     warnings can start from LTC data, with crowd reports as a supplement. Accuracy unknown.
+  7. **Alerts carry `informed_entity` with `route_id` (195 of 196), `stop_id` (181) and some
+     `trip`**, so route and stop filtering works. Open-ended alerts use an end of
+     `32503698000` (year 3000) as "no end". Text contains `\r\n`.
+  8. **Past midnight:** static times run to `26:03:00`; RT `start_time` runs to `25:15:00`
+     with the service day as `start_date`. Static times are space-padded (`" 6:04:00"`), so
+     the parser trims before reading.
+  9. **The static zip is replaced about 2–3 weeks before it takes effect, and `trip_id`s are
+     completely renumbered.** Only one URL exists, so once replaced the old schedule is gone.
+- **Consequences for the build (default).**
+  - The loader keeps every feed version it has fetched, archives each zip (by hash) before
+    loading, and chooses the active version per service date from `feed_start_date` /
+    `feed_end_date`. "Keep the previous version until the new one validates" becomes "keep
+    the version that covers today, even after a newer one is downloaded".
+  - Until 2026-11-29 we have no static feed that matches live trips. The §4.4 logger does not
+    need one: it keys on route, `stop_id` (each stop ID is already one direction) and the RT
+    `scheduled_time`. `direction_id` is filled from the static feed when one matches (only 272
+    of 776 RT trips carry it).
+  - Fixtures captured now are still useful for parser tests and as a "feed does not match"
+    case. Capture a matching static + RT pair on 2026-11-29 for the join tests.
