@@ -33,7 +33,7 @@ export default tseslint.config(
     rules: { '@typescript-eslint/require-await': 'off' },
   },
   {
-    files: ['apps/server/src/db/migrate.ts'],
+    files: ['apps/server/src/db/migrate.ts', 'apps/server/src/tools/**'],
     rules: { 'no-console': 'off' },
   },
 );

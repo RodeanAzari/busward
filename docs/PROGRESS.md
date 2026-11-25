@@ -3,13 +3,15 @@
 Where the build stands and what to do next. Keep it short: only what the next session needs.
 Update it at the end of every session (CLAUDE.md §1). History lives in git and `DECISIONS.md`.
 
-_Last updated: 2026-11-21_
+_Last updated: 2026-11-24_
 
 ## Current state
 
 - **Milestone:** M0 part 1 done; PR #1 (`chore/m0-scaffold`) open, CI green, needs a
   founder to merge. M1 started: feed inspection done on `chore/m1-feed-inspection` (stacked
-  on PR #1); answers in `DECISIONS.md` 2026-11-21 and CLAUDE.md §4.1.
+  on PR #1); answers in `DECISIONS.md` 2026-11-21 and CLAUDE.md §4.1. `pnpm rt:capture`
+  done on `feat/m1-rt-capture` (stacked on the inspection branch; not pushed yet). Repo is
+  private on GitHub (`RodeanAzari/bustle`); `main` still holds only the first commit.
 - **Key M1 finding:** LTC's only static zip is the *next* schedule (from 2026-11-29); no
   downloadable static feed matches today's live trip_ids. The logger keys on RT data alone;
   the loader must keep and archive multiple feed versions.
@@ -18,6 +20,8 @@ _Last updated: 2026-11-21_
   - Fastify server with `GET /v1/health` and `GET /v1/status`
   - Drizzle setup with Postgres in docker-compose
   - CI: typecheck, lint, test, `pnpm audit` (high+), gitleaks
+  - `pnpm rt:capture [--snapshots N] [--no-static]`: raw feeds into gitignored
+    `data/captures/` (static zips by hash, RT snapshots 30 s apart with a manifest)
 - **Not yet run:** anything that needs Postgres (migrations, `/status` against a real database).
 
 ## Environment notes (WSL2)
@@ -51,13 +55,14 @@ _Last updated: 2026-11-21_
 
 ## Next steps
 
-1. **M1: `pnpm rt:capture`** saving static zips and RT snapshots to `data/fixtures/` (not
-   blocked). Decide fixture size policy first: one static zip is 4.7 MB, one Trip Updates
-   snapshot 2 MB.
+1. **M1: trim script** (`pnpm fixtures:trim` or similar): decode captures with
+   `gtfs-realtime-bindings` and cut static + RT down to a few routes and stops into
+   `data/fixtures/` (policy in `DECISIONS.md` 2026-11-24). Pick routes that serve campus,
+   include a past-midnight trip and a `SKIPPED` stop.
 2. **M1: GTFS static loader** with multi-version selection by service date (§4.1). Parser
    and service-day logic are testable without Postgres; loading needs Docker.
 3. **M1: poller + logger**, keyed on route, stop_id and RT `scheduled_time`.
-4. **On or after 2026-11-29:** capture a matching static + RT pair; confirm the trip_id match
-   (CLAUDE.md §4.1 item 3 VERIFY).
+4. **On or after 2026-11-29:** `pnpm rt:capture` again to get a matching static + RT pair;
+   confirm the trip_id match (CLAUDE.md §4.1 item 3 VERIFY).
 5. Once H3 is answered: Expo skeleton with push registration (M0 part 2).
 6. Once H1 is answered: deploy, HTTPS health check, uptime monitor; logger runs in production.

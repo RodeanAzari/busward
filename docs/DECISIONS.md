@@ -125,3 +125,15 @@ listed in `OPEN_QUESTIONS.md` for confirmation).
     of 776 RT trips carry it).
   - Fixtures captured now are still useful for parser tests and as a "feed does not match"
     case. Capture a matching static + RT pair on 2026-11-29 for the join tests.
+
+## 2026-11-24
+
+- **Fixture storage: trim before commit (founder choice).** Raw captures from `pnpm rt:capture`
+  go to `data/captures/` (gitignored): static zips archived as `static/<sha256>.zip`, real-time
+  snapshots as `rt/<UTC stamp>/{tripUpdates,vehiclePositions,alerts}.pb` with a manifest of
+  hashes. One static zip is about 4.7 MB and one Trip Updates snapshot about 1.1 MB, so
+  committing them would grow every clone permanently; Git LFS was rejected for its quota. Only
+  trimmed fixtures (a few routes and stops, cut from real captures by a script, never
+  hand-edited) are committed to `data/fixtures/`. Consequence: the raw archive exists only on
+  the machine that captured it until the production poller archives zips itself, so back it
+  up.

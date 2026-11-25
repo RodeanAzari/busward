@@ -29,3 +29,6 @@ apps/mobile/android/
 .vscode/
 .idea/
 *.log
+
+# Raw LTC captures (large; only trimmed fixtures in data/fixtures are committed)
+data/captures/
