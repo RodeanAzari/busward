@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { column, parseCsv } from './csv.ts';
+import { column, forEachCsvRow, parseCsv } from './csv.ts';
 
 // Row shapes follow LTC's real stop_times.txt and stops.txt (CLAUDE.md §4.1 item 8).
 
@@ -59,6 +59,23 @@ describe('parseCsv', () => {
 
   it('rejects an unterminated quote', () => {
     expect(() => parseCsv('a\n"open\n')).toThrow(/unterminated/);
+  });
+
+  it('rejects text after a closing quote', () => {
+    expect(() => parseCsv('a,b\n"x"y,1\n')).toThrow(/after a closing quote at line 2/);
+  });
+
+  it('streams rows with their line numbers', () => {
+    const seen: [string[], number][] = [];
+    forEachCsvRow(
+      'a,b\n1,2\n\n3,4\n',
+      () => undefined,
+      (fields, _raw, line) => seen.push([fields, line]),
+    );
+    expect(seen).toEqual([
+      [['1', '2'], 2],
+      [['3', '4'], 3],
+    ]);
   });
 
   it('rejects an empty file', () => {

@@ -15,74 +15,115 @@ export interface CsvFile {
 
 const BOM = '\uFEFF';
 
-/** Parse CSV text. Throws on an unterminated quote or a row whose width differs from the header. */
-export function parseCsv(text: string): CsvFile {
-  const records: CsvRecord[] = [];
-  const start = text.startsWith(BOM) ? BOM.length : 0;
-  let i = start;
-  let recordStart = start;
-  let fields: string[] = [];
-  let field = '';
-  let quoted = false;
+const QUOTE = 34;
+const COMMA = 44;
+const CR = 13;
+const LF = 10;
 
-  const endRecord = (end: number) => {
-    fields.push(field);
-    records.push({ fields, raw: text.slice(recordStart, end) });
+/**
+ * Stream CSV text record by record, so a large file (LTC's stop_times.txt is 28 MB) is never
+ * held as one array of records. `onRow` gets the fields, the record's exact source text and its
+ * 1-based line among non-blank records (header = 1). Throws on an unterminated quote, text after
+ * a closing quote, or a row whose width differs from the header.
+ */
+export function forEachCsvRow(
+  text: string,
+  onHeader: (fields: string[], raw: string) => void,
+  onRow: (fields: string[], raw: string, line: number) => void,
+): { bom: boolean } {
+  const len = text.length;
+  const bom = text.startsWith(BOM);
+  let i = bom ? BOM.length : 0;
+  let recordStart = i;
+  let fields: string[] = [];
+  let width = -1;
+  let line = 0;
+
+  const emit = (end: number) => {
+    const raw = text.slice(recordStart, end);
+    const blank = fields.length === 1 && fields[0] === '';
+    if (!blank) {
+      line++;
+      if (width < 0) {
+        fields = fields.map((f) => f.trim());
+        width = fields.length;
+        onHeader(fields, raw);
+      } else {
+        if (fields.length !== width) {
+          throw new Error(
+            `CSV: row ${String(line)} has ${String(fields.length)} fields, header has ${String(width)}`,
+          );
+        }
+        onRow(fields, raw, line);
+      }
+    }
     fields = [];
-    field = '';
     recordStart = end;
   };
 
-  while (i < text.length) {
-    const c = text.charAt(i);
-    if (quoted) {
-      if (c === '"') {
-        if (text.charAt(i + 1) === '"') {
-          field += '"';
-          i += 2;
-          continue;
+  for (;;) {
+    // One field.
+    if (text.charCodeAt(i) === QUOTE) {
+      let value = '';
+      let from = i + 1;
+      for (;;) {
+        const q = text.indexOf('"', from);
+        if (q < 0) throw new Error('CSV: unterminated quoted field');
+        value += text.slice(from, q);
+        if (text.charCodeAt(q + 1) === QUOTE) {
+          value += '"';
+          from = q + 2;
+        } else {
+          i = q + 1;
+          break;
         }
-        quoted = false;
-      } else {
-        field += c;
       }
+      const next = text.charCodeAt(i);
+      if (i < len && next !== COMMA && next !== CR && next !== LF) {
+        throw new Error(`CSV: unexpected text after a closing quote at line ${String(line + 1)}`);
+      }
+      fields.push(value);
+    } else {
+      let j = i;
+      while (j < len) {
+        const c = text.charCodeAt(j);
+        if (c === COMMA || c === CR || c === LF) break;
+        j++;
+      }
+      fields.push(text.slice(i, j));
+      i = j;
+    }
+
+    // What ends it.
+    if (i >= len) {
+      emit(len);
+      break;
+    }
+    const c = text.charCodeAt(i);
+    if (c === COMMA) {
       i++;
       continue;
     }
-    if (c === '"' && field === '') {
-      quoted = true;
-      i++;
-    } else if (c === ',') {
-      fields.push(field);
-      field = '';
-      i++;
-    } else if (c === '\r' && text[i + 1] === '\n') {
-      endRecord(i + 2);
-      i += 2;
-    } else if (c === '\n' || c === '\r') {
-      endRecord(i + 1);
-      i++;
-    } else {
-      field += c;
-      i++;
-    }
+    const end = c === CR && text.charCodeAt(i + 1) === LF ? i + 2 : i + 1;
+    emit(end);
+    i = end;
+    if (i >= len) break;
   }
-  if (quoted) throw new Error('CSV: unterminated quoted field');
-  if (recordStart < text.length) endRecord(text.length);
+  if (width < 0) throw new Error('CSV: no header row');
+  return { bom };
+}
 
-  // Blank lines (often a trailing one) carry no record.
-  const nonBlank = records.filter((r) => !(r.fields.length === 1 && r.fields[0] === ''));
-  const [header, ...rows] = nonBlank;
+/** Parse CSV text into memory. Same rules as forEachCsvRow; use that for large files. */
+export function parseCsv(text: string): CsvFile {
+  let header: CsvRecord | undefined;
+  const rows: CsvRecord[] = [];
+  const { bom } = forEachCsvRow(
+    text,
+    (fields, raw) => (header = { fields, raw }),
+    (fields, raw) => rows.push({ fields, raw }),
+  );
   if (header === undefined) throw new Error('CSV: no header row');
-  header.fields = header.fields.map((f) => f.trim());
-  rows.forEach((r, n) => {
-    if (r.fields.length !== header.fields.length) {
-      throw new Error(
-        `CSV: row ${String(n + 2)} has ${String(r.fields.length)} fields, header has ${String(header.fields.length)}`,
-      );
-    }
-  });
-  return { bom: start > 0, header, rows };
+  return { bom, header, rows };
 }
 
 /** Index of a header column, or -1. */

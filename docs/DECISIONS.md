@@ -149,3 +149,27 @@ listed in `OPEN_QUESTIONS.md` for confirmation).
   weight but only on the server) and `fflate` 0.8.3 (zip read/write for the static feed; pure
   JS, no dependencies, no network). Neither has native code or phones home. `pnpm audit` is
   unchanged (2 moderate, dev-only).
+
+## 2026-11-25
+
+- **Time library: the built-in `Temporal` API (default).** Node 26 ships Temporal and
+  TypeScript 6 has its types (`esnext.temporal` added to `lib`), so the server needs no time
+  dependency. It is wrapped in `packages/shared/src/time.ts` (service-day origin "noon minus
+  12 h", GTFS time to instant, transit-zone date, injectable `Clock`). Tests cover both 2026–27
+  DST change days. Open point: the mobile app's JavaScript engine (Hermes) may not have
+  Temporal; if not, the app will need a Temporal polyfill, which counts as a dependency to
+  approve at M6.
+- **Static feed validation (default).** `parseStaticZip` rejects a feed as a whole, listing
+  every problem, when: it is not a zip; a required file or column is missing; a value is
+  malformed (times, dates, coordinates, enums); `agency_timezone` is not America/Toronto;
+  `feed_info.txt` is missing (version selection needs its dates); a reference is dangling
+  (route, service, stop, trip, parent station); IDs repeat; or a trip has fewer than two
+  stops, repeats a `stop_sequence`, departs before it arrives, or goes back in time. Empty
+  arrival/departure times (allowed by GTFS for non-timepoints) are rejected because LTC never
+  sends them; if that changes, the feed is held back and we add interpolation. The real
+  2026-11-29 feed passes. Not loaded yet: shapes (Phase 2 map) and transfers (§5.2 uses its
+  own 150 m / 4 min rule).
+- **Streaming CSV (measured).** Parsing the full feed (619,098 stop times) by building all
+  records first peaked at about 1.1 GB RSS. Validating row by row brought it to about 550 MB
+  RSS and 2.3 s, and it completes under a 256 MB heap cap (370 MB RSS). Retained data is about
+  85 MB. A 512 MB container is enough for the loader.
