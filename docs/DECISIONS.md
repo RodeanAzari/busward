@@ -137,3 +137,15 @@ listed in `OPEN_QUESTIONS.md` for confirmation).
   hand-edited) are committed to `data/fixtures/`. Consequence: the raw archive exists only on
   the machine that captured it until the production poller archives zips itself, so back it
   up.
+- **Fixture trimming (`pnpm fixtures:trim`).** Kept CSV lines and protobuf entities are copied
+  byte for byte (CSV records keep their source text; RT feeds are cut at the protobuf wire
+  level), so committed fixtures are exactly what LTC sent, only fewer of them. First set:
+  routes 02 and 13, chosen because both serve campus and this capture includes their
+  past-midnight trips and `SKIPPED` stops; 1.3 MB for the static zip plus three snapshots.
+  Replay sequences (many snapshots) may need trimming to single trips to stay small.
+- **Dependencies added to `packages/gtfs` (server only, not in the app):**
+  `gtfs-realtime-bindings` 3.0.0 (already in the §3 stack; decodes the experimental
+  `scheduled_time`; note it pulls `protobufjs-cli` in as a runtime dependency, which is dead
+  weight but only on the server) and `fflate` 0.8.3 (zip read/write for the static feed; pure
+  JS, no dependencies, no network). Neither has native code or phones home. `pnpm audit` is
+  unchanged (2 moderate, dev-only).

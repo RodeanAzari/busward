@@ -369,7 +369,8 @@ pnpm dev:mobile             Expo dev client
 pnpm typecheck && pnpm lint && pnpm test     run before every commit
 pnpm db:generate / db:migrate                Drizzle migrations
 pnpm gtfs:refresh           download + load LTC static feed
-pnpm rt:capture             save live feed snapshots into data/fixtures
+pnpm rt:capture             save raw live feed snapshots into data/captures (gitignored)
+pnpm fixtures:trim          cut captures down to a few routes into data/fixtures (committed)
 pnpm rt:replay <dir>        replay captured snapshots through the notifier at Nx speed
 ```
 

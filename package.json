@@ -15,7 +15,8 @@
     "db:up": "docker compose up -d db",
     "db:generate": "pnpm --filter @bustle/server db:generate",
     "db:migrate": "pnpm --filter @bustle/server db:migrate",
-    "rt:capture": "pnpm --filter @bustle/server rt:capture"
+    "rt:capture": "pnpm --filter @bustle/server rt:capture",
+    "fixtures:trim": "pnpm --filter @bustle/server fixtures:trim"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

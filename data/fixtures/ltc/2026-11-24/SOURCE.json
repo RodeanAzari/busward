@@ -1,0 +1,151 @@
+{
+  "note": "Cut from real LTC captures by pnpm fixtures:trim. Do not edit by hand; re-run the trim.",
+  "routes": [
+    "02",
+    "13"
+  ],
+  "static": {
+    "source_sha256": "22d69ea78ddcd039c33e63ba2f272bbff1996226767442c50ac35cdefa308f98",
+    "sha256": "32a3fec262f39e7bc826915ad89781a42211070a0042a9e5db6f445d4682d79d",
+    "rows": {
+      "routes.txt": {
+        "kept": 2,
+        "total": 38
+      },
+      "trips.txt": {
+        "kept": 1565,
+        "total": 14500
+      },
+      "stop_times.txt": {
+        "kept": 82413,
+        "total": 619098
+      },
+      "stops.txt": {
+        "kept": 287,
+        "total": 1947
+      },
+      "shapes.txt": {
+        "kept": 7335,
+        "total": 49567
+      },
+      "transfers.txt": {
+        "kept": 2,
+        "total": 9
+      },
+      "agency.txt": {
+        "kept": 1,
+        "total": 1
+      },
+      "calendar.txt": {
+        "kept": 12,
+        "total": 12
+      },
+      "calendar_dates.txt": {
+        "kept": 137,
+        "total": 137
+      },
+      "feed_info.txt": {
+        "kept": 1,
+        "total": 1
+      }
+    }
+  },
+  "realtime": [
+    {
+      "captured": "2026-11-25T00-54-12Z",
+      "feeds": [
+        {
+          "feed": "tripUpdates",
+          "source_sha256": "07926b3b0844db063d5c996e2991c07dabf87de82112455d0bd393a014a3c7b3",
+          "sha256": "b1a8030bfeb97b576468e739c444e32c4429df09075d5283a1137545d235e8b4",
+          "entities": {
+            "kept": 67,
+            "total": 446
+          }
+        },
+        {
+          "feed": "vehiclePositions",
+          "source_sha256": "fd79f7cfb15a4035dabe9c4246a5b73643f61ccf554e00d0f345020ff803c80e",
+          "sha256": "ddce1911b49b9b0666a9a69fc38bc73f03ff365670183a3b43724894188a3cad",
+          "entities": {
+            "kept": 13,
+            "total": 114
+          }
+        },
+        {
+          "feed": "alerts",
+          "source_sha256": "48eb70824601e4859b4961c5dc0f1e637800148db0d17c359d127d8c0c79d0df",
+          "sha256": "e62580cc3f0090b57a0bac329f50ab04d939c6f5b76fb242226fb1e01433b881",
+          "entities": {
+            "kept": 19,
+            "total": 80
+          }
+        }
+      ]
+    },
+    {
+      "captured": "2026-11-25T00-54-43Z",
+      "feeds": [
+        {
+          "feed": "tripUpdates",
+          "source_sha256": "860a5648bc5b8f84ab4d0756b4a55b2412f39832f91f3d4c52e26e4fba5ea12e",
+          "sha256": "90daa0a366a6549f17ed90762db622ba70d2f424f71b94ac45b1f8a7cde99e8e",
+          "entities": {
+            "kept": 67,
+            "total": 446
+          }
+        },
+        {
+          "feed": "vehiclePositions",
+          "source_sha256": "84599e1a66ffe44c5bea59e0090e4ac79b9c58f1e885e885015f2e61e5c00f7b",
+          "sha256": "43e937794dc7d2974b9ec23d75f3c8e13fa469ae1d3208d036abf2274abbf479",
+          "entities": {
+            "kept": 13,
+            "total": 114
+          }
+        },
+        {
+          "feed": "alerts",
+          "source_sha256": "e04733b4d4f30436dcb18d7174f86e3f8657018ac25739df903215461aac781e",
+          "sha256": "b2fcc0cef29dd33032ed72aa96962464991f2a79ada4ba53cb3c069003219b43",
+          "entities": {
+            "kept": 19,
+            "total": 80
+          }
+        }
+      ]
+    },
+    {
+      "captured": "2026-11-25T00-55-14Z",
+      "feeds": [
+        {
+          "feed": "tripUpdates",
+          "source_sha256": "4dea745939c8a02fe7c6b14a503b94b8de75b805eb73643d2224fc10bd0e0339",
+          "sha256": "4abd18b58555653ed9b6309d2c9bf40d5aa331f4808106bf2a27a04721034755",
+          "entities": {
+            "kept": 67,
+            "total": 444
+          }
+        },
+        {
+          "feed": "vehiclePositions",
+          "source_sha256": "80d0322befaa27a604603c1d448d6c686c784fa62968dd6b3b84a2646da2f606",
+          "sha256": "313d70c08eb141ded683890e7f835957d6ff72703969257e095dd7ccd21b0aa7",
+          "entities": {
+            "kept": 13,
+            "total": 114
+          }
+        },
+        {
+          "feed": "alerts",
+          "source_sha256": "2848b61bc2c1c9313dba6a45fab48b1ab31b4a2027c93aa548471b03ab200d26",
+          "sha256": "82f10d8b22ccaf4659b6c80e6f5624e30092775ccc3a3c32272cdb0635cd1c98",
+          "entities": {
+            "kept": 19,
+            "total": 80
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -8,9 +8,11 @@
     "typecheck": "tsc -p .",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=../../.env src/db/migrate.ts",
-    "rt:capture": "node src/tools/rt-capture.ts"
+    "rt:capture": "node src/tools/rt-capture.ts",
+    "fixtures:trim": "node src/tools/fixtures-trim.ts"
   },
   "dependencies": {
+    "@bustle/gtfs": "workspace:*",
     "@bustle/shared": "workspace:*",
     "drizzle-orm": "0.45.4",
     "fastify": "5.12.8",
