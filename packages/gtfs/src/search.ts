@@ -228,9 +228,18 @@ export function searchOptions(
   tos: readonly StopWalk[],
 ): Option[] {
   const out: Option[] = [];
+  // A transfer whose connection is at one of the origin or destination stops is pointless:
+  // the student could board or leave there directly, which is already a direct option and
+  // needs no transfer. Without this, a "too early" direct trip could be replaced by riding on
+  // between campus stops, and the trip home could start with a ride between two campus stops.
+  const ends = new Set([...froms, ...tos].map((s) => s.stopId));
+  const pointless = (o: Option) =>
+    o.legs.slice(0, -1).some((l) => ends.has(l.toStopId)) ||
+    o.legs.slice(1).some((l) => ends.has(l.fromStopId));
   for (const from of froms) {
     for (const to of tos) {
-      out.push(...directOptions(tt, from, to), ...transferOptions(tt, from, to));
+      out.push(...directOptions(tt, from, to));
+      out.push(...transferOptions(tt, from, to).filter((o) => !pointless(o)));
     }
   }
   return out;

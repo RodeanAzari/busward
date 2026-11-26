@@ -138,6 +138,21 @@ describe('transferOptions (route 4 → route 2 downtown)', () => {
     expect(all.some((o) => o.kind === 'transfer' && o.legs[0].tripId === '2314904')).toBe(true);
     expect(all.every((o) => o.kind === 'transfer')).toBe(true);
   });
+
+  it('drops a transfer made at one of the origin stops: boarding there directly is an option', () => {
+    // With QUEERIC1 also a home stop, "route 4 to RICHQUEE, walk to QUEERIC1, route 2" is
+    // pointless: route 2 from QUEERIC1 is offered directly.
+    const all = searchOptions(monday, [home, { stopId: 'QUEERIC1', walkMin: 5 }], [campus]);
+    expect(all.some((o) => o.kind === 'direct' && o.legs[0].fromStopId === 'QUEERIC1')).toBe(true);
+    expect(all.filter((o) => o.kind === 'transfer')).toEqual([]);
+  });
+
+  it('drops a transfer whose first bus already reaches a destination stop', () => {
+    // With RICHQUEE also a destination, getting off there is the direct option.
+    const all = searchOptions(monday, [home], [campus, { stopId: 'RICHQUEE', walkMin: 2 }]);
+    expect(all.some((o) => o.kind === 'direct' && o.legs[0].toStopId === 'RICHQUEE')).toBe(true);
+    expect(all.filter((o) => o.kind === 'transfer')).toEqual([]);
+  });
 });
 
 describe('transferOptions (route 10 → route 2 at Highbury and Dundas)', () => {
