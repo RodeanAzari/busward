@@ -794,6 +794,47 @@ any of them.
   skipping a send after a concurrent replacement). Nothing runs when the app returns from the
   background; a token change mid-session waits for the next launch.
 
+## 2026-11-26 (M7 schedule, stops, settings)
+
+- **One generic authenticated call on the API client.** `ApiClient.request` exposes the client's
+  authenticated send (same device secret and one re-register on 401). Typed wrappers for the
+  M7 endpoints live in their own modules (`api/schedule.ts`, `api/stops.ts`,
+  `api/settings-api.ts`) with hooks in `api/daily-hooks.ts`, so the Today screen, built in
+  parallel, does not edit the same lines. A skip or pause refetches every cached query except
+  the stop list, since the Today query's key is defined elsewhere.
+- **Schedule tab (16-schedule).** Weekly view: Monday to Friday always, the weekend only when a
+  class meets then; classes whose last date has passed are hidden. Classes are grouped into
+  campus blocks with the student's `home_gap_min`, using the planner's rule (a test compares
+  with `packages/gtfs/src/day.ts` on every date of a term), labelled "Bus to campus" and "Bus
+  home · after <end>". "Leave about" is not shown (only today is planned; it is on Today).
+  "Skip or pause" opens a sheet: skip the whole day shown (its next date), skip one class on its
+  next meeting (respecting every-other-week and excluded dates), or pause until a date (quick
+  choices: tomorrow, 1 week, 2 weeks, or a typed YYYY-MM-DD; after today and within 400 days,
+  as the server checks). Undo appears on the screen for each skip; a pause shows "Resume
+  alerts now". Left out: "Fall term" (H6), "New timetable" (M8), the food card (Phase 2).
+- **Stops tab (10-stops).** One chip per home stop (up to three) and "+" to add one (on-device
+  search, default 4 min walk). The last stop cannot be removed: with none, nothing can be
+  planned. Walk minutes are saved with a button rather than on every stepper press. Six next
+  departures, refreshed every 30 s, each with words for live/scheduled/late/early, "Cancelled"
+  or "Will not stop here"; a line explains when live data is stale or missing. The live label
+  shows the actual delay (e.g. "2 min late") even when the server's status is on time (under
+  3 min), as on the design. Service alerts are for the routes serving the stop; "unavailable"
+  (503) is said as such, never as "no alerts". Left out: "Campus stop" (needs M2 data),
+  reliability and "often full" notes, "Where's my bus?", "Report a full bus" (Phase 2).
+- **Settings tab (11-settings).** Timing (arrive buffer 0–60 in 5s, heads-up 1–60 in 1s), class
+  names on the lock screen (server default off), quiet hours (toggle and two typed times; turning
+  them on with none saved offers 11 pm to 7 am, a new default for founders to confirm), all saved
+  with one "Save changes" button. "Leave alerts" is absent: the server has no such switch, and
+  the phone's notification setting already does it. Export shares the JSON through the system
+  share sheet (React Native `Share`, no dependency); the student picks where it goes. Delete my
+  data confirms, deletes, and returns to Welcome. About has the §11 disclaimer word for word,
+  "Data may be wrong; times are estimates." and the LTC open data link (system browser).
+  Privacy policy and support links are absent until their URLs exist (H7). Left out: food and
+  coffee, night-before summary, insights (Phase 2), Ride mode (Phase 3), upload timetable (M8).
+- **New shared components.** `components/TabScreen.tsx` (tab frame and section label) and
+  `components/Sheet.tsx` (bottom sheet on a `Modal`, fades rather than slides, backdrop is
+  `ink` at 40 %). Undesigned; founders review with the skip/pause sheets.
+
 ## 2026-11-26 (repo move)
 
 - **Development moved to `RodeanAzari/bustle-v2` (founder decision).** A new private repo;
