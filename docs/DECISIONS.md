@@ -478,3 +478,38 @@ any of them.
   `POLLER_CONTACT`, and the contact email waits on the founders. The tick itself is tested end
   to end against Postgres (normal morning, restart, crash between send and save, live
   cancellation, "I missed it", other device), and 7 injected bugs were each caught.
+## 2026-11-25 (M5 return alert)
+
+- **The trip-home digest is a pure step function** (`packages/gtfs/src/return-alert.ts`,
+  `stepReturn`), like the outbound monitor: stored state, the planned return, the live feed and
+  the time in; next state and at most one message out. States `PLANNED` → `DONE` (sent or
+  held) or `EXPIRED` (first seen too late). One message per return commute: kind `return`,
+  sequence 0, never time-sensitive. Text in `apps/server/src/engine/return-text.ts`.
+- **Defaults chosen (founders may change):**
+  - Sent at the first poll 10 minutes before the block's last class ends
+    (`RETURN_LEAD_SECS`). If the server first sees it more than 5 minutes after the class
+    ended (`RETURN_GRACE_SECS`), nothing is sent: no late digest.
+  - Lists up to 3 buses home (as the planner does), from live predictions where there are
+    any, ordered by arrival home (ties: later departure). A bus that is cancelled, skipped at
+    either end, already gone, or leaves before the student can walk to it from class (its
+    leave time more than 1 min before the later of now and the class end) is dropped. The
+    remaining planned buses move up; when the server passes a finder (same shape as the
+    monitor's `findAlternative`) the list is topped up from the schedule, skipping buses
+    that also turn out broken.
+  - Tonight's last bus is always shown. When it leaves within 60 minutes of the class end
+    (`LAST_BUS_WARN_SECS`) the text adds "leave by" its leave time. If it is cancelled or
+    gone, the text says so.
+  - If no bus home is left at all, the digest still goes out once, saying so ("No bus home
+    after 11:20 · Last bus already left. Open the app for options.").
+  - Every time without live data is marked "(scheduled)" (§5.5), including the last bus,
+    which is usually hours away and so usually scheduled.
+  - Quiet hours hold the digest unless the class itself ends inside them (same rule as
+    `isQuiet`); the 12-per-day cap also holds it. A held digest is logged and counts as done.
+- **For the server wiring:** a finder for returns needs the planner's return stops (home stops
+  plus stops within 150 m), which `plan.ts` keeps private (`returnStops`); export it, or pass
+  no finder and rely on the planned list.
+- **Verified:** 23 tests on the real route 2 return (Monday class ending 11:20, and one ending
+  0:20 after midnight) with hand-made live stops, 10 text tests; 8 injected bugs (catchability
+  measured from now instead of the class end, lead-time boundary, grace boundary, quiet-hours
+  exception, cap boundary, sort by departure instead of arrival, last-bus flag without the
+  ok check, missing scheduled label) each caught.

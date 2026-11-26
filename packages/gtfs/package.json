@@ -18,7 +18,8 @@
     "./day": "./src/day.ts",
     "./plan": "./src/plan.ts",
     "./live": "./src/live.ts",
-    "./monitor": "./src/monitor.ts"
+    "./monitor": "./src/monitor.ts",
+    "./return-alert": "./src/return-alert.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."
