@@ -678,3 +678,48 @@ any of them.
   read as "and". Exact code, then code prefix, then names starting with the first word typed,
   then other name matches; ties by name, then stop ID.
 - **Zustand holds only the setup draft** (the home stop picked before it is saved), in memory.
+
+## 2026-11-25 (M6 class entry)
+
+- **Manual class entry and edit (§6 item 2), not designed.** Routes `src/app/class/new.tsx` and
+  `src/app/class/[id].tsx`; logic and form pieces in `src/class-entry/`. One scrolling screen in
+  timetable order: course code, building code, room (optional), days (Mon–Sun chips), start,
+  end, then a dates card. Built from the shared `Button`, `Card`, `ListRow` and
+  `PlaceholderScreen` on tokens. `src/components` has no text input or chip, so two local
+  pieces were added (`TextField`: card fill, `control` border, accent 2 px when focused, `warn`
+  2 px plus words for an error; `Chip`: selected = accent fill, as DESIGN.md "chips"). Move
+  them to `src/components` when a second screen needs them. Founders to review the screen.
+- **Typed times, no picker.** The student types "930", "9:30", "9.30pm" or "14:30"; am/pm chips
+  sit beside the field and the time as understood shows under it ("9:30 am", or "(guessed, tap
+  am or pm to change)"). With no am/pm, a start of 8–11 is morning and 12–7 afternoon; an end
+  is the first matching time strictly after the start ("1020" after 9:30 am is 10:20 am, "120"
+  after 11:30 am is 1:20 pm). A leading zero, 0 or 13–23 reads as 24-hour. Midnight as an end
+  is 86 400. No new dependency. Times are local seconds-of-day as the schedule item stores them.
+- **Same rules as the server.** Each field is checked with the field schema from
+  `@bustle/shared` `ScheduleItem` (label ≤ 40 after trim, building code letters, digits and &
+  up to 8, room ≤ 20); limits shown in messages are read from the schema. The built request is
+  then parsed with `ScheduleItemInput`; a mismatch throws, as it is a bug. Building codes are
+  upper-cased with spaces removed. Errors appear only after the first save tap, all at once,
+  each in words under its field. Editing keeps fields the form does not show (week interval,
+  exception dates, kind).
+- **Building is a code field until H5.** No building list is invented. `BuildingField` takes and
+  gives only a code, so M2 can replace its inside with a searchable list without changing the
+  form.
+- **Default date range: today (Toronto) for 16 weeks, shown and editable.** There is no
+  academic calendar yet (H6) and no term dates were taken from memory. 16 weeks covers a full
+  term from any start; the card says "We do not know your term dates yet. Change the last day
+  if you know it." and "Change dates" opens two YYYY-MM-DD fields. Risk: a class added late in
+  a term keeps alerting into the break unless the student shortens it or pauses. One constant
+  (`DEFAULT_RANGE_WEEKS` in `class-entry/dates.ts`); M2 replaces it with the current term.
+  "Today" uses `Intl` with `America/Toronto` (no Temporal on the phone).
+- **Fast entry.** Return moves to the next field; "Save and add another" saves, keeps the
+  dates, clears the rest and shows "Saved <label>. Add the next class." Estimated at about 20
+  seconds a class (about 30 key presses and 5 taps), so five classes fit in two minutes; not
+  timed on a phone yet.
+- **Errors and delete.** A failed save or delete shows a pink card above the buttons (offline,
+  60-class limit, already deleted, rate limited, or "not saved, try again") and the form stays
+  as typed. Delete is a destructive row on the edit screen behind a system confirmation.
+- **Verified:** 82 unit tests (`clock`, `dates`, `form`, `save-error`), derived from §5.1, §6
+  and the shared schema. Five injected bugs were each caught, then reverted: start guess
+  widened to 7 am, midnight end not mapped to 86 400, end allowed to equal start, a one-day
+  range rejected, weekdays left unsorted. Not run on a device (none here).
