@@ -346,6 +346,27 @@ any of them.
   plan after start-up 2.5 s (parse and index the feed once) with RSS about 720 MB; each further
   student about 0.2 s. The container needs about 1 GB, or the feed parse needs trimming,
   before launch (H1 sizing).
+- **Departures at a stop (`GET /v1/departures?stop_id=`).** Built on the planner's per-date
+  timetable for the version in force (`Timetables.forDate`, shared with the planner, so it
+  includes the previous service day's after-midnight trips), merged with the poller's latest
+  Trip Updates by a pure `departuresAt` in `packages/gtfs`. Shows departures from now to 90
+  minutes ahead, at most 10, sorted by the time shown; visits with `pickup_type` 1 and a
+  trip's last stop are left out. Live data matches on `trip_id` + `start_date` (the visit's
+  service date) and then `stop_sequence` + `stop_id` (live stop IDs do not always exist in the
+  static zip). Only `SCHEDULED` and `CANCELED` entities match a timetabled trip; `ADDED` and
+  `DUPLICATED` are extra service with no static row and are not listed yet. If the trip is in
+  the feed but every update has a higher sequence than this stop, the bus has passed (LTC
+  drops passed stops) and the departure is omitted. A trip in the feed with no update for this
+  stop keeps its timetabled time, labelled scheduled. **Statuses:** `scheduled` (no live data
+  for the trip), `on_time`, `late` (≥ 3 min after the timetable, the same threshold as alert
+  hysteresis, §5.4), `early` (≥ 1 min before: a bus leaving early is the risky case),
+  `cancelled` (trip `CANCELED`) and `skipped` (stop `SKIPPED`); cancelled and skipped keep the
+  timetabled time and stay in the list so the student sees them. `delay_minutes` is live only.
+  The response's `realtime` says `live`, `stale` (latest feed older than 120 s, the poller's
+  rule; every time is then scheduled, §5.5) or `unavailable`. No version in force today
+  answers 503 `no_static_feed` (unlike `/v1/stops`, an upcoming version is no use here); a
+  stop not in that version answers 404 `stop_not_found`. Behind device auth and the device
+  rate limit like `/v1/stops`.
 
 ## 2026-11-25 (working method)
 

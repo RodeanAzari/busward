@@ -8,6 +8,7 @@ import { HealthResponse, StatusResponse, type ErrorResponse } from '@bustle/shar
 import { alertRoutes, type AlertsDeps } from './api/alerts.ts';
 import { authenticate, deviceIdOf } from './api/auth.ts';
 import type { ApiDeps } from './api/deps.ts';
+import { departureRoutes, type DeparturesDeps } from './api/departures.ts';
 import { createDeviceRoute, deviceRoutes } from './api/devices.ts';
 import { ApiError } from './api/errors.ts';
 import { feedbackRoutes } from './api/feedback.ts';
@@ -27,6 +28,10 @@ export interface AppDeps extends ApiDeps {
   realtimeFeedAgeSeconds: () => number | null;
   /** Latest LTC alerts feed from the poller; null if none received or not polling. */
   currentAlerts: AlertsDeps['currentAlerts'];
+  /** Latest Trip Updates feed from the poller; null if none received or not polling. */
+  currentTripUpdates: DeparturesDeps['currentTripUpdates'];
+  /** Per-date timetables of the static version in force (shared with the planner). */
+  timetables: DeparturesDeps['timetables'];
   /** Called after a successful change to a device's schedule, places or settings (re-plan). */
   onUserDataChanged?: (deviceId: string) => void;
   logger?: FastifyServerOptions['logger'];
@@ -116,6 +121,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       scheduleItemRoutes(authed, deps);
       stopRoutes(authed, deps);
       alertRoutes(authed, deps);
+      departureRoutes(authed, deps);
       todayRoutes(authed, deps);
       await authed.register((strict, _opts, done) => {
         strict.addHook('onRequest', rateLimit('feedback', 'device'));

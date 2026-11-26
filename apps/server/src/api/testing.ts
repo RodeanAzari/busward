@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { CreateDeviceResponse, type ScheduleItemInput } from '@bustle/shared';
 import { buildApp, type AppDeps } from '../app.ts';
+import { createTimetables } from '../engine/timetables.ts';
 import { loadStaticFeed } from '../feeds/static-loader.ts';
 
 /** Real LTC feed for routes 02 and 13, in force 2026-11-29 to 2027-02-06. */
@@ -32,9 +33,12 @@ export function apiApp(
   logger?: AppDeps['logger'],
   currentAlerts: AppDeps['currentAlerts'] = () => null,
   onUserDataChanged?: AppDeps['onUserDataChanged'],
+  currentTripUpdates: AppDeps['currentTripUpdates'] = () => null,
 ) {
   return buildApp({
     currentAlerts,
+    currentTripUpdates,
+    timetables: createTimetables(pool),
     ...(onUserDataChanged === undefined ? {} : { onUserDataChanged }),
     pool,
     clock,

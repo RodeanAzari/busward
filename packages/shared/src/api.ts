@@ -245,3 +245,41 @@ export const TodayResponse = z.strictObject({
   ),
 });
 export type TodayResponse = z.infer<typeof TodayResponse>;
+
+/** GET /v1/departures?stop_id= (CLAUDE.md §7.2). A stop ID as in the GTFS feed. */
+export const DeparturesQuery = z.strictObject({
+  stop_id: z.string().min(1).max(100),
+});
+
+/**
+ * Next departures at one stop (CLAUDE.md §7.2, §5.5), sorted by `expected_at`.
+ * - `time_source` "live": `expected_at` is LTC's prediction; "scheduled": it is the timetable.
+ * - `status`: "scheduled" (no live data for this trip), "on_time" / "late" (≥ 3 min) /
+ *   "early" (≥ 1 min) from a live prediction, "cancelled" (trip cancelled) or "skipped" (the
+ *   bus will not stop here). Cancelled and skipped keep the timetabled time.
+ * - `delay_minutes`: live only; positive is late.
+ * - `realtime`: "live" when a fresh Trip Updates feed was used, "stale" when the latest is
+ *   older than 120 s (all times are then timetabled), "unavailable" when there is none.
+ */
+export const DeparturesResponse = z.strictObject({
+  stop_id: z.string(),
+  as_of: z.string(),
+  realtime: z.enum(['live', 'stale', 'unavailable']),
+  /** Header time of the Trip Updates feed used; null unless `realtime` is "live". */
+  realtime_as_of: z.string().nullable(),
+  departures: z.array(
+    z.strictObject({
+      trip_id: z.string(),
+      route_id: z.string(),
+      route_short_name: z.string().nullable(),
+      headsign: z.string().nullable(),
+      service_date: z.string(),
+      scheduled_at: z.string(),
+      expected_at: z.string(),
+      time_source: z.enum(['live', 'scheduled']),
+      status: z.enum(['scheduled', 'on_time', 'late', 'early', 'cancelled', 'skipped']),
+      delay_minutes: z.number().int().nullable(),
+    }),
+  ),
+});
+export type DeparturesResponse = z.infer<typeof DeparturesResponse>;

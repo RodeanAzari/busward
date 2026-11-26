@@ -50,6 +50,8 @@ const app = buildApp({
   realtimeFeedAgeSeconds: () =>
     config.POLLER_ENABLED ? feedAgeSeconds(tripUpdatesState, systemClock) : null,
   currentAlerts: () => alertsState.latest,
+  currentTripUpdates: () => tripUpdatesState.latest,
+  timetables: plannerDeps.timetables,
   logger: {
     level: config.LOG_LEVEL,
     redact: ['req.headers.authorization'],

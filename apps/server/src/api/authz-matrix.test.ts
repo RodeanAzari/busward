@@ -194,6 +194,15 @@ const MATRIX: Record<string, Row> = {
       expect(res.body).not.toContain(bPlanId);
     },
   },
+  'GET /v1/departures': {
+    // Shared transit data, not device data; it still requires a device. The matrix clock is
+    // before the fixture schedule starts, so no schedule is in force.
+    url: () => `/v1/departures?stop_id=${STOP_A}`,
+    attempt: async ({ app, a }) => {
+      const res = await app.inject({ url: `/v1/departures?stop_id=${STOP_A}`, headers: a.headers });
+      expect(res.statusCode).toBe(503);
+    },
+  },
   'GET /v1/alerts': {
     // Shared LTC alerts, not device data; it still requires a device. No feed in this app.
     url: () => '/v1/alerts?routes=02',
