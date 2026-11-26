@@ -208,7 +208,14 @@ export function parseStaticZip(zip: Uint8Array): StaticFeed {
     throw new FeedValidationError([`not a readable zip: ${(e as Error).message}`]);
   }
 
-  function rows<F extends FileName>(name: F): z.output<(typeof Schemas)[F]>[] {
+  /**
+   * Valid rows of one file, each passed through `map` as it is parsed, so a large file
+   * (stop_times) never holds every parsed row and its mapped copy at the same time.
+   */
+  function rows<F extends FileName, T = z.output<(typeof Schemas)[F]>>(
+    name: F,
+    map: (row: z.output<(typeof Schemas)[F]>) => T = (row) => row as T,
+  ): T[] {
     const bytes = files[name];
     if (bytes === undefined) {
       if (!OPTIONAL_FILES.has(name)) note(`${name}: missing`);
@@ -217,7 +224,7 @@ export function parseStaticZip(zip: Uint8Array): StaticFeed {
     const schema = Schemas[name];
     const shape = schema.shape as Record<string, z.ZodType>;
     let cols: (readonly [string, number])[] = [];
-    const out: z.output<(typeof Schemas)[F]>[] = [];
+    const out: T[] = [];
     try {
       forEachCsvRow(
         new TextDecoder('utf-8', { fatal: true }).decode(bytes),
@@ -232,7 +239,7 @@ export function parseStaticZip(zip: Uint8Array): StaticFeed {
           const obj: Record<string, string> = {};
           for (const [k, i] of cols) if (i >= 0) obj[k] = fields[i] ?? '';
           const parsed = schema.safeParse(obj);
-          if (parsed.success) out.push(parsed.data as z.output<(typeof Schemas)[F]>);
+          if (parsed.success) out.push(map(parsed.data as z.output<(typeof Schemas)[F]>));
           else {
             const issue = parsed.error.issues[0];
             note(
@@ -300,10 +307,14 @@ export function parseStaticZip(zip: Uint8Array): StaticFeed {
     };
   });
 
-  const stopTimes: StopTime[] = rows('stop_times.txt').map((s) => ({
-    tripId: s.trip_id,
+  // Each of the ~620k stop times shares its trip's and stop's ID string instead of holding its
+  // own copy (measured: about 28 MB less retained per feed version; DECISIONS 2026-11-26).
+  const tripIdOf = new Map(trips.map((t) => [t.tripId, t.tripId]));
+  const stopIdOf = new Map(stops.map((s) => [s.stopId, s.stopId]));
+  const stopTimes: StopTime[] = rows('stop_times.txt', (s) => ({
+    tripId: tripIdOf.get(s.trip_id) ?? s.trip_id,
     stopSequence: s.stop_sequence,
-    stopId: s.stop_id,
+    stopId: stopIdOf.get(s.stop_id) ?? s.stop_id,
     arrivalSecs: s.arrival_time,
     departureSecs: s.departure_time,
     pickupType: s.pickup_type ?? 0,
