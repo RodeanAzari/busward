@@ -11,8 +11,8 @@ afterEach(() => {
 describe('app.config.ts', () => {
   const c = config();
 
-  it('uses the one temporary ID for both platforms (DECISIONS 2026-11-25 "M6 start")', () => {
-    expect(APP_ID).toBe('dev.bustle.placeholder');
+  it('uses one bundle ID for both platforms (DECISIONS 2026-11-26 "Bundle ID")', () => {
+    expect(APP_ID).toBe('dev.rodeanazari.bustle');
     expect(c.ios?.bundleIdentifier).toBe(APP_ID);
     expect(c.android?.package).toBe(APP_ID);
   });

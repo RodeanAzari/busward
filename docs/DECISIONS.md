@@ -980,3 +980,15 @@ Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 p
   arrival, the trip timeline. Five injected bugs were caught and reverted: time_source ignored,
   plan's primary used over the monitor's, delay sign swapped, broken backup kept, monitor's
   EXPIRED ignored.
+
+## 2026-11-26 (Bundle ID)
+
+- **Name stays "Bustle"; interim bundle ID `dev.rodeanazari.bustle` (founder decision, H3).**
+  The display name and store listing names can change in any later release, so the
+  trademark check no longer blocks building. The bundle ID is fixed once an app is registered
+  in App Store Connect or Play Console, so the founder asked to be told before any such
+  registration or upload so they can switch to a better ID first. `rodeanazari.dev` is the
+  founder's own domain; the ID puts nothing on that website (only Universal Links / App Links
+  would, and none are planned). The founder first proposed `ca.rodeanazari.dev.bustle`; the
+  reverse-domain form of the domain they own was chosen instead. Replaces
+  `dev.bustle.placeholder` (2026-11-25 "M6 start").

@@ -23,7 +23,7 @@ _Last updated: 2026-11-26_
 - **Key M1 finding:** LTC's only static zip is the *next* schedule (from 2026-11-29); no
   downloadable static feed matches today's live trip_ids. Realistic replays wait for that date.
 - **Mobile (`apps/mobile`, Expo SDK 58 / RN 0.88):** placeholder bundle ID
-  `dev.bustle.placeholder` in `app.config.ts` only; tokens + Inter/Sora; shared components
+  `dev.rodeanazari.bustle` in `app.config.ts` only (interim; see H3); tokens + Inter/Sora; shared components
   (`src/components`) and a dev-only gallery (Settings, `__DEV__`); API client (`src/api`:
   device secret in secure-store, one re-register on 401, delete my data, on-device stop
   search); onboarding 01–05 (`src/onboarding`, launch routing in `app/index.tsx` from server
@@ -55,7 +55,7 @@ _Last updated: 2026-11-26_
 | — | A project contact email for the poller's `User-Agent` (§4.1) | Poller and retention job in production |
 | H1 | Hosting provider, region (Canadian preferred), domain | M0 deploy + uptime monitor |
 | H2 | Who enrols with Apple and Google, as an individual or an organisation | Store accounts, Play 14-day closed test |
-| H3 | Final app name and bundle ID; then an EAS project | Device builds, push tokens, M6 sign-off |
+| H3 | Name stays "Bustle" (display name can change before launch). Interim bundle ID `dev.rodeanazari.bustle`: **ask the founder before any Apple/Google registration or store upload**, they may switch it first. Still needed: an Expo account / EAS project, Firebase for Android push, Apple enrolment (H2) for iOS | Device builds, push tokens, M6 sign-off |
 | H5 | Checked list of buildings with codes | M2 (building picker list, walk hint) |
 | H6 | 2026–27 term dates, reading weeks, holidays, exam periods | M2 (class date defaults, closures) |
 | Q20–Q31 | Open questions added 2026-11-25/26 (OPEN_QUESTIONS.md). Most urgent: Q20 (180-day inactivity deletes zero-touch users), Q24 (iOS reinstall keeps the device), Q27 (Temporal on the phone) | Launch, M6 |
