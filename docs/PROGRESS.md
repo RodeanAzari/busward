@@ -13,9 +13,10 @@ _Last updated: 2026-11-25_
   (`chore/m0-scaffold`, needs a founder to merge). Not pushed. `main` holds only the first
   commit, so agent worktrees must `git checkout -b <branch> feat/m1-rt-capture` first.
 - **Parallel sessions (CLAUDE.md §1):** two agents running in worktrees (2026-11-25):
-  `fix/m5-resume-after-send` (monitor sends a contradictory alert after a crash between send
-  and save; found by the replay harness) and `feat/m6-mobile-scaffold` (Expo app, tokens,
-  four-tab skeleton, placeholder bundle ID `dev.bustle.placeholder`). Give each agent its own test base database (`bustle_<name>_test`,
+  `feat/m6-components` (shared components + dev-only gallery) and `feat/m6-api-client` (typed
+  API client, device secret in secure-store, TanStack Query/Zustand, stop search). Merged
+  today: `apps/mobile` scaffold (Expo SDK 58, tokens, fonts, four tabs, placeholder bundle ID
+  `dev.bustle.placeholder`) and the monitor resume fix (intent, send, save). Give each agent its own test base database (`bustle_<name>_test`,
   created in the compose Postgres) so test runs don't drop each other's per-worker databases.
 - **Key M1 finding:** LTC's only static zip is the *next* schedule (from 2026-11-29); no
   downloadable static feed matches today's live trip_ids. Realistic replays wait for that date.
@@ -64,6 +65,9 @@ _Last updated: 2026-11-25_
   container at ~1 GB (H1) or trim the parse before launch.
 
 - Database test suites need `hookTimeout` 60 s under parallel load (set in vitest.config.ts).
+- After a crash between send and save, the `state` column (read by `/today` and skips) lags
+  by one tick; a skip or re-plan landing between load and send delays that alert one tick.
+- No device or simulator run of the mobile app yet; RN components are not rendered in tests.
 - A skipped return trip has no undo yet; it is planned again if its block changes.
 - `pnpm audit` reports 2 moderate advisories, both in dev-only tools (esbuild via drizzle-kit,
   and minimatch). CI fails only on high or critical.
@@ -72,7 +76,7 @@ _Last updated: 2026-11-25_
 
 1. **Founders to sign off** (recorded in DECISIONS.md 2026-11-25): the `skips` table is a new
    data field (§9 table, privacy policy); the M5 monitor, notifier, skips and return-alert
-   defaults; send-then-save ordering.
+   defaults; the intent-send-save ordering (DECISIONS 2026-11-25, M5 resume).
 2. **In progress:** review and merge the two agent branches above; then M6 onboarding screens
    and manual class entry on the scaffold (can split: shared components / onboarding flow).
    Founders: answer Q20 (180-day inactivity deletes zero-touch users) before launch.
