@@ -254,3 +254,50 @@ listed in `OPEN_QUESTIONS.md` for confirmation).
   `rate_limited`, 503 `no_static_feed`; others unchanged.
 - **Authorisation matrix.** All routes are registered inside one plugin, so the test collects
   them with an `onRoute` hook and fails if any lacks a row (HEAD routes count as their GET).
+
+## 2026-11-25 (M4)
+
+Commute planner pure functions in `packages/gtfs` (`timetable`, `search`, `choose`, `day`,
+`plan`, `geo`). Every item below is a **default** chosen while building; founders may change
+any of them.
+
+- **"Latest departure" is the latest time to leave home** (bus departure − that home stop's
+  walk minutes), so several home stops compare fairly. Ties go to the earlier arrival. The
+  §5.3 one-minute margin is not included; the live monitor (M5) adds it.
+- **Never recommend arriving more than 90 min before the target.** Without a limit, a 6:30
+  class before the first bus would be "planned" on the previous night's last bus. Nothing in
+  the window gives `NO_ROUTE`.
+- **Backup:** if the primary's bus is missed, the earliest door arrival among options leaving
+  later and starting on a different bus (ties: direct, then later departure). "Minutes late"
+  is measured against the class start (not the buffered target) and rounded up; 0 means it
+  still arrives before class.
+- **Safe:** the latest earlier option that shares no bus with the primary (so it is really
+  safer), with the same direct-over-transfer rule as the primary.
+- **Transfers:** per first bus, the connection arriving earliest; ties go to the shorter walk
+  between the two stops, then the longer connection. No transfer between two trips of the same
+  route (ride the second bus from home instead). The 150 m walk has no time of its own beyond
+  the 4-minute minimum connection.
+- **Timetable for a date includes the previous service day's trips**, placed by real
+  service-day origins (23 h or 25 h earlier on DST days), so after-midnight buses count for
+  early-morning items and late-night returns. Times are seconds after the plan date's origin.
+- **Trip home:** may end at the home stop or any stop within 150 m of it (usually the
+  other-direction stop across the street; §4.2 forbids merging them), with the home stop's walk
+  minutes. Lists the next 3 buses (one per bus, by arrival home) and "tonight's last bus": the
+  latest departure before 04:00 local the next morning. A class ending after that has a
+  `NO_ROUTE` return.
+- **Skips and pause:** a skip is a date plus an item, or a whole date. `pausedUntil` is the
+  first day alerts resume. Repeating every N weeks counts from the Monday of the first date's
+  week.
+- **A date outside every term gets no commutes.** `AcademicCalendar` is a type only; its data
+  is M2 (waiting on H6). The server must pass a calendar; until then it needs a stand-in term
+  (for example the schedule items' own first and last dates).
+- **Walk hint** compares the home stop's walk minutes plus the straight-line estimate from the
+  home stop to the building (§4.5) with the primary's leave-to-door time; shown when within 5
+  min. It needs building coordinates, which arrive with M2, so no hint is shown until then.
+- **`@bustle/gtfs` now depends on `@bustle/shared`** (workspace package, not a new external
+  dependency) for `serviceDayOrigin` and `serviceTimeToInstant`.
+- **Speed (measured, full LTC feed, 5,225 trips on a weekday):** `indexFeed` 60 ms once per
+  feed version, `timetableOn` 32 ms per date, `planDay` about 220 ms per student-day (3 home
+  stops × 3 campus stops, two blocks). `planDay` takes a prebuilt timetable so the nightly job
+  shares one per date. Fine for launch; the next win if needed is reusing second-leg indexes
+  across home stops.
