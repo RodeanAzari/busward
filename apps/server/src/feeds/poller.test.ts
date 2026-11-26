@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
+import { decodeTripUpdates, type TripUpdatesFeed } from '@bustle/gtfs/rt';
+import { decodeAlerts, type AlertsFeed } from '@bustle/gtfs/rt-alerts';
 import type { Fetcher } from './capture.ts';
+import { LTC_FEEDS } from './sources.ts';
 import {
   feedAgeSeconds,
   initialPollerState,
@@ -30,24 +32,29 @@ const ok = (body: Uint8Array, headers: Record<string, string> = {}) =>
 /** A fetcher that answers from a script and records each request's headers. */
 function scripted(replies: Reply[]) {
   const requests: Record<string, string>[] = [];
-  const fetcher: Fetcher = (_url, init) => {
+  const urls: string[] = [];
+  const fetcher: Fetcher = (url, init) => {
+    urls.push(url);
     requests.push({ ...(init.headers as Record<string, string>) });
     const next = replies.shift();
     if (next === undefined) return Promise.reject(new Error('script exhausted'));
     return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
   };
-  return { fetcher, requests };
+  return { fetcher, requests, urls };
 }
 
-function deps(fetcher: Fetcher, overrides: Partial<PollerDeps> = {}) {
+function deps(fetcher: Fetcher, overrides: Partial<PollerDeps<TripUpdatesFeed>> = {}) {
   const feeds: TripUpdatesFeed[] = [];
   const warnings: string[] = [];
-  const d: PollerDeps = {
+  const d: PollerDeps<TripUpdatesFeed> = {
+    name: 'trip updates',
+    url: LTC_FEEDS.tripUpdates,
+    decode: decodeTripUpdates,
     fetcher,
     clock: () => Temporal.Instant.from('2026-11-25T00:54:00Z'),
     userAgent: 'Bustle-test (contact test@example.invalid)',
     log: { info: () => undefined, warn: (_o, msg) => warnings.push(msg) },
-    onTripUpdates: (f) => {
+    onFeed: (f) => {
       feeds.push(f);
       return Promise.resolve();
     },
@@ -60,7 +67,7 @@ describe('pollOnce', () => {
   it('fetches, decodes and hands over a new feed, then waits 30 s', async () => {
     const { fetcher, requests } = scripted([ok(snap(0))]);
     const { d, feeds } = deps(fetcher);
-    const state = initialPollerState();
+    const state = initialPollerState<TripUpdatesFeed>();
     expect(await pollOnce(state, d)).toBe(30_000);
     expect(feeds).toHaveLength(1);
     expect(state.latest?.timestamp.toString()).toBe('2026-11-25T00:53:52Z');
@@ -76,7 +83,7 @@ describe('pollOnce', () => {
       new Response(null, { status: 304 }),
     ]);
     const { d } = deps(fetcher);
-    const state = initialPollerState();
+    const state = initialPollerState<TripUpdatesFeed>();
     await pollOnce(state, d);
     await pollOnce(state, d);
     expect(requests[1]).toMatchObject({ 'If-None-Match': '"abc"', 'If-Modified-Since': lm });
@@ -85,7 +92,7 @@ describe('pollOnce', () => {
   it('on 304 keeps the last feed and does not call the handler', async () => {
     const { fetcher } = scripted([ok(snap(0)), new Response(null, { status: 304 })]);
     const { d, feeds } = deps(fetcher);
-    const state = initialPollerState();
+    const state = initialPollerState<TripUpdatesFeed>();
     await pollOnce(state, d);
     expect(await pollOnce(state, d)).toBe(30_000);
     expect(feeds).toHaveLength(1);
@@ -95,7 +102,7 @@ describe('pollOnce', () => {
   it('ignores a body whose header timestamp is not newer than the last feed', async () => {
     const { fetcher } = scripted([ok(snap(1)), ok(snap(1)), ok(snap(0)), ok(snap(2))]);
     const { d, feeds } = deps(fetcher);
-    const state = initialPollerState();
+    const state = initialPollerState<TripUpdatesFeed>();
     for (let i = 0; i < 4; i++) await pollOnce(state, d);
     expect(feeds.map((f) => f.timestamp.toString())).toEqual([
       '2026-11-25T00:54:22Z',
@@ -113,7 +120,7 @@ describe('pollOnce', () => {
       new Error('timeout'),
     ]);
     const { d, feeds, warnings } = deps(fetcher);
-    const state = initialPollerState();
+    const state = initialPollerState<TripUpdatesFeed>();
     await pollOnce(state, d);
     const delays = [];
     for (let i = 0; i < 5; i++) delays.push(await pollOnce(state, d));
@@ -126,7 +133,7 @@ describe('pollOnce', () => {
   it('returns to 30 s after a success following errors', async () => {
     const { fetcher } = scripted([new Error('down'), new Error('down'), ok(snap(0))]);
     const { d } = deps(fetcher);
-    const state = initialPollerState();
+    const state = initialPollerState<TripUpdatesFeed>();
     await pollOnce(state, d);
     await pollOnce(state, d);
     expect(await pollOnce(state, d)).toBe(30_000);
@@ -140,7 +147,7 @@ describe('pollOnce', () => {
       new Error('down again'),
     ]);
     const { d } = deps(fetcher);
-    const state = initialPollerState();
+    const state = initialPollerState<TripUpdatesFeed>();
     await pollOnce(state, d);
     expect(await pollOnce(state, d)).toBe(30_000);
     // A fresh failure starts the backoff over, not where it left off.
@@ -150,12 +157,37 @@ describe('pollOnce', () => {
   it('a failing handler is logged; the feed is still kept and polling continues at 30 s', async () => {
     const { fetcher } = scripted([ok(snap(0))]);
     const { d, warnings } = deps(fetcher, {
-      onTripUpdates: () => Promise.reject(new Error('db down')),
+      onFeed: () => Promise.reject(new Error('db down')),
     });
-    const state = initialPollerState();
+    const state = initialPollerState<TripUpdatesFeed>();
     expect(await pollOnce(state, d)).toBe(30_000);
     expect(state.latest).not.toBeNull();
     expect(warnings).toContain('trip updates handler failed');
+  });
+});
+
+describe('pollOnce with another feed', () => {
+  it('fetches the given URL and hands over that feed (Alerts)', async () => {
+    const alertsPb = new Uint8Array(readFileSync(new URL('2026-11-25T00-54-12Z/alerts.pb', dir)));
+    const { fetcher, urls } = scripted([ok(alertsPb)]);
+    const got: AlertsFeed[] = [];
+    const state = initialPollerState<AlertsFeed>();
+    await pollOnce(state, {
+      name: 'alerts',
+      url: LTC_FEEDS.alerts,
+      decode: decodeAlerts,
+      fetcher,
+      clock: () => Temporal.Instant.from('2026-11-25T00:54:00Z'),
+      userAgent: 'Bustle-test',
+      log: { info: () => undefined, warn: () => undefined },
+      onFeed: (f) => {
+        got.push(f);
+        return Promise.resolve();
+      },
+    });
+    expect(urls).toEqual([LTC_FEEDS.alerts]);
+    expect(got[0]?.alerts.length).toBeGreaterThan(0);
+    expect(state.latest?.timestamp.toString()).toBe('2026-11-25T00:53:52Z');
   });
 });
 
@@ -172,13 +204,13 @@ describe('staleness (§4.1, §5.5)', () => {
   const at = (iso: string) => () => Temporal.Instant.from(iso);
   async function stateWith(i: number) {
     const { fetcher } = scripted([ok(snap(i))]);
-    const state = initialPollerState();
+    const state = initialPollerState<TripUpdatesFeed>();
     await pollOnce(state, deps(fetcher).d);
     return state;
   }
 
   it('is stale with no feed at all', () => {
-    const state = initialPollerState();
+    const state = initialPollerState<TripUpdatesFeed>();
     expect(feedAgeSeconds(state, at('2026-11-25T00:54:00Z'))).toBeNull();
     expect(isStale(state, at('2026-11-25T00:54:00Z'))).toBe(true);
   });
@@ -197,7 +229,7 @@ describe('runPoller', () => {
     const { d, feeds } = deps(fetcher);
     const controller = new AbortController();
     const sleeps: number[] = [];
-    await runPoller(initialPollerState(), d, controller.signal, (ms) => {
+    await runPoller(initialPollerState<TripUpdatesFeed>(), d, controller.signal, (ms) => {
       sleeps.push(ms);
       if (sleeps.length === 2) controller.abort();
       return Promise.resolve();

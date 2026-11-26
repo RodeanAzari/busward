@@ -166,3 +166,35 @@ export const StopsResponse = z.strictObject({
   ),
 });
 export type StopsResponse = z.infer<typeof StopsResponse>;
+
+/** GET /v1/alerts?routes=02,13 (CLAUDE.md §2.4 #7, §7.2). Route IDs as in the GTFS feed. */
+export const AlertsQuery = z.strictObject({
+  routes: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{1,20}(,[A-Za-z0-9_-]{1,20}){0,19}$/)
+    .transform((s) => new Set(s.split(','))),
+});
+
+/**
+ * LTC service alerts active now on the requested routes. `as_of` is the alerts feed's own
+ * timestamp, so the app can say how fresh it is.
+ */
+export const AlertsResponse = z.strictObject({
+  as_of: z.string(),
+  alerts: z.array(
+    z.strictObject({
+      id: z.string(),
+      header: z.string(),
+      description: z.string(),
+      cause: z.string(),
+      effect: z.string(),
+      severity: z.string(),
+      /** The period active now; null bounds are open. */
+      starts_at: z.string().nullable(),
+      ends_at: z.string().nullable(),
+      route_ids: z.array(z.string()),
+      stop_ids: z.array(z.string()),
+    }),
+  ),
+});
+export type AlertsResponse = z.infer<typeof AlertsResponse>;

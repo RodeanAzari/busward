@@ -39,6 +39,7 @@ _Last updated: 2026-11-25_
   - Real-time poller (Trip Updates, 30 s, conditional GET, backoff) and feed logger writing
     `rt_observations` for every stop; `/status` reports feed age. Runs only with
     `POLLER_ENABLED=true` + `POLLER_CONTACT`. Verified live for ~2 min locally.
+  - Alerts: second poller loop, `GET /v1/alerts?routes=` (verified live).
 
 ## Environment notes (WSL2)
 
@@ -78,7 +79,8 @@ _Last updated: 2026-11-25_
    come from somewhere: ask founders (H5, H6).
 2. **M1: schedule the static refresh** at 03:30 with `dbArchive`. Needs a job scheduler:
    pg-boss (§3 stack) or a small in-process timer; waiting on the founder's choice.
-3. **M3 leftovers:** poll Vehicle Positions and Alerts; `GET /departures`, `GET /alerts`.
+3. **M3 leftover:** `GET /departures?stop_id=` (static departures + live Trip Updates by
+   `trip_id` + `start_date`); needs a static version in force, i.e. from 2026-11-29.
 4. **M1: staleness ops alert** once an alert channel exists.
 5. **On or after 2026-11-29:** capture a matching static + RT pair; confirm the trip_id match
    (CLAUDE.md §4.1 item 3 VERIFY).

@@ -15,6 +15,7 @@ describe('GET /v1/health', () => {
   it('answers ok without touching the database', async () => {
     const app = buildApp({
       realtimeFeedAgeSeconds: noFeed,
+      currentAlerts: () => null,
       staticFeedVersion: noVersion,
       checkDatabase: () => Promise.reject(new Error('must not be called')),
     });
@@ -28,6 +29,7 @@ describe('GET /v1/status', () => {
   it('reports the database ok and feed fields as unknown (null) when nothing is loaded', async () => {
     const app = buildApp({
       realtimeFeedAgeSeconds: noFeed,
+      currentAlerts: () => null,
       staticFeedVersion: noVersion,
       checkDatabase: dbUp,
     });
@@ -45,6 +47,7 @@ describe('GET /v1/status', () => {
       checkDatabase: dbUp,
       staticFeedVersion: noVersion,
       realtimeFeedAgeSeconds: () => 42,
+      currentAlerts: () => null,
     });
     const res = await app.inject({ method: 'GET', url: '/v1/status' });
     expect(StatusResponse.parse(res.json()).realtime_feed_age_seconds).toBe(42);
@@ -53,6 +56,7 @@ describe('GET /v1/status', () => {
   it('reports the static feed version in force today', async () => {
     const app = buildApp({
       realtimeFeedAgeSeconds: noFeed,
+      currentAlerts: () => null,
       checkDatabase: dbUp,
       staticFeedVersion: () => Promise.resolve('2026 November_20261111'),
     });
@@ -64,6 +68,7 @@ describe('GET /v1/status', () => {
   it('reports the version as unknown (null), not an error, when its lookup fails', async () => {
     const app = buildApp({
       realtimeFeedAgeSeconds: noFeed,
+      currentAlerts: () => null,
       checkDatabase: dbUp,
       staticFeedVersion: () => Promise.reject(new Error('relation "feed_versions" does not exist')),
     });
@@ -76,6 +81,7 @@ describe('GET /v1/status', () => {
   it('does not look up the version when the database is down', async () => {
     const app = buildApp({
       realtimeFeedAgeSeconds: noFeed,
+      currentAlerts: () => null,
       checkDatabase: () => Promise.resolve(false),
       staticFeedVersion: () => Promise.reject(new Error('must not be called')),
     });
@@ -87,6 +93,7 @@ describe('GET /v1/status', () => {
   it('returns 503 and "unreachable" when the database check throws', async () => {
     const app = buildApp({
       realtimeFeedAgeSeconds: noFeed,
+      currentAlerts: () => null,
       staticFeedVersion: noVersion,
       checkDatabase: () => Promise.reject(new Error('connect ECONNREFUSED')),
     });
@@ -99,6 +106,7 @@ describe('GET /v1/status', () => {
   it('returns 503 when the database check answers false', async () => {
     const app = buildApp({
       realtimeFeedAgeSeconds: noFeed,
+      currentAlerts: () => null,
       staticFeedVersion: noVersion,
       checkDatabase: () => Promise.resolve(false),
     });
@@ -112,6 +120,7 @@ describe('error shape', () => {
   it('unknown routes return 404 with the standard error body', async () => {
     const app = buildApp({
       realtimeFeedAgeSeconds: noFeed,
+      currentAlerts: () => null,
       staticFeedVersion: noVersion,
       checkDatabase: dbUp,
     });
@@ -123,6 +132,7 @@ describe('error shape', () => {
   it('unexpected errors return 500 without the message or stack', async () => {
     const app = buildApp({
       realtimeFeedAgeSeconds: noFeed,
+      currentAlerts: () => null,
       staticFeedVersion: noVersion,
       checkDatabase: dbUp,
     });
@@ -139,6 +149,7 @@ describe('error shape', () => {
   it('client errors (bad JSON) return 400 with the standard body and no parser detail', async () => {
     const app = buildApp({
       realtimeFeedAgeSeconds: noFeed,
+      currentAlerts: () => null,
       staticFeedVersion: noVersion,
       checkDatabase: dbUp,
     });
@@ -157,6 +168,7 @@ describe('error shape', () => {
   it('bodies over 64 kB are rejected with 413 and the standard body', async () => {
     const app = buildApp({
       realtimeFeedAgeSeconds: noFeed,
+      currentAlerts: () => null,
       staticFeedVersion: noVersion,
       checkDatabase: dbUp,
     });

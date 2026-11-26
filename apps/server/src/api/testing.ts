@@ -26,8 +26,14 @@ export function testClock(iso = '2026-11-25T14:00:00Z') {
   };
 }
 
-export function apiApp(pool: pg.Pool, clock: AppDeps['clock'], logger?: AppDeps['logger']) {
+export function apiApp(
+  pool: pg.Pool,
+  clock: AppDeps['clock'],
+  logger?: AppDeps['logger'],
+  currentAlerts: AppDeps['currentAlerts'] = () => null,
+) {
   return buildApp({
+    currentAlerts,
     pool,
     clock,
     checkDatabase: () => Promise.resolve(true),

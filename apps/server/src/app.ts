@@ -5,6 +5,7 @@ import Fastify, {
   type FastifyServerOptions,
 } from 'fastify';
 import { HealthResponse, StatusResponse, type ErrorResponse } from '@bustle/shared';
+import { alertRoutes, type AlertsDeps } from './api/alerts.ts';
 import { authenticate, deviceIdOf } from './api/auth.ts';
 import type { ApiDeps } from './api/deps.ts';
 import { createDeviceRoute, deviceRoutes } from './api/devices.ts';
@@ -23,6 +24,8 @@ export interface AppDeps extends ApiDeps {
   staticFeedVersion: () => Promise<string | null>;
   /** Seconds since the latest real-time feed's header time; null if none received or not polling. */
   realtimeFeedAgeSeconds: () => number | null;
+  /** Latest LTC alerts feed from the poller; null if none received or not polling. */
+  currentAlerts: AlertsDeps['currentAlerts'];
   logger?: FastifyServerOptions['logger'];
 }
 
@@ -94,6 +97,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       placeRoutes(authed, deps);
       scheduleItemRoutes(authed, deps);
       stopRoutes(authed, deps);
+      alertRoutes(authed, deps);
       await authed.register((strict, _opts, done) => {
         strict.addHook('onRequest', rateLimit('feedback', 'device'));
         feedbackRoutes(strict, deps);

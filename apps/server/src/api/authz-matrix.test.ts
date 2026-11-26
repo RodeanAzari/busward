@@ -187,6 +187,14 @@ const MATRIX: Record<string, Row> = {
       expect(StopsResponse.parse(res.json()).stops.length).toBeGreaterThan(0);
     },
   },
+  'GET /v1/alerts': {
+    // Shared LTC alerts, not device data; it still requires a device. No feed in this app.
+    url: () => '/v1/alerts?routes=02',
+    attempt: async ({ app, a }) => {
+      const res = await app.inject({ url: '/v1/alerts?routes=02', headers: a.headers });
+      expect(res.statusCode).toBe(503);
+    },
+  },
 };
 
 describe.skipIf(testDatabaseUrl === undefined)(

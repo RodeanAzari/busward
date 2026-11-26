@@ -301,3 +301,13 @@ any of them.
   stops × 3 campus stops, two blocks). `planDay` takes a prebuilt timetable so the nightly job
   shares one per date. Fine for launch; the next win if needed is reusing second-leg indexes
   across home stops.
+
+## 2026-11-26
+
+- **Service alerts (`GET /v1/alerts?routes=`).** The poller runs a second loop for LTC's
+  Alerts feed (own backoff; same 30 s cadence). The route returns alerts active now that name
+  any requested route, with the period active now and `as_of` (the feed's timestamp). Before
+  any alerts feed has arrived it answers 503 `alerts_unavailable`, because "unknown" must not
+  look like "no alerts" (§5.5). Behind device auth like `/v1/stops`. At most 20 route IDs per
+  request; alert text is CRLF-normalised and capped at 4,000 characters. An alert naming no
+  route or stop is dropped (it cannot be filtered to anyone); none seen in real data.

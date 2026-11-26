@@ -1,11 +1,10 @@
-// Real-time poller (CLAUDE.md §4.1, §5.5). One per system. Fetches Trip Updates every 30 s
-// with conditional GETs, backs off exponentially on errors (max 5 min), and keeps the latest
-// good feed in memory. Vehicle Positions and Alerts join when their routes are built (M3).
+// Real-time poller (CLAUDE.md §4.1, §5.5). One per system. Each feed (Trip Updates, Alerts)
+// runs its own loop: every 30 s with conditional GETs, exponential backoff on errors (max
+// 5 min), and the latest good feed kept in memory.
 
-import { decodeTripUpdates, type TripUpdatesFeed } from '@bustle/gtfs/rt';
 import type { Clock } from '@bustle/shared';
 import type { Fetcher } from './capture.ts';
-import { LTC_FEEDS, MIN_POLL_INTERVAL_MS } from './sources.ts';
+import { MIN_POLL_INTERVAL_MS } from './sources.ts';
 
 export const MAX_BACKOFF_MS = 5 * 60_000;
 const FETCH_TIMEOUT_MS = 15_000;
@@ -17,23 +16,35 @@ export interface PollerLog {
   warn(obj: object, msg: string): void;
 }
 
-export interface PollerDeps {
+/** What every decoded feed carries. */
+export interface PolledFeed {
+  timestamp: Temporal.Instant;
+  /** Entities dropped by validation. */
+  rejected: number;
+}
+
+export interface PollerDeps<T extends PolledFeed> {
+  /** For log messages, e.g. "trip updates". */
+  name: string;
+  url: string;
+  /** Throws on a bad message. */
+  decode: (bytes: Uint8Array) => T;
   fetcher: Fetcher;
   clock: Clock;
   userAgent: string;
   log: PollerLog;
   /** Called once per new feed (not on 304). A throw is logged; polling continues. */
-  onTripUpdates: (feed: TripUpdatesFeed) => Promise<void>;
+  onFeed: (feed: T) => Promise<void>;
 }
 
-export interface PollerState {
-  latest: TripUpdatesFeed | null;
+export interface PollerState<T extends PolledFeed> {
+  latest: T | null;
   etag: string | null;
   lastModified: string | null;
   consecutiveErrors: number;
 }
 
-export const initialPollerState = (): PollerState => ({
+export const initialPollerState = <T extends PolledFeed>(): PollerState<T> => ({
   latest: null,
   etag: null,
   lastModified: null,
@@ -41,12 +52,12 @@ export const initialPollerState = (): PollerState => ({
 });
 
 /** Seconds since the latest feed's header timestamp; null when nothing has been received. */
-export function feedAgeSeconds(state: PollerState, clock: Clock): number | null {
+export function feedAgeSeconds(state: PollerState<PolledFeed>, clock: Clock): number | null {
   if (state.latest === null) return null;
   return Math.max(0, Math.floor(clock().since(state.latest.timestamp).total('seconds')));
 }
 
-export function isStale(state: PollerState, clock: Clock): boolean {
+export function isStale(state: PollerState<PolledFeed>, clock: Clock): boolean {
   const age = feedAgeSeconds(state, clock);
   return age === null || age > STALE_AFTER_SECONDS;
 }
@@ -58,14 +69,17 @@ export function nextDelayMs(consecutiveErrors: number): number {
 }
 
 /** One poll. Mutates `state` and returns the delay before the next one. Never throws. */
-export async function pollOnce(state: PollerState, deps: PollerDeps): Promise<number> {
+export async function pollOnce<T extends PolledFeed>(
+  state: PollerState<T>,
+  deps: PollerDeps<T>,
+): Promise<number> {
   const headers: Record<string, string> = { 'User-Agent': deps.userAgent };
   if (state.etag !== null) headers['If-None-Match'] = state.etag;
   if (state.lastModified !== null) headers['If-Modified-Since'] = state.lastModified;
 
-  let feed: TripUpdatesFeed;
+  let feed: T;
   try {
-    const res = await deps.fetcher(LTC_FEEDS.tripUpdates, {
+    const res = await deps.fetcher(deps.url, {
       headers,
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
@@ -74,7 +88,7 @@ export async function pollOnce(state: PollerState, deps: PollerDeps): Promise<nu
       return nextDelayMs(0);
     }
     if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
-    feed = decodeTripUpdates(new Uint8Array(await res.arrayBuffer()));
+    feed = deps.decode(new Uint8Array(await res.arrayBuffer()));
     if (
       state.latest !== null &&
       Temporal.Instant.compare(feed.timestamp, state.latest.timestamp) <= 0
@@ -90,7 +104,7 @@ export async function pollOnce(state: PollerState, deps: PollerDeps): Promise<nu
     const delay = nextDelayMs(state.consecutiveErrors);
     deps.log.warn(
       { err, consecutiveErrors: state.consecutiveErrors, retryInMs: delay },
-      'trip updates poll failed',
+      `${deps.name} poll failed`,
     );
     return delay;
   }
@@ -98,20 +112,20 @@ export async function pollOnce(state: PollerState, deps: PollerDeps): Promise<nu
   state.latest = feed;
   state.consecutiveErrors = 0;
   if (feed.rejected > 0) {
-    deps.log.warn({ rejected: feed.rejected }, 'trip updates: entities failed validation');
+    deps.log.warn({ rejected: feed.rejected }, `${deps.name}: entities failed validation`);
   }
   try {
-    await deps.onTripUpdates(feed);
+    await deps.onFeed(feed);
   } catch (err) {
-    deps.log.warn({ err }, 'trip updates handler failed');
+    deps.log.warn({ err }, `${deps.name} handler failed`);
   }
   return nextDelayMs(0);
 }
 
 /** Poll until `signal` aborts. */
-export async function runPoller(
-  state: PollerState,
-  deps: PollerDeps,
+export async function runPoller<T extends PolledFeed>(
+  state: PollerState<T>,
+  deps: PollerDeps<T>,
   signal: AbortSignal,
   sleep: (ms: number, signal: AbortSignal) => Promise<void>,
 ): Promise<void> {
