@@ -8,6 +8,7 @@ import {
   type WatchOption,
 } from '@bustle/gtfs/monitor';
 import { localTimeToPlanSecs } from '@bustle/gtfs/plan';
+import type { ReturnWatch } from '@bustle/gtfs/return-alert';
 import { serviceTimeToInstant } from '@bustle/shared';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -222,6 +223,80 @@ export async function save(
       scheduledLeave(watch.primary).toString(),
       now.toString(),
     ],
+  );
+  return res.rowCount === 1;
+}
+
+// ---- Trip home (§2.4 #6): one digest per return commute, sent before the last class ends.
+
+/** Load return commutes whose class ends within this window (the digest goes 10 min before). */
+export const RETURN_LOAD_AHEAD_MIN = 15;
+
+const StoredReturn = z.looseObject({
+  readyAt: instant,
+  next: z.array(Option),
+  lastBus: Option,
+});
+
+export interface ReturnCommute {
+  id: string;
+  deviceId: string;
+  serviceDate: Temporal.PlainDate;
+  watch: ReturnWatch;
+  updatedAt: string;
+  quietHours: { startSecs: number; endSecs: number } | null;
+}
+
+/** Planned return commutes whose class ends within RETURN_LOAD_AHEAD_MIN (or already ended). */
+export async function loadDueReturns(
+  db: pg.Pool | pg.PoolClient,
+  now: Temporal.Instant,
+): Promise<ReturnCommute[]> {
+  const today = now.toZonedDateTimeISO('America/Toronto').toPlainDate();
+  const res = await db.query<{
+    id: string;
+    device_id: string;
+    service_date: string;
+    plan: unknown;
+    updated_at: string;
+    quiet_start_secs: number | null;
+    quiet_end_secs: number | null;
+  }>(
+    `select p.id, p.device_id, p.service_date::text as service_date, p.plan,
+            p.updated_at::text as updated_at, s.quiet_start_secs, s.quiet_end_secs
+       from commute_plans p join settings s on s.device_id = p.device_id
+      where p.kind = 'return' and p.state = 'PLANNED'
+        and p.target_at <= $1 and p.service_date >= $2
+      order by p.target_at`,
+    [
+      now.add({ minutes: RETURN_LOAD_AHEAD_MIN }).toString(),
+      today.subtract({ days: 1 }).toString(),
+    ],
+  );
+  return res.rows.map((r) => ({
+    id: r.id,
+    deviceId: r.device_id,
+    serviceDate: Temporal.PlainDate.from(r.service_date),
+    watch: StoredReturn.parse(r.plan),
+    updatedAt: r.updated_at,
+    quietHours:
+      r.quiet_start_secs === null || r.quiet_end_secs === null
+        ? null
+        : { startSecs: r.quiet_start_secs, endSecs: r.quiet_end_secs },
+  }));
+}
+
+/** Mark a return commute DONE or EXPIRED, if unchanged since loaded. */
+export async function saveReturn(
+  db: pg.Pool | pg.PoolClient,
+  c: ReturnCommute,
+  phase: 'DONE' | 'EXPIRED',
+  now: Temporal.Instant,
+): Promise<boolean> {
+  const res = await db.query(
+    `update commute_plans set state = $3, monitor = $4, updated_at = $5
+      where id = $1 and updated_at = $2::timestamptz`,
+    [c.id, c.updatedAt, phase, JSON.stringify({ phase }), now.toString()],
   );
   return res.rowCount === 1;
 }

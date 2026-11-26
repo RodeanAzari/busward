@@ -513,3 +513,7 @@ any of them.
   measured from now instead of the class end, lead-time boundary, grace boundary, quiet-hours
   exception, cap boundary, sort by departure instead of arrival, last-bus flag without the
   ok check, missing scheduled label) each caught.
+- **Wired (lead):** the monitor tick also steps planned return commutes due within 15 min and
+  marks them DONE or EXPIRED. It passes no finder, so a dropped bus is not replaced from the
+  schedule: the digest lists the remaining planned buses (up to 3) and the last bus. Exporting
+  the planner's private `returnStops` would allow top-ups later if founders want them.

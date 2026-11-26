@@ -226,6 +226,25 @@ describe.skipIf(testDatabaseUrl === undefined)(
       ]);
     });
 
+    it('trip home: one digest 10 min before the class ends (10:20 → 15:10Z), never repeated', async () => {
+      const pushed = await ticks('15:00:00', '15:40:00');
+      expect(pushed).toEqual(['15:10:00 Buses home after class']);
+      const digest = push.sent.find((m) => m.title === 'Buses home after class');
+      expect(digest).toMatchObject({ channelId: 'digests', to: TOKEN });
+      expect(digest?.body).toMatch(/^Route \d+ at \d{1,2}:\d{2} from /);
+      expect(digest?.body).toContain('last bus');
+      const back = (await today()).commutes.find((c) => c.kind === 'return');
+      expect(back?.state).toBe('DONE');
+      // A fresh process after the send does not repeat it.
+      expect(await ticks('15:40:30', '15:45:00', newMonitor())).toEqual([]);
+    });
+
+    it('trip home first seen long after the class ended: expires silently', async () => {
+      expect(await ticks('15:30:00', '15:31:00')).toEqual([]);
+      const back = (await today()).commutes.find((c) => c.kind === 'return');
+      expect(back?.state).toBe('EXPIRED');
+    });
+
     it('"I missed it" on another device\'s plan is not found, and changes nothing', async () => {
       const other = await createDevice(app);
       const res = await call('POST', `/v1/plans/${planId}/missed`, undefined, other);

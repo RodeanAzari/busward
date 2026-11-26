@@ -10,12 +10,22 @@ import type { CampusStop } from '@bustle/campus/stand-in';
 import type { LiveIndex } from '@bustle/gtfs/live';
 import { missed as missedStep, step, type StepInput, type StepResult } from '@bustle/gtfs/monitor';
 import { alternativeFinder } from '@bustle/gtfs/plan';
+import { INITIAL_RETURN_STATE, stepReturn } from '@bustle/gtfs/return-alert';
 import type { FeedIndex } from '@bustle/gtfs/timetable';
 import { transitDate, type Clock } from '@bustle/shared';
 import type pg from 'pg';
 import type { Notifier } from '../notify/notifier.ts';
 import { alertText, type Names } from './alert-text.ts';
-import { loadDue, loadOne, save, type MonitoredCommute } from './monitor-store.ts';
+import {
+  loadDue,
+  loadDueReturns,
+  loadOne,
+  save,
+  saveReturn,
+  type MonitoredCommute,
+  type ReturnCommute,
+} from './monitor-store.ts';
+import { returnText } from './return-text.ts';
 import type { Timetables } from './timetables.ts';
 
 export interface MonitorLog {
@@ -135,12 +145,66 @@ export function createMonitor(deps: MonitorDeps): Monitor {
     return save(deps.pool, c, r.state, r.watch, now);
   }
 
+  /** §2.4 #6: one digest of buses home, before the last class ends. */
+  async function tickReturn(c: ReturnCommute, now: Temporal.Instant, live: LiveIndex) {
+    const [sentToday, day] = await Promise.all([
+      deps.notifier.pushesSentToday(c.deviceId, transitDate(now)),
+      deps.timetables.forDate(c.serviceDate),
+    ]);
+    // The planned buses only: broken ones are dropped, not replaced (DECISIONS 2026-11-25).
+    const r = stepReturn(INITIAL_RETURN_STATE, c.watch, {
+      now,
+      live,
+      quietHours: c.quietHours,
+      sentToday,
+    });
+    if (r.message !== null) {
+      const text = returnText(r.message, namesFrom(day?.timetable.index));
+      await deps.notifier.send({
+        planId: c.id,
+        deviceId: c.deviceId,
+        kind: 'return',
+        sequence: r.message.sequence,
+        title: text.title,
+        body: text.body,
+        data: { plan_id: c.id, kind: 'return' },
+        timeSensitive: false,
+        ...(r.message.held === null ? {} : { suppressed: r.message.held }),
+      });
+    }
+    if (r.state.phase === 'PLANNED') return { message: false, saved: true };
+    return {
+      message: r.message !== null,
+      saved: await saveReturn(deps.pool, c, r.state.phase, now),
+    };
+  }
+
   return {
     async tick() {
       const now = deps.clock();
       const live = deps.live();
-      const due = await loadDue(deps.pool, now);
-      const summary: TickSummary = { commutes: due.length, messages: 0, conflicts: 0, errors: 0 };
+      const [due, returns] = await Promise.all([
+        loadDue(deps.pool, now),
+        loadDueReturns(deps.pool, now),
+      ]);
+      const summary: TickSummary = {
+        commutes: due.length + returns.length,
+        messages: 0,
+        conflicts: 0,
+        errors: 0,
+      };
+      for (const c of returns) {
+        try {
+          await locked(c.id, async () => {
+            const r = await tickReturn(c, now, live);
+            if (r.message) summary.messages++;
+            if (!r.saved) summary.conflicts++;
+          });
+        } catch (err) {
+          summary.errors++;
+          deps.log.error({ err, planId: c.id }, 'monitor: trip home failed');
+        }
+      }
       for (const c of due) {
         try {
           await locked(c.id, async () => {
