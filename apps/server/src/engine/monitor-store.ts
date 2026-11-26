@@ -213,7 +213,7 @@ export async function save(
   const res = await db.query(
     `update commute_plans
         set state = $3, monitor = $4, plan = $5, leave_at = $6, updated_at = $7
-      where id = $1 and updated_at = $2::timestamptz`,
+      where id = $1 and updated_at = $2::timestamptz and state = $8`,
     [
       c.id,
       c.updatedAt,
@@ -222,6 +222,8 @@ export async function save(
       JSON.stringify(plan),
       scheduledLeave(watch.primary).toString(),
       now.toString(),
+      // Also on the state read, so a skip (SKIPPED) is never overwritten, even within one tick.
+      c.state.phase,
     ],
   );
   return res.rowCount === 1;
@@ -295,7 +297,7 @@ export async function saveReturn(
 ): Promise<boolean> {
   const res = await db.query(
     `update commute_plans set state = $3, monitor = $4, updated_at = $5
-      where id = $1 and updated_at = $2::timestamptz`,
+      where id = $1 and updated_at = $2::timestamptz and state = 'PLANNED'`,
     [c.id, c.updatedAt, phase, JSON.stringify({ phase }), now.toString()],
   );
   return res.rowCount === 1;

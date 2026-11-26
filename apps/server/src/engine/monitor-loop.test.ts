@@ -19,6 +19,7 @@ import {
   type TestDevice,
 } from '../api/testing.ts';
 import { createMonitor, type Monitor } from './monitor-loop.ts';
+import { loadDue, save } from './monitor-store.ts';
 import { createPlanner, type Planner } from './planner.ts';
 import { createTimetables } from './timetables.ts';
 
@@ -224,6 +225,20 @@ describe.skipIf(testDatabaseUrl === undefined)(
         'update#0',
         'leave_now#1',
       ]);
+    });
+
+    it('a skip landing between load and save is never overwritten', async () => {
+      await ticks('13:00:00', '13:32:30');
+      clock.set('2026-12-01T13:33:00Z');
+      const [loaded] = await loadDue(pool, clock.clock());
+      if (loaded === undefined) throw new Error('commute not due');
+      // The skip keeps updated_at as it was (same instant under a frozen clock): only the state
+      // check can tell the row changed.
+      await pool.query(`update commute_plans set state = 'SKIPPED' where id = $1`, [planId]);
+      const next = { ...loaded.state, phase: 'HEADS_UP_SENT' as const };
+      expect(await save(pool, loaded, next, loaded.watch, clock.clock())).toBe(false);
+      expect((await outbound())?.state).toBe('SKIPPED');
+      expect(await ticks('13:33:30', '13:50:00')).toEqual([]);
     });
 
     it('trip home: one digest 10 min before the class ends (10:20 → 15:10Z), never repeated', async () => {
