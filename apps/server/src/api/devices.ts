@@ -26,11 +26,16 @@ export function createDeviceRoute(app: FastifyInstance, deps: ApiDeps): void {
 export function deviceRoutes(app: FastifyInstance, deps: ApiDeps): void {
   app.put('/v1/devices/me/push-token', async (request, reply) => {
     const body = parseRequest(PushTokenRequest, request.body);
-    await deps.pool.query('update devices set push_token = $2, platform = $3 where id = $1', [
-      deviceIdOf(request),
-      body.push_token,
-      body.platform,
-    ]);
+    // A token belongs to one phone, so it can belong to one device: take it from any other
+    // (e.g. the install before a reinstall), or that phone gets every alert twice. One
+    // statement, so one transaction (founder decision 2026-11-25, Q16).
+    await deps.pool.query(
+      `with moved as (
+         update devices set push_token = null where push_token = $2 and id <> $1
+       )
+       update devices set push_token = $2, platform = $3 where id = $1`,
+      [deviceIdOf(request), body.push_token, body.platform],
+    );
     return reply.code(204).send();
   });
 

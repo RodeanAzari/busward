@@ -3,7 +3,14 @@ import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ErrorResponse, SettingsResponse } from '@bustle/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
-import { apiApp, createDevice, insertPlan, SAMPLE_ITEM, testClock } from './testing.ts';
+import {
+  apiApp,
+  createDevice,
+  insertPlan,
+  SAMPLE_ITEM,
+  testClock,
+  type TestDevice,
+} from './testing.ts';
 
 async function rowCount(pool: pg.Pool, sql: string, params: unknown[] = []): Promise<number> {
   const res = await pool.query<{ n: number }>(`select count(*)::int as n from (${sql}) q`, params);
@@ -146,6 +153,37 @@ describe.skipIf(testDatabaseUrl === undefined)(
         });
       });
 
+      it('moves a token from any other device, so a reinstalled phone is not alerted twice (Q16)', async () => {
+        const token = 'ExponentPushToken[moving_token]';
+        const [old, fresh, other] = [
+          await createDevice(app),
+          await createDevice(app),
+          await createDevice(app),
+        ];
+        const register = (d: TestDevice, push_token: string) =>
+          app.inject({
+            method: 'PUT',
+            url: '/v1/devices/me/push-token',
+            headers: d.headers,
+            payload: { push_token, platform: 'ios' },
+          });
+        expect((await register(old, token)).statusCode).toBe(204);
+        expect((await register(other, 'ExponentPushToken[someone_else]')).statusCode).toBe(204);
+        expect((await register(fresh, token)).statusCode).toBe(204);
+        const tokens = await pool.query<{ id: string; push_token: string | null }>(
+          'select id, push_token from devices where id = any($1)',
+          [[old.id, fresh.id, other.id]],
+        );
+        const byId = new Map(tokens.rows.map((r) => [r.id, r.push_token]));
+        expect(byId.get(old.id)).toBeNull();
+        expect(byId.get(fresh.id)).toBe(token);
+        expect(byId.get(other.id)).toBe('ExponentPushToken[someone_else]');
+        // Registering the same token again on its own device keeps it.
+        expect((await register(fresh, token)).statusCode).toBe(204);
+        const again = await pool.query('select push_token from devices where id = $1', [fresh.id]);
+        expect(again.rows[0]).toEqual({ push_token: token });
+      });
+
       it.each([
         ['not an Expo token', { push_token: 'abc', platform: 'ios' }],
         ['an unknown field', { push_token: 'ExpoPushToken[a]', platform: 'ios', id: 'x' }],
@@ -197,6 +235,11 @@ describe.skipIf(testDatabaseUrl === undefined)(
             `insert into places (device_id, position, stop_id, walk_minutes) values ($1, 0, 'X', 4)`,
             [d.id],
           );
+          await pool.query(
+            `insert into notification_log (plan_id, kind, sequence, device_id, created_at, status)
+             values ($1, 'heads_up', 0, $2, now(), 'sent')`,
+            [planId, d.id],
+          );
         }
         const columns = await deviceColumns(pool);
         const referencing = async (id: string) => {
@@ -207,8 +250,8 @@ describe.skipIf(testDatabaseUrl === undefined)(
           }
           return total;
         };
-        // settings + places + schedule_items + feedback + commute_plans (device_id columns).
-        expect(await referencing(victim.id)).toBe(5);
+        // settings + places + schedule_items + feedback + commute_plans + notification_log.
+        expect(await referencing(victim.id)).toBe(6);
         const bystanderBefore = await referencing(bystander.id);
 
         const res = await app.inject({

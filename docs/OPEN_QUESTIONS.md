@@ -21,7 +21,6 @@ Things a Claude session cannot settle alone. Move an item to `DECISIONS.md` when
 | Q13 | Ask the Registrar (through the USC) for a per-term timetable file? | Any time | Would make a course picker possible and reduce reliance on uploads |
 | Q14 | Talk to 20–30 off-campus students about what makes them miss buses | Before Phase 2 | Decides the order of Phase 2 |
 | Q15 | Confirm the API rate limits: 600/min per IP, 120/min per device, 20 device creations per IP per 10 min, 20 feedback posts per device per hour | M10 | Chosen without traffic data (DECISIONS.md 2026-11-25 M3). Per-IP is loose because campus Wi-Fi shares addresses |
-| Q16 | Reinstalling the app creates a new device; the old one keeps the same push token and schedule, so the phone would get alerts twice. Rule? | M5 | Suggested: when a push token is registered, clear it from any other device; the old device then expires after 180 days inactive |
 | Q17 | Behind the host's proxy, set Fastify `trustProxy` so per-IP limits see real client IPs | M0 deploy (H1) | Otherwise every user shares the proxy's limit |
 | Q18 | Planner defaults: never suggest arriving more than 90 min early; the bus home may end at any stop within 150 m of a home stop; "tonight" ends at 04:00 | M4 sign-off | DECISIONS.md 2026-11-25 (M4) |
 | Q19 | Should exams and custom items follow the same term and closure rules as classes (e.g. no alerts in reading week)? | M4 sign-off | Exams usually fall outside class weeks, so probably not for exams |
