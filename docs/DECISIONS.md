@@ -407,3 +407,50 @@ any of them.
 - **Verified:** 44 unit tests on the real route 2 / route 4+2 plans and real RT snapshots;
   9 injected bugs (hysteresis, margin sign, transfer gap, skipped alighting stop, quiet-hours
   exception, leave-now reserve, sequence numbering, "passed" comparison) each caught.
+
+## 2026-11-25 (M5 notifier)
+
+- **Expo push over plain `fetch`, no `expo-server-sdk` (founder decision).** No new dependency.
+  `apps/server/src/notify/expo-push.ts` posts to `https://exp.host/--/api/v2/push/send` (at
+  most 100 messages per request) and `/push/getReceipts` (at most 1,000 ids), with a 10 s
+  timeout, `Authorization: Bearer $EXPO_ACCESS_TOKEN` when set (§10.4; optional so local runs
+  work, must be set in production), and zod on every response. Checked against Expo's
+  "Sending notifications" page on 2026-11-25: `ttl` (seconds; default four weeks), `priority`,
+  `sound` (iOS), `channelId` (Android; **a channel the phone has not created means the
+  notification is not shown**, so the app must create `leave-alerts` and `digests` before the
+  first push), `interruptionLevel` (iOS: `time-sensitive`), `collapseId` (both platforms; on
+  iOS it also replaces a displayed notification) and `tag` (Android: replaces a displayed
+  notification). Receipts are ready about 15 minutes after sending and kept 24 hours. Expo's
+  error `message` text can contain the push token, so only the error code (`details.error`)
+  is kept, logged or stored. A failed send request becomes an error ticket per message with
+  our code (`http_500`, `timeout`, `network`, `bad_response`); it is not retried, because a
+  retry after a timeout could deliver twice and the idempotency row already exists.
+- **Notification log (`notification_log`, migration 0005).** Primary key
+  `(plan_id, kind, sequence)`; the row is inserted before sending with `on conflict do
+  nothing`, and no inserted row means do not send (§5.4), which also holds under concurrent
+  sends (tested). The insert selects from `commute_plans` where the plan belongs to the given
+  device, so an alert can never go to a device that does not own the plan (§10.3). Statuses:
+  `pending` → `sent` (Expo ticket) → `ok`/`error` (receipt); `suppressed` (quiet hours or cap,
+  logged, never sent); `failed` (no token, Expo refused it, or the request failed). `error`
+  holds a code only. `device_id` cascades from devices and is indexed with `sent_at` for the
+  12-per-day cap, counted on the Toronto date over `sent`, `ok` and `error` (pushes that
+  reached Expo). `commute_plans.monitor jsonb` was added in the same migration for the
+  monitor's state.
+- **Delivery settings.** Leave-now (`timeSensitive`): TTL 120 s (§5.4), Android channel
+  `leave-alerts`, iOS `time-sensitive`. Everything else: channel `digests`, iOS `active`, TTL
+  15 minutes unless the caller passes one (Expo's four-week default would deliver a stale
+  commute alert). All alerts use `priority: high` and the default sound, since every one is
+  something the student must see in time. Collapse key `plan-<plan id>` (`collapseId` and
+  `tag`) so each commute holds one notification slot (§5.4 replace, don't stack). The caller
+  formats title, body and data; the notifier adds nothing to them (§5.4 lock-screen rule).
+- **Receipts.** `checkReceipts()` runs every 5 minutes in the polling process, asks for
+  receipts of up to 1,000 `sent` tickets at least 15 minutes old, and records `ok`/`error`.
+  A receipt `DeviceNotRegistered` clears that device's push token (§5.4). A ticket still
+  without a receipt after 24 hours is marked `error`/`no_receipt`. Known limit: the log does
+  not store the token, so if the app registered a new token between the send and the receipt,
+  that new token is cleared too; the app re-registers it on its next launch. A ticket-level
+  `DeviceNotRegistered` clears the token only if it is still the one sent to.
+- **A push token belongs to one device (founder decision, Q16).** `PUT
+  /v1/devices/me/push-token` clears the same token from every other device in the same
+  statement, so a reinstalled phone is not alerted twice by its old device record. The old
+  device then expires after 180 days inactive (§9).

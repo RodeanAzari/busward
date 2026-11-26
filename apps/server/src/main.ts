@@ -15,6 +15,8 @@ import { createPlanner } from './engine/planner.ts';
 import { createTimetables } from './engine/timetables.ts';
 import { transitDate } from '@bustle/shared';
 import { systemClock } from '@bustle/shared';
+import { createExpoPush } from './notify/expo-push.ts';
+import { createNotifier } from './notify/notifier.ts';
 
 const config = loadConfig(process.env);
 const pool = createPool(config.DATABASE_URL);
@@ -57,6 +59,15 @@ const app = buildApp({
     redact: ['req.headers.authorization'],
   },
 });
+
+// The monitor (M5) sends through this; receipts are checked in the polling process below.
+const notifier = createNotifier({
+  pool,
+  push: createExpoPush({ fetcher: fetch, accessToken: config.EXPO_ACCESS_TOKEN }),
+  clock: systemClock,
+  log: app.log.child({ worker: 'notifier' }),
+});
+const RECEIPT_CHECK_MS = 5 * 60_000;
 
 pool.on('error', (err) => {
   app.log.error({ err }, 'idle database client error');
@@ -153,6 +164,19 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
       { clock: systemClock, log, sleep: sleepUnlessStopped },
       stopPolling.signal,
     ).catch(crash),
+    // §5.4: check push receipts and drop unregistered tokens. A failed check retries next time.
+    (async () => {
+      const stopped = () => stopPolling.signal.aborted;
+      while (!stopped()) {
+        await sleepUnlessStopped(RECEIPT_CHECK_MS, stopPolling.signal);
+        if (stopped()) return;
+        try {
+          await notifier.checkReceipts();
+        } catch (err) {
+          log.error({ err }, 'push receipt check failed');
+        }
+      }
+    })().catch(crash),
   );
 }
 
