@@ -17,6 +17,9 @@ import { transitDate } from '@bustle/shared';
 import { systemClock } from '@bustle/shared';
 import { createExpoPush } from './notify/expo-push.ts';
 import { createNotifier } from './notify/notifier.ts';
+import { createMonitor } from './engine/monitor-loop.ts';
+import { indexLive, NO_LIVE, type LiveIndex } from '@bustle/gtfs/live';
+import { isStale } from './feeds/poller.ts';
 
 const config = loadConfig(process.env);
 const pool = createPool(config.DATABASE_URL);
@@ -54,6 +57,7 @@ const app = buildApp({
   currentAlerts: () => alertsState.latest,
   currentTripUpdates: () => tripUpdatesState.latest,
   timetables: plannerDeps.timetables,
+  monitor: { missed: (deviceId, planId) => monitor.missed(deviceId, planId) },
   logger: {
     level: config.LOG_LEVEL,
     redact: ['req.headers.authorization'],
@@ -68,6 +72,23 @@ const notifier = createNotifier({
   log: app.log.child({ worker: 'notifier' }),
 });
 const RECEIPT_CHECK_MS = 5 * 60_000;
+
+// §5.3: live data for the monitor, indexed once per new feed; the schedule when stale (§5.5).
+let liveCache: { feed: TripUpdatesFeed; index: LiveIndex } | null = null;
+function currentLive(): LiveIndex {
+  const feed = tripUpdatesState.latest;
+  if (feed === null || isStale(tripUpdatesState, systemClock)) return NO_LIVE;
+  if (liveCache?.feed !== feed) liveCache = { feed, index: indexLive(feed) };
+  return liveCache.index;
+}
+// Built in every process so "I missed it" works; the 30 s loop runs in the polling process.
+const monitor = createMonitor({
+  ...plannerDeps,
+  notifier,
+  live: currentLive,
+  log: app.log.child({ worker: 'monitor' }),
+});
+const MONITOR_TICK_MS = 30_000;
 
 pool.on('error', (err) => {
   app.log.error({ err }, 'idle database client error');
@@ -164,6 +185,17 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
       { clock: systemClock, log, sleep: sleepUnlessStopped },
       stopPolling.signal,
     ).catch(crash),
+    // §5.3: step every due commute every 30 s, whether or not the feed is up (§5.5).
+    (async () => {
+      while (!stopPolling.signal.aborted) {
+        try {
+          await monitor.tick();
+        } catch (err) {
+          log.error({ err }, 'monitor tick failed');
+        }
+        await sleepUnlessStopped(MONITOR_TICK_MS, stopPolling.signal);
+      }
+    })().catch(crash),
     // §5.4: check push receipts and drop unregistered tokens. A failed check retries next time.
     (async () => {
       const stopped = () => stopPolling.signal.aborted;

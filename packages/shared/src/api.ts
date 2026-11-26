@@ -283,3 +283,13 @@ export const DeparturesResponse = z.strictObject({
   ),
 });
 export type DeparturesResponse = z.infer<typeof DeparturesResponse>;
+
+/** POST /v1/plans/:id/missed: the commute after "I missed it" (CLAUDE.md §5.3). */
+export const MissedResponse = z.strictObject({
+  id: z.uuid(),
+  /** Monitor state: usually REPLANNED (alert coming) or LEAVE_SENT (leave now); EXPIRED if no bus is left. */
+  state: z.string(),
+  /** Scheduled time to leave home for the bus now planned. */
+  leave_at: z.iso.datetime(),
+});
+export type MissedResponse = z.infer<typeof MissedResponse>;

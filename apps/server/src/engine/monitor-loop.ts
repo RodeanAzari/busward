@@ -1,0 +1,183 @@
+// The live monitor (CLAUDE.md §5.3–§5.5): every 30 s, step each commute that is due, send what
+// it says, and save its state. Runs in the one polling process; "I missed it" from the API runs
+// through the same object, and one lock per plan keeps the two from interleaving.
+//
+// Order: send, then save. If the process dies between the two, the next tick produces the same
+// (kind, sequence) and the notifier's log turns it into a duplicate that is not sent again;
+// saving first would instead lose the alert.
+
+import type { CampusStop } from '@bustle/campus/stand-in';
+import type { LiveIndex } from '@bustle/gtfs/live';
+import { missed as missedStep, step, type StepInput, type StepResult } from '@bustle/gtfs/monitor';
+import { alternativeFinder } from '@bustle/gtfs/plan';
+import type { FeedIndex } from '@bustle/gtfs/timetable';
+import { transitDate, type Clock } from '@bustle/shared';
+import type pg from 'pg';
+import type { Notifier } from '../notify/notifier.ts';
+import { alertText, type Names } from './alert-text.ts';
+import { loadDue, loadOne, save, type MonitoredCommute } from './monitor-store.ts';
+import type { Timetables } from './timetables.ts';
+
+export interface MonitorLog {
+  info(obj: object, msg: string): void;
+  error(obj: object, msg: string): void;
+}
+
+export interface MonitorDeps {
+  pool: pg.Pool;
+  timetables: Timetables;
+  /** Stand-in until building data exists (H5), as for the planner. */
+  campusStops: readonly CampusStop[];
+  notifier: Pick<Notifier, 'send' | 'pushesSentToday'>;
+  clock: Clock;
+  /** The latest Trip Updates as a LiveIndex, or NO_LIVE when there is none or it is stale. */
+  live: () => LiveIndex;
+  log: MonitorLog;
+}
+
+export interface TickSummary {
+  commutes: number;
+  messages: number;
+  conflicts: number;
+  errors: number;
+}
+
+export type MissedOutcome =
+  | { status: 'ok'; state: string; leaveAt: string }
+  | { status: 'not_found' }
+  | { status: 'conflict' };
+
+export interface Monitor {
+  tick(): Promise<TickSummary>;
+  /** "I missed it" (§5.3) for one of this device's commutes. */
+  missed(deviceId: string, planId: string): Promise<MissedOutcome>;
+}
+
+/** Route and stop names as riders see them: "2", not "02"; no " - #538" stop-number suffix. */
+export function namesFrom(index: FeedIndex | undefined): Names {
+  return {
+    route: (id) => (index?.routes.get(id)?.shortName ?? id).replace(/^0+(?=\d)/, ''),
+    stop: (id) => (index?.stops.get(id)?.name ?? id).replace(/\s+-\s+#\d+$/, ''),
+  };
+}
+
+export function createMonitor(deps: MonitorDeps): Monitor {
+  const locks = new Map<string, Promise<unknown>>();
+
+  /** Run `fn` after anything already running for this plan. */
+  function locked<T>(planId: string, fn: () => Promise<T>): Promise<T> {
+    const previous = locks.get(planId) ?? Promise.resolve();
+    const run = previous.catch(() => undefined).then(fn);
+    locks.set(planId, run);
+    void run
+      .catch(() => undefined)
+      .then(() => {
+        if (locks.get(planId) === run) locks.delete(planId);
+      });
+    return run;
+  }
+
+  async function homesOf(deviceId: string) {
+    const res = await deps.pool.query<{ stop_id: string; walk_minutes: number }>(
+      'select stop_id, walk_minutes from places where device_id = $1 order by position',
+      [deviceId],
+    );
+    return res.rows.map((r) => ({ stopId: r.stop_id, walkMin: r.walk_minutes }));
+  }
+
+  async function inputFor(c: MonitoredCommute, now: Temporal.Instant, live: LiveIndex) {
+    const [sentToday, day, homes] = await Promise.all([
+      deps.notifier.pushesSentToday(c.deviceId, transitDate(now)),
+      deps.timetables.forDate(c.serviceDate),
+      homesOf(c.deviceId),
+    ]);
+    const campus = deps.campusStops.map((s) => ({ stopId: s.stopId, walkMin: s.walkMin }));
+    const input: StepInput = {
+      now,
+      live,
+      headsUpMin: c.headsUpMin,
+      quietHours: c.quietHours,
+      sentToday,
+      ...(day === null ? {} : { findAlternative: alternativeFinder(day.timetable, homes, campus) }),
+    };
+    return { input, names: namesFrom(day?.timetable.index) };
+  }
+
+  /** Send the message (if any), then save. Returns false on a save conflict. */
+  async function apply(
+    c: MonitoredCommute,
+    r: StepResult,
+    now: Temporal.Instant,
+    names: Names,
+  ): Promise<boolean> {
+    const m = r.message;
+    if (m !== null) {
+      const text = alertText(m, {
+        names,
+        building: c.buildingCode,
+        classStartAt: c.watch.classStartAt,
+        now,
+      });
+      await deps.notifier.send({
+        planId: c.id,
+        deviceId: c.deviceId,
+        kind: m.kind,
+        sequence: m.sequence,
+        title: text.title,
+        body: text.body,
+        // For the app: open this commute; offer "I missed it" on leave-now (§5.3).
+        data: { plan_id: c.id, kind: m.kind },
+        timeSensitive: m.urgent,
+        ...(m.held === null ? {} : { suppressed: m.held }),
+      });
+    }
+    if (r.state === c.state && r.watch === c.watch) return true;
+    return save(deps.pool, c, r.state, r.watch, now);
+  }
+
+  return {
+    async tick() {
+      const now = deps.clock();
+      const live = deps.live();
+      const due = await loadDue(deps.pool, now);
+      const summary: TickSummary = { commutes: due.length, messages: 0, conflicts: 0, errors: 0 };
+      for (const c of due) {
+        try {
+          await locked(c.id, async () => {
+            const { input, names } = await inputFor(c, now, live);
+            const r = step(c.state, c.watch, input);
+            if (r.message !== null) summary.messages++;
+            if (!(await apply(c, r, now, names))) summary.conflicts++;
+          });
+        } catch (err) {
+          summary.errors++;
+          // IDs only; never schedule contents or text (§8).
+          deps.log.error({ err, planId: c.id }, 'monitor: commute failed');
+        }
+      }
+      if (summary.messages > 0 || summary.errors > 0 || summary.conflicts > 0) {
+        deps.log.info({ ...summary }, 'monitor tick');
+      }
+      return summary;
+    },
+
+    missed(deviceId, planId) {
+      return locked(planId, async () => {
+        const now = deps.clock();
+        const c = await loadOne(deps.pool, deviceId, planId);
+        if (c === null) return { status: 'not_found' };
+        const { input, names } = await inputFor(c, now, deps.live());
+        const r = missedStep(c.state, c.watch, input);
+        if (!(await apply(c, r, now, names))) return { status: 'conflict' };
+        const leg = r.watch.primary.legs[0];
+        return {
+          status: 'ok',
+          state: r.state.phase,
+          leaveAt: (leg?.departAt ?? now)
+            .subtract({ minutes: r.watch.primary.from.walkMin })
+            .toString(),
+        };
+      });
+    },
+  };
+}

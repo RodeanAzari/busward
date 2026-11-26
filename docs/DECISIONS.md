@@ -454,3 +454,27 @@ any of them.
   /v1/devices/me/push-token` clears the same token from every other device in the same
   statement, so a reinstalled phone is not alerted twice by its old device record. The old
   device then expires after 180 days inactive (§9).
+
+## 2026-11-25 (M5 monitor loop)
+
+- **Send, then save.** Each tick steps every due commute, sends its message through the
+  notifier, then saves the state. A crash between the two repeats the same (kind, sequence),
+  which the notifier's log refuses; saving first would lose the alert instead. Saves are
+  optimistic (`updated_at` must be unchanged), so a planner write or a concurrent request is
+  never overwritten; the next tick retries. One lock per plan serialises the loop and
+  "I missed it" inside the process.
+- **The loop runs every 30 s on its own timer**, not on each new feed, so schedule-based alerts
+  continue when LTC's feed is down (§5.5). It runs only in the polling process (one per system).
+  Live data is `NO_LIVE` whenever the poller says the feed is stale (> 120 s).
+- **Due commutes:** outbound, in an active state, planned to leave within 75 min (monitoring
+  starts at 60 min), service date today or yesterday. Class start comes from the item's start
+  time on the service date, not from target − buffer, so a later buffer change cannot move it.
+- **Names in alerts:** route short names without leading zeros ("2"), stop names without LTC's
+  " - #538" suffix.
+- **`POST /v1/plans/:id/missed`:** 404 unless the plan is this device's (checked in the route
+  and again in the monitor), 409 `plan_changed` on a save conflict, 503 when the process has no
+  monitor. Response `{id, state, leave_at}`.
+- **Not exercised live yet:** the timer wiring in `main.ts` runs only with `POLLER_ENABLED` and
+  `POLLER_CONTACT`, and the contact email waits on the founders. The tick itself is tested end
+  to end against Postgres (normal morning, restart, crash between send and save, live
+  cancellation, "I missed it", other device), and 7 injected bugs were each caught.

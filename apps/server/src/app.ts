@@ -12,6 +12,7 @@ import { departureRoutes, type DeparturesDeps } from './api/departures.ts';
 import { createDeviceRoute, deviceRoutes } from './api/devices.ts';
 import { ApiError } from './api/errors.ts';
 import { feedbackRoutes } from './api/feedback.ts';
+import { missedRoutes, type MissedDeps } from './api/missed.ts';
 import { placeRoutes } from './api/places.ts';
 import { createRateLimiter, type LimitName } from './api/rate-limit.ts';
 import { scheduleItemRoutes } from './api/schedule-items.ts';
@@ -19,7 +20,7 @@ import { settingsRoutes } from './api/settings.ts';
 import { stopRoutes } from './api/stops.ts';
 import { todayRoutes } from './api/today.ts';
 
-export interface AppDeps extends ApiDeps {
+export interface AppDeps extends ApiDeps, MissedDeps {
   /** Resolves true when the database answers; may throw. */
   checkDatabase: () => Promise<boolean>;
   /** feed_version of the static feed in force today, or null if none is loaded; may throw. */
@@ -123,6 +124,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       alertRoutes(authed, deps);
       departureRoutes(authed, deps);
       todayRoutes(authed, deps);
+      missedRoutes(authed, deps);
       await authed.register((strict, _opts, done) => {
         strict.addHook('onRequest', rateLimit('feedback', 'device'));
         feedbackRoutes(strict, deps);

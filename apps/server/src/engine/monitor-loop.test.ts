@@ -1,0 +1,238 @@
+import type { FastifyInstance } from 'fastify';
+import type pg from 'pg';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { loadStandInStops } from '@bustle/campus/stand-in';
+import { NO_LIVE, type LiveIndex } from '@bustle/gtfs/live';
+import { MissedResponse, TodayResponse } from '@bustle/shared';
+import { buildApp } from '../app.ts';
+import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
+import { sha256 } from '../feeds/capture.ts';
+import { dbArchive } from '../feeds/static-refresh.ts';
+import { createNotifier } from '../notify/notifier.ts';
+import { fakePush, silent } from '../notify/testing.ts';
+import {
+  createDevice,
+  FIXTURE_ZIP,
+  loadFixtureFeed,
+  SAMPLE_ITEM,
+  testClock,
+  type TestDevice,
+} from '../api/testing.ts';
+import { createMonitor, type Monitor } from './monitor-loop.ts';
+import { createPlanner, type Planner } from './planner.ts';
+import { createTimetables } from './timetables.ts';
+
+// Real LTC route 13 (fixture ltc/2026-11-24, schedule from 2026-11-29), Tuesday 2026-12-01, the
+// same commute as plan-device.test.ts: home RICHQUEE (default walk 4), class 9:30 (EST = UTC−5).
+//   primary 2317793 dep 08:48 (13:48Z) → §5.3 leave_at = 8:48 − 4 − 1 = 8:43 (13:43Z),
+//           heads-up 10 min before = 13:33Z; done 5 min after departure with no live data.
+//   backup  2317794 dep 09:03 (14:03Z) → leave_at 13:58Z (scheduled leave, no margin: 13:59Z).
+const CLASS = {
+  ...SAMPLE_ITEM,
+  weekdays: [2],
+  start_secs: 9 * 3600 + 30 * 60,
+  end_secs: 10 * 3600 + 20 * 60,
+  first_date: '2026-11-30',
+  last_date: '2026-12-11',
+};
+const TOKEN = 'ExponentPushToken[monitor-test]';
+
+describe.skipIf(testDatabaseUrl === undefined)(
+  'live monitor (Postgres)',
+  { timeout: 120_000 },
+  () => {
+    let pool: pg.Pool;
+    const clock = testClock('2026-12-01T12:00:00Z');
+    let app: FastifyInstance;
+    let planner: Planner;
+    let push: ReturnType<typeof fakePush>;
+    let live: LiveIndex = NO_LIVE;
+    let monitor: Monitor;
+    let dev: TestDevice;
+    let planId: string;
+
+    const newMonitor = () =>
+      createMonitor({
+        pool,
+        timetables: createTimetables(pool),
+        campusStops: loadStandInStops(),
+        notifier: createNotifier({ pool, push: push.client, clock: clock.clock, log: silent }),
+        clock: clock.clock,
+        live: () => live,
+        log: silent,
+      });
+
+    beforeAll(async () => {
+      pool = await freshTestPool();
+      await loadFixtureFeed(pool);
+      await dbArchive(pool).put(sha256(FIXTURE_ZIP), FIXTURE_ZIP, {
+        fetchedAt: '2026-11-24T12:00:00Z',
+        lastModified: null,
+      });
+      const timetables = createTimetables(pool);
+      planner = createPlanner(
+        { pool, timetables, campusStops: loadStandInStops(), clock: clock.clock },
+        silent,
+      );
+      app = buildApp({
+        pool,
+        clock: clock.clock,
+        timetables,
+        currentAlerts: () => null,
+        currentTripUpdates: () => null,
+        checkDatabase: () => Promise.resolve(true),
+        staticFeedVersion: () => Promise.resolve(null),
+        realtimeFeedAgeSeconds: () => null,
+        monitor: { missed: (d, p) => monitor.missed(d, p) },
+      });
+    });
+    afterAll(async () => {
+      await app.close();
+      await pool.end();
+    });
+
+    const call = (method: 'GET' | 'PUT' | 'POST', url: string, payload?: object, who = dev) =>
+      app.inject({ method, url, headers: who.headers, ...(payload ? { payload } : {}) });
+
+    beforeEach(async () => {
+      clock.set('2026-12-01T12:00:00Z');
+      live = NO_LIVE;
+      push = fakePush();
+      monitor = newMonitor();
+      dev = await createDevice(app);
+      expect(
+        (await call('PUT', '/v1/places', { places: [{ stop_id: 'RICHQUEE' }] })).statusCode,
+      ).toBe(200);
+      expect(
+        (await call('PUT', '/v1/devices/me/push-token', { push_token: TOKEN, platform: 'ios' }))
+          .statusCode,
+      ).toBe(204);
+      expect((await call('POST', '/v1/schedule-items', CLASS)).statusCode).toBe(201);
+      await planner.replan(dev.id);
+      const out = (await today()).commutes.find((c) => c.kind === 'outbound');
+      if (out === undefined) throw new Error('no outbound plan');
+      planId = out.id;
+    });
+
+    async function today() {
+      return TodayResponse.parse((await call('GET', '/v1/today')).json());
+    }
+    const outbound = async () => (await today()).commutes.find((c) => c.id === planId);
+
+    /** Tick every 30 s from `from` to `to` (UTC times on 2026-12-01), with `m` (default: monitor). */
+    async function ticks(from: string, to: string, m: Monitor = monitor) {
+      const pushed: string[] = [];
+      for (
+        let t = Temporal.Instant.from(`2026-12-01T${from}Z`);
+        Temporal.Instant.compare(t, Temporal.Instant.from(`2026-12-01T${to}Z`)) <= 0;
+        t = t.add({ seconds: 30 })
+      ) {
+        clock.set(t.toString());
+        const before = push.sent.length;
+        await m.tick();
+        for (const msg of push.sent.slice(before)) {
+          pushed.push(`${t.toString().slice(11, 19)} ${msg.title}`);
+        }
+      }
+      return pushed;
+    }
+    const logRows = async () =>
+      (
+        await pool.query<{ kind: string; sequence: number; status: string }>(
+          `select kind, sequence, status from notification_log where plan_id = $1
+          order by created_at, kind`,
+          [planId],
+        )
+      ).rows;
+
+    it('a normal morning: heads-up at 8:33, leave now at 8:43, then done', async () => {
+      expect(await ticks('12:30:00', '14:00:00')).toEqual([
+        '13:33:00 Leave in 10 min',
+        '13:43:00 Leave now',
+      ]);
+      const [headsUp, leave] = push.sent;
+      expect(headsUp).toMatchObject({ to: TOKEN, channelId: 'digests' });
+      expect(headsUp?.body).toBe(
+        'Route 13 at 8:48 from Richmond at Queens NB · scheduled time, no live data · arrive UCC 9:07'.replace(
+          'UCC',
+          SAMPLE_ITEM.building_code,
+        ),
+      );
+      expect(leave).toMatchObject({
+        channelId: 'leave-alerts',
+        ttl: 120,
+        interruptionLevel: 'time-sensitive',
+      });
+      expect(await logRows()).toEqual([
+        { kind: 'heads_up', sequence: 0, status: 'sent' },
+        { kind: 'leave_now', sequence: 0, status: 'sent' },
+      ]);
+      expect((await outbound())?.state).toBe('DONE');
+    });
+
+    it('a restart mid-commute resumes from the database: no repeat, nothing missed', async () => {
+      const first = await ticks('13:00:00', '13:35:00');
+      const after = await ticks('13:38:00', '14:00:00', newMonitor()); // new process, 3 min gap
+      expect([...first, ...after]).toEqual(['13:33:00 Leave in 10 min', '13:43:00 Leave now']);
+    });
+
+    it('a crash between sending and saving does not send twice', async () => {
+      await ticks('13:00:00', '13:32:30');
+      const saved = await pool.query(
+        'select state, monitor, updated_at from commute_plans where id = $1',
+        [planId],
+      );
+      await ticks('13:33:00', '13:33:00'); // heads-up sent and saved
+      // Put the row back as if the save after sending had never happened.
+      const s = saved.rows[0] as { state: string; monitor: unknown; updated_at: Date };
+      await pool.query(
+        'update commute_plans set state = $2, monitor = $3, updated_at = $4 where id = $1',
+        [planId, s.state, JSON.stringify(s.monitor), s.updated_at],
+      );
+      expect(await ticks('13:33:30', '13:40:00')).toEqual([]);
+      expect(push.sent.map((m) => m.title)).toEqual(['Leave in 10 min']);
+      expect((await outbound())?.state).toBe('HEADS_UP_SENT');
+    });
+
+    it('a bus cancelled after the heads-up: one update, the plan moves to the backup', async () => {
+      await ticks('13:00:00', '13:35:30');
+      live = { at: (trip) => (trip === '2317793' ? { kind: 'canceled' } : { kind: 'none' }) };
+      expect(await ticks('13:36:00', '14:00:00')).toEqual([
+        '13:36:00 Route 13 at 8:48 is cancelled · Leave at 8:58',
+        '13:58:00 Leave now',
+      ]);
+      const out = await outbound();
+      expect(out?.primary?.legs[0]?.trip_id).toBe('2317794');
+      expect(out?.leave_at).toBe('2026-12-01T13:59:00Z');
+    });
+
+    it('"I missed it": promotes the backup, says so once, then alerts for it', async () => {
+      await ticks('13:00:00', '13:44:30');
+      clock.set('2026-12-01T13:45:00Z');
+      const res = await call('POST', `/v1/plans/${planId}/missed`);
+      expect(res.statusCode).toBe(200);
+      expect(MissedResponse.parse(res.json())).toEqual({
+        id: planId,
+        state: 'REPLANNED',
+        leave_at: '2026-12-01T13:59:00Z',
+      });
+      expect(push.sent.at(-1)?.title).toBe('Next bus · Leave at 8:58');
+      expect(await ticks('13:45:30', '14:00:00')).toEqual(['13:58:00 Leave now']);
+      expect((await logRows()).map((r) => `${r.kind}#${String(r.sequence)}`)).toEqual([
+        'heads_up#0',
+        'leave_now#0',
+        'update#0',
+        'leave_now#1',
+      ]);
+    });
+
+    it('"I missed it" on another device\'s plan is not found, and changes nothing', async () => {
+      const other = await createDevice(app);
+      const res = await call('POST', `/v1/plans/${planId}/missed`, undefined, other);
+      expect(res.statusCode).toBe(404);
+      expect(await monitor.missed(other.id, planId)).toEqual({ status: 'not_found' });
+      expect(push.sent).toEqual([]);
+      expect((await outbound())?.state).toBe('PLANNED');
+    });
+  },
+);

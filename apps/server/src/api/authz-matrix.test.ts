@@ -178,6 +178,18 @@ const MATRIX: Record<string, Row> = {
       expect(rows.rows).toHaveLength(0);
     },
   },
+  'POST /v1/plans/:id/missed': {
+    // A cannot re-plan B's commute: it looks like a plan that does not exist.
+    url: ({ bPlanId }) => `/v1/plans/${bPlanId}/missed`,
+    attempt: async ({ app, a, bPlanId }) => {
+      const res = await app.inject({
+        method: 'POST',
+        url: `/v1/plans/${bPlanId}/missed`,
+        headers: a.headers,
+      });
+      expect(res.statusCode).toBe(404);
+    },
+  },
   'GET /v1/stops': {
     // Shared transit data, not device data; it still requires a device.
     attempt: async ({ app, a }) => {
