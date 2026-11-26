@@ -31,9 +31,11 @@ export function apiApp(
   clock: AppDeps['clock'],
   logger?: AppDeps['logger'],
   currentAlerts: AppDeps['currentAlerts'] = () => null,
+  onUserDataChanged?: AppDeps['onUserDataChanged'],
 ) {
   return buildApp({
     currentAlerts,
+    ...(onUserDataChanged === undefined ? {} : { onUserDataChanged }),
     pool,
     clock,
     checkDatabase: () => Promise.resolve(true),
@@ -88,3 +90,29 @@ export const SAMPLE_ITEM = {
   first_date: '2027-01-06',
   last_date: '2027-04-07',
 } satisfies ScheduleItemInput;
+
+/**
+ * A minimal NO_ROUTE commute row for `deviceId` and `itemId` (tests that need a plan id, e.g.
+ * feedback), on the first loaded feed version; loads the fixture feed if none is loaded.
+ */
+export async function insertPlan(
+  pool: pg.Pool,
+  deviceId: string,
+  itemId: string,
+  serviceDate = '2026-12-01',
+): Promise<string> {
+  let v = await pool.query<{ id: number }>('select id from feed_versions order by id limit 1');
+  if (v.rows.length === 0) {
+    await loadFixtureFeed(pool);
+    v = await pool.query<{ id: number }>('select id from feed_versions order by id limit 1');
+  }
+  const id = crypto.randomUUID();
+  await pool.query(
+    `insert into commute_plans (id, device_id, service_date, item_id, kind, state, target_at,
+                                leave_at, plan, feed_version_id, updated_at)
+     values ($1, $2, $5, $3, 'outbound', 'NO_ROUTE', $5::date + time '14:20' at time zone 'UTC',
+             null, '{"status":"NO_ROUTE"}', $4, '2026-11-25T08:00:00Z')`,
+    [id, deviceId, itemId, v.rows[0]?.id, serviceDate],
+  );
+  return id;
+}

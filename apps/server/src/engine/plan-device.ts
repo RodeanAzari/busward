@@ -1,0 +1,179 @@
+// Plan one device's commutes for one service date and store them (CLAUDE.md §5.2 step 7).
+// Re-planning updates rows in place (stable ids) and only touches PLANNED / NO_ROUTE rows, so a
+// commute already being monitored (M5) is never overwritten.
+
+import { randomUUID } from 'node:crypto';
+import type { CampusStop } from '@bustle/campus/stand-in';
+import type { AcademicCalendar, ScheduleItem } from '@bustle/gtfs/day';
+import { planDay, type Commute } from '@bustle/gtfs/plan';
+import type { Clock } from '@bustle/shared';
+import type pg from 'pg';
+import { inTransaction } from '../api/deps.ts';
+import type { Timetables } from './timetables.ts';
+
+export interface PlanDeps {
+  pool: pg.Pool;
+  timetables: Timetables;
+  /** Stand-in until building data exists (H5): the same stops for every building. */
+  campusStops: readonly CampusStop[];
+  clock: Clock;
+}
+
+export type PlanOutcome =
+  | { status: 'planned'; commutes: number; noRoute: number }
+  | { status: 'nothing_to_plan' }
+  | { status: 'no_static_feed' };
+
+const REPLACEABLE = `('PLANNED', 'NO_ROUTE')`;
+
+interface ItemRow {
+  id: string;
+  building_code: string;
+  weekdays: number[];
+  start_secs: number;
+  end_secs: number;
+  first_date: string;
+  last_date: string;
+  interval_weeks: number;
+  exdates: string[];
+  kind: 'class' | 'exam' | 'custom';
+}
+
+const pd = (s: string) => Temporal.PlainDate.from(s);
+
+function toItem(r: ItemRow): ScheduleItem {
+  return {
+    id: r.id,
+    buildingCode: r.building_code,
+    weekdays: r.weekdays,
+    startSecs: r.start_secs,
+    endSecs: r.end_secs,
+    firstDate: pd(r.first_date),
+    lastDate: pd(r.last_date),
+    intervalWeeks: r.interval_weeks,
+    exdates: r.exdates.map(pd),
+    kind: r.kind,
+  };
+}
+
+/**
+ * Stand-in term until the academic calendar exists (H6, founder decision 2026-11-26): from the
+ * earliest item start to the latest item end, with no closures. So reading week and holidays
+ * are not skipped yet unless the student pauses or adds exception dates.
+ */
+export function standInCalendar(items: readonly ScheduleItem[]): AcademicCalendar {
+  if (items.length === 0) return { terms: [], closures: [] };
+  let start = items[0]?.firstDate ?? pd('1970-01-01');
+  let end = items[0]?.lastDate ?? start;
+  for (const i of items) {
+    if (Temporal.PlainDate.compare(i.firstDate, start) < 0) start = i.firstDate;
+    if (Temporal.PlainDate.compare(i.lastDate, end) > 0) end = i.lastDate;
+  }
+  return { terms: [{ start, end }], closures: [] };
+}
+
+function leaveAtOf(c: Commute): Temporal.Instant | null {
+  if (c.status !== 'PLANNED') return null;
+  return c.kind === 'outbound' ? c.primary.leaveAt : (c.next[0]?.leaveAt ?? c.lastBus.leaveAt);
+}
+
+export async function planDevice(
+  deps: PlanDeps,
+  deviceId: string,
+  date: Temporal.PlainDate,
+): Promise<PlanOutcome> {
+  const [settings, places, items] = await Promise.all([
+    deps.pool.query<{
+      arrive_buffer_min: number;
+      home_gap_min: number;
+      paused_until: string | null;
+    }>(
+      `select arrive_buffer_min, home_gap_min, paused_until::text as paused_until
+         from settings where device_id = $1`,
+      [deviceId],
+    ),
+    deps.pool.query<{ stop_id: string; walk_minutes: number }>(
+      'select stop_id, walk_minutes from places where device_id = $1 order by position',
+      [deviceId],
+    ),
+    deps.pool.query<ItemRow>(
+      `select id, building_code, weekdays, start_secs, end_secs, first_date::text as first_date,
+              last_date::text as last_date, interval_weeks, exdates::text[] as exdates, kind
+         from schedule_items where device_id = $1`,
+      [deviceId],
+    ),
+  ]);
+  const s = settings.rows[0];
+  const dateText = date.toString();
+
+  const clear = () =>
+    deps.pool.query(
+      `delete from commute_plans where device_id = $1 and service_date = $2
+          and state in ${REPLACEABLE}`,
+      [deviceId, dateText],
+    );
+  if (s === undefined || places.rows.length === 0 || items.rows.length === 0) {
+    await clear();
+    return { status: 'nothing_to_plan' };
+  }
+  const day = await deps.timetables.forDate(date);
+  if (day === null) return { status: 'no_static_feed' };
+
+  const scheduleItems = items.rows.map(toItem);
+  const campus = deps.campusStops.map((c) => ({ stopId: c.stopId, walkMin: c.walkMin }));
+  const result = planDay(day.timetable, {
+    items: scheduleItems,
+    calendar: standInCalendar(scheduleItems),
+    overrides: { skips: [], pausedUntil: s.paused_until === null ? null : pd(s.paused_until) },
+    homes: places.rows.map((p) => ({ stopId: p.stop_id, walkMin: p.walk_minutes })),
+    campusStops: new Map(scheduleItems.map((i) => [i.buildingCode, campus])),
+    buildings: new Map(),
+    settings: { arriveBufferMin: s.arrive_buffer_min, homeGapMin: s.home_gap_min },
+  });
+
+  const now = deps.clock().toString();
+  await inTransaction(deps.pool, async (client) => {
+    const kept: string[] = [];
+    for (const c of result.commutes) {
+      const target = c.kind === 'outbound' ? c.targetAt : c.readyAt;
+      const res = await client.query<{ id: string }>(
+        `insert into commute_plans (id, device_id, service_date, item_id, kind, state, target_at,
+                                    leave_at, plan, feed_version_id, updated_at)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+         on conflict (device_id, service_date, kind, item_id) do update
+            set state = excluded.state, target_at = excluded.target_at,
+                leave_at = excluded.leave_at, plan = excluded.plan,
+                feed_version_id = excluded.feed_version_id, updated_at = excluded.updated_at
+          where commute_plans.state in ${REPLACEABLE}
+         returning id`,
+        [
+          randomUUID(),
+          deviceId,
+          dateText,
+          c.itemId,
+          c.kind,
+          c.status,
+          target.toString(),
+          leaveAtOf(c)?.toString() ?? null,
+          JSON.stringify(c),
+          day.version.id,
+          now,
+        ],
+      );
+      const id = res.rows[0]?.id;
+      if (id !== undefined) kept.push(id);
+    }
+    // Slots that no longer exist (class deleted, moved to another day, merged into a block).
+    await client.query(
+      `delete from commute_plans where device_id = $1 and service_date = $2
+          and state in ${REPLACEABLE} and not (id = any($3::uuid[]))`,
+      [deviceId, dateText, kept],
+    );
+  });
+
+  return {
+    status: 'planned',
+    commutes: result.commutes.length,
+    noRoute: result.commutes.filter((c) => c.status === 'NO_ROUTE').length,
+  };
+}

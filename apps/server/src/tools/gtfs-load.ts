@@ -7,7 +7,9 @@ import pg from 'pg';
 import { FeedValidationError } from '@bustle/gtfs/static';
 import { systemClock } from '@bustle/shared';
 import { loadConfig } from '../config.ts';
+import { sha256 } from '../feeds/capture.ts';
 import { currentFeedVersion, loadStaticFeed } from '../feeds/static-loader.ts';
+import { dbArchive } from '../feeds/static-refresh.ts';
 
 const path = process.argv[2];
 if (path === undefined) {
@@ -24,7 +26,13 @@ const client = new pg.Client({
 await client.connect();
 try {
   const started = performance.now();
-  const result = await loadStaticFeed(client, new Uint8Array(await readFile(path)), systemClock);
+  const zip = new Uint8Array(await readFile(path));
+  // The planner builds timetables from the archived zip, so archive what is loaded.
+  await dbArchive(client).put(sha256(zip), zip, {
+    fetchedAt: systemClock().toString(),
+    lastModified: null,
+  });
+  const result = await loadStaticFeed(client, zip, systemClock);
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   if (result.status === 'loaded') {
     console.log(

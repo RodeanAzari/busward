@@ -10,6 +10,10 @@ import { LTC_FEEDS, pollerUserAgent } from './feeds/sources.ts';
 import { currentFeedVersion } from './feeds/static-loader.ts';
 import { dbArchive, refreshStaticFeed } from './feeds/static-refresh.ts';
 import { runDaily } from './jobs/daily.ts';
+import { loadStandInStops } from '@bustle/campus/stand-in';
+import { createPlanner } from './engine/planner.ts';
+import { createTimetables } from './engine/timetables.ts';
+import { transitDate } from '@bustle/shared';
 import { systemClock } from '@bustle/shared';
 
 const config = loadConfig(process.env);
@@ -17,7 +21,28 @@ const pool = createPool(config.DATABASE_URL);
 const tripUpdatesState = initialPollerState<TripUpdatesFeed>();
 const alertsState = initialPollerState<AlertsFeed>();
 
+// Planning runs in every process for on-change re-plans; the nightly run is in the polling one.
+const plannerDeps = {
+  pool,
+  timetables: createTimetables(pool),
+  campusStops: loadStandInStops(),
+  clock: systemClock,
+};
+const planner = createPlanner(plannerDeps, {
+  info: (obj, msg) => {
+    app.log.info({ worker: 'planner', ...obj }, msg);
+  },
+  error: (obj, msg) => {
+    app.log.error({ worker: 'planner', ...obj }, msg);
+  },
+});
+
 const app = buildApp({
+  onUserDataChanged: (deviceId) => {
+    planner.replan(deviceId).catch((err: unknown) => {
+      app.log.error({ err, deviceId }, 're-plan after a change failed');
+    });
+  },
   pool,
   clock: systemClock,
   checkDatabase: () => pingDatabase(pool),
@@ -96,6 +121,10 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
     } else {
       log.info({ ...result }, 'static feed refresh');
     }
+    // §4.1: trip IDs change between versions, so today's plans must be rebuilt.
+    if (result.status === 'loaded' && result.activeVersionChanged) {
+      await planner.planAll(transitDate(systemClock()));
+    }
   };
   pollers.push(
     refresh()
@@ -112,6 +141,16 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
         ),
       )
       .catch(crash),
+    // §5.2: plan everyone's day at 03:00 Toronto (before the 03:30 feed refresh).
+    runDaily(
+      'plan all devices',
+      Temporal.PlainTime.from('03:00'),
+      async () => {
+        await planner.planAll(transitDate(systemClock()));
+      },
+      { clock: systemClock, log, sleep: sleepUnlessStopped },
+      stopPolling.signal,
+    ).catch(crash),
   );
 }
 

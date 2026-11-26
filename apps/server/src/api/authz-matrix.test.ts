@@ -11,11 +11,13 @@ import {
   ScheduleItemsResponse,
   SettingsResponse,
   StopsResponse,
+  TodayResponse,
 } from '@bustle/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import {
   apiApp,
   createDevice,
+  insertPlan,
   loadFixtureFeed,
   SAMPLE_ITEM,
   STOP_A,
@@ -163,8 +165,7 @@ const MATRIX: Record<string, Row> = {
     },
   },
   'POST /v1/feedback': {
-    // Until commute_plans exists (M4) a plan id is not checked for ownership; A's answer for
-    // B's plan is stored under A and leaves B's answer alone.
+    // A cannot answer for B's plan: it looks like a plan that does not exist.
     attempt: async ({ app, a, bPlanId, pool }) => {
       const res = await app.inject({
         method: 'POST',
@@ -172,12 +173,9 @@ const MATRIX: Record<string, Row> = {
         headers: a.headers,
         payload: { plan_id: bPlanId, verdict: 'bus_full' },
       });
-      expect(res.statusCode).toBe(204);
-      const rows = await pool.query(
-        'select device_id from feedback where plan_id = $1 order by device_id = $2',
-        [bPlanId, a.id],
-      );
-      expect(rows.rows).toHaveLength(2);
+      expect(res.statusCode).toBe(404);
+      const rows = await pool.query('select device_id from feedback where device_id = $1', [a.id]);
+      expect(rows.rows).toHaveLength(0);
     },
   },
   'GET /v1/stops': {
@@ -185,6 +183,15 @@ const MATRIX: Record<string, Row> = {
     attempt: async ({ app, a }) => {
       const res = await app.inject({ url: '/v1/stops', headers: a.headers });
       expect(StopsResponse.parse(res.json()).stops.length).toBeGreaterThan(0);
+    },
+  },
+  'GET /v1/today': {
+    attempt: async ({ app, a, bPlanId }) => {
+      const res = await app.inject({ url: '/v1/today', headers: a.headers });
+      expect(res.statusCode).toBe(200);
+      const body = TodayResponse.parse(res.json());
+      expect(body.commutes).toEqual([]);
+      expect(res.body).not.toContain(bPlanId);
     },
   },
   'GET /v1/alerts': {
@@ -236,7 +243,8 @@ describe.skipIf(testDatabaseUrl === undefined)(
       const item = ScheduleItem.parse(
         (await send('POST', '/v1/schedule-items', SAMPLE_ITEM)).json(),
       );
-      const bPlanId = crypto.randomUUID();
+      // Dated today on the test clock, so GET /v1/today would show it if it leaked.
+      const bPlanId = await insertPlan(pool, b.id, item.id, '2026-11-25');
       await send('POST', '/v1/feedback', { plan_id: bPlanId, verdict: 'right' });
 
       const snapshotB = async (): Promise<Record<string, unknown[]>> => {
@@ -247,6 +255,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
           ['places', 'device_id'],
           ['schedule_items', 'device_id'],
           ['feedback', 'device_id'],
+          ['commute_plans', 'device_id'],
         ] as const) {
           const res = await pool.query(`select * from ${table} where ${column} = $1 order by 1`, [
             b.id,

@@ -7,8 +7,8 @@ _Last updated: 2026-11-25_
 
 ## Current state
 
-- **Milestone:** M1 done except the staleness ops alert, M3 merged, M4 pure planner
-  merged (server side of M4 next). Parallel agents ran in `.claude/worktrees/` (removed).
+- **Milestone:** M1 done except the staleness ops alert; M3 done except `/departures`; M4
+  done on stand-in campus data (H5/H6 replace it). M5 next. Parallel agents ran in `.claude/worktrees/` (removed).
   All work is on `feat/m1-rt-capture`, stacked on `chore/m1-feed-inspection` on PR #1
   (`chore/m0-scaffold`, needs a founder to merge). Not pushed. Repo is private on GitHub
   (`RodeanAzari/bustle`); `main` still holds only the first commit, so agent worktrees start
@@ -35,7 +35,10 @@ _Last updated: 2026-11-25_
   - M4 pure planner in `packages/gtfs` (parallel agent, reviewed and merged): `indexFeed`,
     `timetableOn` (includes yesterday's after-midnight trips), direct + one-transfer search,
     campus blocks, primary/backup/safe, return trip with last bus, walk hint, NO_ROUTE.
-    ~220 ms per student-day on the full feed. Not yet: persistence, nightly job, `/today`.
+    ~220 ms per student-day on the full feed.
+  - M4 server side: `commute_plans`, planning on every plan-input write and nightly at 03:00,
+    `GET /v1/today` (times "scheduled", campus data "stand_in"), feedback ownership check.
+    Stand-in campus stops in `data/campus/stand-in-stops.json`.
   - Real-time poller (Trip Updates, 30 s, conditional GET, backoff) and feed logger writing
     `rt_observations` for every stop; `/status` reports feed age. Runs only with
     `POLLER_ENABLED=true` + `POLLER_CONTACT`. Verified live for ~2 min locally.
@@ -67,6 +70,9 @@ _Last updated: 2026-11-25_
 
 ## Known issues
 
+- Planning on the full feed peaks at ~720 MB RSS (first parse after start). Size the
+  container at ~1 GB (H1) or trim the parse before launch.
+
 - `/status` returns 503 when the database is down, but the server log doesn't show it.
   Fix before the uptime monitor goes on.
 - `pnpm audit` reports 2 moderate advisories, both in dev-only tools (esbuild via drizzle-kit,
@@ -74,11 +80,11 @@ _Last updated: 2026-11-25_
 
 ## Next steps
 
-1. **M4 server side:** `commute_plans` table (uuid id; FK from `feedback.plan_id` with
-   ON DELETE SET NULL; `device_id` cascade), map DB rows to planner inputs, nightly 03:00 and
-   on-change planning, `GET /today` (add an authz-matrix row; fill the feedback ownership
-   TODO in `api/feedback.ts`). Until M2 data exists, campus stops and a stand-in term must
-   come from somewhere: ask founders (H5, H6).
+1. **M5: live monitor and notifications** (§5.3–§5.6): monitor loop from 60 min before
+   `leave_at`, state machine, notifier (idempotent `notification_log`, hysteresis, caps, TTL,
+   collapse key, quiet hours, channels, receipts), degraded modes, `POST /plans/:id/missed`,
+   `POST /plans/:id/skip`, and the `rt:replay` harness. Needs a matching static + RT pair from
+   2026-11-29 for realistic replay fixtures.
 2. **M3 leftover:** `GET /departures?stop_id=` (static departures + live Trip Updates by
    `trip_id` + `start_date`); needs a static version in force, i.e. from 2026-11-29.
 3. **M1: staleness ops alert** once an alert channel exists.

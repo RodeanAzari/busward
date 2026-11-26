@@ -317,3 +317,32 @@ any of them.
   runs once). A failed job is logged and retried at the next run. Revisit pg-boss when jobs
   need retries, many runs per day, or more than one process. The static refresh runs in the
   polling process (`POLLER_ENABLED`) at startup and daily at 03:30, archiving to Postgres.
+- **Stand-in campus data until H5/H6 (founder decision).** `data/campus/stand-in-stops.json`
+  lists the 13 real boarding stops within 500 m of Western's main campus centre with §4.5
+  walk minutes; every building uses the same list, and `/v1/today` says
+  `campus_data: "stand_in"`. The term is each student's own earliest first date to latest
+  last date, with no closures, so reading week and holidays are not skipped yet (the student
+  can pause). No walk-instead hint until buildings have coordinates. Replace both with M2 data.
+- **Commute plans (`commute_plans`, migration 0004).** One row per device, service date, kind
+  and schedule item; re-planning updates the row so its id stays stable (feedback refers to
+  it), and only rows still `PLANNED` or `NO_ROUTE` are replaced or deleted, so a commute being
+  monitored (M5) is never overwritten. The planner's full result is stored as `jsonb`;
+  `state`, `target_at` and `leave_at` are columns for M5's queries. `feedback.plan_id` now
+  references it with ON DELETE SET NULL (plans live 30 days, feedback 12 months), and feedback
+  for a plan the device does not own answers 404, like a plan that does not exist.
+- **When planning runs.** Every process re-plans a device after a successful write to its
+  settings, pause, places or schedule items (one hook on the authenticated routes; runs per
+  device are serialised). The polling process plans everyone at 03:00 Toronto and again when
+  the static version in force changes. Timetables are built from the archived zip of the
+  version in force (same bytes and validation as the loader), so `pnpm gtfs:load` now
+  archives what it loads.
+- **Planner fix: no transfer at an origin or destination stop.** Found by the integration
+  test and by a run on the full feed: with the 90-minute "not too early" rule, the planner
+  could replace a direct bus that arrives too early with riding on from one campus stop to
+  another (13 to Delaware Hall, then 02 one stop from Talbot College to Natural Science), and
+  the trip home could start with a ride between two campus stops. A transfer whose connection
+  is at one of the origin or destination stops is now dropped; the direct option covers it.
+- **Measured on the full LTC feed (2026-12-01, one student, 13 stand-in campus stops).** First
+  plan after start-up 2.5 s (parse and index the feed once) with RSS about 720 MB; each further
+  student about 0.2 s. The container needs about 1 GB, or the feed parse needs trimming,
+  before launch (H1 sizing).

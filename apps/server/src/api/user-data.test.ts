@@ -12,6 +12,7 @@ import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import {
   apiApp,
   createDevice,
+  insertPlan,
   loadFixtureFeed,
   SAMPLE_ITEM,
   STOP_A,
@@ -399,7 +400,10 @@ describe.skipIf(testDatabaseUrl === undefined)(
     describe('POST /v1/feedback', () => {
       it('stores one verdict per plan for the device; a second answer replaces the first', async () => {
         const d = await createDevice(app);
-        const plan = crypto.randomUUID();
+        const item = (await call(d, 'POST', '/v1/schedule-items', SAMPLE_ITEM)).json<{
+          id: string;
+        }>();
+        const plan = await insertPlan(pool, d.id, item.id);
         expect(
           (await call(d, 'POST', '/v1/feedback', { plan_id: plan, verdict: 'bus_full' }))
             .statusCode,
@@ -413,6 +417,21 @@ describe.skipIf(testDatabaseUrl === undefined)(
           [plan],
         );
         expect(rows.rows).toEqual([{ device_id: d.id, verdict: 'bus_never_came' }]);
+      });
+
+      it('answers 404 for a plan that does not exist or belongs to another device', async () => {
+        const d = await createDevice(app);
+        const other = await createDevice(app);
+        const item = (await call(other, 'POST', '/v1/schedule-items', SAMPLE_ITEM)).json<{
+          id: string;
+        }>();
+        const othersPlan = await insertPlan(pool, other.id, item.id);
+        for (const plan_id of [crypto.randomUUID(), othersPlan]) {
+          const res = await call(d, 'POST', '/v1/feedback', { plan_id, verdict: 'right' });
+          expect(res.statusCode).toBe(404);
+        }
+        const rows = await pool.query('select 1 from feedback where device_id = $1', [d.id]);
+        expect(rows.rows).toHaveLength(0);
       });
 
       it.each([

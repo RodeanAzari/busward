@@ -16,6 +16,7 @@ import { createRateLimiter, type LimitName } from './api/rate-limit.ts';
 import { scheduleItemRoutes } from './api/schedule-items.ts';
 import { settingsRoutes } from './api/settings.ts';
 import { stopRoutes } from './api/stops.ts';
+import { todayRoutes } from './api/today.ts';
 
 export interface AppDeps extends ApiDeps {
   /** Resolves true when the database answers; may throw. */
@@ -26,8 +27,13 @@ export interface AppDeps extends ApiDeps {
   realtimeFeedAgeSeconds: () => number | null;
   /** Latest LTC alerts feed from the poller; null if none received or not polling. */
   currentAlerts: AlertsDeps['currentAlerts'];
+  /** Called after a successful change to a device's schedule, places or settings (re-plan). */
+  onUserDataChanged?: (deviceId: string) => void;
   logger?: FastifyServerOptions['logger'];
 }
+
+/** Routes whose writes change what the planner sees. */
+const PLAN_INPUT_ROUTE = /^\/v1\/(settings|pause|places|schedule-items)(\/|$)/;
 
 const BODY_LIMIT_BYTES = 64 * 1024; // CLAUDE.md §10.3
 
@@ -92,12 +98,25 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     await api.register(async (authed) => {
       authed.addHook('onRequest', authenticate(deps.pool, deps.clock));
       authed.addHook('onRequest', rateLimit('device', 'device'));
+      // §5.2: re-plan whenever a schedule, places or settings change.
+      authed.addHook('onResponse', (request, reply, done) => {
+        if (
+          deps.onUserDataChanged !== undefined &&
+          request.method !== 'GET' &&
+          reply.statusCode < 400 &&
+          PLAN_INPUT_ROUTE.test(request.routeOptions.url ?? '')
+        ) {
+          deps.onUserDataChanged(deviceIdOf(request));
+        }
+        done();
+      });
       deviceRoutes(authed, deps);
       settingsRoutes(authed, deps);
       placeRoutes(authed, deps);
       scheduleItemRoutes(authed, deps);
       stopRoutes(authed, deps);
       alertRoutes(authed, deps);
+      todayRoutes(authed, deps);
       await authed.register((strict, _opts, done) => {
         strict.addHook('onRequest', rateLimit('feedback', 'device'));
         feedbackRoutes(strict, deps);

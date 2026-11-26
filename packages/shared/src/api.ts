@@ -198,3 +198,50 @@ export const AlertsResponse = z.strictObject({
   ),
 });
 export type AlertsResponse = z.infer<typeof AlertsResponse>;
+
+const TodayLeg = z.strictObject({
+  trip_id: z.string(),
+  route_id: z.string(),
+  service_date: z.string(),
+  from_stop_id: z.string(),
+  to_stop_id: z.string(),
+  depart_at: z.string(),
+  arrive_at: z.string(),
+});
+const TodayOption = z.strictObject({
+  kind: z.enum(['direct', 'transfer']),
+  leave_at: z.string(),
+  door_arrival_at: z.string(),
+  legs: z.array(TodayLeg).min(1),
+});
+export type TodayOption = z.infer<typeof TodayOption>;
+
+/**
+ * GET /v1/today (CLAUDE.md §7.2): today's commutes (Toronto date) in time order. Times are
+ * timetabled until live monitoring (M5) exists, and `times` says so. `campus_data` is
+ * "stand_in" while the building-to-stop data is unverified (H5).
+ */
+export const TodayResponse = z.strictObject({
+  date: z.string(),
+  times: z.literal('scheduled'),
+  campus_data: z.enum(['stand_in', 'verified']),
+  commutes: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      item_id: z.uuid(),
+      kind: z.enum(['outbound', 'return']),
+      state: z.string(),
+      /** Outbound: class start − arrive buffer. Return: when the last class ends. */
+      target_at: z.string(),
+      leave_at: z.string().nullable(),
+      primary: TodayOption.nullable(),
+      backup: z.strictObject({ option: TodayOption, minutes_late: z.number().int() }).nullable(),
+      safe: TodayOption.nullable(),
+      walk_instead_minutes: z.number().int().nullable(),
+      /** Return trips: the next buses home, then tonight's last bus. */
+      next: z.array(TodayOption),
+      last_bus: TodayOption.nullable(),
+    }),
+  ),
+});
+export type TodayResponse = z.infer<typeof TodayResponse>;

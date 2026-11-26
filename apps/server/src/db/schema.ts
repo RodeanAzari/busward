@@ -9,6 +9,7 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   serial,
@@ -267,7 +268,8 @@ export const feedback = pgTable(
   {
     id: uuid('id').primaryKey(),
     deviceId: uuid('device_id').references(() => devices.id, { onDelete: 'cascade' }),
-    planId: uuid('plan_id').notNull(),
+    /** Null once the plan is purged (plans live 30 days, feedback 12 months, §9). */
+    planId: uuid('plan_id').references(() => commutePlans.id, { onDelete: 'set null' }),
     verdict: text('verdict').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull(),
   },
@@ -293,3 +295,53 @@ export const staticFeedArchive = pgTable('static_feed_archive', {
   fetchedAt: timestamp('fetched_at', { withTimezone: true, mode: 'string' }).notNull(),
   lastModified: text('last_modified'),
 });
+
+// ---- Commute plans (CLAUDE.md §5.2, §5.3, §7.3). One row per (device, service date, kind,
+// schedule item); re-planning updates the row so its id (referenced by feedback) is stable.
+
+export const PLAN_STATES = [
+  'PLANNED',
+  'MONITORING',
+  'HEADS_UP_SENT',
+  'LEAVE_SENT',
+  'DONE',
+  'REPLANNED',
+  'SKIPPED',
+  'NO_ROUTE',
+  'EXPIRED',
+] as const;
+
+export const commutePlans = pgTable(
+  'commute_plans',
+  {
+    id: uuid('id').primaryKey(),
+    deviceId: uuid('device_id')
+      .notNull()
+      .references(() => devices.id, { onDelete: 'cascade' }),
+    serviceDate: date('service_date').notNull(),
+    itemId: uuid('item_id')
+      .notNull()
+      .references(() => scheduleItems.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    state: text('state').notNull(),
+    /** Outbound: class start − arrive buffer. Return: when the last class ends. */
+    targetAt: timestamp('target_at', { withTimezone: true, mode: 'string' }).notNull(),
+    /** When to leave home (outbound primary) or campus (first bus home); null for NO_ROUTE. */
+    leaveAt: timestamp('leave_at', { withTimezone: true, mode: 'string' }),
+    /** The planner's full result for this commute (legs, backup, safe, walk hint). */
+    plan: jsonb('plan').notNull(),
+    feedVersionId: integer('feed_version_id')
+      .notNull()
+      .references(() => feedVersions.id, { onDelete: 'cascade' }),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).notNull(),
+  },
+  (t) => [
+    unique('commute_plans_slot').on(t.deviceId, t.serviceDate, t.kind, t.itemId),
+    index('commute_plans_leave').on(t.leaveAt),
+    check('commute_plans_kind', sql`${t.kind} in ('outbound', 'return')`),
+    check(
+      'commute_plans_state',
+      sql.raw(`state in (${PLAN_STATES.map((s) => `'${s}'`).join(', ')})`),
+    ),
+  ],
+);

@@ -3,7 +3,7 @@ import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ErrorResponse, SettingsResponse } from '@bustle/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
-import { apiApp, createDevice, SAMPLE_ITEM, testClock } from './testing.ts';
+import { apiApp, createDevice, insertPlan, SAMPLE_ITEM, testClock } from './testing.ts';
 
 async function rowCount(pool: pg.Pool, sql: string, params: unknown[] = []): Promise<number> {
   const res = await pool.query<{ n: number }>(`select count(*)::int as n from (${sql}) q`, params);
@@ -179,18 +179,20 @@ describe.skipIf(testDatabaseUrl === undefined)(
         const victim = await createDevice(app);
         const bystander = await createDevice(app);
         for (const d of [victim, bystander]) {
-          await app.inject({
+          const item = await app.inject({
             method: 'POST',
             url: '/v1/schedule-items',
             headers: d.headers,
             payload: SAMPLE_ITEM,
           });
-          await app.inject({
+          const planId = await insertPlan(pool, d.id, item.json<{ id: string }>().id);
+          const fb = await app.inject({
             method: 'POST',
             url: '/v1/feedback',
             headers: d.headers,
-            payload: { plan_id: crypto.randomUUID(), verdict: 'bus_late' },
+            payload: { plan_id: planId, verdict: 'bus_late' },
           });
+          expect(fb.statusCode).toBe(204);
           await pool.query(
             `insert into places (device_id, position, stop_id, walk_minutes) values ($1, 0, 'X', 4)`,
             [d.id],
@@ -205,8 +207,8 @@ describe.skipIf(testDatabaseUrl === undefined)(
           }
           return total;
         };
-        // devices + settings + places + schedule_items + feedback.
-        expect(await referencing(victim.id)).toBe(4);
+        // settings + places + schedule_items + feedback + commute_plans (device_id columns).
+        expect(await referencing(victim.id)).toBe(5);
         const bystanderBefore = await referencing(bystander.id);
 
         const res = await app.inject({
@@ -244,12 +246,25 @@ describe.skipIf(testDatabaseUrl === undefined)(
       it('limits feedback per device', async () => {
         const device = await createDevice(app);
         const other = await createDevice(app);
+        const planOf = async (d: typeof device) => {
+          const item = await app.inject({
+            method: 'POST',
+            url: '/v1/schedule-items',
+            headers: d.headers,
+            payload: SAMPLE_ITEM,
+          });
+          return insertPlan(pool, d.id, item.json<{ id: string }>().id);
+        };
+        const plans = new Map([
+          [device.id, await planOf(device)],
+          [other.id, await planOf(other)],
+        ]);
         const send = (d: typeof device) =>
           app.inject({
             method: 'POST',
             url: '/v1/feedback',
             headers: d.headers,
-            payload: { plan_id: crypto.randomUUID(), verdict: 'right' },
+            payload: { plan_id: plans.get(d.id), verdict: 'right' },
           });
         for (let i = 0; i < 20; i++) expect((await send(device)).statusCode).toBe(204);
         expect((await send(device)).statusCode).toBe(429);

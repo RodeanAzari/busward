@@ -29,6 +29,13 @@
       "when": 1795657238977,
       "tag": "0003_static_feed_archive",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795659956531,
+      "tag": "0004_commute_plans",
+      "breakpoints": true
     }
   ]
 }
