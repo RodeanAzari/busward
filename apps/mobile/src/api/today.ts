@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api, queryClient } from './instance';
+import { getAlerts } from './stops';
 
 // Server state for the daily screens (M7): Today, trip detail, "I missed it". Kept apart from
 // hooks.ts (setup screens) so the two can change independently.
@@ -29,7 +30,7 @@ export function useToday(active: boolean) {
 export function useAlerts(routes: readonly string[], active: boolean) {
   return useQuery({
     queryKey: todayKeys.alerts(routes),
-    queryFn: ({ signal }) => api.getAlerts(routes, { signal }),
+    queryFn: ({ signal }) => getAlerts(api, routes, { signal }),
     enabled: routes.length > 0,
     refetchInterval: active ? POLL_MS : false,
     refetchIntervalInBackground: false,
