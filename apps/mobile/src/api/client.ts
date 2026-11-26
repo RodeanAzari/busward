@@ -1,5 +1,8 @@
 import {
+  AlertsResponse,
   CreateDeviceRequest,
+  DeparturesResponse,
+  MissedResponse,
   CreateDeviceResponse,
   Places,
   PushTokenRequest,
@@ -8,7 +11,9 @@ import {
   ScheduleItemsResponse,
   SettingsResponse,
   SettingsUpdate,
+  SkipPlanResponse,
   StopsResponse,
+  TodayResponse,
 } from '@bustle/shared';
 import type { z } from 'zod';
 import {
@@ -22,6 +27,7 @@ import {
   type SendOptions,
 } from './http';
 import type { SecretStore } from './secret-store';
+import { ApiClientError } from './errors';
 
 /** The stop list can be large; give it longer than the default. */
 const STOPS_TIMEOUT_MS = 30_000;
@@ -61,15 +67,31 @@ export interface ApiClient {
   getSettings(options?: CallOptions): Promise<SettingsResponse>;
   putSettings(body: SettingsUpdate, options?: CallOptions): Promise<SettingsResponse>;
   getStops(options?: CallOptions): Promise<StopsResponse>;
+  // ---- M7 Today (src/api/today.ts has the hooks).
+  getToday(options?: CallOptions): Promise<TodayResponse>;
+  /** Next departures at one stop, live where available. */
+  getDepartures(stopId: string, options?: CallOptions): Promise<DeparturesResponse>;
+  /** Current LTC alerts on these route ids (1–20). */
+  getAlerts(routeIds: readonly string[], options?: CallOptions): Promise<AlertsResponse>;
+  /** "I missed it" (CLAUDE.md §5.3). */
+  reportMissed(planId: string, options?: CallOptions): Promise<MissedResponse>;
+  skipPlan(planId: string, options?: CallOptions): Promise<SkipPlanResponse>;
+  // ---- End of M7 Today.
   /**
    * DELETE /v1/devices/me, then forget the secret. A device the server no longer knows (401)
    * counts as deleted. Without a stored secret nothing is sent. If the server cannot be reached
    * the secret is kept and the error thrown, so the student can try again.
    */
   deleteDevice(options?: CallOptions): Promise<void>;
+  /**
+   * Any other API call, with the same device auth and one re-register on 401 as the methods
+   * above. Typed wrappers for it live in their own modules (src/api/schedule.ts, stops.ts,
+   * settings-api.ts), so screens built in parallel do not all edit this file.
+   */
+  request(request: AuthedRequest): Promise<RawResponse>;
 }
 
-type Request = Omit<SendOptions, 'secret' | 'signal'> & CallOptions;
+export type AuthedRequest = Omit<SendOptions, 'secret' | 'signal'> & CallOptions;
 
 export function createApiClient(options: ApiClientOptions): ApiClient {
   const { baseUrl, fetch: fetchFn, secretStore } = options;
@@ -112,7 +134,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
    * Send with the device secret. On a 401 the secret is cleared and a new device registered,
    * then the request is sent once more; a second 401 is thrown, never retried again.
    */
-  async function authed(request: Request): Promise<RawResponse> {
+  async function authed(request: AuthedRequest): Promise<RawResponse> {
     const { signal, ...rest } = request;
     const used = secret();
     const first = await send(
@@ -194,6 +216,28 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         StopsResponse,
       );
     },
+    async getToday(o) {
+      return expectJson(await authed({ method: 'GET', path: '/v1/today', ...o }), TodayResponse);
+    },
+    async getDepartures(stopId, o) {
+      const path = `/v1/departures?stop_id=${segment(stopId)}`;
+      return expectJson(await authed({ method: 'GET', path, ...o }), DeparturesResponse);
+    },
+    async getAlerts(routeIds, o) {
+      if (routeIds.length === 0 || routeIds.length > 20) {
+        throw new ApiClientError('invalid_request', 'invalid_request', 'Ask for 1 to 20 routes');
+      }
+      const path = `/v1/alerts?routes=${routeIds.map(segment).join(',')}`;
+      return expectJson(await authed({ method: 'GET', path, ...o }), AlertsResponse);
+    },
+    async reportMissed(planId, o) {
+      const path = `/v1/plans/${segment(planId)}/missed`;
+      return expectJson(await authed({ method: 'POST', path, ...o }), MissedResponse);
+    },
+    async skipPlan(planId, o) {
+      const path = `/v1/plans/${segment(planId)}/skip`;
+      return expectJson(await authed({ method: 'POST', path, ...o }), SkipPlanResponse);
+    },
     async deleteDevice(o) {
       // Wait for a registration in flight, so its device is the one deleted.
       const stored = current === null ? await secretStore.get() : await current.catch(() => null);
@@ -213,5 +257,6 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       current = null;
       await secretStore.clear();
     },
+    request: authed,
   };
 }

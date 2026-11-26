@@ -7,9 +7,9 @@ import { Card } from '../../components/Card';
 import { ListGroup, ListRow } from '../../components/ListRow';
 import { Stepper } from '../../components/Stepper';
 import { walkMinutes } from '../../components/stepper';
+import { TextField } from '../../components/TextField';
 import { canContinueHomeStop, stopRows } from '../../onboarding/home-stop';
 import { OnboardingScreen } from '../../onboarding/OnboardingScreen';
-import { SearchField } from '../../onboarding/SearchField';
 import { routes } from '../../onboarding/steps';
 import { useOnboarding } from '../../state/onboarding';
 import { strings } from '../../strings';
@@ -76,7 +76,8 @@ export default function HomeStop() {
         </>
       }
     >
-      <SearchField
+      <TextField
+        variant="search"
         label={s.searchLabel}
         placeholder={s.searchPlaceholder}
         value={query}

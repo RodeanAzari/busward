@@ -803,3 +803,124 @@ any of them.
   shared `strictObject` schemas, so a build made before a field was added rejects any answer that
   carries it. No build has shipped, so nothing breaks now; before the first store build, decide
   whether the app should parse responses with non-strict copies (founders/lead; not changed here).
+
+## 2026-11-26 (M7 Today)
+
+Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 parts only, on
+`feat/m7-today`. No server changes.
+
+- **Live state comes from `/v1/departures`, not `/v1/today`.** `/today` carries timetabled
+  times only (`times: "scheduled"`; the monitor's live prediction stays in `commute_plans.monitor`
+  and is not exposed). The app asks `/departures` for the boarding stop of the bus to take and
+  matches trip_id + service_date (§4.2). Only a fresh live row for that exact trip counts as live;
+  no answer, a stale or missing feed, or a trip outside the departures list (90 min, 10 rows) is
+  "Scheduled · no live data" (§5.5). When live, the leave and boarding times move by the delay
+  (the server's rule: leave = predicted departure − walk − margin, so the shift is the same);
+  later times stay timetabled and the trip timeline says "timetable time" on them rather than
+  guessing that the delay carries through. Proposed server follow-up: put the monitor's
+  prediction (and the leave time it alerts on) into `/today`, so the screen and the push can never
+  disagree and stops with more than 10 departures in 90 min still show live.
+- **Which commute is "next".** In list order, the first not skipped and not finished. An outbound
+  commute stays up until its door-to-door arrival time even after the monitor marks it DONE (the
+  bus has left), so "I missed it" is still there for someone who missed it. A return shows the
+  first bus home not yet gone, then later ones and the last bus. NO_ROUTE and EXPIRED show a card
+  until the target time; NO_ROUTE advises adding another home stop (in-app only, §5.2 step 7).
+- **Skip asks first.** An outbound skip also skips the rest of the campus block and the trip home
+  (server rule), so one stray tap could silence a morning; a confirmation says so. The button
+  reads "Skip this trip" on both screens (06 says "Skip today", which is only true for a one-block
+  day). It is offered in the states the server accepts.
+- **"Use this plan" on 09 is "Back to today".** The server has already switched to the new bus
+  and sent an update when the screen opens; there is nothing to accept.
+- **Class start for "N min before class"** is `target_at` plus the gap to the schedule item's
+  start on the Toronto clock (0–60 min, the arrive buffer); null (wording left out) if the class
+  changed since planning. Same ceiling rule as the server's minutes late.
+- **Route names** drop LTC's zero padding ("02" → "Route 2"); `/today` has route ids only. The
+  building shows as its code until the checked building list exists (H5).
+- **Refresh.** `/today`, departures and alerts refetch every 30 s only while the screen is focused
+  and the app is in the foreground, and once when it becomes active again; pull to refresh on
+  Today. Offline or on a failed refresh the last answer stays on screen with "as of h:mm"; a
+  cached plan for another date is never shown as today's. The cache is in memory only (Q24).
+- **Times** use `Intl` with `timeZone: America/Toronto`, as class entry does (Q27); no Temporal
+  on the phone.
+- **Left out of Today:** classes in the middle of a campus block (06 lists them as "on campus");
+  that needs the schedule expanded on the phone with skips, pauses and term dates, which the
+  server already does. "Holiday" and "reading week" are not told apart in the empty state until
+  the academic calendar exists (H6).
+- **Client methods** for `/today`, `/departures`, `/alerts`, missed and skip were added to the
+  `ApiClient` in `client.ts` (the secret handling is private to it); the hooks are in the new
+  `src/api/today.ts`. Shared pieces for the three screens are screen-local in `src/today/`.
+
+## 2026-11-26 (M6 shared inputs)
+
+- **One shared text input; chip moved; onboarding frame stays put.** `class-entry/TextField.tsx`
+  and `onboarding/SearchField.tsx` are now `components/TextField.tsx` with a `search` variant.
+  Each variant keeps the look it had (the search box keeps its 2 px `control` border, radius 16
+  and 50 pt height, with no focus change; class entry keeps 1 px with an accent 2 px focus); the
+  choice is a tested pure function (`components/text-field.ts`). `Chip` moved as it was to
+  `components/Chip.tsx`: it is a pressable choice, while `Pill` is a read-only tag, so they do
+  not merge. `onboarding/OnboardingScreen.tsx` stays in `src/onboarding`: its step header is
+  built from the onboarding steps ("Step n of 4") and no other screen uses the frame, so moving
+  it would mean a new abstraction for one caller. Unifying the search box's focus ring with
+  class entry's is a design change left for the founders.
+- **Push token sent again at launch and after a device replacement.** `notifications/push-token.ts`
+  (wired in `api/instance.ts`). At every launch, and whenever a 401 replaces the device, it sends
+  the token only if: the keystore holds a device secret (checked first, so opening the app never
+  registers a device and makes no call), notification permission is already granted (read, never
+  prompted), and the build has an EAS project ID (H3; without one it warns once per session in
+  development and does nothing). It then skips the PUT if this session already sent the same
+  token for the same device (the secret, kept in memory only, as the API client does). Runs are
+  serialised, so an overlapping launch and replacement send once. Failures warn with the error
+  name only and never throw; the next launch retries. Onboarding step 4 uses the same path, so
+  a launch after onboarding does not send again. When the PUT itself is what replaced the
+  device, the token is sent to the new device a second time (harmless; avoiding it would risk
+  skipping a send after a concurrent replacement). Nothing runs when the app returns from the
+  background; a token change mid-session waits for the next launch.
+
+## 2026-11-26 (M7 schedule, stops, settings)
+
+- **One generic authenticated call on the API client.** `ApiClient.request` exposes the client's
+  authenticated send (same device secret and one re-register on 401). Typed wrappers for the
+  M7 endpoints live in their own modules (`api/schedule.ts`, `api/stops.ts`,
+  `api/settings-api.ts`) with hooks in `api/daily-hooks.ts`, so the Today screen, built in
+  parallel, does not edit the same lines. A skip or pause refetches every cached query except
+  the stop list, since the Today query's key is defined elsewhere.
+- **Schedule tab (16-schedule).** Weekly view: Monday to Friday always, the weekend only when a
+  class meets then; classes whose last date has passed are hidden. Classes are grouped into
+  campus blocks with the student's `home_gap_min`, using the planner's rule (a test compares
+  with `packages/gtfs/src/day.ts` on every date of a term), labelled "Bus to campus" and "Bus
+  home · after <end>". "Leave about" is not shown (only today is planned; it is on Today).
+  "Skip or pause" opens a sheet: skip the whole day shown (its next date), skip one class on its
+  next meeting (respecting every-other-week and excluded dates), or pause until a date (quick
+  choices: tomorrow, 1 week, 2 weeks, or a typed YYYY-MM-DD; after today and within 400 days,
+  as the server checks). Undo appears on the screen for each skip; a pause shows "Resume
+  alerts now". Left out: "Fall term" (H6), "New timetable" (M8), the food card (Phase 2).
+- **Stops tab (10-stops).** One chip per home stop (up to three) and "+" to add one (on-device
+  search, default 4 min walk). The last stop cannot be removed: with none, nothing can be
+  planned. Walk minutes are saved with a button rather than on every stepper press. Six next
+  departures, refreshed every 30 s, each with words for live/scheduled/late/early, "Cancelled"
+  or "Will not stop here"; a line explains when live data is stale or missing. The live label
+  shows the actual delay (e.g. "2 min late") even when the server's status is on time (under
+  3 min), as on the design. Service alerts are for the routes serving the stop; "unavailable"
+  (503) is said as such, never as "no alerts". Left out: "Campus stop" (needs M2 data),
+  reliability and "often full" notes, "Where's my bus?", "Report a full bus" (Phase 2).
+- **Settings tab (11-settings).** Timing (arrive buffer 0–60 in 5s, heads-up 1–60 in 1s), class
+  names on the lock screen (server default off), quiet hours (toggle and two typed times; turning
+  them on with none saved offers 11 pm to 7 am, a new default for founders to confirm), all saved
+  with one "Save changes" button. "Leave alerts" is absent: the server has no such switch, and
+  the phone's notification setting already does it. Export shares the JSON through the system
+  share sheet (React Native `Share`, no dependency); the student picks where it goes. Delete my
+  data confirms, deletes, and returns to Welcome. About has the §11 disclaimer word for word,
+  "Data may be wrong; times are estimates." and the LTC open data link (system browser).
+  Privacy policy and support links are absent until their URLs exist (H7). Left out: food and
+  coffee, night-before summary, insights (Phase 2), Ride mode (Phase 3), upload timetable (M8).
+- **New shared components.** `components/TabScreen.tsx` (tab frame and section label) and
+  `components/Sheet.tsx` (bottom sheet on a `Modal`, fades rather than slides, backdrop is
+  `ink` at 40 %). Undesigned; founders review with the skip/pause sheets.
+
+## 2026-11-26 (repo move)
+
+- **Development moved to `RodeanAzari/bustle-v2` (founder decision).** A new private repo;
+  its `main` starts at the tip of the old `feat/m1-rt-capture` (M0–M6, full history). The old
+  `RodeanAzari/bustle` repo, its stacked branches and PR #1 are frozen and not touched again.
+  The local checkout's `origin` points at bustle-v2. Branch protection on `main` (§10.4) still
+  needs a founder to set it up on the new repo.

@@ -4,7 +4,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { queryClient } from '../api/instance';
+import { pushToken, queryClient } from '../api/instance';
 import { ensureChannels, showNotificationsInForeground } from '../notifications/native';
 import { fontAssets } from '../theme/fonts';
 import { lightTheme as theme } from '../theme/tokens';
@@ -26,6 +26,13 @@ export default function RootLayout() {
       if (__DEV__)
         console.warn('Notification channels failed', e instanceof Error ? e.name : typeof e);
     });
+  }, []);
+
+  // Send the push token again when alerts are already allowed and this install has a device
+  // (the token can change, and a device replaced after a 401 has none). Never prompts and never
+  // registers a device; failures only warn in development.
+  useEffect(() => {
+    void pushToken.refresh();
   }, []);
 
   // A font that fails to load falls back to the system font rather than blocking the app.

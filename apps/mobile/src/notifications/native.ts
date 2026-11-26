@@ -1,8 +1,6 @@
-import { Platform } from '@bustle/shared';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform as RNPlatform } from 'react-native';
-import { api } from '../api/instance';
 import { strings } from '../strings';
 import {
   channels,
@@ -63,17 +61,14 @@ export async function requestPermission(): Promise<Permission> {
   );
 }
 
-/**
- * Send this phone's Expo push token to the server (PUT /v1/devices/me/push-token). Returns
- * `unavailable` without calling anything when the build has no EAS project ID (H3). Throws when
- * the token or the server call fails; the token itself is never logged.
- */
-export async function registerPushToken(): Promise<'registered' | 'unavailable'> {
-  const projectId = projectIdFrom(Constants);
-  if (projectId === null) return 'unavailable';
-  const token = await Notifications.getExpoPushTokenAsync({ projectId });
-  await api.putPushToken({ push_token: token.data, platform: Platform.parse(RNPlatform.OS) });
-  return 'registered';
+/** This build's EAS project ID, or null until the app has an EAS project (H3). */
+export function easProjectId(): string | null {
+  return projectIdFrom(Constants);
+}
+
+/** This phone's Expo push token. Never log it. */
+export async function expoPushToken(projectId: string): Promise<string> {
+  return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
 }
 
 /** A local notification, shown at once, on the Leave alerts channel so it looks like one. */

@@ -1,0 +1,103 @@
+import { useMemo } from 'react';
+import { Alert, StyleSheet, Text, View } from 'react-native';
+import { useStops } from '../api/hooks';
+import { useSkipPlan } from '../api/today';
+import { Card } from '../components/Card';
+import { Pill, StatusPill } from '../components/Pill';
+import { strings } from '../strings';
+import { fill } from '../strings/format';
+import { lightTheme as theme } from '../theme/tokens';
+import type { ServiceAlert } from './alerts';
+import { departureStatus, type LiveInfo } from './live';
+import { skipErrorMessage } from './messages';
+import { liveWords, type StopName } from './trip';
+import { routeName, type CommuteView } from './view-model';
+
+// Pieces shared by Today, trip detail and the missed-bus screen. Built from src/components and
+// the theme tokens only.
+
+const s = strings.today;
+
+/** Live or scheduled for the planned bus, always in words (CLAUDE.md §5.5). */
+export function BusStatus({ live }: { live: LiveInfo }) {
+  const status = departureStatus(live);
+  if (status !== null) return <StatusPill status={status} />;
+  return <Pill label={liveWords(live)} tone="warn" />;
+}
+
+/** Stop names from the cached stop list (the same one onboarding searches). */
+export function useStopName(): StopName {
+  const { data } = useStops();
+  return useMemo(() => {
+    const names = new Map(data?.stops.map((st) => [st.stop_id, st.name]));
+    return (id: string) => names.get(id);
+  }, [data]);
+}
+
+/** One LTC service alert on one of the student's routes. Not designed; founders review. */
+export function ServiceAlertCard({ alert }: { alert: ServiceAlert }) {
+  const routes = alert.route_ids.map(routeName).join(', ');
+  return (
+    <Card tone="prompt">
+      <View accessible accessibilityRole="alert" style={styles.alert}>
+        <Text style={styles.alertLabel}>{s.alert.heading}</Text>
+        <Text style={styles.alertTitle}>{alert.header}</Text>
+        {alert.description !== '' && <Text style={styles.alertBody}>{alert.description}</Text>}
+        <Text style={styles.alertLabel}>{fill(s.alert.from, { routes })}</Text>
+      </View>
+    </Card>
+  );
+}
+
+/** A muted note line. */
+export function Note({ children }: { children: string }) {
+  return <Text style={styles.note}>{children}</Text>;
+}
+
+/** An error line, announced to screen readers. */
+export function ErrorText({ children }: { children: string }) {
+  return (
+    <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
+      {children}
+    </Text>
+  );
+}
+
+/**
+ * Skip with a confirmation first (an outbound skip also drops the classes right after it and the
+ * trip home, so it is not one stray tap). `onError` gets the message to show.
+ */
+export function useConfirmSkip(onDone: () => void, onError: (message: string) => void) {
+  const skip = useSkipPlan();
+  const confirm = (view: CommuteView) => {
+    const label = view.item?.label ?? s.classFallback;
+    const body =
+      view.kind === 'outbound' ? fill(s.skipConfirmOutbound, { label }) : s.skipConfirmReturn;
+    Alert.alert(s.skipConfirmTitle, body, [
+      { text: s.skipCancel, style: 'cancel' },
+      {
+        text: s.skipConfirm,
+        style: 'destructive',
+        onPress: () => {
+          skip.mutate(view.id, {
+            onSuccess: onDone,
+            onError: (error) => {
+              onError(skipErrorMessage(error));
+            },
+          });
+        },
+      },
+    ]);
+  };
+  return { confirm, pending: skip.isPending };
+}
+
+const c = theme.colours;
+const styles = StyleSheet.create({
+  alert: { gap: 4 },
+  alertLabel: { ...theme.type.label, color: c.promptInk },
+  alertTitle: { ...theme.type.rowTitle, color: c.promptInk },
+  alertBody: { ...theme.type.secondary, color: c.promptInk },
+  note: { ...theme.type.secondary, color: c.muted },
+  error: { ...theme.type.bodyMedium, color: c.warn },
+});
