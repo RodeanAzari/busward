@@ -1,0 +1,537 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import type { AcademicCalendar, ScheduleItem } from './day.ts';
+import { NO_LIVE, type LiveIndex, type LiveStop } from './live.ts';
+import {
+  INITIAL_STATE,
+  isQuiet,
+  MAX_PER_COMMUTE,
+  missed,
+  step,
+  type MonitorState,
+  type StepInput,
+  type Watch,
+  type WatchOption,
+} from './monitor.ts';
+import { planDay, type OutboundPlan } from './plan.ts';
+import { parseStaticZip } from './static.ts';
+import { indexFeed, timetableOn } from './timetable.ts';
+
+// Plans come from the real LTC schedule in force from 2026-11-29 (fixture ltc/2026-11-25), the
+// same cases as plan.test.ts. Live predictions are minimal hand-made LiveStop values in the
+// shape indexLive returns for real snapshots (live.test.ts); real matched replays are M5's
+// rt:replay suite. Expected times follow CLAUDE.md §5.3–§5.4, worked out by hand below.
+//
+// Direct (Monday 2026-11-30, class 9:30, home DUNDADE2 walk 4, NATSCI walk 3):
+//   primary 2314240 dep 8:38 (seq 37) → NATSCI 9:04 (seq 59). leave_at = 8:38 − 4 − 1 = 8:33,
+//     heads-up 10 min before = 8:23, monitoring from 7:33.
+//   backup  2314205 dep 8:52 (seq 31) → NATSCI 9:19 (seq 53), door 9:22. leave_at 8:47.
+
+const index = indexFeed(
+  parseStaticZip(
+    new Uint8Array(
+      readFileSync(new URL('../../../data/fixtures/ltc/2026-11-25/static.zip', import.meta.url)),
+    ),
+  ),
+);
+const DAY = Temporal.PlainDate.from('2026-11-30');
+const hm = (h: number, m = 0) => (h * 60 + m) * 60;
+const calendar: AcademicCalendar = {
+  terms: [
+    { start: Temporal.PlainDate.from('2026-11-29'), end: Temporal.PlainDate.from('2027-02-06') },
+  ],
+  closures: [],
+};
+
+function plan(
+  home: string,
+  walkMin: number,
+  startSecs: number,
+): OutboundPlan & { status: 'PLANNED' } {
+  const item: ScheduleItem = {
+    id: 'c',
+    buildingCode: 'NS',
+    weekdays: [1],
+    startSecs,
+    endSecs: startSecs + hm(0, 50),
+    firstDate: DAY,
+    lastDate: DAY,
+    intervalWeeks: 1,
+    exdates: [],
+    kind: 'class',
+  };
+  const day = planDay(timetableOn(index, DAY), {
+    items: [item],
+    calendar,
+    overrides: { skips: [], pausedUntil: null },
+    homes: [{ stopId: home, walkMin }],
+    campusStops: new Map([['NS', [{ stopId: 'NATSCI', walkMin: 3 }]]]),
+    buildings: new Map(),
+    settings: { arriveBufferMin: 10, homeGapMin: 180 },
+  });
+  const c = day.commutes[0];
+  if (c?.kind !== 'outbound' || c.status !== 'PLANNED') throw new Error('expected a plan');
+  return c;
+}
+
+/** 2026-11-30 local wall time "H:MM[:SS]" → instant. */
+const at = (hms: string) =>
+  Temporal.PlainDateTime.from(`2026-11-30T${hms.padStart(hms.indexOf(':') === 1 ? 5 : 4, '0')}`)
+    .toZonedDateTime('America/Toronto')
+    .toInstant();
+const clock = (i: Temporal.Instant | undefined) =>
+  i?.toZonedDateTimeISO('America/Toronto').toPlainTime().toString() ?? null;
+
+const p = plan('DUNDADE2', 4, hm(9, 30));
+const PRIMARY = p.primary;
+const BACKUP = p.backup?.option ?? null;
+const WATCH: Watch = { primary: PRIMARY, backup: BACKUP, classStartAt: at('9:30') };
+
+/** A live feed: `trip|seq` → stop state; anything else has no data. */
+function live(entries: Record<string, LiveStop>): LiveIndex {
+  return {
+    at: (trip, date, seq) =>
+      (date.equals(DAY) ? entries[`${trip}|${String(seq)}`] : undefined) ?? { kind: 'none' },
+  };
+}
+const predicted = (dep: string, arr = dep): LiveStop => ({
+  kind: 'predicted',
+  departAt: at(dep),
+  arriveAt: at(arr),
+});
+
+interface Sent {
+  at: string;
+  kind: string;
+  seq: number;
+  reason: string | null;
+  bus: string | null;
+  leave: string | null;
+  live: boolean | null;
+  held: string | null;
+  urgent: boolean;
+}
+
+/** Tick every 30 s from `from` to `to` (inclusive), like the poller. */
+function run(
+  from: string,
+  to: string,
+  opts: {
+    watch?: Watch;
+    state?: MonitorState;
+    liveAt?: (now: Temporal.Instant) => LiveIndex;
+    input?: Partial<StepInput>;
+    /** Extra action at a time (e.g. "I missed it"). */
+    actions?: Record<string, (s: MonitorState, w: Watch, i: StepInput) => ReturnType<typeof step>>;
+  } = {},
+) {
+  let state = opts.state ?? INITIAL_STATE;
+  let watch = opts.watch ?? WATCH;
+  const sent: Sent[] = [];
+  const phases: [string, string][] = [];
+  let sentToday = opts.input?.sentToday ?? 0;
+  for (
+    let now = at(from);
+    Temporal.Instant.compare(now, at(to)) <= 0;
+    now = now.add({ seconds: 30 })
+  ) {
+    const input: StepInput = {
+      now,
+      live: opts.liveAt?.(now) ?? NO_LIVE,
+      headsUpMin: 10,
+      quietHours: null,
+      ...opts.input,
+      sentToday,
+    };
+    const action = opts.actions?.[clock(now) ?? ''];
+    // The action (if any) first, then the regular tick on the state it left.
+    const steps = [...(action ? [action] : []), step];
+    for (const run of steps) {
+      const r = run(state, watch, input);
+      if (r.state.phase !== state.phase) phases.push([clock(now) ?? '', r.state.phase]);
+      state = r.state;
+      watch = r.watch;
+      const m = r.message;
+      if (m !== null) {
+        if (m.held === null) sentToday++;
+        sent.push({
+          at: clock(now) ?? '',
+          kind: m.kind,
+          seq: m.sequence,
+          reason: m.reason,
+          bus: m.trip?.option.legs.map((l) => l.tripId).join('+') ?? null,
+          leave: clock(m.trip?.leaveAt),
+          live: m.trip?.live ?? null,
+          held: m.held,
+          urgent: m.urgent,
+        });
+      }
+    }
+  }
+  return { sent, state, watch, phases };
+}
+const brief = (s: Sent[]) =>
+  s.map(
+    (m) =>
+      `${m.at} ${m.kind}#${String(m.seq)} ${m.bus ?? '-'} leave ${m.leave ?? '-'}${m.reason ? ` (${m.reason})` : ''}${m.held ? ` [held: ${m.held}]` : ''}`,
+  );
+
+describe('the plan used here', () => {
+  it('is the real route 2 plan from plan.test.ts', () => {
+    expect(PRIMARY.legs[0]?.tripId).toBe('2314240');
+    expect(PRIMARY.legs[0]?.fromSeq).toBe(37);
+    expect(BACKUP?.legs[0]?.tripId).toBe('2314205');
+  });
+});
+
+describe('step: bus on time, no live data (§5.3)', () => {
+  const r = run('7:00', '9:00');
+  it('sends a heads-up at leave − 10 min and leave now at leave_at, nothing else', () => {
+    expect(brief(r.sent)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:33:00 leave_now#0 2314240 leave 08:33:00',
+    ]);
+  });
+  it('labels scheduled times as not live (§5.5)', () => {
+    expect(r.sent.every((m) => m.live === false)).toBe(true);
+  });
+  it('only "leave now" is time-sensitive', () => {
+    expect(r.sent.map((m) => m.urgent)).toEqual([false, true]);
+  });
+  it('walks the state machine and finishes', () => {
+    expect(r.phases).toEqual([
+      ['07:33:00', 'MONITORING'],
+      ['08:23:00', 'HEADS_UP_SENT'],
+      ['08:33:00', 'LEAVE_SENT'],
+      ['08:43:30', 'DONE'],
+    ]);
+  });
+});
+
+describe('step: late and early buses', () => {
+  const lateFrom = (when: string, dep: string, arr?: string) => (now: Temporal.Instant) =>
+    Temporal.Instant.compare(now, at(when)) >= 0
+      ? live({ '2314240|37': predicted(dep), ...(arr ? { '2314240|59': predicted(arr) } : {}) })
+      : NO_LIVE;
+
+  it('late 3 min from the start: alerts move with it, no update needed', () => {
+    const r = run('7:00', '8:50', { liveAt: lateFrom('7:00', '8:41') });
+    expect(brief(r.sent)).toEqual([
+      '08:26:00 heads_up#0 2314240 leave 08:36:00',
+      '08:36:00 leave_now#0 2314240 leave 08:36:00',
+    ]);
+    expect(r.sent[0]?.live).toBe(true);
+  });
+
+  it('late 3 min after the heads-up: one update (exactly the 3 min threshold)', () => {
+    const r = run('8:00', '8:50', { liveAt: lateFrom('8:25', '8:41') });
+    expect(brief(r.sent)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:25:00 update#0 2314240 leave 08:36:00 (moved)',
+      '08:36:00 leave_now#0 2314240 leave 08:36:00',
+    ]);
+  });
+
+  it('late 2 min after the heads-up: below the threshold, no update', () => {
+    const r = run('8:00', '8:50', { liveAt: lateFrom('8:25', '8:40') });
+    expect(brief(r.sent)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:35:00 leave_now#0 2314240 leave 08:35:00',
+    ]);
+  });
+
+  it('late 8 min after leave now: one update, still the same bus', () => {
+    const r = run('8:00', '8:55', { liveAt: lateFrom('8:34', '8:46') });
+    expect(brief(r.sent)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:33:00 leave_now#0 2314240 leave 08:33:00',
+      '08:34:00 update#0 2314240 leave 08:41:00 (moved)',
+    ]);
+  });
+
+  it('late 20 min and arriving after class starts: switches to the backup if it arrives sooner', () => {
+    // 2314240 now departs 8:58 and reaches NATSCI 9:28 → door 9:31, after the 9:30 start.
+    // Backup 2314205 on time: door 9:22. Switch, with one update.
+    const r = run('8:00', '8:50', { liveAt: lateFrom('8:25', '8:58', '9:28') });
+    expect(brief(r.sent)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:25:00 update#0 2314205 leave 08:47:00 (late)',
+      '08:47:00 leave_now#0 2314205 leave 08:47:00',
+    ]);
+  });
+
+  it('late 20 min but the backup is no better: stays, and says the new time', () => {
+    const r = run('8:00', '8:40', {
+      liveAt: (now) =>
+        Temporal.Instant.compare(now, at('8:25')) >= 0
+          ? live({
+              '2314240|37': predicted('8:58'),
+              '2314240|59': predicted('9:28'),
+              '2314205|31': predicted('9:10'),
+              '2314205|53': predicted('9:40'),
+            })
+          : NO_LIVE,
+    });
+    expect(brief(r.sent)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:25:00 update#0 2314240 leave 08:53:00 (moved)',
+    ]);
+  });
+
+  it('early 4 min after the heads-up: update, then leave now earlier (§5.3)', () => {
+    const r = run('8:00', '8:40', { liveAt: lateFrom('8:24', '8:34') });
+    expect(brief(r.sent)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:24:00 update#0 2314240 leave 08:29:00 (moved)',
+      '08:29:00 leave_now#0 2314240 leave 08:29:00',
+    ]);
+  });
+
+  it('early 4 min known from the start: heads-up and leave now simply come earlier', () => {
+    const r = run('7:00', '8:40', { liveAt: lateFrom('7:00', '8:34') });
+    expect(brief(r.sent)).toEqual([
+      '08:19:00 heads_up#0 2314240 leave 08:29:00',
+      '08:29:00 leave_now#0 2314240 leave 08:29:00',
+    ]);
+  });
+});
+
+describe('step: cancelled and skipped', () => {
+  const from =
+    (when: string, s: LiveStop, key = '2314240|37') =>
+    (now: Temporal.Instant) =>
+      Temporal.Instant.compare(now, at(when)) >= 0 ? live({ [key]: s }) : NO_LIVE;
+
+  it('cancelled before the heads-up: switches quietly, alerts are for the backup', () => {
+    const r = run('7:00', '9:00', { liveAt: from('8:00', { kind: 'canceled' }) });
+    expect(brief(r.sent)).toEqual([
+      '08:37:00 heads_up#0 2314205 leave 08:47:00',
+      '08:47:00 leave_now#0 2314205 leave 08:47:00',
+    ]);
+  });
+
+  it('cancelled after the heads-up: one update naming the backup, then leave now for it', () => {
+    const r = run('8:00', '9:00', { liveAt: from('8:25', { kind: 'canceled' }) });
+    expect(brief(r.sent)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:25:00 update#0 2314205 leave 08:47:00 (canceled)',
+      '08:47:00 leave_now#0 2314205 leave 08:47:00',
+    ]);
+    expect(r.phases).toContainEqual(['08:25:00', 'REPLANNED']);
+  });
+
+  it('cancelled after leave now (student at the stop): update to the backup', () => {
+    const r = run('8:00', '9:00', { liveAt: from('8:35', { kind: 'canceled' }) });
+    expect(brief(r.sent)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:33:00 leave_now#0 2314240 leave 08:33:00',
+      '08:35:00 update#0 2314205 leave 08:47:00 (canceled)',
+      '08:47:00 leave_now#1 2314205 leave 08:47:00',
+    ]);
+  });
+
+  it('home stop skipped: treated like a cancellation', () => {
+    const r = run('8:00', '8:50', { liveAt: from('8:25', { kind: 'skipped' }) });
+    expect(r.sent[1]).toMatchObject({ kind: 'update', reason: 'skipped', bus: '2314205' });
+  });
+
+  it('campus stop skipped: the bus cannot drop the student there, so switch', () => {
+    const r = run('8:00', '8:50', { liveAt: from('8:25', { kind: 'skipped' }, '2314240|59') });
+    expect(r.sent[1]).toMatchObject({ kind: 'update', reason: 'skipped', bus: '2314205' });
+  });
+
+  it('bus left early, before leave now could go out: switch to the backup', () => {
+    const r = run('8:00', '8:50', { liveAt: from('8:27', { kind: 'passed' }) });
+    expect(r.sent[1]).toMatchObject({ kind: 'update', reason: 'passed', bus: '2314205' });
+  });
+
+  it('nothing else gets there: one no_route message, then silence', () => {
+    const r = run('8:00', '9:00', {
+      watch: { ...WATCH, backup: null },
+      liveAt: from('8:25', { kind: 'canceled' }),
+    });
+    expect(brief(r.sent)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:25:00 no_route#0 - leave - (canceled)',
+    ]);
+    expect(r.state.phase).toBe('EXPIRED');
+  });
+
+  it('searches for an alternative when there is no stored backup, skipping cancelled ones', () => {
+    const asked: string[][] = [];
+    const findAlternative = (after: Temporal.Instant, exclude: ReadonlySet<string>) => {
+      asked.push([clock(after) ?? '', ...[...exclude].sort()]);
+      return exclude.has('2314205') ? null : BACKUP;
+    };
+    const r = run('8:00', '8:30', {
+      watch: { ...WATCH, backup: null },
+      liveAt: from('8:25', { kind: 'canceled' }),
+      input: { findAlternative },
+    });
+    expect(r.sent[1]).toMatchObject({ kind: 'update', reason: 'canceled', bus: '2314205' });
+    // First the replacement (from now, without the cancelled bus), then its own backup.
+    expect(asked.slice(0, 2)).toEqual([
+      ['08:25:00', '2314240'],
+      ['08:52:01', '2314205', '2314240'],
+    ]);
+  });
+});
+
+describe('step: one-transfer trip (route 4 then route 2, class 10:30)', () => {
+  // plan.test.ts: 2314904 EDENVERU 9:20:25 → RICHQUEE 9:37; 2314242 QUEERIC1 9:45 → NATSCI 10:04.
+  // leave_at = 9:20:25 − 5 − 1 = 9:14:25. Backup 2314903+2314207 (EDENVERU 9:35:21), leave 9:29:21.
+  const t = plan('EDENVERU', 5, hm(10, 30));
+  const watch: Watch = {
+    primary: t.primary,
+    backup: t.backup?.option ?? null,
+    classStartAt: at('10:30'),
+  };
+  const seq = (o: WatchOption, leg: number, end: 'fromSeq' | 'toSeq') => o.legs[leg]?.[end] ?? -1;
+
+  it('first leg running 5 min late breaks the 4 min connection: switch to the backup', () => {
+    // Arrives RICHQUEE 9:42 → only 3 min to make 9:45 at QUEERIC1.
+    const key = `2314904|${String(seq(t.primary, 0, 'toSeq'))}`;
+    const r = run('9:00', '9:20', {
+      watch,
+      liveAt: (now) =>
+        Temporal.Instant.compare(now, at('9:06')) >= 0
+          ? live({ [key]: predicted('9:42') })
+          : NO_LIVE,
+    });
+    expect(brief(r.sent)).toEqual([
+      '09:04:30 heads_up#0 2314904+2314242 leave 09:14:25',
+      '09:06:00 update#0 2314903+2314207 leave 09:29:21 (transfer)',
+    ]);
+  });
+
+  it('second bus cancelled: the transfer is broken', () => {
+    const key = `2314242|${String(seq(t.primary, 1, 'fromSeq'))}`;
+    const r = run('9:00', '9:10', {
+      watch,
+      liveAt: (now) =>
+        Temporal.Instant.compare(now, at('9:06')) >= 0
+          ? live({ [key]: { kind: 'canceled' } })
+          : NO_LIVE,
+    });
+    expect(r.sent[1]).toMatchObject({ kind: 'update', bus: '2314903+2314207' });
+  });
+});
+
+describe('step: robustness', () => {
+  it('feed goes stale mid-commute: falls back to the schedule, labelled not live (§5.5)', () => {
+    const r = run('8:00', '8:40', {
+      liveAt: (now) =>
+        Temporal.Instant.compare(now, at('8:28')) < 0
+          ? live({ '2314240|37': predicted('8:38') })
+          : NO_LIVE,
+    });
+    expect(r.sent.map((m) => [m.kind, m.live])).toEqual([
+      ['heads_up', true],
+      ['leave_now', false],
+    ]);
+  });
+
+  it('a duplicate poll (same time, same feed) sends nothing new', () => {
+    const input: StepInput = {
+      now: at('8:23'),
+      live: NO_LIVE,
+      headsUpMin: 10,
+      quietHours: null,
+      sentToday: 0,
+    };
+    const first = step({ ...INITIAL_STATE, phase: 'MONITORING' }, WATCH, input);
+    expect(first.message?.kind).toBe('heads_up');
+    expect(step(first.state, first.watch, input).message).toBeNull();
+  });
+
+  it('resumes from stored state after a restart: no repeat, nothing missed', () => {
+    const before = run('8:00', '8:25');
+    // State survives (database); the process was down 8:25–8:32.
+    const after = run('8:32', '8:50', { state: before.state, watch: before.watch });
+    expect(brief([...before.sent, ...after.sent])).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:33:00 leave_now#0 2314240 leave 08:33:00',
+    ]);
+  });
+
+  it('down past the leave time: no late "leave now" for a bus that cannot be caught', () => {
+    const r = run('8:40', '9:00');
+    expect(brief(r.sent)).toEqual([
+      '08:40:00 heads_up#0 2314205 leave 08:47:00',
+      '08:47:00 leave_now#0 2314205 leave 08:47:00',
+    ]);
+  });
+
+  it('down until after class started: expires silently', () => {
+    const r = run('9:31', '9:35');
+    expect(r.sent).toEqual([]);
+    expect(r.state.phase).toBe('EXPIRED');
+  });
+
+  it('caps pushes per commute at 4 and never holds back "leave now" for updates', () => {
+    // The bus jumps ±4 min every minute after the heads-up.
+    const r = run('8:00', '8:50', {
+      liveAt: (now) => {
+        const m = Math.floor(now.epochMilliseconds / 60_000) % 2;
+        return Temporal.Instant.compare(now, at('8:24')) >= 0
+          ? live({ '2314240|37': predicted(m === 0 ? '8:44' : '8:48') })
+          : NO_LIVE;
+      },
+    });
+    const delivered = r.sent.filter((m) => m.held === null);
+    expect(delivered.length).toBe(MAX_PER_COMMUTE);
+    expect(delivered.map((m) => m.kind)).toContain('leave_now');
+    expect(r.sent.filter((m) => m.held === 'cap').length).toBeGreaterThan(0);
+  });
+
+  it('caps pushes per device per day at 12', () => {
+    const r = run('8:00', '8:40', { input: { sentToday: 12 } });
+    expect(r.sent.map((m) => m.held)).toEqual(['cap', 'cap']);
+  });
+});
+
+describe('step: quiet hours (§5.4)', () => {
+  it('hold alerts when the class starts after quiet hours end', () => {
+    const r = run('8:00', '8:40', {
+      input: { quietHours: { startSecs: hm(22), endSecs: hm(8, 30) } },
+    });
+    expect(r.sent.map((m) => [m.kind, m.held])).toEqual([
+      ['heads_up', 'quiet_hours'],
+      ['leave_now', null],
+    ]);
+  });
+  it('still alert for a class starting inside quiet hours', () => {
+    const r = run('8:00', '8:40', {
+      input: { quietHours: { startSecs: hm(22), endSecs: hm(10) } },
+    });
+    expect(r.sent.map((m) => m.held)).toEqual([null, null]);
+  });
+  it('windows wrap midnight', () => {
+    const q = { startSecs: hm(22), endSecs: hm(7) };
+    expect(isQuiet(at('23:30'), at('9:30'), q)).toBe(true);
+    expect(isQuiet(at('6:59'), at('9:30'), q)).toBe(true);
+    expect(isQuiet(at('7:00'), at('9:30'), q)).toBe(false);
+    expect(isQuiet(at('21:59'), at('9:30'), q)).toBe(false);
+    expect(isQuiet(at('23:30'), at('9:30'), null)).toBe(false);
+  });
+});
+
+describe('missed: "I missed it" (§5.3)', () => {
+  it('after leave now: moves to the backup with one update, then leave now for it', () => {
+    const r = run('8:00', '9:00', { actions: { '08:36:00': (s, w, i) => missed(s, w, i) } });
+    expect(brief(r.sent)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:33:00 leave_now#0 2314240 leave 08:33:00',
+      '08:36:00 update#0 2314205 leave 08:47:00 (missed)',
+      '08:47:00 leave_now#1 2314205 leave 08:47:00',
+    ]);
+  });
+
+  it('after the commute was marked done (bus gone): still re-plans', () => {
+    const r = run('8:00', '8:50', { actions: { '08:45:00': (s, w, i) => missed(s, w, i) } });
+    expect(r.sent.slice(-2).map((m) => [m.kind, m.bus])).toEqual([
+      ['update', '2314205'],
+      ['leave_now', '2314205'],
+    ]);
+  });
+});

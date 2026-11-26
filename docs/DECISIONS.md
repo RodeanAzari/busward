@@ -356,3 +356,33 @@ any of them.
   CLAUDE.md §1. Also decided: pushes go through Expo's HTTP API with plain `fetch`, not
   `expo-server-sdk` (no dependency for ~40 lines; changes the CLAUDE.md §3 stack entry), and a
   push token registered by one device is cleared from every other device (resolves Q16).
+
+## 2026-11-25 (M5 monitor)
+
+- **The monitor is a pure step function** (`packages/gtfs/src/monitor.ts`): stored state, the
+  plan, the live feed and the time in; next state and at most one message out. The server
+  persists state and sends; `(kind, sequence)` from the message completes the §5.4 key.
+- **Live lookup** (`live.ts`): matched on trip_id + start_date + stop_sequence. A trip in the
+  feed whose first listed stop is past ours means the bus has gone (same rule as the logger).
+  With no prediction for the alighting stop, the boarding stop's delay is carried forward.
+- **Defaults chosen (founders may change):**
+  - Leave-now goes out on the first tick at or after leave_at. If the server first sees a
+    commute more than 1 min after leave_at (down, or the bus came early) it switches to the
+    next bus instead of sending a late "leave now".
+  - A broken bus before anything was sent is swapped silently; alerts then name the new bus.
+    After any alert, a swap is one `update`.
+  - A late bus is swapped only for the stored backup, and only if the backup arrives earlier
+    and the late bus would miss the class start.
+  - With no bus left that gets there: one `no_route` message (unless the class has started),
+    then the commute is EXPIRED.
+  - DONE when the bus leaves the home stop (live), or 5 min after its departure otherwise.
+  - Caps: one of the four pushes per commute is kept for "leave now" until it has gone out.
+    Messages held by caps or quiet hours are logged as held and count as "told", so they are
+    not retried every 30 s.
+  - Phase 1 stops watching once the bus has left the home stop, so a transfer that breaks
+    while the student is on the first bus is not alerted (on-trip alerts are Phase 3 Ride mode).
+  - A feed going stale switches forecasts to the schedule; if that moves leave_at by 3 min or
+    more, the student gets an update labelled as scheduled. Honest, at the cost of a push.
+- **Verified:** 44 unit tests on the real route 2 / route 4+2 plans and real RT snapshots;
+  9 injected bugs (hysteresis, margin sign, transfer gap, skipped alighting stop, quiet-hours
+  exception, leave-now reserve, sequence numbering, "passed" comparison) each caught.

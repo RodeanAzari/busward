@@ -15,7 +15,9 @@
     "./search": "./src/search.ts",
     "./choose": "./src/choose.ts",
     "./day": "./src/day.ts",
-    "./plan": "./src/plan.ts"
+    "./plan": "./src/plan.ts",
+    "./live": "./src/live.ts",
+    "./monitor": "./src/monitor.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."
