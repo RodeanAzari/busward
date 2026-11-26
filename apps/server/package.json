@@ -14,6 +14,7 @@
     "gtfs:refresh": "node --env-file-if-exists=../../.env src/tools/gtfs-refresh.ts"
   },
   "dependencies": {
+    "@bustle/campus": "workspace:*",
     "@bustle/gtfs": "workspace:*",
     "@bustle/shared": "workspace:*",
     "drizzle-orm": "0.45.4",
