@@ -1,5 +1,5 @@
 import type { Places, ScheduleItemInput, SettingsUpdate } from '@bustle/shared';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import type { z } from 'zod';
 import { api, deleteMyData, queryClient } from './instance';
@@ -24,11 +24,14 @@ export function useStopIndex(): StopIndex | undefined {
   return useMemo(() => (data === undefined ? undefined : buildStopIndex(data.stops)), [data]);
 }
 
+/** Shared with the launch check (app/index.tsx), so its answer fills the same cache entry. */
+export const placesQuery = queryOptions({
+  queryKey: queryKeys.places,
+  queryFn: ({ signal }) => api.getPlaces({ signal }),
+});
+
 export function usePlaces() {
-  return useQuery({
-    queryKey: queryKeys.places,
-    queryFn: ({ signal }) => api.getPlaces({ signal }),
-  });
+  return useQuery(placesQuery);
 }
 
 export function useSavePlaces() {
@@ -56,11 +59,13 @@ export function useSaveSettings() {
   });
 }
 
+export const scheduleItemsQuery = queryOptions({
+  queryKey: queryKeys.scheduleItems,
+  queryFn: ({ signal }) => api.getScheduleItems({ signal }),
+});
+
 export function useScheduleItems() {
-  return useQuery({
-    queryKey: queryKeys.scheduleItems,
-    queryFn: ({ signal }) => api.getScheduleItems({ signal }),
-  });
+  return useQuery(scheduleItemsQuery);
 }
 
 const refetchSchedule = () => queryClient.invalidateQueries({ queryKey: queryKeys.scheduleItems });
