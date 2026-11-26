@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { AcademicCalendar, ScheduleItem } from './day.ts';
 import {
   localTimeToPlanSecs,
+  alternativeFinder,
   planDay as planDayOn,
   type Commute,
   type PlanDayInput,
@@ -324,5 +325,42 @@ describe('localTimeToPlanSecs (wall clock → seconds after the service-day orig
 
   it('runs past 24 h into the next day', () => {
     expect(localTimeToPlanSecs(date('2026-11-30'), hm(28))).toBe(hm(28));
+  });
+});
+
+describe('alternativeFinder (re-plan from now, §5.3)', () => {
+  // Monday DUNDADE2 (walk 4) → NATSCI (walk 3), route 2, read from raw stop_times.txt:
+  //   2314240 dep 8:38 → 9:04;  2314205 dep 8:52 → 9:19;  2394465 dep 9:03 → 9:30
+  const find = alternativeFinder(
+    timetableOn(index, date('2026-11-30')),
+    [{ stopId: 'DUNDADE2', walkMin: 4 }],
+    [{ stopId: 'NATSCI', walkMin: 3 }],
+  );
+  const after = (hms: string) =>
+    Temporal.PlainDateTime.from(`2026-11-30T${hms}`).toZonedDateTime('America/Toronto').toInstant();
+
+  it('finds the earliest arrival among buses the student can still walk to', () => {
+    // At 8:35 the 8:38 bus needs leaving by 8:34: gone. Next is the 8:52.
+    const o = find(after('08:35'), new Set());
+    expect(trips(o)).toBe('2314205');
+    expect(local(o?.leaveAt)).toBe('2026-11-30T08:48:00-05:00[America/Toronto]');
+  });
+
+  it('can still use a bus whose leave time is exactly now', () => {
+    expect(trips(find(after('08:34'), new Set()))).toBe('2314240');
+  });
+
+  it('skips excluded buses (cancelled, or the one just missed)', () => {
+    const o = find(after('08:35'), new Set(['2314205']));
+    expect(trips(o)).toBe('2394465');
+    expect(local(o?.doorArrivalAt)).toBe('2026-11-30T09:33:00-05:00[America/Toronto]');
+  });
+
+  it('returns null when nothing is left tonight', () => {
+    // Route 2 runs past midnight (e.g. 2314235), so "tonight" ends after 04:00 the next day.
+    const next = Temporal.PlainDateTime.from('2026-12-01T04:00')
+      .toZonedDateTime('America/Toronto')
+      .toInstant();
+    expect(find(next, new Set())).toBeNull();
   });
 });

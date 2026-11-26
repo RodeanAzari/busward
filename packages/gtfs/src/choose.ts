@@ -50,7 +50,7 @@ function pick(options: readonly Option[]): Option | null {
 }
 
 /** Earliest arrival (ties: direct, then later leave). */
-function earliest(options: readonly Option[]): Option | null {
+export function earliest(options: readonly Option[]): Option | null {
   let best: Option | null = null;
   for (const o of options) {
     if (best === null) best = o;

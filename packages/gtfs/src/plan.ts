@@ -1,7 +1,7 @@
 // One student's commutes for one date (CLAUDE.md §5.1–§5.2, §2.4 #6). Pure: data in, plan out.
 
 import { serviceDayOrigin, serviceTimeToInstant, TRANSIT_TZ } from '@bustle/shared';
-import { chooseOutbound, chooseReturn } from './choose.ts';
+import { chooseOutbound, chooseReturn, earliest } from './choose.ts';
 import {
   campusBlocks,
   itemsOn,
@@ -180,6 +180,28 @@ function planReturn(tt: Timetable, input: PlanDayInput, item: ScheduleItem): Ret
     status: 'PLANNED',
     next: choice.next.map((o) => planned(tt.date, o)),
     lastBus: planned(tt.date, choice.lastBus),
+  };
+}
+
+/**
+ * §5.3 re-plan when a bus breaks or the student missed it: returns a finder for the option
+ * arriving earliest among those leaving home at or after `after` whose first bus is not in
+ * `exclude` (scheduled times; the monitor checks it against live data). The day's options
+ * are searched once, on first use.
+ */
+export function alternativeFinder(
+  tt: Timetable,
+  homes: readonly StopWalk[],
+  campus: readonly StopWalk[],
+): (after: Temporal.Instant, exclude: ReadonlySet<string>) => PlannedOption | null {
+  let options: Option[] | null = null;
+  return (after, exclude) => {
+    options ??= searchOptions(tt, homes, campus);
+    const afterSecs = after.since(serviceDayOrigin(tt.date)).total('seconds');
+    const best = earliest(
+      options.filter((o) => o.leaveSecs >= afterSecs && !exclude.has(o.legs[0].tripId)),
+    );
+    return best && planned(tt.date, best);
   };
 }
 
