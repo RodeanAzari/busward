@@ -399,7 +399,8 @@ describe('replay of real snapshots through the monitor', () => {
         expect(r.states.get('plan-1')).toEqual(clean.states.get('plan-1'));
       }
     }
-  });
+    // About 4 s alone (one full replay per poll per commute); the 5 s default fails under load.
+  }, 60_000);
 
   it('counts pushes across one device: past 12 a day, the rest are held, not sent (§5.4)', () => {
     // Seven commutes on the on-time Route 10 trip, two alerts each: 14 messages.

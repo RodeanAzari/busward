@@ -834,3 +834,11 @@ any of them.
 - **New shared components.** `components/TabScreen.tsx` (tab frame and section label) and
   `components/Sheet.tsx` (bottom sheet on a `Modal`, fades rather than slides, backdrop is
   `ink` at 40 %). Undesigned; founders review with the skip/pause sheets.
+
+## 2026-11-26 (repo move)
+
+- **Development moved to `RodeanAzari/bustle-v2` (founder decision).** A new private repo;
+  its `main` starts at the tip of the old `feat/m1-rt-capture` (M0–M6, full history). The old
+  `RodeanAzari/bustle` repo, its stacked branches and PR #1 are frozen and not touched again.
+  The local checkout's `origin` points at bustle-v2. Branch protection on `main` (§10.4) still
+  needs a founder to set it up on the new repo.
