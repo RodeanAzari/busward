@@ -1,7 +1,6 @@
 import {
   AlertsResponse,
   CreateDeviceRequest,
-  DeparturesResponse,
   MissedResponse,
   CreateDeviceResponse,
   Places,
@@ -69,8 +68,6 @@ export interface ApiClient {
   getStops(options?: CallOptions): Promise<StopsResponse>;
   // ---- M7 Today (src/api/today.ts has the hooks).
   getToday(options?: CallOptions): Promise<TodayResponse>;
-  /** Next departures at one stop, live where available. */
-  getDepartures(stopId: string, options?: CallOptions): Promise<DeparturesResponse>;
   /** Current LTC alerts on these route ids (1–20). */
   getAlerts(routeIds: readonly string[], options?: CallOptions): Promise<AlertsResponse>;
   /** "I missed it" (CLAUDE.md §5.3). */
@@ -218,10 +215,6 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     },
     async getToday(o) {
       return expectJson(await authed({ method: 'GET', path: '/v1/today', ...o }), TodayResponse);
-    },
-    async getDepartures(stopId, o) {
-      const path = `/v1/departures?stop_id=${segment(stopId)}`;
-      return expectJson(await authed({ method: 'GET', path, ...o }), DeparturesResponse);
     },
     async getAlerts(routeIds, o) {
       if (routeIds.length === 0 || routeIds.length > 20) {

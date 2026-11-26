@@ -9,7 +9,6 @@ export const POLL_MS = 30_000;
 
 export const todayKeys = {
   today: ['today'],
-  departures: (stopId: string) => ['departures', stopId],
   alerts: (routes: readonly string[]) => ['alerts', routes.join(',')],
 } as const;
 
@@ -21,20 +20,6 @@ export function useToday(active: boolean) {
   return useQuery({
     queryKey: todayKeys.today,
     queryFn: ({ signal }) => api.getToday({ signal }),
-    refetchInterval: active ? POLL_MS : false,
-    refetchIntervalInBackground: false,
-  });
-}
-
-/** Departures at the planned bus's stop, to tell whether its time is live (src/today/live.ts). */
-export function useDepartures(stopId: string | undefined, active: boolean) {
-  return useQuery({
-    queryKey: todayKeys.departures(stopId ?? ''),
-    queryFn: ({ signal }) => {
-      if (stopId === undefined) throw new Error('disabled query ran');
-      return api.getDepartures(stopId, { signal });
-    },
-    enabled: stopId !== undefined,
     refetchInterval: active ? POLL_MS : false,
     refetchIntervalInBackground: false,
   });

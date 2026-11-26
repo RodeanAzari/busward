@@ -1,44 +1,78 @@
-import type { DeparturesResponse, TodayOption } from '@bustle/shared';
+import type { TodayForecast, TodayOption } from '@bustle/shared';
 import type { DepartureStatus } from '../components/pill';
 
-// Live state of the planned bus at its boarding stop. GET /v1/today carries timetabled times
-// only (`times: "scheduled"`), so the app looks the bus up in GET /v1/departures for that stop,
-// matching on trip_id + service_date as the server does (CLAUDE.md §4.2). Anything short of a
-// fresh live prediction for that exact trip is "scheduled": a scheduled time is never shown as
-// live (§5.5).
-
-export type TodayLeg = TodayOption['legs'][number];
+// What to show for one bus: its times and how sure they are. GET /v1/today carries the plan's
+// timetabled times, and `monitor.forecast` once the server's live monitor has started on the
+// commute: the same forecast its next alert is based on, so the screen and the push agree
+// (DECISIONS.md 2026-11-26). Without a forecast every time is the timetable's and says so; a
+// scheduled time is never shown as live (CLAUDE.md §5.5).
 
 export type LiveInfo =
   | { readonly kind: 'live'; readonly delaySecs: number }
   | { readonly kind: 'scheduled' }
-  /** LTC cancelled the trip; the server's monitor re-plans on its next tick (§5.3). */
+  /** LTC cancelled the trip; the monitor switches to another bus on its next tick (§5.3). */
   | { readonly kind: 'cancelled' }
-  /** The bus will not stop at this stop. */
-  | { readonly kind: 'skipped' };
+  /** The bus will not stop where the student needs it. */
+  | { readonly kind: 'skipped' }
+  /** A later bus leaves before the earlier one gets to the transfer stop. */
+  | { readonly kind: 'transfer' }
+  /** The bus has already left the boarding stop. */
+  | { readonly kind: 'passed' };
 
-export const SCHEDULED: LiveInfo = { kind: 'scheduled' };
-
-export function liveInfoFor(departures: DeparturesResponse | undefined, leg: TodayLeg): LiveInfo {
-  if (departures === undefined || departures.stop_id !== leg.from_stop_id) return SCHEDULED;
-  const d = departures.departures.find(
-    (x) => x.trip_id === leg.trip_id && x.service_date === leg.service_date,
-  );
-  if (d === undefined) return SCHEDULED;
-  // Cancellations and skips come from the live feed; the server only reports them when fresh.
-  if (d.status === 'cancelled') return { kind: 'cancelled' };
-  if (d.status === 'skipped') return { kind: 'skipped' };
-  if (departures.realtime !== 'live' || d.time_source !== 'live') return SCHEDULED;
-  const delaySecs = Math.round((Date.parse(d.expected_at) - Date.parse(d.scheduled_at)) / 1000);
-  return Number.isFinite(delaySecs) ? { kind: 'live', delaySecs } : SCHEDULED;
+/** One bus to show. Times are ISO instants. */
+export interface ShownBus {
+  readonly option: TodayOption;
+  /** When to leave: departure − walk − 1 min margin (§5.3). */
+  readonly leaveAt: string;
+  /** Departure from the boarding stop. */
+  readonly departsAt: string;
+  readonly doorArrivalAt: string;
+  readonly live: LiveInfo;
 }
 
-/** Seconds to move the bus's planned times by: the live delay, else nothing. */
-export function shiftOf(live: LiveInfo): number {
-  return live.kind === 'live' ? live.delaySecs : 0;
+/** The plan alone: timetabled times, labelled scheduled. */
+export function scheduledBus(option: TodayOption): ShownBus {
+  return {
+    option,
+    leaveAt: option.leave_at,
+    departsAt: option.legs[0]?.depart_at ?? option.leave_at,
+    doorArrivalAt: option.door_arrival_at,
+    live: { kind: 'scheduled' },
+  };
 }
 
-/** For StatusPill. Null for cancelled and skipped, which get their own words. */
+/** `option` with the monitor's forecast for it. `option` is the monitor's (timetabled) bus. */
+export function forecastBus(option: TodayOption, f: TodayForecast): ShownBus {
+  return {
+    option,
+    leaveAt: f.leave_at,
+    departsAt: f.departs_at,
+    doorArrivalAt: f.door_arrival_at,
+    live: liveOf(option, f),
+  };
+}
+
+function liveOf(option: TodayOption, f: TodayForecast): LiveInfo {
+  switch (f.problem) {
+    case 'canceled':
+      return { kind: 'cancelled' };
+    case 'skipped':
+    case 'transfer':
+    case 'passed':
+      return { kind: f.problem };
+    case null:
+      break;
+  }
+  if (f.time_source !== 'live') return { kind: 'scheduled' };
+  const scheduled = option.legs[0]?.depart_at;
+  const delaySecs =
+    scheduled === undefined
+      ? Number.NaN
+      : Math.round((Date.parse(f.departs_at) - Date.parse(scheduled)) / 1000);
+  return Number.isFinite(delaySecs) ? { kind: 'live', delaySecs } : { kind: 'scheduled' };
+}
+
+/** For StatusPill. Null for the problems, which get their own words. */
 export function departureStatus(live: LiveInfo): DepartureStatus | null {
   switch (live.kind) {
     case 'live':
