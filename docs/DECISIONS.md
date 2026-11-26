@@ -638,3 +638,43 @@ any of them.
   sent). Six injected bugs (log match ignoring kind, pending never adopted, lock on the adopted
   phase instead of the row's, replay adopting without the log, resumed commute not saved,
   intent conflict ignored) were each caught, then reverted.
+
+## 2026-11-25 (M6 API client)
+
+- **Client on plain `fetch`, schemas from `@bustle/shared`.** `apps/mobile/src/api/client.ts`
+  covers what onboarding needs (devices, push token, places, schedule items, settings, stops).
+  Request bodies are parsed with the shared zod schemas before sending (so defaults such as
+  `walk_minutes: 4` are applied and a bug fails with field names, never values) and every
+  answer is parsed too. Every failure is one `ApiClientError` with a `kind` (`http`, `network`,
+  `timeout`, `aborted`, `bad_response`, `invalid_request`, `not_configured`), the HTTP status
+  and the server's error `code`. Timeout 15 s per request, 30 s for the stop list. The mobile
+  tsconfig gains `allowImportingTsExtensions` to type-check the shared package's `.ts` imports;
+  Metro bundles them without a config change.
+- **Device secret in the keystore only, `AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`.** "This device
+  only" keeps a backup or phone migration from copying the secret, so two phones never share a
+  device; "after first unlock" lets a future notification action ("I missed it") call the API
+  on a locked phone. The `expo-secure-store` config plugin is not added: by default it declares
+  a Face ID usage string (we use no biometrics, and §12.0 forbids declaring unused permissions)
+  and Android backup rules (backup is already off).
+- **A rejected secret (401) is replaced once.** The client clears it, registers a new device,
+  and resends the request once; a second 401 is thrown. Concurrent first calls share one
+  registration, and calls that see the same secret rejected share one replacement. The old
+  device's places and schedule are gone, so the app invalidates every query and the screens
+  see an empty setup. `DELETE /v1/devices/me` never registers a device: no stored secret sends
+  nothing, and a 401 counts as already deleted.
+- **Delete my data** cancels queries in flight, deletes on the server, then forgets the secret,
+  clears the query cache and resets local state. If the server call fails nothing local is
+  wiped, so the student can retry.
+- **Open: iOS keeps Keychain items after the app is deleted.** A reinstall on iOS therefore
+  reuses the old device (and its server data) instead of starting fresh as §10.3 says. The
+  usual fix is a marker in ordinary app storage (wiped on uninstall) checked at startup; that
+  needs `expo-file-system` or AsyncStorage, a dependency to approve. Not done.
+- **Query defaults.** Reads retry at most twice and only when there was no answer or a 5xx;
+  never on a 4xx (a 429 retried would deepen the rate limit). Writes never retry by themselves.
+  The stop list is cached in memory for the session (fresh for an hour); persisting it across
+  launches waits for the offline-cache work and its storage dependency.
+- **Stop search** (`stop-search.ts`, on the device): a stop code (with or without "#") or the
+  words of the name in any order, each as a word prefix, accents and punctuation ignored, "&"
+  read as "and". Exact code, then code prefix, then names starting with the first word typed,
+  then other name matches; ties by name, then stop ID.
+- **Zustand holds only the setup draft** (the home stop picked before it is saved), in memory.
