@@ -330,6 +330,26 @@ describe('step: cancelled and skipped', () => {
     ]);
   });
 
+  it('a switch message names the bus it replaces', () => {
+    const r = step(
+      {
+        ...INITIAL_STATE,
+        phase: 'HEADS_UP_SENT',
+        told: { leaveAt: at('8:33'), tripId: '2314240' },
+      },
+      WATCH,
+      {
+        now: at('8:25'),
+        live: live({ '2314240|37': { kind: 'canceled' } }),
+        headsUpMin: 10,
+        quietHours: null,
+        sentToday: 1,
+      },
+    );
+    expect(r.message?.previous?.option.legs[0]?.tripId).toBe('2314240');
+    expect(r.message?.trip?.option.legs[0]?.tripId).toBe('2314205');
+  });
+
   it('home stop skipped: treated like a cancellation', () => {
     const r = run('8:00', '8:50', { liveAt: from('8:25', { kind: 'skipped' }) });
     expect(r.sent[1]).toMatchObject({ kind: 'update', reason: 'skipped', bus: '2314205' });

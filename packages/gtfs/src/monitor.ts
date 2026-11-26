@@ -149,6 +149,8 @@ export interface Message {
   /** The bus to take; null for no_route. */
   readonly trip: Forecast | null;
   readonly backup: Forecast | null;
+  /** For a switch or no_route: the bus that stopped working (or was missed). */
+  readonly previous: Forecast | null;
   /** Not to be delivered (logged only): quiet hours or a cap (§5.4). */
   readonly held: 'quiet_hours' | 'cap' | null;
 }
@@ -270,6 +272,7 @@ function switchBus(
   reason: UpdateReason,
 ): StepResult {
   const { now } = input;
+  const previous = forecast(watch.primary, input.live);
   const exclude = new Set([firstTrip(watch.primary)]);
   let next: Forecast | null = null;
   let candidate = watch.backup;
@@ -293,7 +296,7 @@ function switchBus(
     if (Temporal.Instant.compare(now, watch.classStartAt) >= 0) {
       return { state, watch, message: null };
     }
-    return emit(s, watch, input, 'no_route', reason, null, null, 'EXPIRED');
+    return emit(s, watch, input, 'no_route', reason, null, null, 'EXPIRED', false, previous);
   }
 
   exclude.add(firstTrip(next.option));
@@ -316,6 +319,7 @@ function switchBus(
     backup && backup.broken === null ? backup : null,
     leaveNow ? 'LEAVE_SENT' : 'REPLANNED',
     leaveNow,
+    previous,
   );
 }
 
@@ -329,6 +333,7 @@ function emit(
   backup: Forecast | null,
   phase: Phase,
   urgent = kind === 'leave_now',
+  previous: Forecast | null = null,
 ): StepResult {
   // Keep one push for "leave now" until it has gone out, so updates cannot use it up.
   const reserve = kind !== 'leave_now' && s.counts.leave_now === 0 && phase !== 'EXPIRED' ? 1 : 0;
@@ -345,6 +350,7 @@ function emit(
     trip,
     backup,
     held,
+    previous,
   };
   const state: MonitorState = {
     phase,

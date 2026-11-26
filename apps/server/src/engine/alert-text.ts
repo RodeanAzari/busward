@@ -1,0 +1,150 @@
+// Push text for the monitor's messages (CLAUDE.md §5.3–§5.5). Every body must be useful on the
+// lock screen and never names the course (§5.4): only routes, stops, times and the building
+// code. All wording lives in STRINGS so it can be translated later (§8).
+
+import type { Forecast, Message, UpdateReason } from '@bustle/gtfs/monitor';
+
+export interface Names {
+  /** Route short name as riders know it, e.g. "2" for route_id "02". */
+  route(routeId: string): string;
+  stop(stopId: string): string;
+}
+
+export const STRINGS = {
+  route: (r: string) => `Route ${r}`,
+  leaveIn: (min: number) => `Leave in ${String(min)} min`,
+  leaveNow: 'Leave now',
+  inMin: (min: number) => (min <= 0 ? 'due now' : `in ${String(min)} min`),
+  onTime: 'on time',
+  late: (min: number) => `${String(min)} min late`,
+  early: (min: number) => `${String(min)} min early`,
+  scheduled: 'scheduled time, no live data',
+  arrive: (building: string, time: string) => `arrive ${building} ${time}`,
+  backup: (time: string, lateness: string) => `backup ${time} (${lateness})`,
+  leaveAt: (time: string) => `Leave at ${time}`,
+  instead: (what: string) => `Take ${what} instead`,
+  reason: {
+    canceled: (bus: string) => `${bus} is cancelled`,
+    skipped: (bus: string) => `${bus} won't stop where you need it`,
+    transfer: () => `Your transfer won't connect`,
+    passed: (bus: string) => `${bus} has already left`,
+    late: (bus: string) => `${bus} is running late`,
+    too_late: (bus: string) => `Too late for ${bus}`,
+    missed: () => `Next bus`,
+    moved: (bus: string) => `Change: ${bus}`,
+  } satisfies Record<UpdateReason, (bus: string) => string>,
+  noRoute: 'No bus gets you there on time',
+  noRouteBody: (bus: string, why: string) => `${bus}: ${why}. Open the app for options.`,
+  why: {
+    canceled: 'cancelled',
+    skipped: 'stop skipped',
+    transfer: 'transfer won’t connect',
+    passed: 'already left',
+    late: 'running late',
+    too_late: 'too late to catch',
+    missed: 'missed',
+    moved: 'changed',
+  } satisfies Record<UpdateReason, string>,
+} as const;
+
+export interface AlertContext {
+  names: Names;
+  /** Building code of the class (never the course name). */
+  building: string;
+  classStartAt: Temporal.Instant;
+  now: Temporal.Instant;
+}
+
+export interface AlertText {
+  title: string;
+  body: string;
+}
+
+/** "8:49": local 12-hour time; alerts are always within the hour, so no a.m./p.m. */
+export function clockTime(at: Temporal.Instant): string {
+  const t = at.toZonedDateTimeISO('America/Toronto');
+  const h = t.hour % 12 === 0 ? 12 : t.hour % 12;
+  return `${String(h)}:${String(t.minute).padStart(2, '0')}`;
+}
+
+const minutesUntil = (from: Temporal.Instant, to: Temporal.Instant) =>
+  Math.round(to.since(from).total('minutes'));
+
+/** "on time" / "3 min late" for a live bus; the scheduled label otherwise (§5.5). */
+function status(f: Forecast): string {
+  if (!f.live) return STRINGS.scheduled;
+  const min = Math.round(f.delaySecs / 60);
+  if (min === 0) return STRINGS.onTime;
+  return min > 0 ? STRINGS.late(min) : STRINGS.early(-min);
+}
+
+function bus(f: Forecast, names: Names): string {
+  const leg = f.option.legs[0];
+  if (leg === undefined) return '';
+  return `${STRINGS.route(names.route(leg.routeId))} at ${clockTime(f.departAt)}`;
+}
+
+/** How the arrival compares with the class start: "on time" or "6 min late". */
+function lateness(f: Forecast, classStartAt: Temporal.Instant): string {
+  const min = Math.ceil(f.doorArrivalAt.since(classStartAt).total('minutes'));
+  return min > 0 ? STRINGS.late(min) : STRINGS.onTime;
+}
+
+export function alertText(m: Message, ctx: AlertContext): AlertText {
+  const { names } = ctx;
+  const arrive = (f: Forecast) => STRINGS.arrive(ctx.building, clockTime(f.doorArrivalAt));
+
+  if (m.kind === 'no_route' || m.trip === null) {
+    const why = STRINGS.why[m.reason ?? 'missed'];
+    return {
+      title: STRINGS.noRoute,
+      body: m.previous ? STRINGS.noRouteBody(bus(m.previous, names), why) : STRINGS.noRoute,
+    };
+  }
+  const f = m.trip;
+  const from = names.stop(f.option.from.stopId);
+  const backup = m.backup
+    ? STRINGS.backup(clockTime(m.backup.departAt), lateness(m.backup, ctx.classStartAt))
+    : null;
+
+  switch (m.kind) {
+    case 'heads_up':
+      return {
+        title: STRINGS.leaveIn(Math.max(0, minutesUntil(ctx.now, f.leaveAt))),
+        body: [`${bus(f, names)} from ${from}`, status(f), arrive(f)].join(' · '),
+      };
+    case 'leave_now': {
+      const leg = f.option.legs[0];
+      const route = leg ? STRINGS.route(names.route(leg.routeId)) : '';
+      return {
+        title: STRINGS.leaveNow,
+        body: [
+          `${route} ${STRINGS.inMin(minutesUntil(ctx.now, f.departAt))} from ${from}`,
+          ...(f.live ? [] : [STRINGS.scheduled]),
+          ...(backup ? [backup] : []),
+        ].join(' · '),
+      };
+    }
+    case 'update': {
+      const reason = m.reason ?? 'moved';
+      const head = STRINGS.reason[reason](bus(m.previous ?? f, names));
+      const action = m.urgent ? STRINGS.leaveNow : STRINGS.leaveAt(clockTime(f.leaveAt));
+      if (reason === 'moved') {
+        return {
+          title: `${action} · ${status(f)}`,
+          body: [`${bus(f, names)} from ${from}`, arrive(f), ...(backup ? [backup] : [])].join(
+            ' · ',
+          ),
+        };
+      }
+      return {
+        title: `${head} · ${action}`,
+        body: [
+          STRINGS.instead(`${bus(f, names)} from ${from}`),
+          status(f),
+          `${arrive(f)} (${lateness(f, ctx.classStartAt)})`,
+        ].join(' · '),
+      };
+    }
+  }
+}
