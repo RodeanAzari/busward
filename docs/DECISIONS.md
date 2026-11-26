@@ -768,6 +768,52 @@ any of them.
   `src/components` (out of scope for this branch). Move them there when a second screen needs
   them; the class entry branch likely needs a text input too.
 
+## 2026-11-26 (M7 Today)
+
+Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 parts only, on
+`feat/m7-today`. No server changes.
+
+- **Live state comes from `/v1/departures`, not `/v1/today`.** `/today` carries timetabled
+  times only (`times: "scheduled"`; the monitor's live prediction stays in `commute_plans.monitor`
+  and is not exposed). The app asks `/departures` for the boarding stop of the bus to take and
+  matches trip_id + service_date (§4.2). Only a fresh live row for that exact trip counts as live;
+  no answer, a stale or missing feed, or a trip outside the departures list (90 min, 10 rows) is
+  "Scheduled · no live data" (§5.5). When live, the leave and boarding times move by the delay
+  (the server's rule: leave = predicted departure − walk − margin, so the shift is the same);
+  later times stay timetabled and the trip timeline says "timetable time" on them rather than
+  guessing that the delay carries through. Proposed server follow-up: put the monitor's
+  prediction (and the leave time it alerts on) into `/today`, so the screen and the push can never
+  disagree and stops with more than 10 departures in 90 min still show live.
+- **Which commute is "next".** In list order, the first not skipped and not finished. An outbound
+  commute stays up until its door-to-door arrival time even after the monitor marks it DONE (the
+  bus has left), so "I missed it" is still there for someone who missed it. A return shows the
+  first bus home not yet gone, then later ones and the last bus. NO_ROUTE and EXPIRED show a card
+  until the target time; NO_ROUTE advises adding another home stop (in-app only, §5.2 step 7).
+- **Skip asks first.** An outbound skip also skips the rest of the campus block and the trip home
+  (server rule), so one stray tap could silence a morning; a confirmation says so. The button
+  reads "Skip this trip" on both screens (06 says "Skip today", which is only true for a one-block
+  day). It is offered in the states the server accepts.
+- **"Use this plan" on 09 is "Back to today".** The server has already switched to the new bus
+  and sent an update when the screen opens; there is nothing to accept.
+- **Class start for "N min before class"** is `target_at` plus the gap to the schedule item's
+  start on the Toronto clock (0–60 min, the arrive buffer); null (wording left out) if the class
+  changed since planning. Same ceiling rule as the server's minutes late.
+- **Route names** drop LTC's zero padding ("02" → "Route 2"); `/today` has route ids only. The
+  building shows as its code until the checked building list exists (H5).
+- **Refresh.** `/today`, departures and alerts refetch every 30 s only while the screen is focused
+  and the app is in the foreground, and once when it becomes active again; pull to refresh on
+  Today. Offline or on a failed refresh the last answer stays on screen with "as of h:mm"; a
+  cached plan for another date is never shown as today's. The cache is in memory only (Q24).
+- **Times** use `Intl` with `timeZone: America/Toronto`, as class entry does (Q27); no Temporal
+  on the phone.
+- **Left out of Today:** classes in the middle of a campus block (06 lists them as "on campus");
+  that needs the schedule expanded on the phone with skips, pauses and term dates, which the
+  server already does. "Holiday" and "reading week" are not told apart in the empty state until
+  the academic calendar exists (H6).
+- **Client methods** for `/today`, `/departures`, `/alerts`, missed and skip were added to the
+  `ApiClient` in `client.ts` (the secret handling is private to it); the hooks are in the new
+  `src/api/today.ts`. Shared pieces for the three screens are screen-local in `src/today/`.
+
 ## 2026-11-26 (M6 shared inputs)
 
 - **One shared text input; chip moved; onboarding frame stays put.** `class-entry/TextField.tsx`
