@@ -564,3 +564,10 @@ any of them.
   and the delete-device test. Six injected bugs (plan and item lookups not device-scoped, UTC
   instead of Toronto date, `SKIPPED` replaceable by re-planning, undo leaving `SKIPPED` rows,
   outbound skipping only its own class) were each caught, then reverted.
+
+## 2026-11-25 (M6 start)
+
+- **Mobile app starts before the final name and bundle ID (founder decision).** H3 is still
+  open, so `apps/mobile` is scaffolded with the working name "Bustle" and a temporary bundle
+  ID, `dev.bustle.placeholder`, held in one config file. It must be replaced before the first
+  EAS build that goes to TestFlight or the Play closed track; nothing store-facing uses it.
