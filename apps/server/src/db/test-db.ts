@@ -10,28 +10,51 @@ if (testDatabaseUrl === undefined && process.env.CI !== undefined) {
   throw new Error('TEST_DATABASE_URL must be set in CI; database tests would otherwise be skipped');
 }
 
-/** Connect to the test database, wipe it and apply every migration. */
+/**
+ * A fresh database for this vitest worker, with every migration applied. Test files run in
+ * parallel, so each worker gets its own database (`<name>_<worker id>`), dropped and recreated
+ * here; the base database in TEST_DATABASE_URL is only used to run the create.
+ */
 export async function freshTestDb(): Promise<pg.Client> {
   if (testDatabaseUrl === undefined) throw new Error('TEST_DATABASE_URL is not set');
-  const name = new URL(testDatabaseUrl).pathname.slice(1);
-  if (!name.endsWith('_test')) {
-    throw new Error(`refusing to wipe database "${name}": test database names must end in _test`);
+  const base = new URL(testDatabaseUrl);
+  const baseName = base.pathname.slice(1);
+  if (!/^[a-z0-9_]+_test$/.test(baseName)) {
+    throw new Error(
+      `refusing to use database "${baseName}": test database names must end in _test`,
+    );
   }
-  const client = new pg.Client({
+  const worker = process.env.VITEST_POOL_ID ?? '0';
+  if (!/^\d+$/.test(worker)) throw new Error(`unexpected VITEST_POOL_ID "${worker}"`);
+  const name = `${baseName}_${worker}`;
+
+  const admin = new pg.Client({
     connectionString: testDatabaseUrl,
     connectionTimeoutMillis: 5_000,
-    statement_timeout: 120_000,
   });
   try {
-    await client.connect();
+    await admin.connect();
   } catch (err) {
     throw new Error('cannot reach the test database: is Postgres running? (pnpm db:up)', {
       cause: err,
     });
   }
-  await client.query('drop schema if exists public cascade');
-  await client.query('drop schema if exists drizzle cascade');
-  await client.query('create schema public');
+  try {
+    // Names are checked above to be [a-z0-9_] only; identifiers cannot be parameters.
+    await admin.query(`drop database if exists ${name} with (force)`);
+    await admin.query(`create database ${name}`);
+  } finally {
+    await admin.end();
+  }
+
+  const url = new URL(testDatabaseUrl);
+  url.pathname = `/${name}`;
+  const client = new pg.Client({
+    connectionString: url.toString(),
+    connectionTimeoutMillis: 5_000,
+    statement_timeout: 120_000,
+  });
+  await client.connect();
   await migrate(drizzle(client), {
     migrationsFolder: new URL('../../drizzle', import.meta.url).pathname,
   });
