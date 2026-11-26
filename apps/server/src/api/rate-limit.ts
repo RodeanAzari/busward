@@ -1,0 +1,63 @@
+// Fixed-window rate limits kept in memory (CLAUDE.md §10.3). The server is one process
+// (§7.1), so one in-memory table is enough; revisit if the API is ever scaled out.
+
+import type { Clock } from '@bustle/shared';
+
+export interface Limit {
+  max: number;
+  windowMs: number;
+}
+
+/**
+ * Defaults, chosen without traffic data (DECISIONS.md 2026-11-25 M3). The per-IP limits are
+ * loose because many students share one campus Wi-Fi address.
+ */
+export const LIMITS = {
+  /** Every request, per client IP. */
+  ip: { max: 600, windowMs: 60_000 },
+  /** Every authenticated request, per device. */
+  device: { max: 120, windowMs: 60_000 },
+  /** POST /v1/devices, per client IP. */
+  createDevice: { max: 20, windowMs: 10 * 60_000 },
+  /** POST /v1/feedback, per device. */
+  feedback: { max: 20, windowMs: 60 * 60_000 },
+} as const satisfies Record<string, Limit>;
+
+export type LimitName = keyof typeof LIMITS;
+
+/** Expired windows are swept after this many calls, so memory stays bounded. */
+const SWEEP_EVERY = 1_000;
+
+export interface RateLimiter {
+  /** Count one hit; returns null if allowed, else the seconds until the window resets. */
+  hit(name: LimitName, key: string): number | null;
+  /** Number of live windows (for tests). */
+  size(): number;
+}
+
+export function createRateLimiter(clock: Clock, limits: Record<LimitName, Limit> = LIMITS) {
+  const windows = new Map<string, { count: number; resetAt: number }>();
+  let calls = 0;
+
+  function sweep(now: number): void {
+    for (const [k, w] of windows) if (w.resetAt <= now) windows.delete(k);
+  }
+
+  const limiter: RateLimiter = {
+    hit(name, key) {
+      const now = clock().epochMilliseconds;
+      if (++calls % SWEEP_EVERY === 0) sweep(now);
+      const limit = limits[name];
+      const id = `${name}|${key}`;
+      let w = windows.get(id);
+      if (w === undefined || w.resetAt <= now) {
+        w = { count: 0, resetAt: now + limit.windowMs };
+        windows.set(id, w);
+      }
+      w.count += 1;
+      return w.count <= limit.max ? null : Math.ceil((w.resetAt - now) / 1000);
+    },
+    size: () => windows.size,
+  };
+  return limiter;
+}
