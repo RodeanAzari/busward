@@ -11,6 +11,7 @@ import type { ApiDeps } from './api/deps.ts';
 import { departureRoutes, type DeparturesDeps } from './api/departures.ts';
 import { createDeviceRoute, deviceRoutes } from './api/devices.ts';
 import { ApiError } from './api/errors.ts';
+import { exportRoutes } from './api/export.ts';
 import { feedbackRoutes } from './api/feedback.ts';
 import { missedRoutes, type MissedDeps } from './api/missed.ts';
 import { placeRoutes } from './api/places.ts';
@@ -119,6 +120,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         done();
       });
       deviceRoutes(authed, deps);
+      exportRoutes(authed, deps);
       settingsRoutes(authed, deps);
       placeRoutes(authed, deps);
       scheduleItemRoutes(authed, deps);

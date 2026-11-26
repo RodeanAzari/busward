@@ -6,6 +6,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+  DeviceExport,
   Places,
   ScheduleItem,
   ScheduleItemsResponse,
@@ -71,6 +72,23 @@ const MATRIX: Record<string, Row> = {
         headers: throwaway.headers,
       });
       expect(res.statusCode).toBe(204);
+    },
+  },
+  'GET /v1/devices/me/export': {
+    // A's export holds A's rows only: nothing of B's, by id, value or table.
+    attempt: async ({ app, a, b, bItemId, bPlanId }) => {
+      const res = await app.inject({ url: '/v1/devices/me/export', headers: a.headers });
+      const body = DeviceExport.parse(res.json());
+      expect(body.device.id).toBe(a.id);
+      expect(body.places).toEqual([]);
+      expect(body.schedule_items).toEqual([]);
+      expect(body.commute_plans).toEqual([]);
+      expect(body.notification_log).toEqual([]);
+      expect(body.feedback).toEqual([]);
+      expect(body.skips.some((s) => s.item_id === bItemId)).toBe(false);
+      for (const s of [b.id, bItemId, bPlanId, 'ExponentPushToken[victim]']) {
+        expect(res.body).not.toContain(s);
+      }
     },
   },
   'GET /v1/settings': {
@@ -314,6 +332,11 @@ describe.skipIf(testDatabaseUrl === undefined)(
       const bPlanId = await insertPlan(pool, b.id, item.id, '2026-11-25');
       await send('POST', '/v1/feedback', { plan_id: bPlanId, verdict: 'right' });
       await send('POST', '/v1/skips', { date: B_SKIP_DATE, item_id: item.id });
+      await pool.query(
+        `insert into notification_log (plan_id, kind, sequence, device_id, created_at, status)
+         values ($1, 'heads_up', 0, $2, '2026-11-25T13:00:00Z', 'sent')`,
+        [bPlanId, b.id],
+      );
 
       const snapshotB = async (): Promise<Record<string, unknown[]>> => {
         const out: Record<string, unknown[]> = {};
@@ -325,6 +348,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
           ['feedback', 'device_id'],
           ['commute_plans', 'device_id'],
           ['skips', 'device_id'],
+          ['notification_log', 'device_id'],
         ] as const) {
           const res = await pool.query(`select * from ${table} where ${column} = $1 order by 1`, [
             b.id,

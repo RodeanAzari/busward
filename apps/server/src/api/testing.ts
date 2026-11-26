@@ -120,3 +120,20 @@ export async function insertPlan(
   );
   return id;
 }
+
+/** Every column, in every table, that holds a device id: named device_id or referencing devices. */
+export async function deviceColumns(pool: pg.Pool): Promise<{ table: string; column: string }[]> {
+  const res = await pool.query<{ table: string; column: string }>(
+    `select table_name as table, column_name as column from information_schema.columns
+      where table_schema = 'public' and column_name = 'device_id'
+     union
+     select kcu.table_name, kcu.column_name
+       from information_schema.referential_constraints rc
+       join information_schema.key_column_usage kcu on kcu.constraint_name = rc.constraint_name
+       join information_schema.constraint_column_usage ccu
+         on ccu.constraint_name = rc.unique_constraint_name
+      where ccu.table_name = 'devices'
+     order by 1, 2`,
+  );
+  return res.rows;
+}

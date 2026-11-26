@@ -7,10 +7,10 @@ import { ApiError, parseRequest } from './errors.ts';
 /** A pause may be set at most this far ahead (a little over a year). */
 const MAX_PAUSE_DAYS = 400;
 
-const COLUMNS = `arrive_buffer_min, heads_up_min, home_gap_min, quiet_start_secs, quiet_end_secs,
+export const SETTINGS_COLUMNS = `arrive_buffer_min, heads_up_min, home_gap_min, quiet_start_secs, quiet_end_secs,
   show_class_names, paused_until::text as paused_until`;
 
-interface Row {
+export interface SettingsRow {
   arrive_buffer_min: number;
   heads_up_min: number;
   home_gap_min: number;
@@ -20,7 +20,7 @@ interface Row {
   paused_until: string | null;
 }
 
-function toResponse(row: Row | undefined): SettingsResponse {
+export function settingsResponse(row: SettingsRow | undefined): SettingsResponse {
   // Every device gets its settings row in the same statement that creates it.
   if (row === undefined) throw new Error('settings row missing for an authenticated device');
   return SettingsResponse.parse({
@@ -38,18 +38,19 @@ function toResponse(row: Row | undefined): SettingsResponse {
 
 export function settingsRoutes(app: FastifyInstance, deps: ApiDeps): void {
   app.get('/v1/settings', async (request) => {
-    const res = await deps.pool.query<Row>(`select ${COLUMNS} from settings where device_id = $1`, [
-      deviceIdOf(request),
-    ]);
-    return toResponse(res.rows[0]);
+    const res = await deps.pool.query<SettingsRow>(
+      `select ${SETTINGS_COLUMNS} from settings where device_id = $1`,
+      [deviceIdOf(request)],
+    );
+    return settingsResponse(res.rows[0]);
   });
 
   app.put('/v1/settings', async (request) => {
     const body = parseRequest(SettingsUpdate, request.body);
-    const res = await deps.pool.query<Row>(
+    const res = await deps.pool.query<SettingsRow>(
       `update settings set arrive_buffer_min = $2, heads_up_min = $3, home_gap_min = $4,
               quiet_start_secs = $5, quiet_end_secs = $6, show_class_names = $7
-        where device_id = $1 returning ${COLUMNS}`,
+        where device_id = $1 returning ${SETTINGS_COLUMNS}`,
       [
         deviceIdOf(request),
         body.arrive_buffer_min,
@@ -60,7 +61,7 @@ export function settingsRoutes(app: FastifyInstance, deps: ApiDeps): void {
         body.show_class_names,
       ],
     );
-    return toResponse(res.rows[0]);
+    return settingsResponse(res.rows[0]);
   });
 
   // "Pause until <date>" (§2.4 item 8): alerts resume on `until`. null resumes now.
@@ -81,10 +82,10 @@ export function settingsRoutes(app: FastifyInstance, deps: ApiDeps): void {
         );
       }
     }
-    const res = await deps.pool.query<Row>(
-      `update settings set paused_until = $2 where device_id = $1 returning ${COLUMNS}`,
+    const res = await deps.pool.query<SettingsRow>(
+      `update settings set paused_until = $2 where device_id = $1 returning ${SETTINGS_COLUMNS}`,
       [deviceIdOf(request), until],
     );
-    return toResponse(res.rows[0]);
+    return settingsResponse(res.rows[0]);
   });
 }

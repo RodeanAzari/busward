@@ -12,7 +12,7 @@ import { inTransaction, type ApiDeps } from './deps.ts';
 import { ApiError, parseRequest } from './errors.ts';
 
 // Column list aliased to the API field names, so rows parse straight into ScheduleItem.
-const COLUMNS = `id, label, building_code, room, weekdays, start_secs, end_secs,
+export const SCHEDULE_ITEM_COLUMNS = `id, label, building_code, room, weekdays, start_secs, end_secs,
   first_date::text as first_date, last_date::text as last_date, interval_weeks,
   exdates::text[] as exdates, kind`;
 
@@ -44,7 +44,7 @@ function values(item: z.output<typeof ScheduleItemInput>): unknown[] {
 export function scheduleItemRoutes(app: FastifyInstance, deps: ApiDeps): void {
   app.get('/v1/schedule-items', async (request) => {
     const res = await deps.pool.query(
-      `select ${COLUMNS} from schedule_items where device_id = $1 order by start_secs, id`,
+      `select ${SCHEDULE_ITEM_COLUMNS} from schedule_items where device_id = $1 order by start_secs, id`,
       [deviceIdOf(request)],
     );
     return ScheduleItemsResponse.parse({ items: res.rows });
@@ -70,7 +70,7 @@ export function scheduleItemRoutes(app: FastifyInstance, deps: ApiDeps): void {
       const res = await client.query(
         `insert into schedule_items (id, device_id, label, building_code, room, weekdays,
            start_secs, end_secs, first_date, last_date, interval_weeks, exdates, kind)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) returning ${COLUMNS}`,
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) returning ${SCHEDULE_ITEM_COLUMNS}`,
         [randomUUID(), deviceId, ...values(item)],
       );
       return res.rows[0] as unknown;
@@ -85,7 +85,7 @@ export function scheduleItemRoutes(app: FastifyInstance, deps: ApiDeps): void {
       `update schedule_items set label = $3, building_code = $4, room = $5, weekdays = $6,
               start_secs = $7, end_secs = $8, first_date = $9, last_date = $10,
               interval_weeks = $11, exdates = $12, kind = $13
-        where id = $1 and device_id = $2 returning ${COLUMNS}`,
+        where id = $1 and device_id = $2 returning ${SCHEDULE_ITEM_COLUMNS}`,
       [id, deviceIdOf(request), ...values(item)],
     );
     if (res.rows[0] === undefined) throw notFound();

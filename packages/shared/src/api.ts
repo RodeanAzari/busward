@@ -316,3 +316,63 @@ export const MissedResponse = z.strictObject({
   leave_at: z.iso.datetime(),
 });
 export type MissedResponse = z.infer<typeof MissedResponse>;
+
+const Instant = z.iso.datetime();
+
+/**
+ * GET /v1/devices/me/export (CLAUDE.md §7.2, §9 "User control"): everything held for the
+ * calling device, one key per table. Never the secret hash. Feedback the retention job has
+ * already unlinked from the device is no longer the device's, so it is not included. `plan`
+ * and `monitor` are the engine's stored JSON, as held.
+ */
+export const DeviceExport = z.strictObject({
+  exported_at: Instant,
+  device: z.strictObject({
+    id: z.uuid(),
+    platform: Platform,
+    push_token: z.string().nullable(),
+    app_version: z.string(),
+    created_at: Instant,
+    last_seen_at: Instant,
+  }),
+  settings: SettingsResponse,
+  places: z.array(Place),
+  schedule_items: z.array(ScheduleItem),
+  skips: z.array(Skip),
+  commute_plans: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      service_date: IsoDate,
+      item_id: z.uuid(),
+      kind: z.enum(['outbound', 'return']),
+      state: z.string(),
+      target_at: Instant,
+      leave_at: Instant.nullable(),
+      plan: z.json(),
+      monitor: z.json().nullable(),
+      feed_version_id: z.int(),
+      updated_at: Instant,
+    }),
+  ),
+  notification_log: z.array(
+    z.strictObject({
+      plan_id: z.uuid(),
+      kind: z.string(),
+      sequence: z.int(),
+      created_at: Instant,
+      sent_at: Instant.nullable(),
+      status: z.string(),
+      ticket_id: z.string().nullable(),
+      error: z.string().nullable(),
+    }),
+  ),
+  feedback: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      plan_id: z.uuid().nullable(),
+      verdict: FeedbackRequest.shape.verdict,
+      created_at: Instant,
+    }),
+  ),
+});
+export type DeviceExport = z.infer<typeof DeviceExport>;
