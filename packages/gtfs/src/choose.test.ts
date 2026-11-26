@@ -139,10 +139,15 @@ describe('chooseOutbound: backup', () => {
   });
 
   it('never uses the bus the student just missed', () => {
-    // Same first trip boarded at a second home stop, later: missing it at one stop means
-    // missing it.
+    // The direct bus p wins (the transfer starting on p leaves only 5 min later). The p+q
+    // transfer leaves later and arrives earliest of the rest, but starts on the bus the
+    // student has just missed.
     const c = chooseOutbound(
-      [opt('p', m(8, 40), m(9, 10)), opt('p', m(8, 45), m(9, 10)), opt('n', m(9, 0), m(9, 40))],
+      [
+        opt('p', m(8, 40), m(9, 10)),
+        opt('p', m(8, 45), m(9, 15), 'q'),
+        opt('n', m(9, 0), m(9, 40)),
+      ],
       target,
       start,
     );

@@ -94,6 +94,10 @@ describe('directOptions (route 2 westbound, Dundas at Adelaide → Natural Scien
   it('returns nothing for an unknown stop', () => {
     expect(directOptions(monday, { stopId: 'NOPE', walkMin: 0 }, campus)).toEqual([]);
   });
+
+  it('never offers a ride from a stop to itself', () => {
+    expect(directOptions(monday, home, { stopId: 'DUNDADE2', walkMin: 0 })).toEqual([]);
+  });
 });
 
 describe('transferOptions (route 4 → route 2 downtown)', () => {
