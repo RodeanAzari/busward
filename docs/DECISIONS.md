@@ -723,3 +723,47 @@ any of them.
   and the shared schema. Five injected bugs were each caught, then reverted: start guess
   widened to 7 am, midnight end not mapped to 86 400, end allowed to equal start, a one-day
   range rejected, weekdays left unsorted. Not run on a device (none here).
+
+## 2026-11-25 (M6 onboarding)
+
+- **"Onboarded" is derived from the server, not stored.** A local flag needs AsyncStorage or
+  `expo-file-system` (not approved, Q24). At launch `app/index.tsx` checks the keystore: no
+  device secret is a fresh install (Welcome, no network call, no device registered just by
+  opening). With a secret it fetches places and schedule items: no home stop → Welcome; a stop
+  but no classes → "Add your classes"; both → Today. If the server cannot be reached, an install
+  with a device goes to Today (it must work offline), not back through setup. Consequences:
+  leaving at step 4 (alerts) counts as set up, and the iOS reinstall issue (Q24) also skips setup.
+- **No upload step yet; 03 becomes "Add your classes".** Recognition (M8) waits on founder
+  samples (H4), so the upload button is left out (§12.0), not stubbed. The step sends the student
+  to manual entry (`/class/new`, another branch) and shows Continue once a class exists, so it
+  works whether entry returns with `router.back()` or not. Route renamed `add-classes`.
+- **Sample content removed from the explainers.** The designs show "Route 2 at 8:40", "Richmond at
+  Cheapside" and clock times; DESIGN.md says no sample content may ship. Welcome keeps the hero
+  ("Leave in 12 min", tagged "What an alert looks like") with a generic headline; 05 describes
+  each alert kind in words, all three as plain cards (the design's purple "leave now" card has no
+  shared component). "No tracking" is dropped (Q8). Founders to check the wording.
+- **Times on Check your classes carry a.m./p.m.** ("9:30 to 10:30 a.m.") although the design
+  shows none: the student is checking what they typed, and evening classes exist.
+- **"Arrive early by" steps by 5 minutes** (0–60, the server's range); saved with PUT
+  /v1/settings only if changed, sending the other settings back unchanged.
+- **Notifications.** `expo-notifications` 58.1.9 (§3-approved). Its config plugin adds only the
+  iOS `aps-environment` entitlement (`development` by default; check it is `production` in the
+  first store build). The library manifest adds `POST_NOTIFICATIONS` and
+  `RECEIVE_BOOT_COMPLETED` (an install-time permission it uses to restore scheduled local
+  notifications; we schedule none, but blocking it is untested). No exact-alarm permission, no
+  background modes. Channels `leave-alerts` (high, "Leave alerts") and `digests` (default) are
+  created at every launch and again before the prompt; a test checks the IDs against the
+  server's notifier. iOS asks for alert and sound, not badge. A denial is final in the UI (Android
+  would allow a second prompt; we never ask twice). Alerts are shown while the app is open.
+- **Push token without an EAS project.** No project ID exists until H3, so token registration is
+  skipped (a development-only warning, no token logged) and the server cannot push to this
+  install. With a project ID, a failed registration shows one line and "Try again". The token is
+  sent only from step 4; refreshing it at launch (needed after a 401 replaces the device) is
+  left for M7.
+- **"Stops near me" not built.** It needs `expo-location`, a location-denied state and an
+  explainer screen that are not designed, and its config plugin's iOS purpose strings need
+  checking so no "Always" string ships (§12.2). Search by name or stop number covers the step.
+- **Local building blocks, not shared components.** The step header and screen frame
+  (`src/onboarding/OnboardingScreen.tsx`) and the search box (`SearchField.tsx`) are not in
+  `src/components` (out of scope for this branch). Move them there when a second screen needs
+  them; the class entry branch likely needs a text input too.

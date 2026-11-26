@@ -33,6 +33,10 @@ describe('app.config.ts', () => {
     ]);
   });
 
+  it('adds expo-notifications without options: no background remote notifications (§12.0)', () => {
+    expect(c.plugins).toContain('expo-notifications');
+  });
+
   it('ships iOS and Android only', () => {
     expect(c.platforms).toEqual(['ios', 'android']);
   });

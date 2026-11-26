@@ -44,6 +44,10 @@ export default function config(): ExpoConfig {
     plugins: [
       'expo-router',
       'expo-splash-screen',
+      // Adds only the iOS push entitlement (aps-environment). No background remote notifications,
+      // no sounds. Android permissions come from the library: POST_NOTIFICATIONS and
+      // RECEIVE_BOOT_COMPLETED (DECISIONS.md 2026-11-25, M6 onboarding).
+      'expo-notifications',
       ['expo-build-properties', { android: { usesCleartextTraffic: false } }],
     ],
     extra: extraFrom(process.env.BUSTLE_API_URL),
