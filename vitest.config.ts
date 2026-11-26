@@ -8,5 +8,8 @@ export default defineConfig({
   test: {
     include: ['apps/server/**/*.test.ts', 'packages/**/*.test.ts'],
     exclude: ['**/node_modules/**'],
+    // Database suites load the fixture feed in beforeAll; under parallel load that can take
+    // well over the 10 s default (seen 2026-11-25 with two worktrees testing at once).
+    hookTimeout: 60_000,
   },
 });
