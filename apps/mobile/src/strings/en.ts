@@ -23,6 +23,29 @@ const enStrings = {
   placeholder: {
     body: 'This screen is being built.',
   },
+  // Shared components (DESIGN.md "Components"). `{name}` marks a value filled in by `fill`.
+  components: {
+    status: {
+      liveOnTime: 'Live · on time',
+      liveLate: 'Live · {minutes} min late',
+      liveEarly: 'Live · {minutes} min early',
+      scheduled: 'Scheduled · no live data',
+    },
+    stepper: {
+      decrease: 'Less',
+      increase: 'More',
+      valueShort: '{value} min',
+      valueOne: '{value} minute',
+      valueOther: '{value} minutes',
+    },
+    timeline: {
+      addedStop: 'Added stop',
+    },
+  },
+  dev: {
+    // Shown only in development builds (__DEV__), on the Settings tab.
+    galleryLink: 'Component gallery (development only)',
+  },
 } as const;
 
 /** The shape every language must provide: the same keys, any wording. */
