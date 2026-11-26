@@ -11,7 +11,7 @@ import {
 } from './day.ts';
 import { distanceM, walkMinutes, type LatLon } from './geo.ts';
 import { searchOptions, type Leg, type Option, type StopWalk } from './search.ts';
-import { timetableOn, type FeedIndex, type Timetable } from './timetable.ts';
+import type { Timetable } from './timetable.ts';
 
 export interface PlanSettings {
   /** §5.1 arrive_buffer_min (default 10). */
@@ -21,7 +21,6 @@ export interface PlanSettings {
 }
 
 export interface PlanDayInput {
-  readonly date: Temporal.PlainDate;
   readonly items: readonly ScheduleItem[];
   readonly calendar: AcademicCalendar;
   readonly overrides: DayOverrides;
@@ -185,18 +184,18 @@ function planReturn(tt: Timetable, input: PlanDayInput, item: ScheduleItem): Ret
 }
 
 /**
- * §5.2 steps 1–7 for one date: the day's items (term, closures, skips, pause), campus
+ * §5.2 steps 1–7 for the timetable's date (build it once per date with `timetableOn` and
+ * share it across students): the day's items (term, closures, skips, pause), campus
  * blocks, then an outbound plan for each block's first item and a return after its last.
- * Nothing that can get there gives NO_ROUTE, never an exception.
+ * When nothing can get there the result is NO_ROUTE, never an exception.
  */
-export function planDay(index: FeedIndex, input: PlanDayInput): DayPlan {
-  const items = itemsOn(input.date, input.items, input.calendar, input.overrides);
+export function planDay(tt: Timetable, input: PlanDayInput): DayPlan {
+  const items = itemsOn(tt.date, input.items, input.calendar, input.overrides);
   const blocks = campusBlocks(items, input.settings.homeGapMin);
-  if (blocks.length === 0) return { date: input.date, commutes: [] };
-  const tt = timetableOn(index, input.date);
+  if (blocks.length === 0) return { date: tt.date, commutes: [] };
   const commutes: Commute[] = [];
   for (const b of blocks) {
     commutes.push(planOutbound(tt, input, b.first), planReturn(tt, input, b.last));
   }
-  return { date: input.date, commutes };
+  return { date: tt.date, commutes };
 }

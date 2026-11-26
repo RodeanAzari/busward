@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest';
 import type { AcademicCalendar, ScheduleItem } from './day.ts';
 import {
   localTimeToPlanSecs,
-  planDay,
+  planDay as planDayOn,
   type Commute,
   type PlanDayInput,
   type PlannedOption,
 } from './plan.ts';
 import { parseStaticZip } from './static.ts';
-import { indexFeed } from './timetable.ts';
+import { indexFeed, timetableOn } from './timetable.ts';
 
 // BUILD_PLAN M4 "done when" cases on the real LTC schedule in force 2026-11-29 to 2027-02-06
 // (fixture ltc/2026-11-25: routes 02, 04, 10, 17). Every expected bus below was read from
@@ -59,7 +59,10 @@ function item(
   };
 }
 
-function input(day: string, items: ScheduleItem[], over: Partial<PlanDayInput> = {}): PlanDayInput {
+type DatedInput = PlanDayInput & { date: Temporal.PlainDate };
+const planDay = (i: DatedInput) => planDayOn(timetableOn(index, i.date), i);
+
+function input(day: string, items: ScheduleItem[], over: Partial<PlanDayInput> = {}): DatedInput {
   return {
     date: date(day),
     items,
@@ -91,7 +94,7 @@ describe('planDay: direct trip (Monday 2026-11-30, class 9:30, buffer 10 → tar
   //   2394463, 8:33:00,DUNDADE2,37 → 9:00:00,NATSCI,59   door 9:03
   //   2314240, 8:38:00,DUNDADE2,37 → 9:04:00,NATSCI,59   door 9:07  ← latest arriving by 9:20
   //   2314205, 8:52:00,DUNDADE2,31 → 9:19:00,NATSCI,53   door 9:22  (too late)
-  const plan = planDay(index, input('2026-11-30', [item('lec', 1, hm(9, 30), hm(10, 20))]));
+  const plan = planDay(input('2026-11-30', [item('lec', 1, hm(9, 30), hm(10, 20))]));
   const out = outbound(plan.commutes[0]);
 
   it('picks the latest bus that arrives by the target', () => {
@@ -125,7 +128,6 @@ describe('planDay: one transfer (home on route 4, class 10:30 → target 10:20)'
   //   2314904  9:20:25 EDENVERU → 9:37:00 RICHQUEE; 2314242  9:45:00 QUEERIC1 → 10:04 NATSCI (door 10:07)
   //   2314903  9:35:21 EDENVERU → 9:52:00 RICHQUEE; 2314207 10:00:00 QUEERIC1 → 10:19 NATSCI (door 10:22)
   const plan = planDay(
-    index,
     input('2026-11-30', [item('lec', 1, hm(10, 30), hm(11, 20))], {
       homes: [{ stopId: 'EDENVERU', walkMin: 5 }],
     }),
@@ -159,7 +161,6 @@ describe('planDay: campus blocks', () => {
     //   (2314138 leaves at 11:13, before the class ends.)
     // Last bus of the night: 2314199,25:08:00,NATSCI,1 → 25:30:00,DUNDADE1,24
     const plan = planDay(
-      index,
       input('2026-11-30', [
         item('a', 1, hm(9, 30), hm(10, 20)),
         item('b', 1, hm(10, 30), hm(11, 20)),
@@ -184,7 +185,6 @@ describe('planDay: campus blocks', () => {
     //   2314248,12:37:00,DUNDADE2,37 → 13:04:00,NATSCI,59 (door 13:07)
     //   2314213,12:52:00,DUNDADE2,31 → 13:19:00,NATSCI,53 (too late)
     const plan = planDay(
-      index,
       input('2026-11-30', [
         item('a', 1, hm(9, 30), hm(10, 20)),
         item('b', 1, hm(13, 20), hm(14, 10)),
@@ -206,17 +206,17 @@ describe('planDay: holidays, reading week, skips', () => {
     //   2324086, 8:54:00,DUNDADE2,37 → 9:14:00,NATSCI,59 (door 9:17)
     //   2324088, 9:25:00,DUNDADE2,31 → 9:45:00,NATSCI,53 (too late)
     // On a normal weekday the same class takes 2314240 at 8:38.
-    const plan = planDay(index, input('2026-12-25', [item('lec', 5, hm(9, 30), hm(10, 20))]));
+    const plan = planDay(input('2026-12-25', [item('lec', 5, hm(9, 30), hm(10, 20))]));
     expect(trips(outbound(plan.commutes[0]).primary)).toBe('2324086');
   });
 
   it('plans nothing in reading week or on a skipped day', () => {
     const lec = item('lec', 1, hm(9, 30), hm(10, 20));
-    expect(planDay(index, input('2027-01-11', [lec])).commutes).toEqual([]);
+    expect(planDay(input('2027-01-11', [lec])).commutes).toEqual([]);
     const skipped = input('2026-11-30', [lec], {
       overrides: { skips: [{ date: date('2026-11-30'), itemId: null }], pausedUntil: null },
     });
-    expect(planDay(index, skipped).commutes).toEqual([]);
+    expect(planDay(skipped).commutes).toEqual([]);
   });
 });
 
@@ -225,7 +225,6 @@ describe('planDay: no route, last bus, after midnight', () => {
     // SOUTERNE is never a boarding stop (pickup_type 1 on every call). (The trip home can
     // still end at NIXOSDAL, a route 4 stop 73 m away, so only the outbound is checked.)
     const plan = planDay(
-      index,
       input('2026-11-30', [item('lec', 1, hm(9, 30), hm(10, 20))], {
         homes: [{ stopId: 'SOUTERNE', walkMin: 2 }],
       }),
@@ -239,7 +238,7 @@ describe('planDay: no route, last bus, after midnight', () => {
 
   it('returns NO_ROUTE for a building with no known stops', () => {
     const lec = { ...item('lec', 1, hm(9, 30), hm(10, 20)), buildingCode: 'XYZ' };
-    const plan = planDay(index, input('2026-11-30', [lec]));
+    const plan = planDay(input('2026-11-30', [lec]));
     expect(plan.commutes.map((c) => c.status)).toEqual(['NO_ROUTE', 'NO_ROUTE']);
   });
 
@@ -247,7 +246,7 @@ describe('planDay: no route, last bus, after midnight', () => {
     // Tuesday 04:00 (target 03:50). Monday's last westbound arrival at NATSCI is
     //   2314272,25:27:00,NATSCI,53 (01:27, door 01:30): more than 90 min early.
     // Tuesday's own first trips arrive after 6:00.
-    const plan = planDay(index, input('2026-12-01', [item('x', 2, hm(4), hm(5), 'custom')]));
+    const plan = planDay(input('2026-12-01', [item('x', 2, hm(4), hm(5), 'custom')]));
     expect(plan.commutes[0]?.status).toBe('NO_ROUTE');
   });
 
@@ -257,10 +256,7 @@ describe('planDay: no route, last bus, after midnight', () => {
     //   2314235,24:17:00,DUNDADE2,31 → 24:31:00,NATSCI,53 (door 00:34, too late)
     // Home after 01:30: Monday's last eastbound, 2314199 at 25:08 (01:08), has gone; the next
     // bus is Tuesday morning, which is not "tonight".
-    const plan = planDay(
-      index,
-      input('2026-12-01', [item('x', 2, hm(0, 30), hm(1, 30), 'custom')]),
-    );
+    const plan = planDay(input('2026-12-01', [item('x', 2, hm(0, 30), hm(1, 30), 'custom')]));
     const out = outbound(plan.commutes[0]);
     expect(trips(out.primary)).toBe('2314270');
     const leg = out.primary.legs[0];
@@ -275,7 +271,7 @@ describe('planDay: no route, last bus, after midnight', () => {
     // Monday 22:30–23:50; from NATSCI at 23:53 or later to DUNDADE1:
     //   2314162,23:57:00 → 24:14:00 · 2314198,24:17:00 → 24:34:00 · 2314163,24:37:00 → 24:54:00
     //   last: 2314199,25:08:00 → 25:30:00
-    const plan = planDay(index, input('2026-11-30', [item('late', 1, hm(22, 30), hm(23, 50))]));
+    const plan = planDay(input('2026-11-30', [item('late', 1, hm(22, 30), hm(23, 50))]));
     const back = homeward(plan.commutes[1]);
     expect(back.next.map((o) => trips(o))).toEqual(['2314162', '2314198', '2314163']);
     expect(trips(back.lastBus)).toBe('2314199');
@@ -290,7 +286,6 @@ describe('planDay: walk-instead hint', () => {
     //   2314205, 9:13:57,ALUMHAL1,51 → 9:19:00,NATSCI,53. Leave 9:11:57, door 9:20:00 (8 min 3 s).
     //   Walking: 2 + 8 = 10 min ≤ 8 min 3 s + 5 min.
     const plan = planDay(
-      index,
       input('2026-11-30', [item('lec', 1, hm(9, 30), hm(10, 20))], {
         homes: [{ stopId: 'ALUMHAL1', walkMin: 2 }],
         campusStops: new Map([['NS', [{ stopId: 'NATSCI', walkMin: 1 }]]]),
@@ -303,7 +298,6 @@ describe('planDay: walk-instead hint', () => {
 
   it('gives no hint without the building position', () => {
     const plan = planDay(
-      index,
       input('2026-11-30', [item('lec', 1, hm(9, 30), hm(10, 20))], {
         homes: [{ stopId: 'ALUMHAL1', walkMin: 2 }],
         buildings: new Map(),
