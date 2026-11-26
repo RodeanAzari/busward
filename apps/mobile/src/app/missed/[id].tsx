@@ -23,7 +23,7 @@ const s = strings.today;
  */
 export default function Missed() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { screen, view, live, refetch } = useCommute(id);
+  const { screen, view, refetch } = useCommute(id);
   const stopName = useStopName();
   const done = (
     <Button
@@ -52,7 +52,7 @@ export default function Missed() {
   }
 
   const headline = missedHeadline(view);
-  const option = view.option;
+  const bus = view.bus;
   return (
     <TripScreenFrame header={tripHeader(view)} actions={done}>
       <Pill label={s.missed.newPlan} tone="context" />
@@ -60,11 +60,11 @@ export default function Missed() {
         {headline.title}
       </Text>
       {headline.detail !== null && <Text style={styles.detail}>{headline.detail}</Text>}
-      {option !== null && (
+      {bus !== null && (
         <>
-          <BusStatus live={live} />
+          <BusStatus live={bus.live} />
           <Card>
-            <Timeline items={tripTimeline(view, option, live, stopName)} />
+            <Timeline items={tripTimeline(view, bus, stopName)} />
           </Card>
           {view.backup !== null && (
             <Card>

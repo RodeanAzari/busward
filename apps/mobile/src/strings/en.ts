@@ -308,7 +308,6 @@ const enStrings = {
     classFallback: 'Your class',
     headline: '{route} at {time}',
     heroDetail: 'From {stop}. Arrive {time}.',
-    heroDetailTimetable: 'From {stop}. Arrive {time} by the timetable.',
     heroDetailReturn: 'From {stop}. Home about {time}.',
     lastBus: 'Last bus tonight: {time}',
     walkInstead: 'Or walk: {minutes} min door to door',
@@ -319,6 +318,7 @@ const enStrings = {
     },
     cancelledNote: 'This bus is cancelled. Bustle is finding another one.',
     skippedNote: 'This bus will not stop at your stop. Bustle is finding another one.',
+    transferNote: 'Your transfer will not connect. Bustle is finding another bus.',
     timing: {
       early: '{minutes} min before class',
       late: '{minutes} min late for class',
@@ -327,6 +327,8 @@ const enStrings = {
     live: {
       cancelled: 'Cancelled',
       skipped: 'Not stopping here',
+      transfer: 'Transfer won’t connect',
+      passed: 'Already left your stop',
     },
     seeTrip: 'See trip',
     seeTripHint: 'Opens the trip, with "I missed it"',

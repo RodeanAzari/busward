@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useScheduleItems, useSettings } from '../../api/hooks';
-import { useAlerts, useDepartures, useToday } from '../../api/today';
+import { useAlerts, useToday } from '../../api/today';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { HeroSplit } from '../../components/HeroSplit';
@@ -15,7 +15,6 @@ import { strings } from '../../strings';
 import { fill } from '../../strings/format';
 import { lightTheme as theme } from '../../theme/tokens';
 import { alertsForRoutes, routesToWatch } from '../../today/alerts';
-import { liveInfoFor, SCHEDULED, type LiveInfo } from '../../today/live';
 import {
   BusStatus,
   ErrorText,
@@ -27,7 +26,7 @@ import {
 import { tripRoute } from '../../today/routes';
 import { todayScreenState } from '../../today/screen-state';
 import { formatClock, formatDayHeading, formatSecsOfDay } from '../../today/time';
-import { departShown, leaveAtShown, type StopName } from '../../today/trip';
+import type { StopName } from '../../today/trip';
 import { useNow, useRefetchOnActive, useScreenActive } from '../../today/useActive';
 import {
   backupText,
@@ -115,13 +114,10 @@ function TodayContent(props: {
   }, setSkipError);
 
   const { next, later } = splitToday(today, items, now);
-  const firstLeg = next?.option?.legs[0];
-  const departures = useDepartures(firstLeg?.from_stop_id, active);
-  // No answer for this stop (offline, error, not loaded) is "scheduled", never live (§5.5).
-  const live = firstLeg === undefined ? SCHEDULED : liveInfoFor(departures.data, firstLeg);
   const routes = routesToWatch(next === null ? later : [next, ...later]);
   const alerts = alertsForRoutes(useAlerts(routes, active).data, routes);
-  const feed = departures.data?.realtime;
+  // Only once the monitor has started; before that no claim is made either way (§5.5).
+  const feed = next?.feed ?? null;
 
   return (
     <>
@@ -132,7 +128,7 @@ function TodayContent(props: {
             {s.title}
           </Text>
         </View>
-        {feed !== undefined && (
+        {feed !== null && (
           <Pill
             label={feed === 'live' ? s.feed.live : s.feed.notLive}
             tone={feed === 'live' ? 'good' : 'muted'}
@@ -157,7 +153,6 @@ function TodayContent(props: {
       {next !== null && (
         <NextCommute
           view={next}
-          live={live}
           now={now}
           stopName={stopName}
           skipPending={skip.pending}
@@ -192,13 +187,12 @@ const labelOf = (v: CommuteView) => v.item?.label ?? s.classFallback;
 
 function NextCommute(props: {
   view: CommuteView;
-  live: LiveInfo;
   now: number;
   stopName: StopName;
   skipPending: boolean;
   onSkip: () => void;
 }) {
-  const { view, live } = props;
+  const { view } = props;
   const skipButton = view.canSkip && (
     <Button
       label={s.skip}
@@ -237,29 +231,35 @@ function NextCommute(props: {
     );
   }
 
-  const option = view.option;
-  const first = option?.legs[0];
-  if (option === null || first === undefined) return null;
-  const countdown = leaveCountdown(leaveAtShown(option, live), props.now);
+  const bus = view.bus;
+  const first = bus?.option.legs[0];
+  if (bus === null || first === undefined) return null;
+  const { live } = bus;
+  const countdown = leaveCountdown(bus.leaveAt, props.now);
   const stop = props.stopName(first.from_stop_id) ?? s.trip.unknownStop;
-  const delayed = live.kind === 'live' && live.delaySecs !== 0;
-  const arrive = formatClock(option.door_arrival_at);
+  const arrive = formatClock(bus.doorArrivalAt);
   const detail =
     view.kind === 'return'
       ? fill(s.heroDetailReturn, { stop, time: arrive })
-      : fill(delayed ? s.heroDetailTimetable : s.heroDetail, { stop, time: arrive });
-  const busGone = live.kind === 'cancelled' || live.kind === 'skipped';
-  const note = busGone
-    ? live.kind === 'cancelled'
+      : fill(s.heroDetail, { stop, time: arrive });
+  const problemNote =
+    live.kind === 'cancelled'
       ? s.cancelledNote
-      : s.skippedNote
-    : view.backup !== null
-      ? backupText(view.backup)
-      : view.kind === 'return' && view.lastBus !== null
-        ? fill(s.lastBus, {
-            time: formatClock(view.lastBus.legs[0]?.depart_at ?? view.lastBus.leave_at),
-          })
-        : undefined;
+      : live.kind === 'skipped'
+        ? s.skippedNote
+        : live.kind === 'transfer'
+          ? s.transferNote
+          : undefined;
+  const note =
+    problemNote !== undefined
+      ? problemNote
+      : view.backup !== null
+        ? backupText(view.backup)
+        : view.kind === 'return' && view.lastBus !== null
+          ? fill(s.lastBus, {
+              time: formatClock(view.lastBus.legs[0]?.depart_at ?? view.lastBus.leave_at),
+            })
+          : undefined;
   const tag =
     view.kind === 'return'
       ? s.tripHome
@@ -280,7 +280,7 @@ function NextCommute(props: {
         tag={tag}
         headline={fill(s.headline, {
           route: routeName(first.route_id),
-          time: formatClock(departShown(option, live)),
+          time: formatClock(bus.departsAt),
         })}
         detail={detail}
         {...(note !== undefined && { note })}
@@ -306,22 +306,23 @@ function NextCommute(props: {
 function LaterRow({ view }: { view: CommuteView }) {
   const title =
     view.kind === 'return' ? fill(s.tripHomeAfter, { label: labelOf(view) }) : labelOf(view);
-  const option = view.option;
-  const first = option?.legs[0];
+  const bus = view.bus;
+  const first = bus?.option.legs[0];
   let detail: string;
   if (view.status === 'skipped') detail = s.laterSkipped;
   else if (view.status === 'no_route') detail = s.laterNoRoute;
   else if (view.status === 'expired') detail = s.laterExpired;
-  else if (option !== null && first !== undefined) {
+  else if (bus !== null && first !== undefined) {
+    // The timetable's leave time, labelled scheduled in the string (§5.5).
     detail = fill(s.laterLeave, {
-      time: formatClock(option.leave_at),
+      time: formatClock(bus.option.leave_at),
       route: routeName(first.route_id),
     });
   } else detail = s.laterNoRoute;
   const value =
     view.kind === 'outbound' && view.item !== null
       ? formatSecsOfDay(view.item.start_secs)
-      : formatClock(option?.leave_at ?? view.targetAt);
+      : formatClock(bus?.option.leave_at ?? view.targetAt);
   return (
     <ListRow
       title={title}

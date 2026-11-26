@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api, queryClient } from './instance';
+import { getAlerts } from './stops';
 
 // Server state for the daily screens (M7): Today, trip detail, "I missed it". Kept apart from
 // hooks.ts (setup screens) so the two can change independently.
@@ -9,7 +10,6 @@ export const POLL_MS = 30_000;
 
 export const todayKeys = {
   today: ['today'],
-  departures: (stopId: string) => ['departures', stopId],
   alerts: (routes: readonly string[]) => ['alerts', routes.join(',')],
 } as const;
 
@@ -26,25 +26,11 @@ export function useToday(active: boolean) {
   });
 }
 
-/** Departures at the planned bus's stop, to tell whether its time is live (src/today/live.ts). */
-export function useDepartures(stopId: string | undefined, active: boolean) {
-  return useQuery({
-    queryKey: todayKeys.departures(stopId ?? ''),
-    queryFn: ({ signal }) => {
-      if (stopId === undefined) throw new Error('disabled query ran');
-      return api.getDepartures(stopId, { signal });
-    },
-    enabled: stopId !== undefined,
-    refetchInterval: active ? POLL_MS : false,
-    refetchIntervalInBackground: false,
-  });
-}
-
 /** LTC alerts on the student's routes today. Not asked for when there are none. */
 export function useAlerts(routes: readonly string[], active: boolean) {
   return useQuery({
     queryKey: todayKeys.alerts(routes),
-    queryFn: ({ signal }) => api.getAlerts(routes, { signal }),
+    queryFn: ({ signal }) => getAlerts(api, routes, { signal }),
     enabled: routes.length > 0,
     refetchInterval: active ? POLL_MS : false,
     refetchIntervalInBackground: false,

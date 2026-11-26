@@ -1,10 +1,13 @@
-import type { ScheduleItem, TodayOption, TodayResponse } from '@bustle/shared';
+import type { ScheduleItem, TodayForecast, TodayOption, TodayResponse } from '@bustle/shared';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
+import { forecastBus, scheduledBus, type ShownBus } from './live';
 import { formatClock, meridiemOf, minutesUntil, torontoSecsOfDay } from './time';
 
 // What the daily screens show, from GET /v1/today (CLAUDE.md §5) and the schedule. Pure, so the
-// rules are tested without rendering.
+// rules are tested without rendering. Once the live monitor has started on a commute, its
+// `monitor` decides the bus, backup and times shown (the ones the push uses); before that, and
+// for trips home, the plan's timetabled times are shown as scheduled.
 
 export type Commute = TodayResponse['commutes'][number];
 
@@ -27,11 +30,17 @@ export interface CommuteView {
   /** The class, if it is still in the schedule. */
   readonly item: ScheduleItem | null;
   readonly targetAt: string;
-  /** The bus to take: the primary (outbound) or the next bus home not yet gone (return). */
-  readonly option: TodayOption | null;
-  readonly backup: { readonly option: TodayOption; readonly minutesLate: number } | null;
+  /**
+   * The bus to take, with the times to show: the bus the monitor is watching (outbound; the
+   * plan's primary before it starts) or the next bus home not yet gone (return).
+   */
+  readonly bus: ShownBus | null;
+  /** The next option and what it costs (§2.4 item 2). Left out when it no longer works. */
+  readonly backup: { readonly bus: ShownBus; readonly minutesLate: number } | null;
+  /** Whether the monitor's forecast used a fresh live feed; null before the monitor starts. */
+  readonly feed: 'live' | 'not_live' | null;
   readonly walkInsteadMinutes: number | null;
-  /** Return trips: the buses home after `option`. */
+  /** Return trips: the buses home after `bus`. */
   readonly laterBuses: readonly TodayOption[];
   readonly lastBus: TodayOption | null;
   readonly canSkip: boolean;
@@ -53,7 +62,12 @@ function returnBuses(c: Commute, now: number): TodayOption[] {
   });
 }
 
-function statusOf(c: Commute, buses: readonly TodayOption[], now: number): CommuteStatus {
+function statusOf(
+  c: Commute,
+  buses: readonly TodayOption[],
+  bus: ShownBus | null,
+  now: number,
+): CommuteStatus {
   if (c.state === 'SKIPPED') return 'skipped';
   if (c.kind === 'return') {
     if (c.next.length === 0 && c.last_bus === null && c.primary === null) {
@@ -61,34 +75,78 @@ function statusOf(c: Commute, buses: readonly TodayOption[], now: number): Commu
     }
     return buses.length === 0 ? 'finished' : 'upcoming';
   }
-  if (c.state === 'NO_ROUTE' || c.primary === null) {
+  if (c.state === 'NO_ROUTE' || bus === null) {
     return passed(c.target_at, now) ? 'finished' : 'no_route';
   }
-  if (c.state === 'EXPIRED') return passed(c.target_at, now) ? 'finished' : 'expired';
+  if (c.state === 'EXPIRED' || c.monitor?.phase === 'EXPIRED') {
+    return passed(c.target_at, now) ? 'finished' : 'expired';
+  }
   // Shown until the student should have reached the building, so "I missed it" still works
   // after the bus has gone (the monitor marks it DONE once it leaves the stop).
-  return passed(c.primary.door_arrival_at, now) ? 'finished' : 'upcoming';
+  return passed(bus.doorArrivalAt, now) ? 'finished' : 'upcoming';
 }
+
+/** The monitor's forecast for `option`, if it is for that bus; else the timetable. */
+function shown(option: TodayOption, f: TodayForecast | null | undefined): ShownBus {
+  return f !== null && f !== undefined && f.trip_id === option.legs[0]?.trip_id
+    ? forecastBus(option, f)
+    : scheduledBus(option);
+}
+
+/** Minutes late for class (never negative), as the server words the backup (choose.ts). */
+function minutesLateFor(bus: ShownBus, classStart: string | null, fallback: number): number {
+  if (classStart === null) return fallback;
+  return Math.max(0, minutesVsClass(bus.doorArrivalAt, classStart));
+}
+
+function outboundBuses(c: Commute, item: ScheduleItem | null): Pick<CommuteView, 'bus' | 'backup'> {
+  const m = c.monitor;
+  if (m === null || m === undefined) {
+    return {
+      bus: c.primary === null ? null : scheduledBus(c.primary),
+      backup:
+        c.backup === null
+          ? null
+          : { bus: scheduledBus(c.backup.option), minutesLate: c.backup.minutes_late },
+    };
+  }
+  const classStart = item === null ? null : classStartAt(c.target_at, item.start_secs);
+  const backup = m.backup === null ? null : shown(m.backup.option, m.forecast.backup);
+  return {
+    bus: shown(m.primary, m.forecast.primary),
+    // A backup that no longer works is not offered, as in the push (monitor.ts usableBackup).
+    backup:
+      m.backup === null || backup === null || isProblem(backup)
+        ? null
+        : { bus: backup, minutesLate: minutesLateFor(backup, classStart, m.backup.minutes_late) },
+  };
+}
+
+const isProblem = (b: ShownBus) => b.live.kind !== 'live' && b.live.kind !== 'scheduled';
 
 export function viewCommute(
   c: Commute,
   items: readonly ScheduleItem[] | undefined,
   now: number,
 ): CommuteView {
+  const item = items?.find((i) => i.id === c.item_id) ?? null;
   const buses = c.kind === 'return' ? returnBuses(c, now) : [];
-  const status = statusOf(c, buses, now);
-  const option = c.kind === 'return' ? (buses[0] ?? null) : c.primary;
+  const first = buses[0];
+  const { bus, backup } =
+    c.kind === 'return'
+      ? { bus: first === undefined ? null : scheduledBus(first), backup: null }
+      : outboundBuses(c, item);
+  const status = statusOf(c, buses, bus, now);
+  const feed = c.monitor?.forecast.realtime_as_of;
   return {
     id: c.id,
     kind: c.kind,
     status,
-    item: items?.find((i) => i.id === c.item_id) ?? null,
+    item,
     targetAt: c.target_at,
-    option: status === 'upcoming' ? option : null,
-    backup:
-      c.kind === 'outbound' && c.backup !== null
-        ? { option: c.backup.option, minutesLate: c.backup.minutes_late }
-        : null,
+    bus: status === 'upcoming' ? bus : null,
+    backup,
+    feed: feed === undefined ? null : feed === null ? 'not_live' : 'live',
     walkInsteadMinutes: c.walk_instead_minutes,
     laterBuses: buses.slice(1).filter((o) => o !== c.last_bus),
     lastBus: c.last_bus,
@@ -150,8 +208,8 @@ export function classTimingText(minutesAfterStart: number): string {
 }
 
 /** The backup and what it costs (§2.4 item 2): "Backup: 8:55, you'd be 6 min late". */
-export function backupText(backup: { option: TodayOption; minutesLate: number }): string {
-  const time = formatClock(backup.option.legs[0]?.depart_at ?? backup.option.leave_at);
+export function backupText(backup: { bus: ShownBus; minutesLate: number }): string {
+  const time = formatClock(backup.bus.departsAt);
   return backup.minutesLate > 0
     ? fill(s.backup.late, { time, minutes: backup.minutesLate })
     : fill(s.backup.onTime, { time });

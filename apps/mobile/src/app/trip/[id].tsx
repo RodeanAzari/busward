@@ -13,7 +13,7 @@ import { missedErrorMessage } from '../../today/messages';
 import { BusStatus, ErrorText, Note, useConfirmSkip, useStopName } from '../../today/parts';
 import { missedRoute } from '../../today/routes';
 import { formatClock } from '../../today/time';
-import { leaveAtShown, tripTimeline } from '../../today/trip';
+import { tripTimeline } from '../../today/trip';
 import { goBackToToday, tripHeader, TripScreenFrame } from '../../today/TripScreenFrame';
 import { useCommute } from '../../today/useCommute';
 import { backupText } from '../../today/view-model';
@@ -26,7 +26,7 @@ const s = strings.today;
  */
 export default function Trip() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { screen, view, live, refetch } = useCommute(id);
+  const { screen, view, refetch } = useCommute(id);
   const stopName = useStopName();
   const missed = useReportMissed();
   const [error, setError] = useState<string>();
@@ -49,7 +49,7 @@ export default function Trip() {
     );
   }
 
-  const option = view.option;
+  const bus = view.bus;
   const asOf = screen.kind === 'ready' ? screen.asOf : null;
   const pending = missed.isPending || skip.pending;
   const reportMissed = () => {
@@ -100,7 +100,7 @@ export default function Trip() {
         </Text>
       )}
 
-      {option === null ? (
+      {bus === null ? (
         <Card>
           <Text style={styles.cardTitle}>
             {view.status === 'skipped'
@@ -117,17 +117,17 @@ export default function Trip() {
         <>
           <View
             accessible
-            accessibilityLabel={`${s.trip.leaveAt} ${formatClock(leaveAtShown(option, live))}`}
+            accessibilityLabel={`${s.trip.leaveAt} ${formatClock(bus.leaveAt)}`}
             style={styles.leaveRow}
           >
             <Text style={styles.leaveLabel}>{s.trip.leaveAt}</Text>
             <Text style={styles.leaveTime} maxFontSizeMultiplier={heroNumeralMaxFontScale}>
-              {formatClock(leaveAtShown(option, live))}
+              {formatClock(bus.leaveAt)}
             </Text>
           </View>
-          <BusStatus live={live} />
+          <BusStatus live={bus.live} />
           <Card>
-            <Timeline items={tripTimeline(view, option, live, stopName)} />
+            <Timeline items={tripTimeline(view, bus, stopName)} />
           </Card>
           {view.backup !== null && (
             <Card>
