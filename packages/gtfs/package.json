@@ -10,7 +10,8 @@
     "./observe": "./src/observe.ts",
     "./trim": "./src/trim.ts",
     "./geo": "./src/geo.ts",
-    "./timetable": "./src/timetable.ts"
+    "./timetable": "./src/timetable.ts",
+    "./search": "./src/search.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."
