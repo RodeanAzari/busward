@@ -24,6 +24,10 @@ Things a Claude session cannot settle alone. Move an item to `DECISIONS.md` when
 | Q17 | Behind the host's proxy, set Fastify `trustProxy` so per-IP limits see real client IPs | M0 deploy (H1) | Otherwise every user shares the proxy's limit |
 | Q18 | Planner defaults: never suggest arriving more than 90 min early; the bus home may end at any stop within 150 m of a home stop; "tonight" ends at 04:00 | M4 sign-off | DECISIONS.md 2026-11-25 (M4) |
 | Q19 | Should exams and custom items follow the same term and closure rules as classes (e.g. no alerts in reading week)? | M4 sign-off | Exams usually fall outside class weeks, so probably not for exams |
+| Q20 | §9 deletes a device after 180 days inactive, but `last_seen_at` moves only when the app calls the API. A zero-touch student who never reopens the app is deleted mid-year while still relying on alerts. Should a sent alert, or a background refresh from the app, count as activity? | Before launch | Retention job (`jobs/retention.ts`) applies the rule as written today |
+| Q21 | Retention for `skips` (no §9 row yet). Proposed: purge a skip once its date is 30 days past | M9 sign-off | Not built; single-class skips go with the class |
+| Q22 | Keep route, stop and scheduled time on feedback rows for the 12 months after they are unlinked? Without them a kept row is only a verdict and a timestamp | M9 sign-off | New data field: needs §9, privacy policy and store forms |
+| Q23 | "30 days" counted as calendar days on the Toronto clock (job runs nightly at 04:00, so a row may stay up to a day longer). OK? | M9 sign-off | One constant to change in `RETENTION` |
 
 ## To verify in the build (replace the VERIFY notes in CLAUDE.md as you go)
 
