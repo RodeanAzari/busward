@@ -1,9 +1,10 @@
 import type { ExpoConfig } from 'expo/config';
 
-// TEMPORARY (DECISIONS.md 2026-11-25 "M6 start"): the final name and bundle ID wait on the
-// founders (H3). This is the only place the ID is set. Replace it before the first EAS build
-// that goes to TestFlight or the Play closed track.
-export const APP_ID = 'dev.bustle.placeholder';
+// Founder's interim pick (DECISIONS.md 2026-11-26 "Bundle ID"). This is the only place the ID
+// is set. It becomes permanent once registered with Apple or Google: ask the founders before
+// any App Store Connect or Play Console registration, TestFlight or Play upload; they may
+// switch to a better ID first.
+export const APP_ID = 'dev.rodeanazari.bustle';
 
 /**
  * The API base URL is not a secret, but it differs per environment, so it comes from
