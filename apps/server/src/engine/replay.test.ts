@@ -334,21 +334,71 @@ describe('replay of real snapshots through the monitor', () => {
     expect(delivered(whole.messages).map((m) => m.kind)).toEqual(['heads_up', 'update']);
   });
 
-  it('a crash between sending and saving: the repeat is caught by the log, not sent', () => {
+  it('a crash between sending and saving: the next poll resumes after the send, no repeat', () => {
     // The on-time Route 10 trip: heads-up at poll 0 (00:33:30), leave now at poll 5 (00:36:00).
     const c = commute(option('2388024', 'WONDFAN2', 'WONDBLAC'), at('00:55:00'));
     const polls = pollsFrom(snapshots);
     const clean = replay({ polls, commutes: [c], names: names() });
-    // Both polls die after sending, before saving: the next poll steps from the older state.
+    // Both polls die after sending, before saving: the logged intent carries the state forward.
     const r = replay({ polls, commutes: [c], names: names(), crashAfterSend: new Set([0, 5]) });
     expect(r.messages.map(brief)).toEqual([
       '00:33:30 heads_up#0 sent Leave in 3 min',
-      '00:34:00 heads_up#0 duplicate Leave in 2 min',
       '00:36:00 leave_now#0 sent Leave now',
-      '00:36:30 leave_now#0 duplicate Leave now',
     ]);
-    expect(delivered(r.messages)).toEqual(delivered(clean.messages));
+    expect(r.messages).toEqual(clean.messages);
     expect(r.states.get('plan-1')).toEqual(clean.states.get('plan-1'));
+  });
+
+  it('a crash after recording the intent but before sending loses no alert', () => {
+    // Same trip. Poll 0 dies before the heads-up is logged, poll 5 before leave now is: each
+    // goes out on the next poll instead, worded for that poll.
+    const c = commute(option('2388024', 'WONDFAN2', 'WONDBLAC'), at('00:55:00'));
+    const polls = pollsFrom(snapshots);
+    const clean = replay({ polls, commutes: [c], names: names() });
+    const r = replay({ polls, commutes: [c], names: names(), crashBeforeSend: new Set([0, 5]) });
+    expect(r.messages.map(brief)).toEqual([
+      '00:34:00 heads_up#0 sent Leave in 2 min',
+      '00:36:30 leave_now#0 sent Leave now',
+    ]);
+    expect(r.states.get('plan-1')).toEqual(clean.states.get('plan-1'));
+  });
+
+  it('a crash after "leave now" never turns into "no bus gets you there" on the next poll', () => {
+    // Trip 2386523 (Route 4), 4 min walk: leave now goes at poll 4 (00:35:30, leave_at 7:35:23).
+    // The 00:36:00 snapshot jumps the bus 2:50 earlier (7:40:23 → 7:37:33): leave_at 7:32:33.
+    // Saved, the commute is LEAVE_SENT and the student is already on the way. If the save is
+    // lost, the next poll must still know leave now went out, not judge the bus missed (§5.3).
+    const c = commute(option('2386523', 'EXETSHOL', 'ERNESCO2'), at('00:55:00'));
+    const polls = pollsFrom(snapshots);
+    const clean = replay({ polls, commutes: [c], names: names() });
+    const r = replay({ polls, commutes: [c], names: names(), crashAfterSend: new Set([4]) });
+    expect(clean.messages.map(brief)).toEqual([
+      '00:33:30 heads_up#0 sent Leave in 2 min',
+      '00:35:30 leave_now#0 sent Leave now',
+    ]);
+    expect(r.messages).toEqual(clean.messages);
+    expect(r.states.get('plan-1')).toEqual(clean.states.get('plan-1'));
+    expect(r.watches.get('plan-1')).toEqual(clean.watches.get('plan-1'));
+  });
+
+  it('a crash after any send leaves the alerts and final state exactly as without it', () => {
+    // Every poll of every real commute above crashes after sending, one at a time.
+    const cases = [
+      option('2388024', 'WONDFAN2', 'WONDBLAC'),
+      option('2386523', 'EXETSHOL', 'ERNESCO2'),
+      option('2386523', 'EXETSHOL', 'ERNESCO2', 1),
+      option('2385796', 'WESTPHA3', 'NATSCI'),
+    ];
+    const polls = pollsFrom(snapshots, { until: at('00:47:00') });
+    for (const o of cases) {
+      const c = commute(o, at('01:05:00'));
+      const clean = replay({ polls, commutes: [c], names: names() });
+      for (let i = 0; i < polls.length; i++) {
+        const r = replay({ polls, commutes: [c], names: names(), crashAfterSend: new Set([i]) });
+        expect(r.messages, `crash at poll ${String(i)}`).toEqual(clean.messages);
+        expect(r.states.get('plan-1')).toEqual(clean.states.get('plan-1'));
+      }
+    }
   });
 
   it('counts pushes across one device: past 12 a day, the rest are held, not sent (§5.4)', () => {

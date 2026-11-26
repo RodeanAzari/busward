@@ -2,9 +2,10 @@
 // through the live monitor's pure `step` on a fake clock, and out comes the exact sequence of
 // notifications, with the text a phone would show.
 //
-// It runs each poll the way monitor-loop.ts does: load the stored state, step, send through an
-// idempotent log keyed (plan, kind, sequence), then save. State goes through the same JSON and
-// zod parsing as the database every poll, so a crash between sending and saving can be replayed.
+// It runs each poll the way monitor-loop.ts does: load the stored state (taking a pending intent
+// whose key is in the log), step, record the intent, send through an idempotent log keyed
+// (plan, kind, sequence), then save. State goes through the same JSON and zod parsing as the
+// database every poll, so a crash before or after sending can be replayed.
 // Only loadSnapshots touches the disk.
 
 import { readdir, readFile, stat } from 'node:fs/promises';
@@ -196,10 +197,12 @@ export interface ReplayInput {
   readonly names: Names;
   readonly findAlternative?: StepInput['findAlternative'];
   /**
-   * Poll indexes at which the process dies after sending and before saving: the next poll
-   * starts from the state saved before this one (monitor-loop.ts: send, then save).
+   * Poll indexes at which the process dies after sending and before saving: the intent is
+   * stored and the log holds the key, but the state after sending is never saved.
    */
   readonly crashAfterSend?: ReadonlySet<number>;
+  /** Poll indexes at which the process dies after recording the intent, before sending. */
+  readonly crashBeforeSend?: ReadonlySet<number>;
 }
 
 /** How the notifier treated a message (notifier.ts). */
@@ -231,12 +234,15 @@ interface Stored {
   readonly state: string;
   readonly primary: string;
   readonly backup: string | null;
+  /** monitor.pending: the state after sending the message with this log key. */
+  readonly pending: { readonly key: string; readonly next: Stored } | null;
 }
 
 const toStored = (state: MonitorState, watch: Watch): Stored => ({
   state: JSON.stringify(state),
   primary: JSON.stringify(watch.primary),
   backup: watch.backup === null ? null : JSON.stringify(watch.backup),
+  pending: null,
 });
 
 const fromStored = (s: Stored, classStartAt: Temporal.Instant) => ({
@@ -270,10 +276,13 @@ export function replay(input: ReplayInput): ReplayResult {
     prev = poll.now.epochMilliseconds;
     const live = liveAt(poll, index);
     const crash = input.crashAfterSend?.has(pollIndex) ?? false;
+    const crashEarly = input.crashBeforeSend?.has(pollIndex) ?? false;
 
     for (const c of input.commutes) {
-      const saved = stored.get(c.id);
-      if (saved === undefined) throw new Error(`replay: lost commute ${c.id}`);
+      const row = stored.get(c.id);
+      if (row === undefined) throw new Error(`replay: lost commute ${c.id}`);
+      // monitor-store.ts: a pending intent counts once its key is in the log.
+      const saved = row.pending !== null && log.has(row.pending.key) ? row.pending.next : row;
       const { state, watch } = fromStored(saved, c.watch.classStartAt);
       const today = transitDate(poll.now);
       const sentToday = messages.filter(
@@ -295,8 +304,10 @@ export function replay(input: ReplayInput): ReplayResult {
           classStartAt: watch.classStartAt,
           now: poll.now,
         });
-        // notification_log: insert first; a key already there means "do not send" (§5.4).
         const key = `${c.id}|${m.kind}|${String(m.sequence)}`;
+        stored.set(c.id, { ...saved, pending: { key, next: toStored(r.state, r.watch) } });
+        if (crashEarly) continue;
+        // notification_log: insert first; a key already there means "do not send" (§5.4).
         const status: ReplayStatus = log.has(key)
           ? 'duplicate'
           : m.held === null
@@ -314,15 +325,16 @@ export function replay(input: ReplayInput): ReplayResult {
           ...text,
         });
       }
-      if (!crash) stored.set(c.id, toStored(r.state, r.watch));
+      if (!crash && !crashEarly) stored.set(c.id, toStored(r.state, r.watch));
     }
   });
 
   const states = new Map<string, MonitorState>();
   const watches = new Map<string, Watch>();
   for (const c of input.commutes) {
-    const saved = stored.get(c.id);
-    if (saved === undefined) continue;
+    const row = stored.get(c.id);
+    if (row === undefined) continue;
+    const saved = row.pending !== null && log.has(row.pending.key) ? row.pending.next : row;
     const { state, watch } = fromStored(saved, c.watch.classStartAt);
     states.set(c.id, state);
     watches.set(c.id, watch);

@@ -8,7 +8,7 @@ import { buildApp } from '../app.ts';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { sha256 } from '../feeds/capture.ts';
 import { dbArchive } from '../feeds/static-refresh.ts';
-import { createNotifier } from '../notify/notifier.ts';
+import { createNotifier, type Notifier } from '../notify/notifier.ts';
 import { fakePush, silent } from '../notify/testing.ts';
 import {
   createDevice,
@@ -52,12 +52,14 @@ describe.skipIf(testDatabaseUrl === undefined)(
     let dev: TestDevice;
     let planId: string;
 
-    const newMonitor = () =>
+    const newNotifier = () =>
+      createNotifier({ pool, push: push.client, clock: clock.clock, log: silent });
+    const newMonitor = (notifier: Pick<Notifier, 'send' | 'pushesSentToday'> = newNotifier()) =>
       createMonitor({
         pool,
         timetables: createTimetables(pool),
         campusStops: loadStandInStops(),
-        notifier: createNotifier({ pool, push: push.client, clock: clock.clock, log: silent }),
+        notifier,
         clock: clock.clock,
         live: () => live,
         log: silent,
@@ -193,6 +195,101 @@ describe.skipIf(testDatabaseUrl === undefined)(
       expect(await ticks('13:33:30', '13:40:00')).toEqual([]);
       expect(push.sent.map((m) => m.title)).toEqual(['Leave in 10 min']);
       expect((await outbound())?.state).toBe('HEADS_UP_SENT');
+    });
+
+    /**
+     * A process that dies on this test's first message of `kind`: just before sending it, or
+     * just after (before saving). The tick catches the error, as a crash would leave things.
+     * Earlier tests' commutes are due too, so the crash is keyed to this test's plan.
+     */
+    function crashingOn(kind: string, when: 'before' | 'after') {
+      const real = newNotifier();
+      let armed = true;
+      return newMonitor({
+        pushesSentToday: (d, date) => real.pushesSentToday(d, date),
+        async send(n) {
+          if (!armed || n.kind !== kind || n.planId !== planId) return real.send(n);
+          armed = false;
+          if (when === 'after') await real.send(n);
+          throw new Error(`crash ${when} sending ${kind}`);
+        },
+      });
+    }
+
+    it('a crash after "leave now", then the bus predicted 2:50 earlier: no contradiction', async () => {
+      // As real trip 2386523 (replay.test.ts): leave now goes at 13:43; the process dies before
+      // saving LEAVE_SENT. The next prediction puts the bus at 8:45:10 (leave_at 13:40:10), more
+      // than a minute past. Resumed as LEAVE_SENT, the student is on the way: nothing to add.
+      // From the old HEADS_UP_SENT it would be "too late", and the backup sent as an update.
+      expect(await ticks('13:00:00', '13:43:00', crashingOn('leave_now', 'after'))).toEqual([
+        '13:33:00 Leave in 10 min',
+        '13:43:00 Leave now',
+      ]);
+      expect((await outbound())?.state).toBe('HEADS_UP_SENT'); // the save was lost
+      const departAt = Temporal.Instant.from('2026-12-01T13:45:10Z');
+      const arriveAt = Temporal.Instant.from('2026-12-01T13:58:10Z');
+      live = {
+        at: (trip) =>
+          trip === '2317793' ? { kind: 'predicted', departAt, arriveAt } : { kind: 'none' },
+      };
+      expect(await ticks('13:43:30', '14:00:00', newMonitor())).toEqual([]);
+      expect(await logRows()).toEqual([
+        { kind: 'heads_up', sequence: 0, status: 'sent' },
+        { kind: 'leave_now', sequence: 0, status: 'sent' },
+      ]);
+      const out = await outbound();
+      expect(out?.state).toBe('DONE');
+      expect(out?.primary?.legs[0]?.trip_id).toBe('2317793');
+    });
+
+    it('a crash after a bus-switch update resumes on the new bus: no second update', async () => {
+      await ticks('13:00:00', '13:35:30');
+      live = { at: (trip) => (trip === '2317793' ? { kind: 'canceled' } : { kind: 'none' }) };
+      expect(await ticks('13:36:00', '13:36:00', crashingOn('update', 'after'))).toEqual([
+        '13:36:00 Route 13 at 8:48 is cancelled · Leave at 8:58',
+      ]);
+      expect((await outbound())?.primary?.legs[0]?.trip_id).toBe('2317793'); // not saved
+      expect(await ticks('13:36:30', '14:00:00', newMonitor())).toEqual(['13:58:00 Leave now']);
+      expect((await logRows()).map((r) => `${r.kind}#${String(r.sequence)}`)).toEqual([
+        'heads_up#0',
+        'update#0',
+        'leave_now#0',
+      ]);
+      const out = await outbound();
+      expect(out?.primary?.legs[0]?.trip_id).toBe('2317794');
+      expect(out?.leave_at).toBe('2026-12-01T13:59:00Z');
+    });
+
+    it('a commute resumed after a crash catches up its stored state even with nothing to send', async () => {
+      await ticks('13:00:00', '13:33:00', crashingOn('heads_up', 'after'));
+      expect((await outbound())?.state).toBe('MONITORING'); // the save was lost
+      expect(await ticks('13:33:30', '13:33:30', newMonitor())).toEqual([]);
+      expect((await outbound())?.state).toBe('HEADS_UP_SENT');
+    });
+
+    it('a skip landing between load and send: nothing is sent, the skip stands', async () => {
+      await ticks('13:00:00', '13:32:30');
+      // The skip lands while the tick is between loading the commute and sending its heads-up.
+      const real = newNotifier();
+      const skipping = newMonitor({
+        send: (n) => real.send(n),
+        async pushesSentToday(d, date) {
+          if (d !== dev.id) return real.pushesSentToday(d, date);
+          await pool.query(`update commute_plans set state = 'SKIPPED' where id = $1`, [planId]);
+          return real.pushesSentToday(d, date);
+        },
+      });
+      expect(await ticks('13:33:00', '13:33:00', skipping)).toEqual([]);
+      expect(await logRows()).toEqual([]);
+      expect((await outbound())?.state).toBe('SKIPPED');
+    });
+
+    it('a crash after recording the intent, before sending: the alert goes on the next tick', async () => {
+      expect(await ticks('13:00:00', '13:43:00', crashingOn('leave_now', 'before'))).toEqual([
+        '13:33:00 Leave in 10 min',
+      ]);
+      expect(await ticks('13:43:30', '14:00:00', newMonitor())).toEqual(['13:43:30 Leave now']);
+      expect((await outbound())?.state).toBe('DONE');
     });
 
     it('a bus cancelled after the heads-up: one update, the plan moves to the backup', async () => {

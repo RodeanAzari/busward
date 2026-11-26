@@ -2,9 +2,11 @@
 // it says, and save its state. Runs in the one polling process; "I missed it" from the API runs
 // through the same object, and one lock per plan keeps the two from interleaving.
 //
-// Order: send, then save. If the process dies between the two, the next tick produces the same
-// (kind, sequence) and the notifier's log turns it into a duplicate that is not sent again;
-// saving first would instead lose the alert.
+// Order: record the intent, send, then save. The intent (monitor-store.ts) is the state the
+// commute moves to once the message is sent; it takes effect only if notification_log shows the
+// send was attempted. So a crash after sending resumes from the state after the send (no repeat,
+// and no contradictory alert from re-judging the bus with the old state), and a crash before
+// sending steps again from the state in force (the alert is not lost). DECISIONS 2026-11-25.
 
 import type { CampusStop } from '@bustle/campus/stand-in';
 import type { LiveIndex } from '@bustle/gtfs/live';
@@ -21,6 +23,7 @@ import {
   loadDueReturns,
   loadOne,
   save,
+  saveIntent,
   saveReturn,
   type MonitoredCommute,
   type ReturnCommute,
@@ -113,7 +116,7 @@ export function createMonitor(deps: MonitorDeps): Monitor {
     return { input, names: namesFrom(day?.timetable.index) };
   }
 
-  /** Send the message (if any), then save. Returns false on a save conflict. */
+  /** Record the intent, send the message (if any), then save. Returns false on a conflict. */
   async function apply(
     c: MonitoredCommute,
     r: StepResult,
@@ -121,7 +124,11 @@ export function createMonitor(deps: MonitorDeps): Monitor {
     names: Names,
   ): Promise<boolean> {
     const m = r.message;
+    let lock = c;
     if (m !== null) {
+      const updatedAt = await saveIntent(deps.pool, c, m, r.state, r.watch, now);
+      if (updatedAt === null) return false;
+      lock = { ...c, updatedAt };
       const text = alertText(m, {
         names,
         building: c.buildingCode,
@@ -141,8 +148,9 @@ export function createMonitor(deps: MonitorDeps): Monitor {
         ...(m.held === null ? {} : { suppressed: m.held }),
       });
     }
-    if (r.state === c.state && r.watch === c.watch) return true;
-    return save(deps.pool, c, r.state, r.watch, now);
+    // A resumed commute is saved even if unchanged, so its state column catches up.
+    if (m === null && !c.resumed && r.state === c.state && r.watch === c.watch) return true;
+    return save(deps.pool, lock, r.state, r.watch, now);
   }
 
   /** §2.4 #6: one digest of buses home, before the last class ends. */

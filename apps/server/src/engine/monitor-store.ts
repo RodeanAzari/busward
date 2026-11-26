@@ -1,8 +1,15 @@
 // Loading and saving commutes for the live monitor (CLAUDE.md §5.3). Stored JSON is parsed,
 // never cast (§8): the planner wrote it, but a bad row must fail loudly, not monitor nonsense.
+//
+// Resuming after a crash between send and save (DECISIONS 2026-11-25): before sending, the
+// monitor writes the state it will move to into `monitor.pending`, beside the state still in
+// force, with the message's (kind, sequence). On load, the pending state is taken only if
+// notification_log holds that key, i.e. the send was attempted; otherwise it is ignored and the
+// commute steps again from the state in force, so the alert is not lost.
 
 import {
   INITIAL_STATE,
+  type MessageKind,
   type MonitorState,
   type Watch,
   type WatchOption,
@@ -68,6 +75,15 @@ const StoredState = z.object({
   told: z.object({ leaveAt: instant, tripId: z.string() }).nullable(),
 });
 
+const Pending = z.object({
+  kind: Kinds.keyof(),
+  sequence: z.number().int(),
+  state: StoredState,
+  plan: StoredPlan,
+});
+
+const WithPending = z.object({ pending: Pending });
+
 /** A stored `commute_plans.monitor` value, parsed (also used by the replay harness). */
 export const parseMonitorState = (raw: unknown): MonitorState => StoredState.parse(raw);
 /** A stored option (the plan's primary, or its backup's option), parsed. */
@@ -83,6 +99,10 @@ export interface MonitoredCommute {
   state: MonitorState;
   /** Optimistic lock: the row is only updated if it is unchanged since loaded. */
   updatedAt: string;
+  /** The row's state column as loaded (the lock's other half; `state` may be ahead of it). */
+  rowPhase: string;
+  /** True when `state` and `plan` come from a pending intent whose send was attempted. */
+  resumed: boolean;
   buildingCode: string;
   headsUpMin: number;
   quietHours: { startSecs: number; endSecs: number } | null;
@@ -101,23 +121,29 @@ interface Row {
   heads_up_min: number;
   quiet_start_secs: number | null;
   quiet_end_secs: number | null;
+  pending_sent: boolean;
 }
 
 const SELECT = `
   select p.id, p.device_id, p.service_date::text as service_date, p.state, p.plan, p.monitor,
          p.updated_at::text as updated_at, i.start_secs, i.building_code,
-         s.heads_up_min, s.quiet_start_secs, s.quiet_end_secs
+         s.heads_up_min, s.quiet_start_secs, s.quiet_end_secs,
+         exists (select 1 from notification_log n
+                  where n.plan_id = p.id and n.kind = p.monitor #>> '{pending,kind}'
+                    and n.sequence = (p.monitor #>> '{pending,sequence}')::int) as pending_sent
     from commute_plans p
     join schedule_items i on i.id = p.item_id
     join settings s on s.device_id = p.device_id`;
 
 function toCommute(r: Row): MonitoredCommute {
   const serviceDate = Temporal.PlainDate.from(r.service_date);
-  const plan = StoredPlan.parse(r.plan);
+  const pending = r.pending_sent ? WithPending.parse(r.monitor).pending : null;
+  const plan = pending?.plan ?? StoredPlan.parse(r.plan);
   const state =
-    r.monitor === null
+    pending?.state ??
+    (r.monitor === null
       ? { ...INITIAL_STATE, phase: StoredState.shape.phase.parse(r.state) }
-      : StoredState.parse(r.monitor);
+      : StoredState.parse(r.monitor));
   return {
     id: r.id,
     deviceId: r.device_id,
@@ -133,6 +159,8 @@ function toCommute(r: Row): MonitoredCommute {
     },
     state,
     updatedAt: r.updated_at,
+    rowPhase: r.state,
+    resumed: pending !== null,
     buildingCode: r.building_code,
     headsUpMin: r.heads_up_min,
     quietHours:
@@ -191,19 +219,10 @@ function minutesLate(o: WatchOption, classStartAt: Temporal.Instant): number {
   return Math.max(0, Math.ceil(door.since(classStartAt).total('minutes')));
 }
 
-/**
- * Save the monitor's result if the row is unchanged since it was loaded. Returns false when
- * someone else (planner, another request) changed it first; the next tick tries again.
- */
-export async function save(
-  db: pg.Pool | pg.PoolClient,
-  c: MonitoredCommute,
-  state: MonitorState,
-  watch: Watch,
-  now: Temporal.Instant,
-): Promise<boolean> {
+/** The stored plan with the monitor's watch written back into it. */
+function planFor(c: MonitoredCommute, watch: Watch) {
   const switched = watch.primary !== c.watch.primary || watch.backup !== c.watch.backup;
-  const plan = switched
+  return switched
     ? {
         ...c.plan,
         primary: watch.primary,
@@ -215,6 +234,44 @@ export async function save(
         safe: null,
       }
     : c.plan;
+}
+
+/**
+ * Before sending a message: record the state the commute moves to once it is sent, keeping
+ * the state in force. Returns the row's new updated_at (the lock for the save after sending),
+ * or null when someone else changed the row first: then nothing is sent; the next tick retries.
+ */
+export async function saveIntent(
+  db: pg.Pool | pg.PoolClient,
+  c: MonitoredCommute,
+  message: { kind: MessageKind; sequence: number },
+  state: MonitorState,
+  watch: Watch,
+  now: Temporal.Instant,
+): Promise<string | null> {
+  const pending = { ...message, state, plan: planFor(c, watch) };
+  const res = await db.query<{ updated_at: string }>(
+    `update commute_plans set monitor = $3, updated_at = $4
+      where id = $1 and updated_at = $2::timestamptz and state = $5
+      returning updated_at::text as updated_at`,
+    [c.id, c.updatedAt, JSON.stringify({ ...c.state, pending }), now.toString(), c.rowPhase],
+  );
+  return res.rows[0]?.updated_at ?? null;
+}
+
+/**
+ * Save the monitor's result if the row is unchanged since it was loaded (or since its intent).
+ * Clears any pending intent. Returns false when someone else (planner, another request)
+ * changed it first; the next tick tries again.
+ */
+export async function save(
+  db: pg.Pool | pg.PoolClient,
+  c: MonitoredCommute,
+  state: MonitorState,
+  watch: Watch,
+  now: Temporal.Instant,
+): Promise<boolean> {
+  const plan = planFor(c, watch);
   const res = await db.query(
     `update commute_plans
         set state = $3, monitor = $4, plan = $5, leave_at = $6, updated_at = $7
@@ -228,7 +285,7 @@ export async function save(
       scheduledLeave(watch.primary).toString(),
       now.toString(),
       // Also on the state read, so a skip (SKIPPED) is never overwritten, even within one tick.
-      c.state.phase,
+      c.rowPhase,
     ],
   );
   return res.rowCount === 1;
