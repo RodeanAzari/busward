@@ -57,11 +57,6 @@ export function minutesUntil(at: string, now: number): number {
   return Math.floor((Date.parse(at) - now) / 60_000);
 }
 
-/** The ISO instant `secs` seconds after `at`. */
-export function shiftInstant(at: string, secs: number): string {
-  return new Date(Date.parse(at) + secs * 1000).toISOString();
-}
-
 /** "Thursday, November 26" for a YYYY-MM-DD service date. */
 export function formatDayHeading(isoDate: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);

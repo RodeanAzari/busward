@@ -924,3 +924,32 @@ Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 p
   `RodeanAzari/bustle` repo, its stacked branches and PR #1 are frozen and not touched again.
   The local checkout's `origin` points at bustle-v2. Branch protection on `main` (§10.4) still
   needs a founder to set it up on the new repo.
+
+## 2026-11-26 (Today uses the monitor)
+
+- **Problem.** The Today, trip and "I missed it" screens matched the planned bus in
+  `/v1/departures` to show live times, so they could disagree with the push (different
+  staleness rule, no knowledge of a switched bus, own leave-time arithmetic).
+- **Now.** For an outbound commute with `monitor`, the screens show the monitor's `primary`
+  and `backup` (the buses being watched, which differ from the plan's first pick after a
+  re-plan) and the forecast's `leave_at`, `departs_at` and `door_arrival_at`. The bus is "live"
+  only when `time_source` is "live" (delay = forecast departure − that bus's timetabled
+  departure); a `problem` wins over the times (cancelled, not stopping, transfer won't connect,
+  already left). A forecast whose `trip_id` is not the watched bus is ignored. `monitor.phase`
+  EXPIRED shows "no bus left" even if the row's `state` lags. The backup is hidden when its
+  forecast has a problem (as the push drops it), and its "min late" is recomputed from its
+  forecast arrival against class start, the push's rule; without the class time, the server's
+  `minutes_late`. The header "Live data" pill comes from the forecast's `realtime_as_of` and is
+  not shown before the monitor starts. Without `monitor` (not started, returns, skipped,
+  no-route, older servers) the plan's timetabled times are shown, labelled scheduled. "Later
+  today" rows keep the timetabled leave time with "scheduled" in the words.
+- **Removed.** The departures matching (`liveInfoFor`), the Today/trip `/v1/departures` query,
+  the now-unused `ApiClient.getDepartures` (Stops uses `api/stops.ts`), `shiftInstant`, and
+  the "Arrive … by the timetable" string (arrival is the forecast now). The intermediate
+  get-off rows of a trip are still the timetable's and say so when the first bus is live.
+- **Tests** (pure, from the schema's semantics): no monitor, live late and early, scheduled for
+  each reason, the four problems, a switched primary after REPLANNED, a forecast for another
+  trip, backup forecast and cost, broken backup, EXPIRED phase, finish time on the forecast
+  arrival, the trip timeline. Five injected bugs were caught and reverted: time_source ignored,
+  plan's primary used over the monitor's, delay sign swapped, broken backup kept, monitor's
+  EXPIRED ignored.

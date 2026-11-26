@@ -1,4 +1,4 @@
-import { DeparturesResponse, ScheduleItem, TodayResponse, type TodayOption } from '@bustle/shared';
+import { ScheduleItem, TodayMonitor, TodayResponse, type TodayOption } from '@bustle/shared';
 
 // Test data for src/today, in the API's own shapes (parsed with its zod schemas, so a fixture
 // the server could never send fails here). IDs are in LTC's real formats (stop "ADELOSG1",
@@ -143,30 +143,41 @@ export function todayResponse(commutes: Commute[]): TodayResponse {
 
 export const at = (hhmm: string) => Date.parse(`${DATE}T${hhmm}:00Z`);
 
-type Departure = DeparturesResponse['departures'][number];
-
-export function departuresAt(
-  stopId: string,
-  departures: Partial<Departure>[],
-  realtime: DeparturesResponse['realtime'] = 'live',
-): DeparturesResponse {
-  return DeparturesResponse.parse({
-    stop_id: stopId,
-    as_of: `${DATE}T13:30:00Z`,
-    realtime,
-    realtime_as_of: realtime === 'live' ? `${DATE}T13:29:45Z` : null,
-    departures: departures.map((d) => ({
-      trip_id: '2314125',
-      route_id: '02',
-      route_short_name: '02',
-      headsign: '2B Bonaventure via Dundas',
-      service_date: DATE,
-      scheduled_at: `${DATE}T13:40:00Z`,
-      expected_at: `${DATE}T13:40:00Z`,
-      time_source: 'live',
-      status: 'on_time',
-      delay_minutes: 0,
-      ...d,
-    })),
+/**
+ * The live monitor's view (`commute.monitor`), parsed with its schema. Defaults: watching the
+ * plan's primary and backup after a heads-up, with a fresh feed but no prediction for either
+ * bus, so both forecasts are the timetable's.
+ */
+export function monitorOf(over: Record<string, unknown> = {}): TodayMonitor {
+  const { forecast, ...rest } = over;
+  return TodayMonitor.parse({
+    phase: 'HEADS_UP_SENT',
+    told: { leave_at: primary.leave_at, trip_id: '2314125' },
+    primary,
+    backup: { option: backup, minutes_late: 0 },
+    ...rest,
+    forecast: {
+      as_of: `${DATE}T13:30:00Z`,
+      realtime_as_of: `${DATE}T13:29:45Z`,
+      primary: timetableForecast(primary),
+      backup: timetableForecast(backup),
+      ...(forecast as Record<string, unknown> | undefined),
+    },
   });
+}
+
+/** A forecast with the option's timetabled times and no live prediction for it. */
+export function timetableForecast(option: TodayOption, over: Record<string, unknown> = {}) {
+  const first = option.legs[0];
+  if (first === undefined) throw new Error('option has no leg');
+  return {
+    trip_id: first.trip_id,
+    departs_at: first.depart_at,
+    leave_at: option.leave_at,
+    door_arrival_at: option.door_arrival_at,
+    problem: null,
+    time_source: 'scheduled',
+    scheduled_reason: 'no_live_data',
+    ...over,
+  };
 }

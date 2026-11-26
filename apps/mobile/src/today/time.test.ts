@@ -5,7 +5,6 @@ import {
   formatSecsOfDay,
   meridiemOf,
   minutesUntil,
-  shiftInstant,
   torontoSecsOfDay,
 } from './time';
 
@@ -60,13 +59,6 @@ describe('minutesUntil', () => {
   });
   it('is negative once the time has passed', () => {
     expect(minutesUntil('2026-11-26T13:19:30Z', now)).toBe(-1);
-  });
-});
-
-describe('shiftInstant', () => {
-  it('moves later for a positive shift and earlier for a negative one', () => {
-    expect(shiftInstant('2026-11-26T13:40:00Z', 180)).toBe('2026-11-26T13:43:00.000Z');
-    expect(shiftInstant('2026-11-26T13:40:00Z', -240)).toBe('2026-11-26T13:36:00.000Z');
   });
 });
 

@@ -18,8 +18,8 @@ export function routesToWatch(views: readonly CommuteView[]): string[] {
   };
   for (const v of views) {
     if (v.status === 'skipped' || v.status === 'finished') continue;
-    add(v.option);
-    add(v.backup?.option);
+    add(v.bus?.option);
+    add(v.backup?.bus.option);
     for (const o of v.laterBuses) add(o);
     if (v.status === 'upcoming') add(v.lastBus);
   }

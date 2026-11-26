@@ -12,6 +12,7 @@ import {
   returnTrip,
   todayResponse,
 } from './fixtures';
+import { scheduledBus } from './live';
 import {
   backupText,
   classStartAt,
@@ -29,14 +30,15 @@ describe('viewCommute: outbound', () => {
   it('a planned commute is upcoming, with its primary and backup', () => {
     const v = viewCommute(outbound(), items, at('13:00'));
     expect(v.status).toBe('upcoming');
-    expect(v.option).toBe(primary);
-    expect(v.backup).toEqual({ option: backup, minutesLate: 0 });
+    expect(v.bus?.option).toBe(primary);
+    expect(v.backup?.bus.option).toBe(backup);
+    expect(v.backup?.minutesLate).toBe(0);
     expect(v.item?.label).toBe('CALC 1000');
     expect(v.canSkip).toBe(true);
     expect(v.canReportMissed).toBe(true);
   });
 
-  it('keeps the server’s minutes late for the backup', () => {
+  it('keeps the server’s minutes late for the backup before the monitor starts', () => {
     const v = viewCommute(
       outbound({ backup: { option: backup, minutes_late: 6 } }),
       items,
@@ -58,7 +60,7 @@ describe('viewCommute: outbound', () => {
     const c = outbound({ state: 'NO_ROUTE', primary: null, backup: null, leave_at: null });
     const v = viewCommute(c, items, at('13:00'));
     expect(v.status).toBe('no_route');
-    expect(v.option).toBeNull();
+    expect(v.bus).toBeNull();
     expect(v.canSkip).toBe(true);
     expect(v.canReportMissed).toBe(false);
     expect(viewCommute(c, items, at('14:20')).status).toBe('finished');
@@ -71,7 +73,7 @@ describe('viewCommute: outbound', () => {
   it('EXPIRED (no bus gets there any more) shows no bus and no "I missed it"', () => {
     const v = viewCommute(outbound({ state: 'EXPIRED' }), items, at('13:50'));
     expect(v.status).toBe('expired');
-    expect(v.option).toBeNull();
+    expect(v.bus).toBeNull();
     expect(v.canReportMissed).toBe(false);
   });
 
@@ -91,7 +93,7 @@ describe('viewCommute: return trip', () => {
   it('shows the next bus home not yet gone, then the later ones, and the last bus', () => {
     const v = viewCommute(returnTrip(), items, at('15:40'));
     expect(v.status).toBe('upcoming');
-    expect(v.option).toBe(returnNext[1]);
+    expect(v.bus?.option).toBe(returnNext[1]);
     expect(v.laterBuses).toEqual([]);
     expect(v.lastBus).toBe(lastBus);
     expect(v.canReportMissed).toBe(false);
@@ -99,12 +101,12 @@ describe('viewCommute: return trip', () => {
 
   it('before the first leaves, the second is a later bus', () => {
     const v = viewCommute(returnTrip(), items, at('15:00'));
-    expect(v.option).toBe(returnNext[0]);
+    expect(v.bus?.option).toBe(returnNext[0]);
     expect(v.laterBuses).toEqual([returnNext[1]]);
   });
 
   it('falls back to the last bus, and is finished once it has gone', () => {
-    expect(viewCommute(returnTrip(), items, at('16:00')).option).toBe(lastBus);
+    expect(viewCommute(returnTrip(), items, at('16:00')).bus?.option).toBe(lastBus);
     expect(viewCommute(returnTrip(), items, Date.parse('2026-11-27T04:46:00Z')).status).toBe(
       'finished',
     );
@@ -173,10 +175,9 @@ describe('class timing', () => {
 
 describe('backupText', () => {
   it('names the backup and what it costs (§2.4 item 2)', () => {
-    expect(backupText({ option: backup, minutesLate: 6 })).toBe(
-      "Backup: 8:55, you'd be 6 min late",
-    );
-    expect(backupText({ option: backup, minutesLate: 0 })).toBe('Backup: 8:55, still on time');
+    const bus = scheduledBus(backup);
+    expect(backupText({ bus, minutesLate: 6 })).toBe("Backup: 8:55, you'd be 6 min late");
+    expect(backupText({ bus, minutesLate: 0 })).toBe('Backup: 8:55, still on time');
   });
 });
 
