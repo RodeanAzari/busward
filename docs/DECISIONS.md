@@ -767,3 +767,16 @@ any of them.
   (`src/onboarding/OnboardingScreen.tsx`) and the search box (`SearchField.tsx`) are not in
   `src/components` (out of scope for this branch). Move them there when a second screen needs
   them; the class entry branch likely needs a text input too.
+
+## 2026-11-26 (M6 shared inputs)
+
+- **One shared text input; chip moved; onboarding frame stays put.** `class-entry/TextField.tsx`
+  and `onboarding/SearchField.tsx` are now `components/TextField.tsx` with a `search` variant.
+  Each variant keeps the look it had (the search box keeps its 2 px `control` border, radius 16
+  and 50 pt height, with no focus change; class entry keeps 1 px with an accent 2 px focus); the
+  choice is a tested pure function (`components/text-field.ts`). `Chip` moved as it was to
+  `components/Chip.tsx`: it is a pressable choice, while `Pill` is a read-only tag, so they do
+  not merge. `onboarding/OnboardingScreen.tsx` stays in `src/onboarding`: its step header is
+  built from the onboarding steps ("Step n of 4") and no other screen uses the frame, so moving
+  it would mean a new abstraction for one caller. Unifying the search box's focus ring with
+  class entry's is a design change left for the founders.

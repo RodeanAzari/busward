@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { TextField } from '../components/TextField';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import { lightTheme as theme } from '../theme/tokens';
@@ -26,7 +27,6 @@ import {
   type ClassFormValues,
   type FormField,
 } from './form';
-import { TextField } from './TextField';
 
 const s = strings.classEntry;
 
