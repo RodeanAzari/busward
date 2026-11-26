@@ -7,8 +7,8 @@ _Last updated: 2026-11-25_
 
 ## Current state
 
-- **Milestone:** M1 nearly done (scheduling + DB archive left), M3 merged, M4 planner in
-  progress in a parallel agent worktree (`.claude/worktrees/`, branch `worktree-agent-*`).
+- **Milestone:** M1 nearly done (refresh scheduling left), M3 merged, M4 pure planner
+  merged (server side of M4 next). Parallel agents ran in `.claude/worktrees/` (removed).
   All work is on `feat/m1-rt-capture`, stacked on `chore/m1-feed-inspection` on PR #1
   (`chore/m0-scaffold`, needs a founder to merge). Not pushed. Repo is private on GitHub
   (`RodeanAzari/bustle`); `main` still holds only the first commit, so agent worktrees start
@@ -32,6 +32,10 @@ _Last updated: 2026-11-25_
     rate limits, authorisation matrix test (fails if a route has no row), delete-leaves-no-rows
     test that discovers every `device_id` column. Missing from M3: `/departures`, `/alerts`
     (need the poller's live state, Vehicle Positions/Alerts feeds).
+  - M4 pure planner in `packages/gtfs` (parallel agent, reviewed and merged): `indexFeed`,
+    `timetableOn` (includes yesterday's after-midnight trips), direct + one-transfer search,
+    campus blocks, primary/backup/safe, return trip with last bus, walk hint, NO_ROUTE.
+    ~220 ms per student-day on the full feed. Not yet: persistence, nightly job, `/today`.
   - Real-time poller (Trip Updates, 30 s, conditional GET, backoff) and feed logger writing
     `rt_observations` for every stop; `/status` reports feed age. Runs only with
     `POLLER_ENABLED=true` + `POLLER_CONTACT`. Verified live for ~2 min locally.
@@ -67,12 +71,16 @@ _Last updated: 2026-11-25_
 
 ## Next steps
 
-1. **M1: schedule the static refresh** at 03:30 Toronto with `dbArchive` (Postgres,
-   `static_feed_archive`). Needs the job scheduler: pg-boss is in the §3 stack but is a
-   larger dependency, so confirm with a founder before adding it.
-2. **M1: staleness ops alert** (feed > 120 s old, down > 15 min) once an alert channel exists.
-3. **On or after 2026-11-29:** `pnpm rt:capture` again, then `pnpm fixtures:trim` into a new
-   set, for a matching static + RT pair; confirm the trip_id match (CLAUDE.md §4.1 item 3
-   VERIFY).
-4. Once H3 is answered: Expo skeleton with push registration (M0 part 2).
-5. Once H1 is answered: deploy, HTTPS health check, uptime monitor; logger runs in production.
+1. **M4 server side:** `commute_plans` table (uuid id; FK from `feedback.plan_id` with
+   ON DELETE SET NULL; `device_id` cascade), map DB rows to planner inputs, nightly 03:00 and
+   on-change planning, `GET /today` (add an authz-matrix row; fill the feedback ownership
+   TODO in `api/feedback.ts`). Until M2 data exists, campus stops and a stand-in term must
+   come from somewhere: ask founders (H5, H6).
+2. **M1: schedule the static refresh** at 03:30 with `dbArchive`. Needs a job scheduler:
+   pg-boss (§3 stack) or a small in-process timer; waiting on the founder's choice.
+3. **M3 leftovers:** poll Vehicle Positions and Alerts; `GET /departures`, `GET /alerts`.
+4. **M1: staleness ops alert** once an alert channel exists.
+5. **On or after 2026-11-29:** capture a matching static + RT pair; confirm the trip_id match
+   (CLAUDE.md §4.1 item 3 VERIFY).
+6. Once H3 is answered: Expo skeleton with push registration (M0 part 2).
+7. Once H1 is answered: deploy, HTTPS health check, uptime monitor; logger runs in production.
