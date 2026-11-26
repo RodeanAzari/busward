@@ -10,6 +10,7 @@ export default tseslint.config(
       'data/**',
       'apps/server/drizzle/**',
       'apps/mobile/**',
+      '.claude/worktrees/**',
     ],
   },
   js.configs.recommended,

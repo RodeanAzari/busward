@@ -32,3 +32,6 @@ apps/mobile/android/
 
 # Raw LTC captures (large; only trimmed fixtures in data/fixtures are committed)
 data/captures/
+
+# Claude Code agent worktrees (each is its own checkout; never lint or format from here)
+.claude/worktrees/
