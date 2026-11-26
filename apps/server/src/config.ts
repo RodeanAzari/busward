@@ -13,6 +13,8 @@ const Env = z
       .transform((v) => v === 'true'),
     /** Contact email sent in the poller's User-Agent (§4.1). Required when polling. */
     POLLER_CONTACT: z.email().optional(),
+    /** Expo push access token (§10.4: only our server can send to our tokens). Optional locally. */
+    EXPO_ACCESS_TOKEN: z.string().min(1).optional(),
   })
   .refine((c) => !c.POLLER_ENABLED || c.POLLER_CONTACT !== undefined, {
     path: ['POLLER_CONTACT'],
