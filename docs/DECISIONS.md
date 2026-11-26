@@ -767,3 +767,11 @@ any of them.
   (`src/onboarding/OnboardingScreen.tsx`) and the search box (`SearchField.tsx`) are not in
   `src/components` (out of scope for this branch). Move them there when a second screen needs
   them; the class entry branch likely needs a text input too.
+
+## 2026-11-26 (repo move)
+
+- **Development moved to `RodeanAzari/bustle-v2` (founder decision).** A new private repo;
+  its `main` starts at the tip of the old `feat/m1-rt-capture` (M0–M6, full history). The old
+  `RodeanAzari/bustle` repo, its stacked branches and PR #1 are frozen and not touched again.
+  The local checkout's `origin` points at bustle-v2. Branch protection on `main` (§10.4) still
+  needs a founder to set it up on the new repo.
