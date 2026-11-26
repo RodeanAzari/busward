@@ -239,10 +239,67 @@ const TodayOption = z.strictObject({
 });
 export type TodayOption = z.infer<typeof TodayOption>;
 
+const TodayBackup = z.strictObject({ option: TodayOption, minutes_late: z.number().int() });
+
+/** Why a forecast uses the timetable (§5.5). */
+export const ScheduledReason = z.enum([
+  /** The feed is fresh but has no prediction for this bus at the boarding stop. */
+  'no_live_data',
+  /** The latest feed is older than the staleness threshold (120 s). */
+  'feed_stale',
+  /** This server process has received no feed. */
+  'feed_unavailable',
+]);
+export type ScheduledReason = z.infer<typeof ScheduledReason>;
+
+const ForecastTimes = z.strictObject({
+  /** The option's first bus. */
+  trip_id: z.string(),
+  /** Departure from the boarding stop: the live prediction when `time_source` is "live". */
+  departs_at: z.string(),
+  /** §5.3: departs_at − walk − 1 min margin; what the next alert is based on. */
+  leave_at: z.string(),
+  door_arrival_at: z.string(),
+  /** Why this option no longer works; null when it does. */
+  problem: z.enum(['canceled', 'skipped', 'transfer', 'passed']).nullable(),
+});
+/** The monitor's forecast for one option. A timetabled time always says why (§5.5). */
+const TodayForecast = z.discriminatedUnion('time_source', [
+  ForecastTimes.extend({ time_source: z.literal('live'), scheduled_reason: z.null() }),
+  ForecastTimes.extend({ time_source: z.literal('scheduled'), scheduled_reason: ScheduledReason }),
+]);
+export type TodayForecast = z.infer<typeof TodayForecast>;
+
 /**
- * GET /v1/today (CLAUDE.md §7.2): today's commutes (Toronto date) in time order. Times are
- * timetabled until live monitoring (M5) exists, and `times` says so. `campus_data` is
- * "stand_in" while the building-to-stop data is unverified (H5).
+ * The live monitor's view of an outbound commute it has started on (§5.3). `phase`, `told`,
+ * `primary` and `backup` are the state in force: what the student was last told, counting a
+ * send already recorded but not yet saved. `forecast` is made when the response is, from the
+ * latest feed, with the monitor's own rule (the same answer its next tick would get).
+ */
+export const TodayMonitor = z.strictObject({
+  phase: z.enum(['MONITORING', 'HEADS_UP_SENT', 'REPLANNED', 'LEAVE_SENT', 'DONE', 'EXPIRED']),
+  /** The leave time and bus in the last alert; null before the first one. */
+  told: z.strictObject({ leave_at: z.string(), trip_id: z.string() }).nullable(),
+  /** The buses being watched (timetabled times); differ from the plan's after a switch. */
+  primary: TodayOption,
+  backup: TodayBackup.nullable(),
+  forecast: z.strictObject({
+    /** When the forecast was made (server clock). */
+    as_of: z.string(),
+    /** Header time of the feed used; null when none was used (stale or unavailable). */
+    realtime_as_of: z.string().nullable(),
+    primary: TodayForecast,
+    backup: TodayForecast.nullable(),
+  }),
+});
+export type TodayMonitor = z.infer<typeof TodayMonitor>;
+
+/**
+ * GET /v1/today (CLAUDE.md §7.2): today's commutes (Toronto date) in time order. The plan
+ * fields (`leave_at`, `primary`, `backup`, …) are timetabled, and `times` says so. Live data is
+ * in `monitor`, set once the live monitor has started on a commute (null before that, and for
+ * returns, skipped and no-route commutes). `campus_data` is "stand_in" while the
+ * building-to-stop data is unverified (H5).
  */
 export const TodayResponse = z.strictObject({
   date: z.string(),
@@ -258,12 +315,14 @@ export const TodayResponse = z.strictObject({
       target_at: z.string(),
       leave_at: z.string().nullable(),
       primary: TodayOption.nullable(),
-      backup: z.strictObject({ option: TodayOption, minutes_late: z.number().int() }).nullable(),
+      backup: TodayBackup.nullable(),
       safe: TodayOption.nullable(),
       walk_instead_minutes: z.number().int().nullable(),
       /** Return trips: the next buses home, then tonight's last bus. */
       next: z.array(TodayOption),
       last_bus: TodayOption.nullable(),
+      /** Added 2026-11-26; optional so answers from servers before it still parse. */
+      monitor: TodayMonitor.nullable().optional(),
     }),
   ),
 });
