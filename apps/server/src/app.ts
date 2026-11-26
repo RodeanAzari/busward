@@ -6,6 +6,8 @@ export interface AppDeps {
   checkDatabase: () => Promise<boolean>;
   /** feed_version of the static feed in force today, or null if none is loaded; may throw. */
   staticFeedVersion: () => Promise<string | null>;
+  /** Seconds since the latest real-time feed's header time; null if none received or not polling. */
+  realtimeFeedAgeSeconds: () => number | null;
   logger?: FastifyServerOptions['logger'];
 }
 
@@ -58,7 +60,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     const body = StatusResponse.parse({
       database: databaseOk ? 'ok' : 'unreachable',
       static_feed_version: staticFeedVersion,
-      realtime_feed_age_seconds: null,
+      realtime_feed_age_seconds: deps.realtimeFeedAgeSeconds(),
     });
     return reply.code(databaseOk ? 200 : 503).send(body);
   });

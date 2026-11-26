@@ -1,0 +1,208 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
+import type { Fetcher } from './capture.ts';
+import {
+  feedAgeSeconds,
+  initialPollerState,
+  isStale,
+  nextDelayMs,
+  pollOnce,
+  runPoller,
+  type PollerDeps,
+} from './poller.ts';
+
+// Three real Trip Updates snapshots, 30 s apart (header 00:53:52Z, 00:54:22Z, 00:54:52Z).
+const dir = new URL('../../../../data/fixtures/ltc/2026-11-24/rt/', import.meta.url);
+const SNAP = ['2026-11-25T00-54-12Z', '2026-11-25T00-54-43Z', '2026-11-25T00-55-14Z'].map(
+  (s) => new Uint8Array(readFileSync(new URL(`${s}/tripUpdates.pb`, dir))),
+);
+const snap = (i: number): Uint8Array => {
+  const s = SNAP[i];
+  if (s === undefined) throw new Error(`no snapshot ${String(i)}`);
+  return s;
+};
+
+type Reply = Response | Error;
+const ok = (body: Uint8Array, headers: Record<string, string> = {}) =>
+  new Response(body, { status: 200, headers });
+
+/** A fetcher that answers from a script and records each request's headers. */
+function scripted(replies: Reply[]) {
+  const requests: Record<string, string>[] = [];
+  const fetcher: Fetcher = (_url, init) => {
+    requests.push({ ...(init.headers as Record<string, string>) });
+    const next = replies.shift();
+    if (next === undefined) return Promise.reject(new Error('script exhausted'));
+    return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
+  };
+  return { fetcher, requests };
+}
+
+function deps(fetcher: Fetcher, overrides: Partial<PollerDeps> = {}) {
+  const feeds: TripUpdatesFeed[] = [];
+  const warnings: string[] = [];
+  const d: PollerDeps = {
+    fetcher,
+    clock: () => Temporal.Instant.from('2026-11-25T00:54:00Z'),
+    userAgent: 'Bustle-test (contact test@example.invalid)',
+    log: { info: () => undefined, warn: (_o, msg) => warnings.push(msg) },
+    onTripUpdates: (f) => {
+      feeds.push(f);
+      return Promise.resolve();
+    },
+    ...overrides,
+  };
+  return { d, feeds, warnings };
+}
+
+describe('pollOnce', () => {
+  it('fetches, decodes and hands over a new feed, then waits 30 s', async () => {
+    const { fetcher, requests } = scripted([ok(snap(0))]);
+    const { d, feeds } = deps(fetcher);
+    const state = initialPollerState();
+    expect(await pollOnce(state, d)).toBe(30_000);
+    expect(feeds).toHaveLength(1);
+    expect(state.latest?.timestamp.toString()).toBe('2026-11-25T00:53:52Z');
+    expect(state.latest?.trips).toHaveLength(67);
+    // §4.1: descriptive User-Agent; nothing conditional on the first request.
+    expect(requests[0]).toEqual({ 'User-Agent': 'Bustle-test (contact test@example.invalid)' });
+  });
+
+  it('sends the previous ETag and Last-Modified on the next request (conditional GET)', async () => {
+    const lm = 'Wed, 25 Nov 2026 00:53:55 GMT';
+    const { fetcher, requests } = scripted([
+      ok(snap(0), { etag: '"abc"', 'last-modified': lm }),
+      new Response(null, { status: 304 }),
+    ]);
+    const { d } = deps(fetcher);
+    const state = initialPollerState();
+    await pollOnce(state, d);
+    await pollOnce(state, d);
+    expect(requests[1]).toMatchObject({ 'If-None-Match': '"abc"', 'If-Modified-Since': lm });
+  });
+
+  it('on 304 keeps the last feed and does not call the handler', async () => {
+    const { fetcher } = scripted([ok(snap(0)), new Response(null, { status: 304 })]);
+    const { d, feeds } = deps(fetcher);
+    const state = initialPollerState();
+    await pollOnce(state, d);
+    expect(await pollOnce(state, d)).toBe(30_000);
+    expect(feeds).toHaveLength(1);
+    expect(state.latest?.timestamp.toString()).toBe('2026-11-25T00:53:52Z');
+  });
+
+  it('ignores a body whose header timestamp is not newer than the last feed', async () => {
+    const { fetcher } = scripted([ok(snap(1)), ok(snap(1)), ok(snap(0)), ok(snap(2))]);
+    const { d, feeds } = deps(fetcher);
+    const state = initialPollerState();
+    for (let i = 0; i < 4; i++) await pollOnce(state, d);
+    expect(feeds.map((f) => f.timestamp.toString())).toEqual([
+      '2026-11-25T00:54:22Z',
+      '2026-11-25T00:54:52Z',
+    ]);
+  });
+
+  it('backs off 60 s, 120 s, 240 s, then caps at 5 min, and keeps the last good feed', async () => {
+    const { fetcher } = scripted([
+      ok(snap(0)),
+      new Response('oops', { status: 500 }),
+      new Error('ECONNRESET'),
+      ok(new Uint8Array([0xff, 0xff, 0xff])), // not a FeedMessage
+      new Response('busy', { status: 503 }),
+      new Error('timeout'),
+    ]);
+    const { d, feeds, warnings } = deps(fetcher);
+    const state = initialPollerState();
+    await pollOnce(state, d);
+    const delays = [];
+    for (let i = 0; i < 5; i++) delays.push(await pollOnce(state, d));
+    expect(delays).toEqual([60_000, 120_000, 240_000, 300_000, 300_000]);
+    expect(feeds).toHaveLength(1);
+    expect(state.latest?.timestamp.toString()).toBe('2026-11-25T00:53:52Z');
+    expect(warnings.filter((w) => w === 'trip updates poll failed')).toHaveLength(5);
+  });
+
+  it('returns to 30 s after a success following errors', async () => {
+    const { fetcher } = scripted([new Error('down'), new Error('down'), ok(snap(0))]);
+    const { d } = deps(fetcher);
+    const state = initialPollerState();
+    await pollOnce(state, d);
+    await pollOnce(state, d);
+    expect(await pollOnce(state, d)).toBe(30_000);
+    expect(state.consecutiveErrors).toBe(0);
+  });
+
+  it('a 304 after errors also resets the backoff', async () => {
+    const { fetcher } = scripted([
+      new Error('down'),
+      new Response(null, { status: 304 }),
+      new Error('down again'),
+    ]);
+    const { d } = deps(fetcher);
+    const state = initialPollerState();
+    await pollOnce(state, d);
+    expect(await pollOnce(state, d)).toBe(30_000);
+    // A fresh failure starts the backoff over, not where it left off.
+    expect(await pollOnce(state, d)).toBe(60_000);
+  });
+
+  it('a failing handler is logged; the feed is still kept and polling continues at 30 s', async () => {
+    const { fetcher } = scripted([ok(snap(0))]);
+    const { d, warnings } = deps(fetcher, {
+      onTripUpdates: () => Promise.reject(new Error('db down')),
+    });
+    const state = initialPollerState();
+    expect(await pollOnce(state, d)).toBe(30_000);
+    expect(state.latest).not.toBeNull();
+    expect(warnings).toContain('trip updates handler failed');
+  });
+});
+
+describe('nextDelayMs', () => {
+  it('never polls faster than the feed refreshes, never waits more than 5 min', () => {
+    for (let e = 0; e < 40; e++) {
+      expect(nextDelayMs(e)).toBeGreaterThanOrEqual(30_000);
+      expect(nextDelayMs(e)).toBeLessThanOrEqual(300_000);
+    }
+  });
+});
+
+describe('staleness (§4.1, §5.5)', () => {
+  const at = (iso: string) => () => Temporal.Instant.from(iso);
+  async function stateWith(i: number) {
+    const { fetcher } = scripted([ok(snap(i))]);
+    const state = initialPollerState();
+    await pollOnce(state, deps(fetcher).d);
+    return state;
+  }
+
+  it('is stale with no feed at all', () => {
+    const state = initialPollerState();
+    expect(feedAgeSeconds(state, at('2026-11-25T00:54:00Z'))).toBeNull();
+    expect(isStale(state, at('2026-11-25T00:54:00Z'))).toBe(true);
+  });
+
+  it('is fresh up to 120 s after the header timestamp, stale after', async () => {
+    const state = await stateWith(0); // header 00:53:52Z
+    expect(feedAgeSeconds(state, at('2026-11-25T00:55:52Z'))).toBe(120);
+    expect(isStale(state, at('2026-11-25T00:55:52Z'))).toBe(false);
+    expect(isStale(state, at('2026-11-25T00:55:53Z'))).toBe(true);
+  });
+});
+
+describe('runPoller', () => {
+  it('stops when aborted', async () => {
+    const { fetcher } = scripted([ok(snap(0)), ok(snap(1)), ok(snap(2))]);
+    const { d, feeds } = deps(fetcher);
+    const controller = new AbortController();
+    const sleeps: number[] = [];
+    await runPoller(initialPollerState(), d, controller.signal, (ms) => {
+      sleeps.push(ms);
+      if (sleeps.length === 2) controller.abort();
+      return Promise.resolve();
+    });
+    expect(feeds).toHaveLength(2);
+    expect(sleeps).toEqual([30_000, 30_000]);
+  });
+});

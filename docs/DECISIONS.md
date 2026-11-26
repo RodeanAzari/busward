@@ -173,3 +173,37 @@ listed in `OPEN_QUESTIONS.md` for confirmation).
   records first peaked at about 1.1 GB RSS. Validating row by row brought it to about 550 MB
   RSS and 2.3 s, and it completes under a 256 MB heap cap (370 MB RSS). Retained data is about
   85 MB. A 512 MB container is enough for the loader.
+- **Feed logger logs every stop (founder decision).** §4.4 asks for watched stops plus stops
+  within 1.5 km of campus. There are no users yet and campus locations wait on H5, and
+  history cannot be backfilled, so the logger records every stop LTC reports. Measured on a
+  weekday evening: about 45 observations per 30 s poll (~130k rows/day; more at rush hour),
+  tens of MB a day. Revisit once buildings are confirmed if storage cost matters.
+- **When a bus "passed" a stop (measured).** Across 10 consecutive snapshots (2026-11-25
+  evening, all routes): LTC drops a stop from its trip once passed (376 drops; the last
+  prediction was usually 0–60 s before the drop, at most ~3 min ahead, sometimes up to 10 min
+  stale) and drops the trip when it ends; no dropped stop came back. So an observation is the
+  last prediction seen when the stop leaves the feed. Discarded, and counted in the logs:
+  stops not seen within 120 s before vanishing (we were not watching, e.g. an outage), stops
+  whose prediction was still over 10 min ahead (trip pulled, not run), and stops never given a
+  time. Skipped stops and cancelled trips are logged with no time. Known imprecision: a stale
+  prediction is logged as is; the true departure is somewhere between it and the poll where
+  the stop vanished.
+- **`rt_observations` columns beyond §4.4.** `trip_id` and `stop_sequence` form the primary
+  key with `service_date`, so a restart or a second poller can never log a stop twice
+  (`on conflict do nothing`); stats still key on route, stop and time, not trip_id.
+  `was_skipped` is separate from `was_canceled`: about 1,000 stops are `SKIPPED` in every
+  snapshot, which is not the same as a cancelled trip. `scheduled_departure_secs` is nullable
+  because some skipped stops never carry a time. No user data.
+- **LTC real-time quirks (seen 2026-11-25).** (1) The first `CANCELED` trip: route 17, every
+  stop `SKIPPED`. (2) `direction_id` 11 on 15 route 10 trips; the spec allows only 0/1, so the
+  decoder keeps the trip and records the direction as unknown. (3) Every added trip is sent
+  twice in the same snapshot, once `ADDED` and once `DUPLICATED`, same trip_id, identical
+  stops; the tracker keeps the first copy. Fixture set `ltc/2026-11-25` (routes 02, 04, 10, 17)
+  contains all three.
+- **Poller is off unless `POLLER_ENABLED=true` (default).** §4.1 allows one poller for the
+  whole system, so dev servers and test runs never poll LTC. Turning it on requires
+  `POLLER_CONTACT` (the User-Agent contact), which is still waiting on founders. It polls
+  Trip Updates only; Vehicle Positions and Alerts are added with the routes that use them (M3).
+- **Integration tests get one database per vitest worker** (`bustle_test_<worker id>`,
+  recreated per test file). With two database test files, a shared `bustle_test` was wiped by
+  one file while the other was using it.

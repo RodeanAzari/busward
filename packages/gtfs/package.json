@@ -6,6 +6,8 @@
     ".": "./src/index.ts",
     "./static": "./src/static.ts",
     "./service": "./src/service.ts",
+    "./rt": "./src/rt.ts",
+    "./observe": "./src/observe.ts",
     "./trim": "./src/trim.ts"
   },
   "scripts": {

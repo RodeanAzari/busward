@@ -408,7 +408,8 @@ What the feeds do (inspected 2026-11-21; evidence in DECISIONS.md):
    (**VERIFY** on or after 2026-11-29 that live `trip_id`s match the 2026-11-29 zip exactly.)
 4. Stop time updates carry arrival and departure, always with absolute `time`, sometimes
    `delay`, and always `scheduled_time`.
-5. `SKIPPED` stops and `ADDED`/`DUPLICATED` trips appear. `CANCELED` not yet seen; handle it anyway.
+5. `SKIPPED` stops, `ADDED`/`DUPLICATED` trips (each added trip is sent twice, once as each)
+   and `CANCELED` trips (all stops `SKIPPED`) appear. `direction_id` can be out of spec (11).
 6. Vehicle Positions include `occupancy_status` and `occupancy_percentage`.
 7. Alerts carry `informed_entity` with `route_id`, `stop_id` and sometimes `trip`. An end of
    `32503698000` means open-ended.

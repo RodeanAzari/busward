@@ -1,11 +1,23 @@
 import { z } from 'zod';
 
-const Env = z.object({
-  DATABASE_URL: z.url(),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  HOST: z.string().default('0.0.0.0'),
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
-});
+const Env = z
+  .object({
+    DATABASE_URL: z.url(),
+    PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    HOST: z.string().default('0.0.0.0'),
+    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+    /** Only one process in the whole system may poll LTC (§4.1); off unless set to "true". */
+    POLLER_ENABLED: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+    /** Contact email sent in the poller's User-Agent (§4.1). Required when polling. */
+    POLLER_CONTACT: z.email().optional(),
+  })
+  .refine((c) => !c.POLLER_ENABLED || c.POLLER_CONTACT !== undefined, {
+    path: ['POLLER_CONTACT'],
+    message: 'required when POLLER_ENABLED is true',
+  });
 export type Config = z.infer<typeof Env>;
 
 /** Parse configuration from the environment. Throws with the failing keys (never their values). */

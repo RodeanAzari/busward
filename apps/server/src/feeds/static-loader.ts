@@ -2,42 +2,17 @@
 // Validation happens before any write, and the write is one transaction, so a bad or
 // interrupted load leaves every existing version exactly as it was.
 
-import type pg from 'pg';
 import { parseStaticZip, type StaticFeed } from '@bustle/gtfs/static';
 import { versionFor, type FeedVersionSpan } from '@bustle/gtfs/service';
 import { transitDate, type Clock } from '@bustle/shared';
+import { insertRows, type Db } from '../db/insert-rows.ts';
 import { sha256 } from './capture.ts';
 
-/** Any connected client: a pg.Client, or one checked out of a pool. */
-export type Db = Pick<pg.ClientBase, 'query'>;
+export type { Db };
 
 export type LoadResult =
   | { status: 'loaded'; id: number; feedVersion: string; rows: number }
   | { status: 'already_loaded'; id: number };
-
-const BATCH = 20_000;
-
-/**
- * Bulk insert with one array parameter per column (`unnest`), so a batch is a single
- * parameterised statement. Table and column names are constants from this file, never input.
- */
-async function insertRows(
-  db: Db,
-  table: string,
-  columns: readonly (readonly [name: string, pgType: string])[],
-  rows: readonly (readonly unknown[])[],
-): Promise<void> {
-  const names = columns.map(([n]) => n).join(', ');
-  const arrays = columns.map(([, t], i) => `$${String(i + 1)}::${t}[]`).join(', ');
-  const text = `insert into ${table} (${names}) select * from unnest(${arrays})`;
-  for (let start = 0; start < rows.length; start += BATCH) {
-    const batch = rows.slice(start, start + BATCH);
-    await db.query(
-      text,
-      columns.map((_, c) => batch.map((r) => r[c])),
-    );
-  }
-}
 
 async function writeFeed(db: Db, id: number, feed: StaticFeed): Promise<number> {
   await insertRows(

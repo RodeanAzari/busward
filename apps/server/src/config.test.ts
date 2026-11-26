@@ -10,7 +10,22 @@ describe('loadConfig', () => {
       PORT: 3000,
       HOST: '0.0.0.0',
       LOG_LEVEL: 'info',
+      POLLER_ENABLED: false,
     });
+  });
+
+  it('polling needs a contact email for the User-Agent (§4.1)', () => {
+    expect(() => loadConfig({ DATABASE_URL: url, POLLER_ENABLED: 'true' })).toThrow(
+      /POLLER_CONTACT/,
+    );
+    expect(
+      loadConfig({ DATABASE_URL: url, POLLER_ENABLED: 'true', POLLER_CONTACT: 'ops@example.com' })
+        .POLLER_ENABLED,
+    ).toBe(true);
+  });
+
+  it('only the exact string "true" turns polling on', () => {
+    expect(() => loadConfig({ DATABASE_URL: url, POLLER_ENABLED: '1' })).toThrow(/POLLER_ENABLED/);
   });
 
   it('fails naming the missing key', () => {

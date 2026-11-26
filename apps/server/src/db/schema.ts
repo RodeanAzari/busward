@@ -132,3 +132,39 @@ export const calendarDates = pgTable(
     check('calendar_dates_exception_type', sql`${t.exceptionType} in (1, 2)`),
   ],
 );
+
+// ---- Feed logger (CLAUDE.md §4.4). No user data. One row per trip per stop: the last
+// prediction seen before the bus passed the stop. Stats key on route, direction, stop and
+// scheduled time, never trip_id (renumbered every feed version); trip_id and stop_sequence
+// are the primary key so a restart or a second poller cannot log a stop twice.
+
+export const rtObservations = pgTable(
+  'rt_observations',
+  {
+    serviceDate: date('service_date').notNull(),
+    tripId: text('trip_id').notNull(),
+    stopSequence: integer('stop_sequence').notNull(),
+    routeId: text('route_id').notNull(),
+    /** From the real-time feed when it is 0 or 1; null when absent or out of range. */
+    directionId: smallint('direction_id'),
+    stopId: text('stop_id').notNull(),
+    /** Seconds after the service-day origin; null when the feed never gave a scheduled time. */
+    scheduledDepartureSecs: integer('scheduled_departure_secs'),
+    /** Last predicted departure before the stop dropped out; null for skipped or cancelled. */
+    observedDepartureTs: timestamp('observed_departure_ts', { withTimezone: true, mode: 'string' }),
+    delaySecs: integer('delay_secs'),
+    wasCanceled: boolean('was_canceled').notNull(),
+    wasSkipped: boolean('was_skipped').notNull(),
+    /** Static version in force on the service date when logged, if any was loaded. */
+    feedVersionId: integer('feed_version_id').references(() => feedVersions.id, {
+      onDelete: 'set null',
+    }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.serviceDate, t.tripId, t.stopSequence] }),
+    check(
+      'rt_observations_direction_id',
+      sql`${t.directionId} is null or ${t.directionId} in (0, 1)`,
+    ),
+  ],
+);
