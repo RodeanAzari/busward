@@ -4,6 +4,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./static": "./src/static.ts",
+    "./service": "./src/service.ts",
     "./trim": "./src/trim.ts"
   },
   "scripts": {

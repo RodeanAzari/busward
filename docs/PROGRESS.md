@@ -3,7 +3,7 @@
 Where the build stands and what to do next. Keep it short: only what the next session needs.
 Update it at the end of every session (CLAUDE.md §1). History lives in git and `DECISIONS.md`.
 
-_Last updated: 2026-11-24_
+_Last updated: 2026-11-25_
 
 ## Current state
 
@@ -25,23 +25,24 @@ _Last updated: 2026-11-24_
     `data/captures/` (static zips by hash, RT snapshots 30 s apart with a manifest)
   - `pnpm fixtures:trim`: byte-faithful cut of captures to chosen routes (`data/fixtures/README.md`)
   - `packages/gtfs`: CSV parser that keeps each record's source text (the loader can reuse it)
-- **Not yet run:** anything that needs Postgres (migrations, `/status` against a real database).
+- **Static loader** (`pnpm gtfs:load <zip>`): validated, one transaction, keeps multiple versions,
+  picks the one in force by Toronto date. Full LTC feed (636k rows) loads in ~28 s locally.
 
 ## Environment notes (WSL2)
 
 - Use the Linux Node in `~/.local/node` (Node 26.13.1, pnpm 12.17.0), never the Windows Node
   under `/mnt/c`. Until it is on PATH in `~/.bashrc`, prefix commands with
   `export PATH="$HOME/.local/node/bin:$PATH"`.
-- Docker is still not reachable from WSL (2026-11-21: "command 'docker' could not be found in
-  this WSL 2 distro"). Turn on WSL integration in Docker Desktop → Settings → Resources → WSL
-  integration. Then: `pnpm db:up`, copy `.env.example` to `.env`, `pnpm db:migrate`.
+- Docker works from WSL (2026-11-25, after a WSL restart). `pnpm db:up` starts Postgres on
+  port 5433; the init script creates `bustle_test` only when the volume is first created.
+  Copy `.env.example` to `.env`, then `pnpm db:migrate`.
 - LTC real-time hosts are `http://` only.
 
 ## Waiting on founders
 
 | # | Need | Blocks |
 |---|---|---|
-| — | Add the Node PATH line to `~/.bashrc`; enable Docker Desktop WSL integration | Database work |
+| — | Add the Node PATH line to `~/.bashrc` | Convenience only |
 | — | A project contact email for the poller's `User-Agent` (§4.1) | M1 poller in production |
 | H1 | Hosting provider, region (Canadian preferred), domain | M0 deploy + uptime monitor |
 | H2 | Who enrols with Apple and Google, as an individual or an organisation | M0 skeleton build, Play 14-day closed test |
@@ -58,12 +59,9 @@ _Last updated: 2026-11-24_
 
 ## Next steps
 
-1. **M1: GTFS static loader** with multi-version selection by service date (§4.1). Reuse
-   `parseCsv` and `fflate`. Parser and service-day logic test against
-   `data/fixtures/ltc/2026-11-24/static.zip`; loading needs Docker.
-2. **M1: poller + logger**, keyed on route, stop_id and RT `scheduled_time`.
-3. **On or after 2026-11-29:** `pnpm rt:capture` again, then `pnpm fixtures:trim` into a new
+1. **M1: poller + logger**, keyed on route, stop_id and RT `scheduled_time`.
+2. **On or after 2026-11-29:** `pnpm rt:capture` again, then `pnpm fixtures:trim` into a new
    set, for a matching static + RT pair; confirm the trip_id match (CLAUDE.md §4.1 item 3
    VERIFY).
-4. Once H3 is answered: Expo skeleton with push registration (M0 part 2).
-5. Once H1 is answered: deploy, HTTPS health check, uptime monitor; logger runs in production.
+3. Once H3 is answered: Expo skeleton with push registration (M0 part 2).
+4. Once H1 is answered: deploy, HTTPS health check, uptime monitor; logger runs in production.

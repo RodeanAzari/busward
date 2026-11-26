@@ -1,0 +1,49 @@
+// pnpm gtfs:load <zip>
+// Validate and load a GTFS static zip into DATABASE_URL as a new feed version. The daily
+// download-and-load (`pnpm gtfs:refresh`, §4.1) comes with the poller; this is for local use.
+
+import { readFile } from 'node:fs/promises';
+import pg from 'pg';
+import { FeedValidationError } from '@bustle/gtfs/static';
+import { systemClock } from '@bustle/shared';
+import { loadConfig } from '../config.ts';
+import { currentFeedVersion, loadStaticFeed } from '../feeds/static-loader.ts';
+
+const path = process.argv[2];
+if (path === undefined) {
+  console.error('usage: pnpm gtfs:load <zip>');
+  process.exit(1);
+}
+
+const config = loadConfig(process.env);
+const client = new pg.Client({
+  connectionString: config.DATABASE_URL,
+  connectionTimeoutMillis: 5_000,
+  statement_timeout: 120_000,
+});
+await client.connect();
+try {
+  const started = performance.now();
+  const result = await loadStaticFeed(client, new Uint8Array(await readFile(path)), systemClock);
+  const seconds = ((performance.now() - started) / 1000).toFixed(1);
+  if (result.status === 'loaded') {
+    console.log(
+      `loaded "${result.feedVersion}" as version ${String(result.id)}: ${String(result.rows)} rows in ${seconds} s`,
+    );
+  } else {
+    console.log(`already loaded as version ${String(result.id)}`);
+  }
+  const current = await currentFeedVersion(client, systemClock);
+  console.log(
+    `in force today: ${current === null ? 'none (no loaded version covers today)' : current.feedVersion}`,
+  );
+} catch (err) {
+  if (err instanceof FeedValidationError) {
+    console.error(err.message);
+    process.exitCode = 1;
+  } else {
+    throw err;
+  }
+} finally {
+  await client.end();
+}

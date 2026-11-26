@@ -4,6 +4,8 @@ import { HealthResponse, StatusResponse, type ErrorResponse } from '@bustle/shar
 export interface AppDeps {
   /** Resolves true when the database answers; may throw. */
   checkDatabase: () => Promise<boolean>;
+  /** feed_version of the static feed in force today, or null if none is loaded; may throw. */
+  staticFeedVersion: () => Promise<string | null>;
   logger?: FastifyServerOptions['logger'];
 }
 
@@ -45,9 +47,17 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     } catch (err) {
       request.log.warn({ err }, 'database check failed');
     }
+    let staticFeedVersion: string | null = null;
+    if (databaseOk) {
+      try {
+        staticFeedVersion = await deps.staticFeedVersion();
+      } catch (err) {
+        request.log.warn({ err }, 'static feed version lookup failed');
+      }
+    }
     const body = StatusResponse.parse({
       database: databaseOk ? 'ok' : 'unreachable',
-      static_feed_version: null,
+      static_feed_version: staticFeedVersion,
       realtime_feed_age_seconds: null,
     });
     return reply.code(databaseOk ? 200 : 503).send(body);

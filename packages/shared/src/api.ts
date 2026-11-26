@@ -16,8 +16,8 @@ export type HealthResponse = z.infer<typeof HealthResponse>;
 
 /**
  * Feed freshness and static feed version (CLAUDE.md §7.2, §5.5).
- * Feed fields are null until the poller and loader exist (milestone M1); null means "unknown",
- * never "fine".
+ * `static_feed_version` is the loaded version in force today (America/Toronto); null when none
+ * covers today or it could not be read. Null always means "unknown", never "fine".
  */
 export const StatusResponse = z.strictObject({
   database: z.enum(['ok', 'unreachable']),

@@ -3,10 +3,14 @@ import { ErrorResponse, HealthResponse, StatusResponse } from '@bustle/shared';
 import { buildApp } from './app.ts';
 
 const dbUp = () => Promise.resolve(true);
+const noVersion = () => Promise.resolve(null);
 
 describe('GET /v1/health', () => {
   it('answers ok without touching the database', async () => {
-    const app = buildApp({ checkDatabase: () => Promise.reject(new Error('must not be called')) });
+    const app = buildApp({
+      staticFeedVersion: noVersion,
+      checkDatabase: () => Promise.reject(new Error('must not be called')),
+    });
     const res = await app.inject({ method: 'GET', url: '/v1/health' });
     expect(res.statusCode).toBe(200);
     expect(HealthResponse.parse(res.json())).toEqual({ status: 'ok' });
@@ -14,8 +18,8 @@ describe('GET /v1/health', () => {
 });
 
 describe('GET /v1/status', () => {
-  it('reports the database ok and feed fields as unknown (null) before M1', async () => {
-    const app = buildApp({ checkDatabase: dbUp });
+  it('reports the database ok and feed fields as unknown (null) when nothing is loaded', async () => {
+    const app = buildApp({ staticFeedVersion: noVersion, checkDatabase: dbUp });
     const res = await app.inject({ method: 'GET', url: '/v1/status' });
     expect(res.statusCode).toBe(200);
     expect(StatusResponse.parse(res.json())).toEqual({
@@ -25,8 +29,40 @@ describe('GET /v1/status', () => {
     });
   });
 
+  it('reports the static feed version in force today', async () => {
+    const app = buildApp({
+      checkDatabase: dbUp,
+      staticFeedVersion: () => Promise.resolve('2026 November_20261111'),
+    });
+    const res = await app.inject({ method: 'GET', url: '/v1/status' });
+    expect(res.statusCode).toBe(200);
+    expect(StatusResponse.parse(res.json()).static_feed_version).toBe('2026 November_20261111');
+  });
+
+  it('reports the version as unknown (null), not an error, when its lookup fails', async () => {
+    const app = buildApp({
+      checkDatabase: dbUp,
+      staticFeedVersion: () => Promise.reject(new Error('relation "feed_versions" does not exist')),
+    });
+    const res = await app.inject({ method: 'GET', url: '/v1/status' });
+    expect(res.statusCode).toBe(200);
+    expect(StatusResponse.parse(res.json()).static_feed_version).toBeNull();
+    expect(res.body).not.toContain('feed_versions');
+  });
+
+  it('does not look up the version when the database is down', async () => {
+    const app = buildApp({
+      checkDatabase: () => Promise.resolve(false),
+      staticFeedVersion: () => Promise.reject(new Error('must not be called')),
+    });
+    const res = await app.inject({ method: 'GET', url: '/v1/status' });
+    expect(res.statusCode).toBe(503);
+    expect(StatusResponse.parse(res.json()).static_feed_version).toBeNull();
+  });
+
   it('returns 503 and "unreachable" when the database check throws', async () => {
     const app = buildApp({
+      staticFeedVersion: noVersion,
       checkDatabase: () => Promise.reject(new Error('connect ECONNREFUSED')),
     });
     const res = await app.inject({ method: 'GET', url: '/v1/status' });
@@ -36,7 +72,10 @@ describe('GET /v1/status', () => {
   });
 
   it('returns 503 when the database check answers false', async () => {
-    const app = buildApp({ checkDatabase: () => Promise.resolve(false) });
+    const app = buildApp({
+      staticFeedVersion: noVersion,
+      checkDatabase: () => Promise.resolve(false),
+    });
     const res = await app.inject({ method: 'GET', url: '/v1/status' });
     expect(res.statusCode).toBe(503);
     expect(StatusResponse.parse(res.json()).database).toBe('unreachable');
@@ -45,14 +84,14 @@ describe('GET /v1/status', () => {
 
 describe('error shape', () => {
   it('unknown routes return 404 with the standard error body', async () => {
-    const app = buildApp({ checkDatabase: dbUp });
+    const app = buildApp({ staticFeedVersion: noVersion, checkDatabase: dbUp });
     const res = await app.inject({ method: 'GET', url: '/v1/nope' });
     expect(res.statusCode).toBe(404);
     expect(ErrorResponse.parse(res.json()).error.code).toBe('not_found');
   });
 
   it('unexpected errors return 500 without the message or stack', async () => {
-    const app = buildApp({ checkDatabase: dbUp });
+    const app = buildApp({ staticFeedVersion: noVersion, checkDatabase: dbUp });
     app.get('/v1/boom', () => {
       throw new Error('secret internal detail at /srv/app.ts:12');
     });
@@ -64,7 +103,7 @@ describe('error shape', () => {
   });
 
   it('client errors (bad JSON) return 400 with the standard body and no parser detail', async () => {
-    const app = buildApp({ checkDatabase: dbUp });
+    const app = buildApp({ staticFeedVersion: noVersion, checkDatabase: dbUp });
     app.post('/v1/echo', () => ({}));
     const res = await app.inject({
       method: 'POST',
@@ -78,7 +117,7 @@ describe('error shape', () => {
   });
 
   it('bodies over 64 kB are rejected with 413 and the standard body', async () => {
-    const app = buildApp({ checkDatabase: dbUp });
+    const app = buildApp({ staticFeedVersion: noVersion, checkDatabase: dbUp });
     app.post('/v1/echo', () => ({}));
     const res = await app.inject({
       method: 'POST',
