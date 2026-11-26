@@ -68,6 +68,11 @@ const StoredState = z.object({
   told: z.object({ leaveAt: instant, tripId: z.string() }).nullable(),
 });
 
+/** A stored `commute_plans.monitor` value, parsed (also used by the replay harness). */
+export const parseMonitorState = (raw: unknown): MonitorState => StoredState.parse(raw);
+/** A stored option (the plan's primary, or its backup's option), parsed. */
+export const parseStoredOption = (raw: unknown): StoredOption => Option.parse(raw);
+
 export interface MonitoredCommute {
   id: string;
   deviceId: string;
