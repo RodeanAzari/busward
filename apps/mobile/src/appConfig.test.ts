@@ -1,0 +1,81 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import config, { APP_ID, extraFrom } from '../app.config';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe('app.config.ts', () => {
+  const c = config();
+
+  it('uses the one temporary ID for both platforms (DECISIONS 2026-11-25 "M6 start")', () => {
+    expect(APP_ID).toBe('dev.bustle.placeholder');
+    expect(c.ios?.bundleIdentifier).toBe(APP_ID);
+    expect(c.android?.package).toBe(APP_ID);
+  });
+
+  it('is iPhone only for v1 (CLAUDE.md §12.2)', () => {
+    expect(c.ios?.supportsTablet).toBe(false);
+  });
+
+  it('keeps iOS App Transport Security on (§10.2)', () => {
+    expect(c.ios?.infoPlist?.NSAppTransportSecurity).toBeUndefined();
+  });
+
+  it('turns off Android backup and cleartext traffic (§10.2)', () => {
+    expect(c.android?.allowBackup).toBe(false);
+    expect(c.plugins).toContainEqual([
+      'expo-build-properties',
+      { android: { usesCleartextTraffic: false } },
+    ]);
+  });
+
+  it('ships iOS and Android only', () => {
+    expect(c.platforms).toEqual(['ios', 'android']);
+  });
+
+  it('reads the API base URL from BUSTLE_API_URL at build time', () => {
+    vi.stubEnv('BUSTLE_API_URL', 'https://api.example.test/');
+    expect(config().extra).toEqual({ apiBaseUrl: 'https://api.example.test' });
+  });
+
+  it('holds the bundle ID in one file only', () => {
+    const root = fileURLToPath(new URL('..', import.meta.url));
+    const hits: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        if (['node_modules', '.expo', 'dist', 'android', 'ios'].includes(name)) continue;
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (!name.endsWith('.test.ts') && readFileSync(path, 'utf8').includes(APP_ID))
+          hits.push(path.slice(root.length));
+      }
+    };
+    walk(root);
+    expect(hits).toEqual(['app.config.ts']);
+  });
+});
+
+describe('extraFrom', () => {
+  it('leaves the URL out when unset or empty (Expo would turn a null into {})', () => {
+    expect(extraFrom(undefined)).toEqual({});
+    expect(extraFrom('')).toEqual({});
+  });
+
+  it('accepts HTTPS and drops a trailing slash', () => {
+    expect(extraFrom('https://api.example.test/')).toEqual({
+      apiBaseUrl: 'https://api.example.test',
+    });
+    expect(extraFrom('https://api.example.test/v1')).toEqual({
+      apiBaseUrl: 'https://api.example.test/v1',
+    });
+  });
+
+  it('rejects plain HTTP and anything that is not a URL', () => {
+    expect(() => extraFrom('http://api.example.test')).toThrow(/https/);
+    expect(() => extraFrom('api.example.test')).toThrow(/not a valid URL/);
+  });
+});
