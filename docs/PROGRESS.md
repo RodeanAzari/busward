@@ -12,12 +12,13 @@ _Last updated: 2026-11-25_
   All work is on `feat/m1-rt-capture`, stacked on `chore/m1-feed-inspection` on PR #1
   (`chore/m0-scaffold`, needs a founder to merge). Not pushed. `main` holds only the first
   commit, so agent worktrees must `git checkout -b <branch> feat/m1-rt-capture` first.
-- **Parallel sessions (CLAUDE.md §1):** two agents running in worktrees (2026-11-25):
-  `feat/m6-components` (shared components + dev-only gallery) and `feat/m6-api-client` (typed
-  API client, device secret in secure-store, TanStack Query/Zustand, stop search). Merged
-  today: `apps/mobile` scaffold (Expo SDK 58, tokens, fonts, four tabs, placeholder bundle ID
-  `dev.bustle.placeholder`) and the monitor resume fix (intent, send, save). Give each agent its own test base database (`bustle_<name>_test`,
-  created in the compose Postgres) so test runs don't drop each other's per-worker databases.
+- **Parallel sessions (CLAUDE.md §1):** none running. Merged 2026-11-25: `apps/mobile`
+  scaffold (Expo SDK 58, tokens, fonts, placeholder bundle ID `dev.bustle.placeholder`),
+  shared components + text-label tab bar + dev-only gallery, typed API client (device secret
+  in secure-store, one re-register on 401, delete my data, on-device stop search), and the
+  monitor resume fix (intent, send, save). Give each agent its own test base database
+  (`bustle_<name>_test`, created in the compose Postgres) so test runs don't drop each
+  other's per-worker databases.
 - **Key M1 finding:** LTC's only static zip is the *next* schedule (from 2026-11-29); no
   downloadable static feed matches today's live trip_ids. Realistic replays wait for that date.
 - **M5 built:** `packages/gtfs` `live.ts` (live lookup), `monitor.ts` (pure step: heads-up,
@@ -77,8 +78,11 @@ _Last updated: 2026-11-25_
 1. **Founders to sign off** (recorded in DECISIONS.md 2026-11-25): the `skips` table is a new
    data field (§9 table, privacy policy); the M5 monitor, notifier, skips and return-alert
    defaults; the intent-send-save ordering (DECISIONS 2026-11-25, M5 resume).
-2. **In progress:** review and merge the two agent branches above; then M6 onboarding screens
-   and manual class entry on the scaffold (can split: shared components / onboarding flow).
+2. **Next (M6), split across agents:** (a) onboarding flow 01–05 (welcome, home stop search +
+   walk stepper, upload step falling through to manual entry, notification explainer and
+   test alert; `expo-notifications` is §3-approved; create Android channels `leave-alerts`
+   and `digests`); (b) manual class entry/edit + building picker (undesigned: build from
+   components, show founders). Founders: Q24–Q26 (iOS reinstall marker, SVG icons, active tab).
    Founders: answer Q20 (180-day inactivity deletes zero-touch users) before launch.
 3. **On or after 2026-11-29:** capture a matching static + RT pair; confirm the trip_id match
    (CLAUDE.md §4.1 item 3); turn the §5.6 cases into replay tests; settle `departures.ts` vs
