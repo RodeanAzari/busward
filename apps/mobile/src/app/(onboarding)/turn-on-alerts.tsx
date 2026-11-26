@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { pushToken } from '../../api/instance';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import {
   ensureChannels,
   getPermission,
-  registerPushToken,
   requestPermission,
   sendTestAlert,
 } from '../../notifications/native';
@@ -42,11 +42,10 @@ export default function TurnOnAlerts() {
 
   const register = useCallback(() => {
     setToken('registering');
-    registerPushToken().then(
+    pushToken.register().then(
       (result) => {
         // No EAS project yet (H3): only development builds get here; the server cannot push.
-        if (result === 'unavailable' && __DEV__)
-          console.warn('No EAS project ID: push token not sent');
+        // push-token.ts warns about that once per session.
         setToken(result);
       },
       (error: unknown) => {

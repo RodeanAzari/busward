@@ -780,3 +780,16 @@ any of them.
   built from the onboarding steps ("Step n of 4") and no other screen uses the frame, so moving
   it would mean a new abstraction for one caller. Unifying the search box's focus ring with
   class entry's is a design change left for the founders.
+- **Push token sent again at launch and after a device replacement.** `notifications/push-token.ts`
+  (wired in `api/instance.ts`). At every launch, and whenever a 401 replaces the device, it sends
+  the token only if: the keystore holds a device secret (checked first, so opening the app never
+  registers a device and makes no call), notification permission is already granted (read, never
+  prompted), and the build has an EAS project ID (H3; without one it warns once per session in
+  development and does nothing). It then skips the PUT if this session already sent the same
+  token for the same device (the secret, kept in memory only, as the API client does). Runs are
+  serialised, so an overlapping launch and replacement send once. Failures warn with the error
+  name only and never throw; the next launch retries. Onboarding step 4 uses the same path, so
+  a launch after onboarding does not send again. When the PUT itself is what replaced the
+  device, the token is sent to the new device a second time (harmless; avoiding it would risk
+  skipping a send after a concurrent replacement). Nothing runs when the app returns from the
+  background; a token change mid-session waits for the next launch.
