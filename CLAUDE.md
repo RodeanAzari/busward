@@ -44,6 +44,12 @@ Transit" in the app name, icon or bundle ID (see §11 Legal and branding).
   change is described in the PR in plain language. Never report work as done without running
   the checks.
 - Prefer small PRs, one concern each. Conventional Commits (`feat:`, `fix:`, `chore:` …).
+- **Keep 2–3 sessions building in parallel** (founder decision 2026-11-25). The lead session
+  hands independent parts of the build to agents in separate git worktrees, each on its own
+  branch, then reviews and merges their work. Pick parts that touch different files (a pure
+  package module, one API route, one migration) so merges stay simple. Use a single session only
+  when there is a reason, for example one change everything else depends on, or nothing
+  independent left to hand out; say why in `docs/PROGRESS.md`.
 - If a requirement here conflicts with what a founder says in the session, the founder wins;
   note the change in DECISIONS.md.
 
@@ -328,7 +334,7 @@ Chosen for two developers plus Claude Code moving fast. Change only with founder
 | Database | PostgreSQL, Drizzle ORM + drizzle-kit migrations |
 | Jobs | pg-boss (Postgres-backed queue; no Redis) |
 | Transit | `gtfs-realtime-bindings` for protobuf; our own GTFS loader in `packages/gtfs` |
-| Push | Expo Push Service via `expo-server-sdk` (wraps APNs and FCM) |
+| Push | Expo Push Service (wraps APNs and FCM), called over HTTP with `fetch` (no SDK; DECISIONS 2026-11-25) |
 | Hosting | One always-on container (poller needs a long-running process; not serverless). Prefer a Canadian region. |
 | Errors | Sentry (or equivalent) with PII scrubbing on; nothing else third-party |
 | Tests | Vitest; Maestro for 2–3 end-to-end mobile flows |

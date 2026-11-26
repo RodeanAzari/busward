@@ -346,3 +346,13 @@ any of them.
   plan after start-up 2.5 s (parse and index the feed once) with RSS about 720 MB; each further
   student about 0.2 s. The container needs about 1 GB, or the feed parse needs trimming,
   before launch (H1 sizing).
+
+## 2026-11-25 (working method)
+
+- **Two or three sessions build in parallel (founder decision).** The lead session hands
+  independent parts to agents in separate git worktrees, each on its own branch, and reviews
+  and merges their work. A single session only when there is a reason (one change everything
+  depends on, or nothing independent to hand out), noted in `docs/PROGRESS.md`. Recorded in
+  CLAUDE.md §1. Also decided: pushes go through Expo's HTTP API with plain `fetch`, not
+  `expo-server-sdk` (no dependency for ~40 lines; changes the CLAUDE.md §3 stack entry), and a
+  push token registered by one device is cleared from every other device (resolves Q16).
