@@ -8,6 +8,8 @@ import { createFeedLogger } from './feeds/feed-logger.ts';
 import { feedAgeSeconds, initialPollerState, runPoller } from './feeds/poller.ts';
 import { LTC_FEEDS, pollerUserAgent } from './feeds/sources.ts';
 import { currentFeedVersion } from './feeds/static-loader.ts';
+import { dbArchive, refreshStaticFeed } from './feeds/static-refresh.ts';
+import { runDaily } from './jobs/daily.ts';
 import { systemClock } from '@bustle/shared';
 
 const config = loadConfig(process.env);
@@ -78,6 +80,39 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
     ).catch(crash),
   );
   log.info('real-time pollers started');
+
+  // §4.1: refresh the static feed daily at 03:30 Toronto, and once now so a fresh server has
+  // a schedule. A feed that fails validation is archived, not loaded; the old one stays live.
+  const refresh = async () => {
+    const result = await refreshStaticFeed({
+      db: pool,
+      fetcher: fetch,
+      archive: dbArchive(pool),
+      clock: systemClock,
+      userAgent: common.userAgent,
+    });
+    if (result.status === 'invalid') {
+      log.error({ sha256: result.sha256 }, 'static feed failed validation; previous version kept');
+    } else {
+      log.info({ ...result }, 'static feed refresh');
+    }
+  };
+  pollers.push(
+    refresh()
+      .catch((err: unknown) => {
+        log.error({ err }, 'static feed refresh at startup failed');
+      })
+      .then(() =>
+        runDaily(
+          'static feed refresh',
+          Temporal.PlainTime.from('03:30'),
+          refresh,
+          { clock: systemClock, log, sleep: sleepUnlessStopped },
+          stopPolling.signal,
+        ),
+      )
+      .catch(crash),
+  );
 }
 
 async function shutdown(signal: string): Promise<void> {

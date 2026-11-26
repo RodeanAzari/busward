@@ -7,7 +7,7 @@ _Last updated: 2026-11-25_
 
 ## Current state
 
-- **Milestone:** M1 nearly done (refresh scheduling left), M3 merged, M4 pure planner
+- **Milestone:** M1 done except the staleness ops alert, M3 merged, M4 pure planner
   merged (server side of M4 next). Parallel agents ran in `.claude/worktrees/` (removed).
   All work is on `feat/m1-rt-capture`, stacked on `chore/m1-feed-inspection` on PR #1
   (`chore/m0-scaffold`, needs a founder to merge). Not pushed. Repo is private on GitHub
@@ -40,6 +40,8 @@ _Last updated: 2026-11-25_
     `rt_observations` for every stop; `/status` reports feed age. Runs only with
     `POLLER_ENABLED=true` + `POLLER_CONTACT`. Verified live for ~2 min locally.
   - Alerts: second poller loop, `GET /v1/alerts?routes=` (verified live).
+  - Static refresh at startup and daily 03:30 Toronto (`jobs/daily.ts` timer), zips archived
+    in Postgres `static_feed_archive`.
 
 ## Environment notes (WSL2)
 
@@ -77,12 +79,10 @@ _Last updated: 2026-11-25_
    on-change planning, `GET /today` (add an authz-matrix row; fill the feedback ownership
    TODO in `api/feedback.ts`). Until M2 data exists, campus stops and a stand-in term must
    come from somewhere: ask founders (H5, H6).
-2. **M1: schedule the static refresh** at 03:30 with `dbArchive`. Needs a job scheduler:
-   pg-boss (§3 stack) or a small in-process timer; waiting on the founder's choice.
-3. **M3 leftover:** `GET /departures?stop_id=` (static departures + live Trip Updates by
+2. **M3 leftover:** `GET /departures?stop_id=` (static departures + live Trip Updates by
    `trip_id` + `start_date`); needs a static version in force, i.e. from 2026-11-29.
-4. **M1: staleness ops alert** once an alert channel exists.
-5. **On or after 2026-11-29:** capture a matching static + RT pair; confirm the trip_id match
+3. **M1: staleness ops alert** once an alert channel exists.
+4. **On or after 2026-11-29:** capture a matching static + RT pair; confirm the trip_id match
    (CLAUDE.md §4.1 item 3 VERIFY).
-6. Once H3 is answered: Expo skeleton with push registration (M0 part 2).
-7. Once H1 is answered: deploy, HTTPS health check, uptime monitor; logger runs in production.
+5. Once H3 is answered: Expo skeleton with push registration (M0 part 2).
+6. Once H1 is answered: deploy, HTTPS health check, uptime monitor; logger runs in production.

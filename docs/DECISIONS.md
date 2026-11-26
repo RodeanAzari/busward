@@ -311,3 +311,9 @@ any of them.
   look like "no alerts" (§5.5). Behind device auth like `/v1/stops`. At most 20 route IDs per
   request; alert text is CRLF-normalised and capped at 4,000 characters. An alert naming no
   route or stop is dropped (it cannot be filtered to anyone); none seen in real data.
+- **Job scheduling: an in-process daily timer, not pg-boss (founder decision).** Enough while
+  the server is one process (§7.1). `runDaily` computes the next Toronto wall-clock time
+  (tested on both DST change days; a skipped time runs just after the gap, a repeated time
+  runs once). A failed job is logged and retried at the next run. Revisit pg-boss when jobs
+  need retries, many runs per day, or more than one process. The static refresh runs in the
+  polling process (`POLLER_ENABLED`) at startup and daily at 03:30, archiving to Postgres.
