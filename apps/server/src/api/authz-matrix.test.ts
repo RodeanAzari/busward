@@ -10,6 +10,7 @@ import {
   ScheduleItem,
   ScheduleItemsResponse,
   SettingsResponse,
+  SkipsResponse,
   StopsResponse,
   TodayResponse,
 } from '@bustle/shared';
@@ -38,6 +39,9 @@ interface Ctx {
   /** Everything B owns, read straight from the database. */
   snapshotB: () => Promise<unknown>;
 }
+
+/** The date of the victim's class skip. */
+const B_SKIP_DATE = '2026-12-02';
 
 type Row =
   { public: string } | { attempt: (ctx: Ctx) => Promise<void>; url?: (ctx: Ctx) => string };
@@ -164,6 +168,48 @@ const MATRIX: Record<string, Row> = {
       expect(res.statusCode).toBe(404);
     },
   },
+  'POST /v1/plans/:id/skip': {
+    url: ({ bPlanId }) => `/v1/plans/${bPlanId}/skip`,
+    attempt: async ({ app, a, bPlanId }) => {
+      const res = await app.inject({
+        method: 'POST',
+        url: `/v1/plans/${bPlanId}/skip`,
+        headers: a.headers,
+      });
+      expect(res.statusCode).toBe(404);
+    },
+  },
+  'POST /v1/skips': {
+    // B's class looks like one that does not exist; A's own skip is stored under A.
+    attempt: async ({ app, a, bItemId, pool }) => {
+      const send = (payload: object) =>
+        app.inject({ method: 'POST', url: '/v1/skips', headers: a.headers, payload });
+      expect((await send({ date: B_SKIP_DATE, item_id: bItemId })).statusCode).toBe(404);
+      expect((await send({ date: B_SKIP_DATE })).statusCode).toBe(201);
+      const rows = await pool.query('select device_id, item_id from skips where device_id = $1', [
+        a.id,
+      ]);
+      expect(rows.rows).toEqual([{ device_id: a.id, item_id: null }]);
+    },
+  },
+  'GET /v1/skips': {
+    attempt: async ({ app, a, bItemId }) => {
+      const res = await app.inject({ url: '/v1/skips', headers: a.headers });
+      const skips = SkipsResponse.parse(res.json()).skips;
+      expect(skips.some((s) => s.item_id === bItemId)).toBe(false);
+    },
+  },
+  'DELETE /v1/skips': {
+    attempt: async ({ app, a, bItemId }) => {
+      const res = await app.inject({
+        method: 'DELETE',
+        url: '/v1/skips',
+        headers: a.headers,
+        payload: { date: B_SKIP_DATE, item_id: bItemId },
+      });
+      expect(res.statusCode).toBe(404);
+    },
+  },
   'POST /v1/feedback': {
     // A cannot answer for B's plan: it looks like a plan that does not exist.
     attempt: async ({ app, a, bPlanId, pool }) => {
@@ -267,6 +313,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
       // Dated today on the test clock, so GET /v1/today would show it if it leaked.
       const bPlanId = await insertPlan(pool, b.id, item.id, '2026-11-25');
       await send('POST', '/v1/feedback', { plan_id: bPlanId, verdict: 'right' });
+      await send('POST', '/v1/skips', { date: B_SKIP_DATE, item_id: item.id });
 
       const snapshotB = async (): Promise<Record<string, unknown[]>> => {
         const out: Record<string, unknown[]> = {};
@@ -277,6 +324,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
           ['schedule_items', 'device_id'],
           ['feedback', 'device_id'],
           ['commute_plans', 'device_id'],
+          ['skips', 'device_id'],
         ] as const) {
           const res = await pool.query(`select * from ${table} where ${column} = $1 order by 1`, [
             b.id,

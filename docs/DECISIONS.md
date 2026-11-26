@@ -517,3 +517,50 @@ any of them.
   marks them DONE or EXPIRED. It passes no finder, so a dropped bus is not replaced from the
   schedule: the digest lists the remaining planned buses (up to 3) and the last bus. Exporting
   the planner's private `returnStops` would allow top-ups later if founders want them.
+## 2026-11-25 (M5 skips)
+
+- **Skips table (`skips`, migration 0006). New data field: needs founder approval and a row in
+  the CLAUDE.md §9 table and the privacy policy.** `(device_id, date, item_id, created_at)`;
+  `item_id` null skips the whole date. Unique on `(device_id, date, item_id)` with `NULLS NOT
+  DISTINCT` (Postgres 15+; we run 18), so a date has at most one whole-day skip. Both
+  `device_id` and `item_id` cascade on delete, so deleting a device or a class deletes its
+  skips. Proposed §9 row: "Skips (date, schedule item) · Compute commutes · Same as schedule
+  items; skips dated in the past purged" (they do nothing once the date is over; for the M9
+  retention job). There is no export route yet; when `GET /v1/devices/me/export` is built it
+  must include skips.
+- **Routes (defaults).** `POST /v1/skips {date, item_id?}` skips a whole date or one class on
+  one date ("skip this class this week": the app sends the date of the next occurrence). The
+  date must be today or later and at most one year after today, both on the Toronto date
+  (400 otherwise); another device's class or a missing one is 404. 201 when added, 200 when it
+  already existed. Whether the class actually occurs on that date is not checked (a skip on a
+  day without the class is harmless). `GET /v1/skips` lists skips from today on.
+  `DELETE /v1/skips {date, item_id?}` undoes one (204, or 404); the skip goes in the body
+  rather than the URL so no schedule data sits in a URL (§7.2). Device rate limit only, like
+  the other plan-input writes. Every successful write triggers the existing re-plan hook.
+- **`POST /v1/plans/:id/skip` (default).** Allowed while the commute is `PLANNED`,
+  `MONITORING`, `HEADS_UP_SENT`, `NO_ROUTE` or `REPLANNED` (and again when already `SKIPPED`:
+  a second tap is a no-op). After "leave now" (`LEAVE_SENT`, `DONE`, `EXPIRED`), or for a past
+  service date, it answers 409 `too_late`. Another device's plan is 404. **Skipping an
+  outbound commute means not going in for that campus block:** every class in the block gets a
+  skip row for that date, which also removes the trip home. **Skipping a return** only marks
+  that return `SKIPPED`; the classes and the outbound stay, and no skip row is written (a skip
+  row would drop the last class and move the return to an earlier one). The response lists the
+  skip rows added.
+- **Skipped commutes and re-planning.** A skip immediately marks every live commute it covers
+  (`PLANNED` through `REPLANNED`, not after "leave now") `SKIPPED`, so the monitor stops before
+  the re-plan runs. Re-planning never updates a `SKIPPED` row; it deletes it once the planner
+  no longer produces that (kind, item) slot, which is the case whenever its classes are
+  skipped. So a block skipped from the outbound disappears from `/today` after the re-plan
+  (the app shows it from `GET /v1/skips`), and a skipped return stays visible as `SKIPPED`.
+  Undoing a skip deletes the `SKIPPED` rows it covers so the re-plan plans them afresh, even if
+  the re-plan after the skip had not run yet. Known limits: a skipped return has no undo yet,
+  and it is lost (planned again) if its block changes or a whole-day skip on that date is
+  added and undone. The live monitor must only write state for rows still in the state it
+  read, or a tick racing a skip could overwrite `SKIPPED`.
+- **Verified:** 24 route tests (validation, Toronto date boundaries both ways, ownership, plan
+  states) and 6 planning tests on the real route 13 schedule (block skip, return skip kept
+  through re-plans, whole-day skip and undo, undo before the re-plan, skipping a monitored
+  commute's class plans the next class, other dates untouched), plus authorisation-matrix rows
+  and the delete-device test. Six injected bugs (plan and item lookups not device-scoped, UTC
+  instead of Toronto date, `SKIPPED` replaceable by re-planning, undo leaving `SKIPPED` rows,
+  outbound skipping only its own class) were each caught, then reverted.

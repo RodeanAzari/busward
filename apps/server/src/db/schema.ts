@@ -260,6 +260,21 @@ export const scheduleItems = pgTable(
 );
 
 /**
+ * "Skip today" and "skip this class this week" (§2.4 item 8). item_id null skips the whole
+ * date. The unique key treats null as a value, so one whole-day skip per date.
+ */
+export const skips = pgTable(
+  'skips',
+  {
+    deviceId: owner(),
+    date: date('date').notNull(),
+    itemId: uuid('item_id').references(() => scheduleItems.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+  },
+  (t) => [unique('skips_device_date_item').on(t.deviceId, t.date, t.itemId).nullsNotDistinct()],
+);
+
+/**
  * "Was this alert right?" (§2.4 item 12). plan_id has no foreign key until commute_plans
  * exists (M4). device_id becomes null when the retention job unlinks it after 30 days (§9).
  */

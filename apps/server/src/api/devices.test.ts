@@ -236,6 +236,10 @@ describe.skipIf(testDatabaseUrl === undefined)(
             [d.id],
           );
           await pool.query(
+            `insert into skips (device_id, date, item_id, created_at) values ($1, '2027-01-06', $2, now())`,
+            [d.id, item.json<{ id: string }>().id],
+          );
+          await pool.query(
             `insert into notification_log (plan_id, kind, sequence, device_id, created_at, status)
              values ($1, 'heads_up', 0, $2, now(), 'sent')`,
             [planId, d.id],
@@ -250,8 +254,9 @@ describe.skipIf(testDatabaseUrl === undefined)(
           }
           return total;
         };
-        // settings + places + schedule_items + feedback + commute_plans + notification_log.
-        expect(await referencing(victim.id)).toBe(6);
+        // settings + places + schedule_items + feedback + commute_plans + notification_log
+        // + skips.
+        expect(await referencing(victim.id)).toBe(7);
         const bystanderBefore = await referencing(bystander.id);
 
         const res = await app.inject({

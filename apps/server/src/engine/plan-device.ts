@@ -1,10 +1,17 @@
 // Plan one device's commutes for one service date and store them (CLAUDE.md §5.2 step 7).
 // Re-planning updates rows in place (stable ids) and only touches PLANNED / NO_ROUTE rows, so a
-// commute already being monitored (M5) is never overwritten.
+// commute already being monitored (M5) is never overwritten. A SKIPPED row is never updated;
+// it is deleted once the planner no longer produces its slot (its classes are skipped).
 
 import { randomUUID } from 'node:crypto';
 import type { CampusStop } from '@bustle/campus/stand-in';
-import type { AcademicCalendar, ScheduleItem } from '@bustle/gtfs/day';
+import {
+  campusBlocks,
+  itemsOn,
+  type AcademicCalendar,
+  type DayOverrides,
+  type ScheduleItem,
+} from '@bustle/gtfs/day';
 import { planDay, type Commute } from '@bustle/gtfs/plan';
 import type { Clock } from '@bustle/shared';
 import type pg from 'pg';
@@ -25,6 +32,8 @@ export type PlanOutcome =
   | { status: 'no_static_feed' };
 
 const REPLACEABLE = `('PLANNED', 'NO_ROUTE')`;
+/** Deleted when the planner no longer produces their slot. */
+const REMOVABLE = `('PLANNED', 'NO_ROUTE', 'SKIPPED')`;
 
 interface ItemRow {
   id: string;
@@ -77,13 +86,21 @@ function leaveAtOf(c: Commute): Temporal.Instant | null {
   return c.kind === 'outbound' ? c.primary.leaveAt : (c.next[0]?.leaveAt ?? c.lastBus.leaveAt);
 }
 
-export async function planDevice(
-  deps: PlanDeps,
+interface PlanInputs {
+  settings:
+    { arrive_buffer_min: number; home_gap_min: number; paused_until: string | null } | undefined;
+  places: { stop_id: string; walk_minutes: number }[];
+  items: ScheduleItem[];
+  overrides: DayOverrides;
+}
+
+async function loadInputs(
+  pool: pg.Pool,
   deviceId: string,
   date: Temporal.PlainDate,
-): Promise<PlanOutcome> {
-  const [settings, places, items] = await Promise.all([
-    deps.pool.query<{
+): Promise<PlanInputs> {
+  const [settings, places, items, skips] = await Promise.all([
+    pool.query<{
       arrive_buffer_min: number;
       home_gap_min: number;
       paused_until: string | null;
@@ -92,40 +109,83 @@ export async function planDevice(
          from settings where device_id = $1`,
       [deviceId],
     ),
-    deps.pool.query<{ stop_id: string; walk_minutes: number }>(
+    pool.query<{ stop_id: string; walk_minutes: number }>(
       'select stop_id, walk_minutes from places where device_id = $1 order by position',
       [deviceId],
     ),
-    deps.pool.query<ItemRow>(
+    pool.query<ItemRow>(
       `select id, building_code, weekdays, start_secs, end_secs, first_date::text as first_date,
               last_date::text as last_date, interval_weeks, exdates::text[] as exdates, kind
          from schedule_items where device_id = $1`,
       [deviceId],
     ),
+    pool.query<{ item_id: string | null }>(
+      'select item_id from skips where device_id = $1 and date = $2',
+      [deviceId, date.toString()],
+    ),
   ]);
   const s = settings.rows[0];
+  return {
+    settings: s,
+    places: places.rows,
+    items: items.rows.map(toItem),
+    overrides: {
+      skips: skips.rows.map((k) => ({ date, itemId: k.item_id })),
+      pausedUntil: s?.paused_until == null ? null : pd(s.paused_until),
+    },
+  };
+}
+
+/**
+ * The ids of the items in the campus block that `firstItemId` starts on `date` (§5.2 step 2),
+ * with the device's current schedule, settings and skips. Just that item if it no longer
+ * starts a block (the schedule changed since planning).
+ */
+export async function blockItemIds(
+  pool: pg.Pool,
+  deviceId: string,
+  date: Temporal.PlainDate,
+  firstItemId: string,
+): Promise<string[]> {
+  const { settings, items, overrides } = await loadInputs(pool, deviceId, date);
+  if (settings === undefined) return [firstItemId];
+  const today = itemsOn(date, items, standInCalendar(items), overrides);
+  const block = campusBlocks(today, settings.home_gap_min).find((b) => b.first.id === firstItemId);
+  return block === undefined ? [firstItemId] : block.items.map((i) => i.id);
+}
+
+export async function planDevice(
+  deps: PlanDeps,
+  deviceId: string,
+  date: Temporal.PlainDate,
+): Promise<PlanOutcome> {
+  const {
+    settings: s,
+    places,
+    items: scheduleItems,
+    overrides,
+  } = await loadInputs(deps.pool, deviceId, date);
   const dateText = date.toString();
 
   const clear = () =>
     deps.pool.query(
       `delete from commute_plans where device_id = $1 and service_date = $2
-          and state in ${REPLACEABLE}`,
+          and state in ${REMOVABLE}`,
       [deviceId, dateText],
     );
-  if (s === undefined || places.rows.length === 0 || items.rows.length === 0) {
+  if (s === undefined || places.length === 0 || scheduleItems.length === 0) {
     await clear();
     return { status: 'nothing_to_plan' };
   }
   const day = await deps.timetables.forDate(date);
   if (day === null) return { status: 'no_static_feed' };
 
-  const scheduleItems = items.rows.map(toItem);
   const campus = deps.campusStops.map((c) => ({ stopId: c.stopId, walkMin: c.walkMin }));
   const result = planDay(day.timetable, {
     items: scheduleItems,
     calendar: standInCalendar(scheduleItems),
-    overrides: { skips: [], pausedUntil: s.paused_until === null ? null : pd(s.paused_until) },
-    homes: places.rows.map((p) => ({ stopId: p.stop_id, walkMin: p.walk_minutes })),
+    overrides,
+    homes: places.map((p) => ({ stopId: p.stop_id, walkMin: p.walk_minutes })),
     campusStops: new Map(scheduleItems.map((i) => [i.buildingCode, campus])),
     buildings: new Map(),
     settings: { arriveBufferMin: s.arrive_buffer_min, homeGapMin: s.home_gap_min },
@@ -133,10 +193,9 @@ export async function planDevice(
 
   const now = deps.clock().toString();
   await inTransaction(deps.pool, async (client) => {
-    const kept: string[] = [];
     for (const c of result.commutes) {
       const target = c.kind === 'outbound' ? c.targetAt : c.readyAt;
-      const res = await client.query<{ id: string }>(
+      await client.query(
         `insert into commute_plans (id, device_id, service_date, item_id, kind, state, target_at,
                                     leave_at, plan, feed_version_id, updated_at)
          values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
@@ -144,8 +203,7 @@ export async function planDevice(
             set state = excluded.state, target_at = excluded.target_at,
                 leave_at = excluded.leave_at, plan = excluded.plan,
                 feed_version_id = excluded.feed_version_id, updated_at = excluded.updated_at
-          where commute_plans.state in ${REPLACEABLE}
-         returning id`,
+          where commute_plans.state in ${REPLACEABLE}`,
         [
           randomUUID(),
           deviceId,
@@ -160,14 +218,20 @@ export async function planDevice(
           now,
         ],
       );
-      const id = res.rows[0]?.id;
-      if (id !== undefined) kept.push(id);
     }
-    // Slots that no longer exist (class deleted, moved to another day, merged into a block).
+    // Slots that no longer exist (class deleted, moved to another day, merged into a block,
+    // skipped). A slot is (kind, item); a SKIPPED row whose slot is still produced is kept.
     await client.query(
-      `delete from commute_plans where device_id = $1 and service_date = $2
-          and state in ${REPLACEABLE} and not (id = any($3::uuid[]))`,
-      [deviceId, dateText, kept],
+      `delete from commute_plans p where device_id = $1 and service_date = $2
+          and state in ${REMOVABLE}
+          and not exists (select 1 from unnest($3::text[], $4::uuid[]) as slot(kind, item_id)
+                           where slot.kind = p.kind and slot.item_id = p.item_id)`,
+      [
+        deviceId,
+        dateText,
+        result.commutes.map((c) => c.kind),
+        result.commutes.map((c) => c.itemId),
+      ],
     );
   });
 

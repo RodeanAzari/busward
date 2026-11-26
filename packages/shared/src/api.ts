@@ -85,6 +85,29 @@ export type SettingsResponse = z.infer<typeof SettingsResponse>;
 export const PauseRequest = z.strictObject({ until: IsoDate.nullable() });
 export type PauseRequest = z.infer<typeof PauseRequest>;
 
+/** A skip (§2.4 item 8): one schedule item on one date, or the whole date when item_id is null. */
+export const Skip = z.strictObject({ date: IsoDate, item_id: z.uuid().nullable() });
+export type Skip = z.infer<typeof Skip>;
+
+/** POST and DELETE /v1/skips. Omitting item_id means the whole date. */
+export const SkipRequest = z.strictObject({
+  date: IsoDate,
+  item_id: z.uuid().nullable().default(null),
+});
+export type SkipRequest = z.input<typeof SkipRequest>;
+
+/** GET /v1/skips: skips from today (Toronto) on, by date. */
+export const SkipsResponse = z.strictObject({ skips: z.array(Skip) });
+export type SkipsResponse = z.infer<typeof SkipsResponse>;
+
+/** POST /v1/plans/:id/skip: the commute, now SKIPPED, and the skips it added (none for a return). */
+export const SkipPlanResponse = z.strictObject({
+  id: z.uuid(),
+  state: z.literal('SKIPPED'),
+  skips: z.array(Skip),
+});
+export type SkipPlanResponse = z.infer<typeof SkipPlanResponse>;
+
 export const Place = z.strictObject({
   stop_id: z.string().min(1).max(64),
   walk_minutes: z.int().min(0).max(60).default(4),

@@ -17,6 +17,7 @@ import { placeRoutes } from './api/places.ts';
 import { createRateLimiter, type LimitName } from './api/rate-limit.ts';
 import { scheduleItemRoutes } from './api/schedule-items.ts';
 import { settingsRoutes } from './api/settings.ts';
+import { skipRoutes } from './api/skips.ts';
 import { stopRoutes } from './api/stops.ts';
 import { todayRoutes } from './api/today.ts';
 
@@ -39,7 +40,8 @@ export interface AppDeps extends ApiDeps, MissedDeps {
 }
 
 /** Routes whose writes change what the planner sees. */
-const PLAN_INPUT_ROUTE = /^\/v1\/(settings|pause|places|schedule-items)(\/|$)/;
+const PLAN_INPUT_ROUTE =
+  /^\/v1\/((settings|pause|places|schedule-items|skips)(\/|$)|plans\/:id\/skip$)/;
 
 const BODY_LIMIT_BYTES = 64 * 1024; // CLAUDE.md §10.3
 
@@ -120,6 +122,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       settingsRoutes(authed, deps);
       placeRoutes(authed, deps);
       scheduleItemRoutes(authed, deps);
+      skipRoutes(authed, deps);
       stopRoutes(authed, deps);
       alertRoutes(authed, deps);
       departureRoutes(authed, deps);
