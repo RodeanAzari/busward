@@ -334,6 +334,8 @@ export const commutePlans = pgTable(
       .notNull()
       .references(() => feedVersions.id, { onDelete: 'cascade' }),
     updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).notNull(),
+    /** The live monitor's state for this commute (M5); null until monitoring starts. */
+    monitor: jsonb('monitor'),
   },
   (t) => [
     unique('commute_plans_slot').on(t.deviceId, t.serviceDate, t.kind, t.itemId),
@@ -343,5 +345,59 @@ export const commutePlans = pgTable(
       'commute_plans_state',
       sql.raw(`state in (${PLAN_STATES.map((s) => `'${s}'`).join(', ')})`),
     ),
+  ],
+);
+
+// ---- Notification log (CLAUDE.md §5.4). One row per push the engine decided to send, keyed
+// (plan_id, kind, sequence): the row is inserted before sending and a duplicate insert means
+// "do not send", so a retry, a second worker or a restart cannot send the same alert twice.
+// device_id makes the per-user daily cap one indexed count and lets a device delete cascade.
+
+export const NOTIFICATION_KINDS = [
+  'heads_up',
+  'leave_now',
+  'update',
+  'no_route',
+  'return',
+] as const;
+export const NOTIFICATION_STATUSES = [
+  'pending',
+  'sent',
+  'suppressed',
+  'failed',
+  'ok',
+  'error',
+] as const;
+
+const inList = (values: readonly string[]) => values.map((v) => `'${v}'`).join(', ');
+
+export const notificationLog = pgTable(
+  'notification_log',
+  {
+    planId: uuid('plan_id')
+      .notNull()
+      .references(() => commutePlans.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    sequence: smallint('sequence').notNull(),
+    deviceId: owner(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+    /** When Expo accepted the message (a ticket came back); null if never sent. */
+    sentAt: timestamp('sent_at', { withTimezone: true, mode: 'string' }),
+    /**
+     * pending: inserted, send in progress. sent: Expo gave a ticket. suppressed: quiet hours or
+     * cap, never sent. failed: never reached Expo or Expo refused it. ok / error: the receipt.
+     */
+    status: text('status').notNull(),
+    /** Expo ticket id, used to fetch the receipt. */
+    ticketId: text('ticket_id'),
+    /** Error code only (e.g. DeviceNotRegistered, no_token); never message text. */
+    error: text('error'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.planId, t.kind, t.sequence] }),
+    index('notification_log_device_sent').on(t.deviceId, t.sentAt),
+    index('notification_log_status_sent').on(t.status, t.sentAt),
+    check('notification_log_kind', sql.raw(`kind in (${inList(NOTIFICATION_KINDS)})`)),
+    check('notification_log_status', sql.raw(`status in (${inList(NOTIFICATION_STATUSES)})`)),
   ],
 );
