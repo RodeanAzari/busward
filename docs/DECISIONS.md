@@ -924,3 +924,30 @@ Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 p
   `RodeanAzari/bustle` repo, its stacked branches and PR #1 are frozen and not touched again.
   The local checkout's `origin` points at bustle-v2. Branch protection on `main` (§10.4) still
   needs a founder to set it up on the new repo.
+
+## 2026-11-26 (Planning memory)
+
+- **Planning memory: the 720 MB peak is mostly garbage-collector slack; trimmed the parse
+  (measured).** Measured on the real LTC zip archived 2026-11-24 (feed from 2026-11-29, 619,098
+  stop times), planning date 2026-12-01: read zip → `parseStaticZip` → `indexFeed` →
+  `timetableOn`, with fastify, pg and pino imported, in a throwaway script (not committed).
+  Run two ways: unconstrained on the WSL host (`/usr/bin/time` max RSS, 3 runs), and inside
+  Docker with a hard memory limit (`--memory` = `--memory-swap`), where Node sizes its heap from
+  the container limit, to find the smallest container that finishes. "Two versions" keeps two
+  feed indexes alive, as `Timetables` does around a feed switch (`MAX_VERSIONS = 2`).
+  Before → after: retained heap 132 → 104 MB (one version), 250 → 195 MB (two); smallest
+  container that completes 288 → 208 MB (one version; 256 and 192 MB fail), 576 → 352 MB (two
+  versions; 512 and 320 MB fail); unconstrained peak RSS about 580 → 505 MB (one), 828 → 755 MB
+  (two). Unconstrained V8 lets the heap grow far past the live data (the earlier 720 MB was the
+  whole server on the host), so container size is the number that matters. Before the change a
+  512 MB container ran out of heap while holding two versions, so it would have crashed at a
+  feed switch. Two changes in `packages/gtfs/src/static.ts`, both value-for-value identical: each
+  stop time shares its trip's and stop's ID string instead of its own copy (most of the retained
+  cut), and stop_times rows are mapped as they are parsed so the ~620k parsed rows and their
+  copies never coexist (most of the peak cut; interning alone did not fit 256 MB). A SHA-256 of
+  the parsed feed and the 2026-12-01 timetable is identical before and after. Not done:
+  dropping zod for stop_times (the remaining churn), `--max-old-space-size`/`--optimize-for-size`
+  (`--optimize-for-size` cut the host peak to about 257 MB but affects the whole server; an ops
+  choice for H1). Sizing for H1: 512 MB now fits two versions with about 160 MB to spare for
+  the rest of the server (live feed state, requests); not measured on a running server, so
+  confirm on the deployed container.
