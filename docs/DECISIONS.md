@@ -207,3 +207,50 @@ listed in `OPEN_QUESTIONS.md` for confirmation).
 - **Integration tests get one database per vitest worker** (`bustle_test_<worker id>`,
   recreated per test file). With two database test files, a shared `bustle_test` was wiped by
   one file while the other was using it.
+
+## 2026-11-25 (M3)
+
+- **Device secret format (default).** `POST /v1/devices` returns `secret` =
+  `<device uuid>.<32 random bytes, base64url>`, sent as `Authorization: Bearer <secret>`. The
+  id finds the row; the SHA-256 (hex) of the whole secret is compared with `timingSafeEqual`.
+  Only the hash is stored. `last_seen_at` (for the 180-day purge, §9) is written at most hourly
+  so a request is not also a write. `platform` and `app_version` are taken at creation (§7.3
+  columns); the settings row is created in the same statement, so it always exists.
+- **Every route except `/v1/health`, `/v1/status` and `POST /v1/devices` needs a device**,
+  including `GET /v1/stops` (no user data, but it stops anonymous scraping of a large list).
+  `device_id` comes only from the secret, never from a body or path.
+- **Which stops count (default).** `GET /v1/stops` and the home-stop check in
+  `PUT /v1/places` use the same feed version: the one in force today (Toronto), else the next
+  one to start (today LTC's only zip is the one starting 2026-11-29). With neither, both
+  answer 503 `no_static_feed`. Only boarding stops (`location_type` 0) are listed or accepted.
+  `/v1/stops` carries an ETag per feed version and `Cache-Control: private, max-age=3600`.
+- **Settings (default).** Bounds: `arrive_buffer_min` 0–60, `heads_up_min` 1–60,
+  `home_gap_min` 30–720. Quiet hours are a start/end pair of local seconds-of-day (may wrap
+  midnight) or null. The only toggle stored now is `show_class_names` (§5.4); other toggles
+  are added with their features. `PUT` replaces all editable fields; the pause is separate.
+- **Pause (default).** `POST /v1/pause {until}` stores `paused_until`; alerts resume on that
+  date. It must be after today (Toronto) and at most 400 days ahead; `null` resumes now.
+- **Places (default).** `PUT /v1/places` replaces the whole list (0–3 stops, no repeats,
+  `walk_minutes` 0–60 default 4, optional label ≤ 40), kept in the order sent (`position`).
+- **Schedule items (default).** Label ≤ 40 (trimmed, non-blank), room ≤ 20, building code
+  checked for format only (≤ 8 of `A–Z a–z 0–9 &`) until the checked list lands (M2/H5),
+  ISO weekdays, start 0–86 399 and end after start up to 86 400, last date ≥ first,
+  `interval_weeks` 1–4, ≤ 60 distinct exception dates, `kind` default `class`. IDs are random
+  UUIDs; a malformed or another device's id is 404. The 61st item is 409 `limit_reached`; the
+  count runs under a row lock on the device, so concurrent creates cannot pass it.
+- **Feedback (default).** `plan_id` is a UUID with no foreign key until `commute_plans` exists
+  (M4). One answer per plan per device (a second tap replaces it). `device_id` is nullable so
+  the retention job can unlink it after 30 days (§9). Until M4 adds an ownership check, a
+  device can post feedback for any plan id; it is stored under that device and cannot read
+  or change anyone else's rows.
+- **Rate limits in-house, no dependency (default).** Fixed windows in memory (one server
+  process, §7.1): 600/min per IP on every request (loose because campus Wi-Fi puts many
+  students behind one address), 120/min per device, 20 device creations per IP per 10 min,
+  20 feedback posts per device per hour. 429 `rate_limited` with `Retry-After`. Behind a
+  hosting proxy, Fastify's `trustProxy` must be set for `request.ip` to be the client; that
+  is a deploy-time setting (H1).
+- **Error codes.** 400 `invalid_request` (message names fields, never values), 401
+  `unauthorized`, 404 `not_found`, 409 `limit_reached`, 422 `unknown_stop`, 429
+  `rate_limited`, 503 `no_static_feed`; others unchanged.
+- **Authorisation matrix.** All routes are registered inside one plugin, so the test collects
+  them with an `onRoute` hook and fails if any lacks a row (HEAD routes count as their GET).
