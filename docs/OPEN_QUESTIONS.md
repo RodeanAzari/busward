@@ -31,6 +31,9 @@ Things a Claude session cannot settle alone. Move an item to `DECISIONS.md` when
 | Q24 | iOS keeps Keychain items after uninstall, so a reinstall reuses the old device and its server data, against §10.3 ("reinstalling creates a new device"). Fix: a first-run marker in normal app storage, which needs `expo-file-system` or AsyncStorage (new dependency; same one would let the stop list persist between launches). Approve? | M6 | DECISIONS 2026-11-25 (M6 API client) |
 | Q25 | Tab icons: the designs draw them as SVG, which needs `react-native-svg` (native code, needs approval). Tabs show text labels until then. Approve, or keep text? | M6 | |
 | Q26 | The active tab in the design is marked by colour alone (accent vs muted, about 1.2:1), which §8 forbids. Built with a small accent bar above the active label plus heavier weight. OK? | M6 | See the dev gallery (Settings, development builds only) |
+| Q27 | Time library on the phone. §8 says one library (Temporal, wrapped in `packages/shared/time`), but Hermes may not ship Temporal. Mobile class entry uses `Intl`/`Date` for "today" instead, which is two patterns. Approve a Temporal polyfill so mobile uses the shared wrapper (preferred), or allow `Intl` for date-only code on the phone? | M6 | Check on a device build whether Hermes has Temporal first. Mobile tests run on Node, which has it, so a Temporal call can pass tests and still crash on the phone |
+| Q28 | Classes typed by hand run from today for 16 weeks until the academic calendar exists (H6). OK? | M6 | Shown and editable on the form; a late-term class could alert into the break |
+| Q29 | Typed times without am/pm: a start of 8–11 is morning, 12–7 afternoon; an end is the first matching time after the start. Right for Western's timetable? | M6 | |
 
 ## To verify in the build (replace the VERIFY notes in CLAUDE.md as you go)
 
