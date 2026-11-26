@@ -17,7 +17,8 @@
     "db:migrate": "pnpm --filter @bustle/server db:migrate",
     "rt:capture": "pnpm --filter @bustle/server rt:capture",
     "fixtures:trim": "pnpm --filter @bustle/server fixtures:trim",
-    "gtfs:load": "pnpm --filter @bustle/server gtfs:load"
+    "gtfs:load": "pnpm --filter @bustle/server gtfs:load",
+    "gtfs:refresh": "pnpm --filter @bustle/server gtfs:refresh"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

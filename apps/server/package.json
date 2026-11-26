@@ -10,7 +10,8 @@
     "db:migrate": "node --env-file-if-exists=../../.env src/db/migrate.ts",
     "rt:capture": "node src/tools/rt-capture.ts",
     "fixtures:trim": "node src/tools/fixtures-trim.ts",
-    "gtfs:load": "node --env-file-if-exists=../../.env src/tools/gtfs-load.ts"
+    "gtfs:load": "node --env-file-if-exists=../../.env src/tools/gtfs-load.ts",
+    "gtfs:refresh": "node --env-file-if-exists=../../.env src/tools/gtfs-refresh.ts"
   },
   "dependencies": {
     "@bustle/gtfs": "workspace:*",
