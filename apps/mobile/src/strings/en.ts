@@ -42,6 +42,10 @@ const enStrings = {
       addedStop: 'Added stop',
     },
   },
+  dev: {
+    // Shown only in development builds (__DEV__), on the Settings tab.
+    galleryLink: 'Component gallery (development only)',
+  },
 } as const;
 
 /** The shape every language must provide: the same keys, any wording. */
