@@ -10,10 +10,11 @@ _Last updated: 2026-11-25_
 - **Milestone:** M6 (app foundations and onboarding) code complete; its "Done when" needs a
   device run (blocked on H3: no EAS project, so no development build or push token). M5 built;
   M1 done except the staleness ops alert; M3 done; M4 done on stand-in campus data; M9 export
-  and retention built. All work is on `feat/m1-rt-capture`, stacked on
-  `chore/m1-feed-inspection` on PR #1 (`chore/m0-scaffold`, needs a founder to merge). Not
-  pushed. `main` holds only the first commit, so agent worktrees must
-  `git checkout -b <branch> feat/m1-rt-capture` first.
+  and retention built.
+- **Repo (2026-11-26):** development moved to the private GitHub repo
+  `RodeanAzari/bustle-v2`; its `main` holds all work to date. The old `RodeanAzari/bustle`
+  repo and its PR #1 are frozen: never push or open PRs there (founder decision). New work
+  branches off `main` (agent worktrees: `git checkout -b <branch> main`).
 - **Parallel sessions (CLAUDE.md §1):** none running. Give each agent its own test base
   database (`bustle_<name>_test`, created in the compose Postgres; `bustle_replay_test`,
   `bustle_export_test`, `bustle_retention_test`, `bustle_monitor_test`, `bustle_mobile_test`
