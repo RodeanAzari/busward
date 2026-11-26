@@ -28,6 +28,7 @@ Things a Claude session cannot settle alone. Move an item to `DECISIONS.md` when
 | Q21 | Retention for `skips` (no §9 row yet). Proposed: purge a skip once its date is 30 days past | M9 sign-off | Not built; single-class skips go with the class |
 | Q22 | Keep route, stop and scheduled time on feedback rows for the 12 months after they are unlinked? Without them a kept row is only a verdict and a timestamp | M9 sign-off | New data field: needs §9, privacy policy and store forms |
 | Q23 | "30 days" counted as calendar days on the Toronto clock (job runs nightly at 04:00, so a row may stay up to a day longer). OK? | M9 sign-off | One constant to change in `RETENTION` |
+| Q24 | iOS keeps Keychain items after uninstall, so a reinstall reuses the old device and its server data, against §10.3 ("reinstalling creates a new device"). Fix: a first-run marker in normal app storage, which needs `expo-file-system` or AsyncStorage (new dependency; same one would let the stop list persist between launches). Approve? | M6 | DECISIONS 2026-11-25 (M6 API client) |
 
 ## To verify in the build (replace the VERIFY notes in CLAUDE.md as you go)
 
