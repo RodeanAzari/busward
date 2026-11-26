@@ -7,12 +7,12 @@ _Last updated: 2026-11-25_
 
 ## Current state
 
-- **Milestone:** M0 part 1 done; PR #1 (`chore/m0-scaffold`) open, CI green, needs a
-  founder to merge. M1 started: feed inspection done on `chore/m1-feed-inspection` (stacked
-  on PR #1); answers in `DECISIONS.md` 2026-11-21 and CLAUDE.md §4.1. `pnpm rt:capture`
-  and `pnpm fixtures:trim` done on `feat/m1-rt-capture` (stacked on the inspection branch;
-  not pushed yet). First committed fixture set: `data/fixtures/ltc/2026-11-24` (routes 02, 13). Repo is
-  private on GitHub (`RodeanAzari/bustle`); `main` still holds only the first commit.
+- **Milestone:** M1 nearly done (scheduling + DB archive left), M3 merged, M4 planner in
+  progress in a parallel agent worktree (`.claude/worktrees/`, branch `worktree-agent-*`).
+  All work is on `feat/m1-rt-capture`, stacked on `chore/m1-feed-inspection` on PR #1
+  (`chore/m0-scaffold`, needs a founder to merge). Not pushed. Repo is private on GitHub
+  (`RodeanAzari/bustle`); `main` still holds only the first commit, so agent worktrees start
+  from `main` and must be reset onto this branch first.
 - **Key M1 finding:** LTC's only static zip is the *next* schedule (from 2026-11-29); no
   downloadable static feed matches today's live trip_ids. The logger keys on RT data alone;
   the loader must keep and archive multiple feed versions.
@@ -27,6 +27,11 @@ _Last updated: 2026-11-25_
   - `packages/gtfs`: CSV parser that keeps each record's source text (the loader can reuse it)
 - **Static loader** (`pnpm gtfs:load <zip>`): validated, one transaction, keeps multiple versions,
   picks the one in force by Toronto date. Full LTC feed (636k rows) loads in ~28 s locally.
+  - M3 (built by a parallel agent, reviewed and merged): devices with bearer secrets,
+    settings, places, schedule items, pause, feedback, `/v1/stops`, delete device, in-memory
+    rate limits, authorisation matrix test (fails if a route has no row), delete-leaves-no-rows
+    test that discovers every `device_id` column. Missing from M3: `/departures`, `/alerts`
+    (need the poller's live state, Vehicle Positions/Alerts feeds).
   - Real-time poller (Trip Updates, 30 s, conditional GET, backoff) and feed logger writing
     `rt_observations` for every stop; `/status` reports feed age. Runs only with
     `POLLER_ENABLED=true` + `POLLER_CONTACT`. Verified live for ~2 min locally.
