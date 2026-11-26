@@ -34,6 +34,8 @@ Things a Claude session cannot settle alone. Move an item to `DECISIONS.md` when
 | Q27 | Time library on the phone. §8 says one library (Temporal, wrapped in `packages/shared/time`), but Hermes may not ship Temporal. Mobile class entry uses `Intl`/`Date` for "today" instead, which is two patterns. Approve a Temporal polyfill so mobile uses the shared wrapper (preferred), or allow `Intl` for date-only code on the phone? | M6 | Check on a device build whether Hermes has Temporal first. Mobile tests run on Node, which has it, so a Temporal call can pass tests and still crash on the phone |
 | Q28 | Classes typed by hand run from today for 16 weeks until the academic calendar exists (H6). OK? | M6 | Shown and editable on the form; a late-term class could alert into the break |
 | Q29 | Typed times without am/pm: a start of 8–11 is morning, 12–7 afternoon; an end is the first matching time after the start. Right for Western's timetable? | M6 | |
+| Q30 | The app parses server responses with the shared strict schemas, so any new response field (e.g. `monitor` in `/v1/today`, PR #9) makes older app builds reject the whole answer, which breaks §7.2 "additive changes". Recommended: the app parses responses with non-strict (strip) schemas; the server stays strict on requests. OK? | Before the first store build | Nothing has shipped, so nothing breaks yet |
+| Q31 | No branch protection on bustle-v2 `main`: GitHub needs Pro (about US$4/month) or a public repo for protection/rulesets on a private personal repo (§10.4 "CI must pass to merge"). Upgrade? | Now | Until then, only PRs merged after green CI |
 
 ## To verify in the build (replace the VERIFY notes in CLAUDE.md as you go)
 

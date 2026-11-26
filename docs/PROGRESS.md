@@ -15,11 +15,15 @@ _Last updated: 2026-11-25_
   `RodeanAzari/bustle-v2`; its `main` holds all work to date. The old `RodeanAzari/bustle`
   repo and its PR #1 are frozen: never push or open PRs there (founder decision). New work
   branches off `main` (agent worktrees: `git checkout -b <branch> main`).
-- **Parallel sessions (CLAUDE.md §1):** none running. Give each agent its own test base
-  database (`bustle_<name>_test`, created in the compose Postgres; `bustle_replay_test`,
-  `bustle_export_test`, `bustle_retention_test`, `bustle_monitor_test`, `bustle_mobile_test`
-  exist) so runs don't drop each other's per-worker databases. Two agents appending to the end
-  of DECISIONS.md always conflict; keep both entries when merging.
+- **Parallel sessions (CLAUDE.md §1):** none running. Open PRs on bustle-v2 (2026-11-26),
+  merge in this order: #6 (replay test timeout; makes CI stable), #1 (these docs), #5 (shared
+  TextField/Chip, push token at launch), #8 (M7 Schedule/Stops/Settings, stacked on #5), #7
+  (M7 Today/trip/missed), #9 (server: live monitor state in `/v1/today`). #7 and #8 both add
+  methods to `apps/mobile/src/api/client.ts` and blocks to `strings/en.ts` and DECISIONS.md:
+  expect small conflicts; keep both. Dependabot: #2, #4 fine; do NOT merge #3 (react 19.3.1,
+  Expo SDK 58 pins 19.3.0). Merging is the founders' (auto mode blocks `gh pr merge`).
+  Give each agent its own test base database (`bustle_<name>_test`; `bustle_replay_test`,
+  `bustle_export_test` etc. exist).
 - **Key M1 finding:** LTC's only static zip is the *next* schedule (from 2026-11-29); no
   downloadable static feed matches today's live trip_ids. Realistic replays wait for that date.
 - **Mobile (`apps/mobile`, Expo SDK 58 / RN 0.88):** placeholder bundle ID
@@ -58,13 +62,15 @@ _Last updated: 2026-11-25_
 | H3 | Final app name and bundle ID; then an EAS project | Device builds, push tokens, M6 sign-off |
 | H5 | Checked list of buildings with codes | M2 (building picker list, walk hint) |
 | H6 | 2026–27 term dates, reading weeks, holidays, exam periods | M2 (class date defaults, closures) |
-| Q20–Q29 | Open questions added 2026-11-25 (OPEN_QUESTIONS.md). Most urgent: Q20 (180-day inactivity deletes zero-touch users), Q24 (iOS reinstall keeps the device), Q27 (Temporal on the phone) | Launch, M6 |
+| Q20–Q31 | Open questions added 2026-11-25/26 (OPEN_QUESTIONS.md). Most urgent: Q20 (180-day inactivity deletes zero-touch users), Q24 (iOS reinstall keeps the device), Q27 (Temporal on the phone) | Launch, M6 |
 
 ## Known issues
 
 - Planning on the full feed peaks at ~720 MB RSS (first parse after start). Size the
   container at ~1 GB (H1) or trim the parse before launch.
 - Database test suites need `hookTimeout` 60 s under parallel load (set in vitest.config.ts).
+- Mobile Today (#7) shows live times by matching `/v1/departures`; switch it to
+  `commute.monitor` from #9 so the screen and the push never disagree.
 - After a crash between send and save, the `state` column (read by `/today` and skips) lags
   by one tick; a skip or re-plan landing between load and send delays that alert one tick.
 - Mobile: nothing run on a device. Unchecked: permission prompts, channels, keyboard cover on
@@ -72,11 +78,6 @@ _Last updated: 2026-11-25_
 - Mobile: Expo's template declares Android `SYSTEM_ALERT_WINDOW`, `VIBRATE`,
   `READ/WRITE_EXTERNAL_STORAGE`, unused by the app; §12.0 forbids unused permissions. Block
   them (`android.blockedPermissions`) after checking a device build still works.
-- Mobile: two screen-local text inputs (`class-entry/TextField.tsx`,
-  `onboarding/SearchField.tsx`) and `onboarding/OnboardingScreen.tsx` belong in
-  `src/components`; merge them into one shared input.
-- Mobile: push token is sent only from onboarding step 4; after a 401 re-register the new
-  device has no token. Refresh it at launch (M7).
 - A skipped return trip has no undo yet; it is planned again if its block changes.
 - `pnpm audit` reports 2 moderate advisories, both in dev-only tools. CI fails only on high
   or critical.
@@ -86,10 +87,10 @@ _Last updated: 2026-11-25_
 1. **Founders:** sign off the M5 defaults, the `skips` table (new data field) and the
    intent-send-save ordering; review the undesigned screens (class entry, onboarding wording,
    active-tab marker) in a development build once H3 allows one; answer Q20–Q29.
-2. **Unblocked now (hand out in parallel):** (a) M7 daily screens on the existing components
-   and API (Today, trip detail with "I missed it", schedule with skip/pause, stops with
-   departures, settings): split by screen; (b) consolidate the text inputs into
-   `src/components`; (c) push-token refresh at launch.
+2. **Next, after the PRs above merge:** (a) switch the Today/trip screens to
+   `commute.monitor` (#9) and drop the departures matching; (b) Maestro flows for onboarding,
+   add a class, skip today (M7 "Done when"); (c) Q30 decision, then loosen response parsing
+   in the app if approved.
 3. **On or after 2026-11-29:** capture a matching static + RT pair; confirm the trip_id match
    (CLAUDE.md §4.1 item 3); turn the §5.6 `it.todo` replay cases into tests; settle
    `departures.ts` vs `live.ts` live matching on one module (they differ on ADDED/DUPLICATED).
