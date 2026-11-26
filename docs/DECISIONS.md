@@ -598,3 +598,43 @@ any of them.
   for Metro through Expo's debug-only manifest; release builds do not.
 - **API base URL** is set at build time from `BUSTLE_API_URL`, HTTPS only, and left out of
   `extra` when unset (Expo turns a `null` there into `{}`).
+
+## 2026-11-25 (M5 resume after a crash between send and save)
+
+- **Problem (found by the replay harness).** The loop sent, then saved. A crash between the two
+  left the old state in the database, and the next tick judged the bus again from it. The log's
+  unique (plan, kind, sequence) stops only an exact repeat. On real trip 2386523
+  (`data/fixtures/ltc/2026-11-25`) the prediction jumped 2:50 earlier on the next poll; still in
+  `HEADS_UP_SENT`, the monitor found the leave time over a minute past and sent "No bus gets you
+  there on time" just after "Leave now" had gone out. A bus-switch update had the same weakness
+  (the new bus lived only in the lost save).
+- **Fix: record the intent, send, then save.** Before sending, the monitor writes the state and
+  plan the commute moves to once the message is out into `commute_plans.monitor.pending`, with
+  the message's (kind, sequence), leaving the state in force (and the `state` column) as it was.
+  On load the pending state is used only if `notification_log` holds that key, i.e. the notifier
+  got as far as recording the send; otherwise it is ignored and the commute steps again from the
+  state in force. A resumed commute is saved on its next tick even with nothing to send, so the
+  `state` column catches up. Every send writes a fresh intent first, so a stale pending entry can
+  never match a later log row. No migration and no new data: `pending` is a key inside the
+  existing JSON column.
+- **Why not the other options.** Rebuilding the state from `notification_log` on load (fold the
+  logged kinds into the counts and phase) works for heads-up and leave now but not for an
+  update: the log holds neither the new bus nor what the student was told, so a re-step would
+  switch again and send a second update. Storing those in the log needs a migration. Saving the
+  new state before sending (in the same transaction as the log insert) is simpler still, but it
+  is the ordering awaiting founder sign-off, so it was not taken.
+- **What did not change.** A send is still never lost by the ordering: a crash before the log
+  insert discards the intent and the alert goes on the next tick. The one existing loss window
+  remains: a crash after the log row is inserted and before Expo is called counts as sent (as
+  it did before). Behaviour change: if the row changed between load and the intent write (a
+  skip, the planner), nothing is sent that tick; before, the message went out and only the save
+  failed. "I missed it" answers 409 `plan_changed` in that case, as for a save conflict.
+- **Verified.** Replay: the 2386523 crash case (failed before the fix), every poll of four real
+  commutes crashing after send in turn (alerts and final state identical to no crash), and a
+  crash before send (alert goes on the next poll). Postgres (`monitor-loop.test.ts`): crash after
+  leave now then a 2:50-earlier prediction (no update, ends `DONE`); crash after a cancellation
+  update (resumes on the backup, one update, leave now at 13:58); crash before send (alert on
+  the next tick); resumed state saved with nothing to send; skip between load and send (nothing
+  sent). Six injected bugs (log match ignoring kind, pending never adopted, lock on the adopted
+  phase instead of the row's, replay adopting without the log, resumed commute not saved,
+  intent conflict ignored) were each caught, then reverted.
