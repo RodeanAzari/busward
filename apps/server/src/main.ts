@@ -10,6 +10,7 @@ import { LTC_FEEDS, pollerUserAgent } from './feeds/sources.ts';
 import { currentFeedVersion } from './feeds/static-loader.ts';
 import { dbArchive, refreshStaticFeed } from './feeds/static-refresh.ts';
 import { runDaily } from './jobs/daily.ts';
+import { enforceRetention } from './jobs/retention.ts';
 import { loadStandInStops } from '@bustle/campus/stand-in';
 import { createPlanner } from './engine/planner.ts';
 import { createTimetables } from './engine/timetables.ts';
@@ -181,6 +182,16 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
       Temporal.PlainTime.from('03:00'),
       async () => {
         await planner.planAll(transitDate(systemClock()));
+      },
+      { clock: systemClock, log, sleep: sleepUnlessStopped },
+      stopPolling.signal,
+    ).catch(crash),
+    // §9: enforce every retention period at 04:00 Toronto, after planning and the feed refresh.
+    runDaily(
+      'retention',
+      Temporal.PlainTime.from('04:00'),
+      async () => {
+        log.info({ ...(await enforceRetention(pool, systemClock)) }, 'retention enforced');
       },
       { clock: systemClock, log, sleep: sleepUnlessStopped },
       stopPolling.signal,
