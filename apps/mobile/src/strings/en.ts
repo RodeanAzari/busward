@@ -1,0 +1,31 @@
+// Every user-facing string lives here, ready for translation (CLAUDE.md §8 Mobile). A second
+// language is another object of type `Strings`. Placeholder copy below is replaced as each screen
+// is built (M6, M7); none of it may ship (§12.0).
+
+type Widen<T> = { readonly [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
+
+const enStrings = {
+  appName: 'Bustle',
+  onboarding: {
+    welcome: {
+      title: 'Bustle',
+      body: 'Setup is being built. This screen is a placeholder.',
+      continue: 'Continue',
+      continueHint: 'Opens the main screens',
+    },
+  },
+  tabs: {
+    today: { title: 'Today', accessibilityLabel: 'Today, your commutes for today' },
+    schedule: { title: 'Schedule', accessibilityLabel: 'Schedule, your classes' },
+    stops: { title: 'Stops', accessibilityLabel: 'Stops, departures from your stops' },
+    settings: { title: 'Settings', accessibilityLabel: 'Settings' },
+  },
+  placeholder: {
+    body: 'This screen is being built.',
+  },
+} as const;
+
+/** The shape every language must provide: the same keys, any wording. */
+export type Strings = Widen<typeof enStrings>;
+
+export const en: Strings = enStrings;
