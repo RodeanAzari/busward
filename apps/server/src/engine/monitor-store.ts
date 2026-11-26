@@ -124,19 +124,30 @@ interface Row {
   pending_sent: boolean;
 }
 
+/** SQL: true when the pending intent of `commute_plans p` was sent (its log key exists). */
+export const PENDING_SENT_SQL = `exists (select 1 from notification_log n
+                  where n.plan_id = p.id and n.kind = p.monitor #>> '{pending,kind}'
+                    and n.sequence = (p.monitor #>> '{pending,sequence}')::int)`;
+
 const SELECT = `
   select p.id, p.device_id, p.service_date::text as service_date, p.state, p.plan, p.monitor,
          p.updated_at::text as updated_at, i.start_secs, i.building_code,
          s.heads_up_min, s.quiet_start_secs, s.quiet_end_secs,
-         exists (select 1 from notification_log n
-                  where n.plan_id = p.id and n.kind = p.monitor #>> '{pending,kind}'
-                    and n.sequence = (p.monitor #>> '{pending,sequence}')::int) as pending_sent
+         ${PENDING_SENT_SQL} as pending_sent
     from commute_plans p
     join schedule_items i on i.id = p.item_id
     join settings s on s.device_id = p.device_id`;
 
-function toCommute(r: Row): MonitoredCommute {
-  const serviceDate = Temporal.PlainDate.from(r.service_date);
+/**
+ * The state in force and the plan it watches, from a commute row: a pending intent counts only
+ * if its send was attempted (`pending_sent`, from PENDING_SENT_SQL). Also read by GET /v1/today.
+ */
+export function inForce(r: {
+  state: string;
+  plan: unknown;
+  monitor: unknown;
+  pending_sent: boolean;
+}): { state: MonitorState; plan: z.infer<typeof StoredPlan>; resumed: boolean } {
   const pending = r.pending_sent ? WithPending.parse(r.monitor).pending : null;
   const plan = pending?.plan ?? StoredPlan.parse(r.plan);
   const state =
@@ -144,6 +155,12 @@ function toCommute(r: Row): MonitoredCommute {
     (r.monitor === null
       ? { ...INITIAL_STATE, phase: StoredState.shape.phase.parse(r.state) }
       : StoredState.parse(r.monitor));
+  return { state, plan, resumed: pending !== null };
+}
+
+function toCommute(r: Row): MonitoredCommute {
+  const serviceDate = Temporal.PlainDate.from(r.service_date);
+  const { state, plan, resumed } = inForce(r);
   return {
     id: r.id,
     deviceId: r.device_id,
@@ -160,7 +177,7 @@ function toCommute(r: Row): MonitoredCommute {
     state,
     updatedAt: r.updated_at,
     rowPhase: r.state,
-    resumed: pending !== null,
+    resumed,
     buildingCode: r.building_code,
     headsUpMin: r.heads_up_min,
     quietHours:

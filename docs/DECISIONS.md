@@ -768,6 +768,42 @@ any of them.
   `src/components` (out of scope for this branch). Move them there when a second screen needs
   them; the class entry branch likely needs a text input too.
 
+## 2026-11-26 (Live data in /v1/today)
+
+- **Problem.** `/v1/today` carried timetabled times only, so the Today screen (PR #7) matched
+  `/v1/departures` by trip to show live times and could disagree with the push.
+- **What the monitor stores.** Not its forecast: `commute_plans.monitor` holds the phase, the
+  counts and `told` (the leave time and bus of the last alert); `leave_at` is the timetabled
+  leave of the bus being watched; the plan column holds the bus being watched (rewritten after a
+  switch). The prediction is recomputed from the feed on every tick and never saved.
+- **So `/today` adds `monitor` per commute** (optional and nullable; existing fields unchanged,
+  `times` still "scheduled" because it describes them). It is null for returns, PLANNED,
+  SKIPPED and NO_ROUTE. Otherwise: `phase` (MONITORING … DONE, EXPIRED), `told`, the `primary`
+  and `backup` being watched (differ from the plan's after a switch), and `forecast` for both,
+  made when the response is made with the monitor's own `forecast()` on the same in-memory feed
+  and the poller's staleness rule (> 120 s): the answer the monitor's next tick would get. Each
+  forecast has `departs_at` (boarding stop), `leave_at` (departure − walk − 1 min, what the next
+  alert uses), `door_arrival_at`, `problem` (canceled / skipped / transfer / passed), and
+  `time_source`: "live" only for a prediction from a fresh feed; otherwise "scheduled" with a
+  required `scheduled_reason` (`no_live_data`, `feed_stale`, `feed_unavailable`), enforced in
+  the schema. `realtime_as_of` is the feed's header time, null when none was used. Saving the
+  forecast instead would change the monitor's save logic, and its saves skip unchanged ticks, so
+  a saved view would be as old as the last change; computing it costs one feed index per feed.
+- **Pending intent.** Resolved by the loader's own function (`inForce`, moved out of
+  `toCommute` in `monitor-store.ts` unchanged, with the log-key SQL as `PENDING_SENT_SQL`): the
+  intent's state and bus count only if `notification_log` holds its key. So `monitor` reports
+  what the student was last told; the `state` column may lag by one tick after a crash (known).
+- **No new data.** Existing server state, read only in the device-scoped query. Tests seed
+  real plans (route 13 fixture) driven by the real monitor through each phase: live, stale (121
+  s vs 120 s), no feed, trip absent, cancelled then switched, skipped stop, pending sent and
+  unsent, two devices, a skipped row. Three injected bugs were caught and reverted: staleness
+  check ignored, pending intent adopted without its log row, device filter dropped (also caught
+  by the authorisation matrix).
+- **Strict response schemas are not additive for the app.** The app parses responses with the
+  shared `strictObject` schemas, so a build made before a field was added rejects any answer that
+  carries it. No build has shipped, so nothing breaks now; before the first store build, decide
+  whether the app should parse responses with non-strict copies (founders/lead; not changed here).
+
 ## 2026-11-26 (M7 Today)
 
 Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 parts only, on
