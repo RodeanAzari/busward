@@ -35,3 +35,4 @@ data/captures/
 
 # Claude Code agent worktrees (each is its own checkout; never lint or format from here)
 .claude/worktrees/
+apps/mobile/expo-env.d.ts

@@ -3,3 +3,7 @@ packages:
   - packages/*
 allowBuilds:
   esbuild: false
+# react-dom comes in as an optional peer of Expo's web runtime; keep it on the version Expo SDK 58
+# bundles (expo/bundledNativeModules.json) so it matches react 19.3.0.
+overrides:
+  react-dom: 19.3.0
