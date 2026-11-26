@@ -7,32 +7,29 @@ _Last updated: 2026-11-25_
 
 ## Current state
 
-- **Milestone:** M5 (live monitor and notifications) in progress. M1 done except the staleness
-  ops alert; M3 done (incl. `/departures`); M4 done on stand-in campus data (H5/H6 replace it).
+- **Milestone:** M5 (live monitor and notifications) built; what is left is blocked (see Next
+  steps). M1 done except the staleness ops alert; M3 done; M4 done on stand-in campus data.
   All work is on `feat/m1-rt-capture`, stacked on `chore/m1-feed-inspection` on PR #1
-  (`chore/m0-scaffold`, needs a founder to merge). Not pushed. Repo is private on GitHub
-  (`RodeanAzari/bustle`); `main` still holds only the first commit, so agent worktrees start
-  from `main` and must `git checkout -b <branch> feat/m1-rt-capture` first.
-- **Parallel sessions (CLAUDE.md §1):** the lead wires the monitor loop; worktree agents build
-  skips (`feat/m5-skips`, migration 0006) and the return-trip alert (`feat/m5-return-alert`).
-  Each agent uses its own test base database (`bustle_<name>_test`) so test runs don't drop
-  each other's per-worker databases.
+  (`chore/m0-scaffold`, needs a founder to merge). Not pushed. `main` holds only the first
+  commit, so agent worktrees must `git checkout -b <branch> feat/m1-rt-capture` first.
+- **Parallel sessions (CLAUDE.md §1):** none running now. This session ended single-threaded
+  near its token budget (CLAUDE.md global rule 16); the next session should hand out the
+  unblocked items below. Give each agent its own test base database (`bustle_<name>_test`,
+  created in the compose Postgres) so test runs don't drop each other's per-worker databases.
 - **Key M1 finding:** LTC's only static zip is the *next* schedule (from 2026-11-29); no
   downloadable static feed matches today's live trip_ids. Realistic replays wait for that date.
-- **M5 built so far:**
-  - `packages/gtfs/src/live.ts` (live lookup per leg) and `monitor.ts` (pure step: heads-up,
-    leave now, hysteresis, re-plans, missed, caps, quiet hours, degraded labels);
-    `plan.ts alternativeFinder` (search again from now).
-  - `apps/server/src/engine/alert-text.ts`: lock-screen text.
-  - `apps/server/src/notify/`: Expo push over `fetch`, notifier (insert-then-send into
-    `notification_log`, migration 0005, which also adds `commute_plans.monitor jsonb`),
-    receipts every 5 min, push token moves to the newest device (Q16).
-  - Not yet: the loop that runs `step` per poll and persists state, `POST /plans/:id/missed`,
-    `rt:replay`, ops alert.
-- **Earlier milestones (built):** monorepo, CI (typecheck, lint, test, audit, gitleaks), Fastify
-  API with device auth, settings, places, schedule items, pause, feedback, stops, alerts,
-  departures, today; static loader with versions and archive; RT poller + feed logger;
-  daily static refresh 03:30 and planning 03:00; authorisation matrix; delete-leaves-no-rows.
+- **M5 built:** `packages/gtfs` `live.ts` (live lookup), `monitor.ts` (pure step: heads-up,
+  leave now, hysteresis, re-plans, missed, caps, quiet hours, degraded labels),
+  `return-alert.ts` (trip-home digest), `plan.ts alternativeFinder`. Server: `engine/
+  monitor-loop.ts` + `monitor-store.ts` (30 s tick in the polling process: send, then save with
+  an optimistic lock on updated_at and state), `alert-text.ts`, `return-text.ts`, `notify/`
+  (Expo push over fetch, `notification_log` insert-then-send, receipts every 5 min, push token
+  moves to the newest device), `POST /v1/plans/:id/missed`, skips (`skips` table, migration
+  0006; `POST /v1/plans/:id/skip`, `POST|GET|DELETE /v1/skips`).
+- **Earlier milestones (built):** monorepo, CI, Fastify API with device auth, settings, places,
+  schedule items, pause, feedback, stops, alerts, departures, today; static loader with
+  versions and archive; RT poller + feed logger; daily static refresh 03:30 and planning 03:00;
+  authorisation matrix; delete-leaves-no-rows.
 
 ## Environment notes (WSL2)
 
@@ -63,21 +60,25 @@ _Last updated: 2026-11-25_
 
 - `/status` returns 503 when the database is down, but the server log doesn't show it.
   Fix before the uptime monitor goes on.
+- Database test suites need `hookTimeout` 60 s under parallel load (set in vitest.config.ts).
+- A skipped return trip has no undo yet; it is planned again if its block changes.
 - `pnpm audit` reports 2 moderate advisories, both in dev-only tools (esbuild via drizzle-kit,
   and minimatch). CI fails only on high or critical.
 
 ## Next steps
 
-1. **M5 monitor loop** (lead, in progress): per poll, load active outbound plans, run
-   `step` with live data or `NO_LIVE` when stale, persist state + `plan`/`leave_at` in one
-   transaction, then send through the notifier; restart-resume test; `POST /plans/:id/missed`.
-2. Merge `feat/m5-skips` and `feat/m5-return-alert` after review; wire the return alert.
-3. `pnpm rt:replay` harness; the §5.6 cases as replays once a matching static + RT pair exists
-   (capture on or after 2026-11-29; also confirm the trip_id match, CLAUDE.md §4.1 item 3).
-4. Cleanup (CLAUDE.md global rule 6): `departures.ts` and `live.ts` each match live data to
-   static. Settle on `live.ts` once the 11-29 capture shows whether ADDED trips reuse static
-   trip_ids (departures ignores ADDED/DUPLICATED; live.ts takes the first copy).
-5. M1 staleness ops alert once an alert channel exists. `/status` 503 not logged (known issue).
-6. Once H3 is answered: Expo skeleton with push registration (M0 part 2); the app must create
-   Android channels `leave-alerts` and `digests` before the first push.
-7. Once H1 is answered: deploy, HTTPS health check, uptime monitor; logger runs in production.
+1. **Founders to sign off** (recorded in DECISIONS.md 2026-11-25): the `skips` table is a new
+   data field (§9 table, privacy policy); the M5 monitor, notifier, skips and return-alert
+   defaults; send-then-save ordering.
+2. **Unblocked, hand out in parallel:** (a) `pnpm rt:replay` harness: feed captured snapshots
+   through `step` with a fake clock and assert the notifications; (b) M9 parts that need no
+   founder input: `GET /v1/devices/me/export` (include skips and notification_log) and the
+   nightly retention job with tests for every §9 row; (c) `/status` 503 not logged (known issue).
+3. **On or after 2026-11-29:** capture a matching static + RT pair; confirm the trip_id match
+   (CLAUDE.md §4.1 item 3); turn the §5.6 cases into replay tests; settle `departures.ts` vs
+   `live.ts` live matching on one module (they differ on ADDED/DUPLICATED trips).
+4. **Blocked on founders:** a real phone receiving heads-up + leave now (needs H3 for the Expo
+   build; the app must create Android channels `leave-alerts` and `digests` first); the
+   monitor timer has not run against live LTC (needs the `POLLER_CONTACT` email); M1 staleness
+   ops alert (needs an alert channel, H1).
+5. Once H1 is answered: deploy, HTTPS health check, uptime monitor; logger runs in production.
