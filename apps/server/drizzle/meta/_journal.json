@@ -22,6 +22,13 @@
       "when": 1795656087191,
       "tag": "0002_devices_and_user_data",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795657238977,
+      "tag": "0003_static_feed_archive",
+      "breakpoints": true
     }
   ]
 }

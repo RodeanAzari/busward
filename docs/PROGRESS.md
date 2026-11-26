@@ -67,9 +67,9 @@ _Last updated: 2026-11-25_
 
 ## Next steps
 
-1. **M1: schedule the static refresh** at 03:30 Toronto and archive zips in Postgres (they
-   must survive container restarts). `refreshStaticFeed` and `pnpm gtfs:refresh` (file
-   archive) are built. The archive table waits until M3's migration (0002) is merged.
+1. **M1: schedule the static refresh** at 03:30 Toronto with `dbArchive` (Postgres,
+   `static_feed_archive`). Needs the job scheduler: pg-boss is in the §3 stack but is a
+   larger dependency, so confirm with a founder before adding it.
 2. **M1: staleness ops alert** (feed > 120 s old, down > 15 min) once an alert channel exists.
 3. **On or after 2026-11-29:** `pnpm rt:capture` again, then `pnpm fixtures:trim` into a new
    set, for a matching static + RT pair; confirm the trip_id match (CLAUDE.md §4.1 item 3

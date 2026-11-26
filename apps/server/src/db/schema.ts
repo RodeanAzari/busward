@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import {
   boolean,
   check,
+  customType,
   date,
   doublePrecision,
   index,
@@ -278,3 +279,17 @@ export const feedback = pgTable(
     ),
   ],
 );
+
+// ---- Static feed archive (CLAUDE.md §4.1). Every zip ever downloaded, by hash: LTC replaces
+// the file at its single URL and an old schedule cannot be downloaded again. ~5 MB each.
+
+const bytea = customType<{ data: Uint8Array; driverData: Buffer }>({
+  dataType: () => 'bytea',
+});
+
+export const staticFeedArchive = pgTable('static_feed_archive', {
+  sha256: text('sha256').primaryKey(),
+  zip: bytea('zip').notNull(),
+  fetchedAt: timestamp('fetched_at', { withTimezone: true, mode: 'string' }).notNull(),
+  lastModified: text('last_modified'),
+});

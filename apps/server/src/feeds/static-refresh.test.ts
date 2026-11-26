@@ -9,6 +9,7 @@ import { freshTestDb, testDatabaseUrl } from '../db/test-db.ts';
 import { sha256, type Fetcher } from './capture.ts';
 import { LTC_FEEDS } from './sources.ts';
 import {
+  dbArchive,
   fileArchive,
   refreshStaticFeed,
   type FeedArchive,
@@ -128,6 +129,20 @@ describe.skipIf(testDatabaseUrl === undefined)(
       expect((await listFeedVersions(db)).map((v) => v.feedVersion)).toEqual([
         '2026 November_20261111',
       ]);
+    });
+
+    it('the Postgres archive keeps the exact bytes, once, with their metadata', async () => {
+      await db.query('truncate static_feed_archive');
+      const archive = dbArchive(db);
+      const r = await refreshStaticFeed(deps({ archive }));
+      expect(await archive.has(r.sha256)).toBe(true);
+      await archive.put(r.sha256, ZIP, { fetchedAt: '2026-11-26T08:30:00Z', lastModified: null });
+      const rows = await db.query<{ zip: Buffer; fetched_at: string; last_modified: string }>(
+        'select zip, fetched_at::text, last_modified from static_feed_archive',
+      );
+      expect(rows.rows).toHaveLength(1);
+      expect(sha256(new Uint8Array(rows.rows[0]?.zip ?? []))).toBe(sha256(ZIP));
+      expect(rows.rows[0]?.last_modified).toBe('Thu, 12 Nov 2026 15:00:00 GMT');
     });
 
     it('archives before loading: if the archive fails, nothing is loaded', async () => {

@@ -111,3 +111,20 @@ export function fileArchive(dir: string): FeedArchive {
     },
   };
 }
+
+/** Archive in Postgres (production): survives container restarts and is in the backups. */
+export function dbArchive(db: Db): FeedArchive {
+  return {
+    async has(hash) {
+      const r = await db.query('select 1 from static_feed_archive where sha256 = $1', [hash]);
+      return r.rows.length > 0;
+    },
+    async put(hash, zip, meta) {
+      await db.query(
+        `insert into static_feed_archive (sha256, zip, fetched_at, last_modified)
+         values ($1, $2, $3, $4) on conflict (sha256) do nothing`,
+        [hash, Buffer.from(zip), meta.fetchedAt, meta.lastModified],
+      );
+    },
+  };
+}
