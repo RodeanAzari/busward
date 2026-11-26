@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { lightTheme as theme } from '../theme/tokens';
 
 // A choice chip (DESIGN.md "Segmented control, chips": selected = accent fill, white text).
-// Local to class entry: src/components has no chip yet. Unselected chips have a `control`
+// Pressable, unlike `Pill`, which is a read-only tag. Unselected chips have a `control`
 // border so they read as controls; selection is also given to screen readers as state, and
 // the fill change comes with a border change, so it does not rely on colour alone.
 

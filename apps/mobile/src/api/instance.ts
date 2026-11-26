@@ -2,6 +2,8 @@ import { Platform } from '@bustle/shared';
 import Constants from 'expo-constants';
 import { Platform as RNPlatform } from 'react-native';
 import { appConfig } from '../config';
+import { easProjectId, expoPushToken, getPermission } from '../notifications/native';
+import { createPushTokenSync } from '../notifications/push-token';
 import { onboardingStore } from '../state/onboarding';
 import { createApiClient } from './client';
 import { createQueryClient, deleteMyData as deleteAll } from './query-client';
@@ -22,8 +24,22 @@ export const api = createApiClient({
     app_version: Constants.expoConfig?.version ?? '0.0.0',
   },
   // The old device's data is gone with it: refetch everything, so screens see the empty state.
+  // The new device has no push token either, so send it again if alerts are allowed.
   onDeviceReplaced: () => {
     void queryClient.invalidateQueries();
+    void pushToken.refresh();
+  },
+});
+
+/** Keeps the server's push token current (notifications/push-token.ts). */
+export const pushToken = createPushTokenSync({
+  device: () => secureSecretStore.get(),
+  permission: getPermission,
+  projectId: easProjectId,
+  expoToken: expoPushToken,
+  put: (token) => api.putPushToken({ push_token: token, platform: Platform.parse(RNPlatform.OS) }),
+  warn: (message) => {
+    if (__DEV__) console.warn(message);
   },
 });
 

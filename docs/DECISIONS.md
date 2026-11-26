@@ -768,6 +768,32 @@ any of them.
   `src/components` (out of scope for this branch). Move them there when a second screen needs
   them; the class entry branch likely needs a text input too.
 
+## 2026-11-26 (M6 shared inputs)
+
+- **One shared text input; chip moved; onboarding frame stays put.** `class-entry/TextField.tsx`
+  and `onboarding/SearchField.tsx` are now `components/TextField.tsx` with a `search` variant.
+  Each variant keeps the look it had (the search box keeps its 2 px `control` border, radius 16
+  and 50 pt height, with no focus change; class entry keeps 1 px with an accent 2 px focus); the
+  choice is a tested pure function (`components/text-field.ts`). `Chip` moved as it was to
+  `components/Chip.tsx`: it is a pressable choice, while `Pill` is a read-only tag, so they do
+  not merge. `onboarding/OnboardingScreen.tsx` stays in `src/onboarding`: its step header is
+  built from the onboarding steps ("Step n of 4") and no other screen uses the frame, so moving
+  it would mean a new abstraction for one caller. Unifying the search box's focus ring with
+  class entry's is a design change left for the founders.
+- **Push token sent again at launch and after a device replacement.** `notifications/push-token.ts`
+  (wired in `api/instance.ts`). At every launch, and whenever a 401 replaces the device, it sends
+  the token only if: the keystore holds a device secret (checked first, so opening the app never
+  registers a device and makes no call), notification permission is already granted (read, never
+  prompted), and the build has an EAS project ID (H3; without one it warns once per session in
+  development and does nothing). It then skips the PUT if this session already sent the same
+  token for the same device (the secret, kept in memory only, as the API client does). Runs are
+  serialised, so an overlapping launch and replacement send once. Failures warn with the error
+  name only and never throw; the next launch retries. Onboarding step 4 uses the same path, so
+  a launch after onboarding does not send again. When the PUT itself is what replaced the
+  device, the token is sent to the new device a second time (harmless; avoiding it would risk
+  skipping a send after a concurrent replacement). Nothing runs when the app returns from the
+  background; a token change mid-session waits for the next launch.
+
 ## 2026-11-26 (repo move)
 
 - **Development moved to `RodeanAzari/bustle-v2` (founder decision).** A new private repo;
