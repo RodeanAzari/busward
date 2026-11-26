@@ -1,7 +1,22 @@
-import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import Fastify, {
+  type FastifyInstance,
+  type FastifyReply,
+  type FastifyRequest,
+  type FastifyServerOptions,
+} from 'fastify';
 import { HealthResponse, StatusResponse, type ErrorResponse } from '@bustle/shared';
+import { authenticate, deviceIdOf } from './api/auth.ts';
+import type { ApiDeps } from './api/deps.ts';
+import { createDeviceRoute, deviceRoutes } from './api/devices.ts';
+import { ApiError } from './api/errors.ts';
+import { feedbackRoutes } from './api/feedback.ts';
+import { placeRoutes } from './api/places.ts';
+import { createRateLimiter, type LimitName } from './api/rate-limit.ts';
+import { scheduleItemRoutes } from './api/schedule-items.ts';
+import { settingsRoutes } from './api/settings.ts';
+import { stopRoutes } from './api/stops.ts';
 
-export interface AppDeps {
+export interface AppDeps extends ApiDeps {
   /** Resolves true when the database answers; may throw. */
   checkDatabase: () => Promise<boolean>;
   /** feed_version of the static feed in force today, or null if none is loaded; may throw. */
@@ -27,7 +42,26 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     void reply.code(404).send(errorBody('not_found', 'Not found'));
   });
 
+  const limiter = createRateLimiter(deps.clock);
+  /** onRequest hook enforcing one rate limit, keyed by the client IP or the device. */
+  const rateLimit =
+    (name: LimitName, by: 'ip' | 'device') =>
+    async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
+      const key = by === 'ip' ? request.ip : deviceIdOf(request);
+      const retryAfter = limiter.hit(name, key);
+      if (retryAfter === null) return;
+      request.log.warn({ limit: name }, 'rate limited');
+      void reply.header('retry-after', String(retryAfter));
+      throw new ApiError(429, 'rate_limited', 'Too many requests; try again later');
+    };
+  // On the root, so it also counts requests to unknown routes.
+  app.addHook('onRequest', rateLimit('ip', 'ip'));
+
   app.setErrorHandler((error, request, reply) => {
+    if (error instanceof ApiError) {
+      void reply.code(error.statusCode).send(errorBody(error.code, error.message));
+      return;
+    }
     const status =
       typeof error === 'object' && error !== null && 'statusCode' in error
         ? Number(error.statusCode)
@@ -40,6 +74,38 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     void reply.code(500).send(errorBody('internal', 'Something went wrong'));
   });
 
+  // Every route is registered inside this plugin, so a root onRoute hook added before
+  // ready() sees all of them (the authorisation matrix test relies on this).
+  void app.register(async (api) => {
+    publicRoutes(api, deps);
+
+    await api.register((open, _opts, done) => {
+      open.addHook('onRequest', rateLimit('createDevice', 'ip'));
+      createDeviceRoute(open, deps);
+      done();
+    });
+
+    // Everything below needs a device secret; device_id comes only from it (§10.3).
+    await api.register(async (authed) => {
+      authed.addHook('onRequest', authenticate(deps.pool, deps.clock));
+      authed.addHook('onRequest', rateLimit('device', 'device'));
+      deviceRoutes(authed, deps);
+      settingsRoutes(authed, deps);
+      placeRoutes(authed, deps);
+      scheduleItemRoutes(authed, deps);
+      stopRoutes(authed, deps);
+      await authed.register((strict, _opts, done) => {
+        strict.addHook('onRequest', rateLimit('feedback', 'device'));
+        feedbackRoutes(strict, deps);
+        done();
+      });
+    });
+  });
+
+  return app;
+}
+
+function publicRoutes(app: FastifyInstance, deps: AppDeps): void {
   app.get('/v1/health', () => HealthResponse.parse({ status: 'ok' }));
 
   app.get('/v1/status', async (request, reply) => {
@@ -64,6 +130,4 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     });
     return reply.code(databaseOk ? 200 : 503).send(body);
   });
-
-  return app;
 }

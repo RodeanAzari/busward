@@ -10,12 +10,38 @@ if (testDatabaseUrl === undefined && process.env.CI !== undefined) {
   throw new Error('TEST_DATABASE_URL must be set in CI; database tests would otherwise be skipped');
 }
 
+const MIGRATIONS = new URL('../../drizzle', import.meta.url).pathname;
+
 /**
  * A fresh database for this vitest worker, with every migration applied. Test files run in
  * parallel, so each worker gets its own database (`<name>_<worker id>`), dropped and recreated
  * here; the base database in TEST_DATABASE_URL is only used to run the create.
  */
 export async function freshTestDb(): Promise<pg.Client> {
+  const client = new pg.Client({
+    connectionString: await createWorkerDb(),
+    connectionTimeoutMillis: 5_000,
+    statement_timeout: 120_000,
+  });
+  await client.connect();
+  await migrate(drizzle(client), { migrationsFolder: MIGRATIONS });
+  return client;
+}
+
+/** As freshTestDb, but a pool, for code that checks out clients (transactions). */
+export async function freshTestPool(): Promise<pg.Pool> {
+  const pool = new pg.Pool({
+    connectionString: await createWorkerDb(),
+    max: 4,
+    connectionTimeoutMillis: 5_000,
+    statement_timeout: 120_000,
+  });
+  await migrate(drizzle(pool), { migrationsFolder: MIGRATIONS });
+  return pool;
+}
+
+/** Drop and recreate this worker's database; returns its URL. */
+async function createWorkerDb(): Promise<string> {
   if (testDatabaseUrl === undefined) throw new Error('TEST_DATABASE_URL is not set');
   const base = new URL(testDatabaseUrl);
   const baseName = base.pathname.slice(1);
@@ -49,14 +75,5 @@ export async function freshTestDb(): Promise<pg.Client> {
 
   const url = new URL(testDatabaseUrl);
   url.pathname = `/${name}`;
-  const client = new pg.Client({
-    connectionString: url.toString(),
-    connectionTimeoutMillis: 5_000,
-    statement_timeout: 120_000,
-  });
-  await client.connect();
-  await migrate(drizzle(client), {
-    migrationsFolder: new URL('../../drizzle', import.meta.url).pathname,
-  });
-  return client;
+  return url.toString();
 }

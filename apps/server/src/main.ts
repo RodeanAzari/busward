@@ -13,6 +13,8 @@ const pool = createPool(config.DATABASE_URL);
 const pollerState = initialPollerState();
 
 const app = buildApp({
+  pool,
+  clock: systemClock,
   checkDatabase: () => pingDatabase(pool),
   staticFeedVersion: async () => (await currentFeedVersion(pool, systemClock))?.feedVersion ?? null,
   realtimeFeedAgeSeconds: () =>

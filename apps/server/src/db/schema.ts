@@ -14,6 +14,8 @@ import {
   smallint,
   text,
   timestamp,
+  unique,
+  uuid,
 } from 'drizzle-orm/pg-core';
 
 // ---- GTFS static (CLAUDE.md §4.3). Every row belongs to one loaded feed version; several
@@ -165,6 +167,114 @@ export const rtObservations = pgTable(
     check(
       'rt_observations_direction_id',
       sql`${t.directionId} is null or ${t.directionId} in (0, 1)`,
+    ),
+  ],
+);
+
+// ---- User side (CLAUDE.md §7.3, §9). Every user-owned table has device_id referencing
+// devices with ON DELETE CASCADE, so deleting a device removes everything it owns (§8).
+
+/** An anonymous install. The bearer secret is never stored, only its SHA-256 (§10.3). */
+export const devices = pgTable(
+  'devices',
+  {
+    id: uuid('id').primaryKey(),
+    /** Hex SHA-256 of the whole bearer secret. */
+    secretHash: text('secret_hash').notNull(),
+    platform: text('platform').notNull(),
+    pushToken: text('push_token'),
+    appVersion: text('app_version').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true, mode: 'string' }).notNull(),
+  },
+  (t) => [check('devices_platform', sql`${t.platform} in ('ios', 'android')`)],
+);
+
+const owner = () =>
+  uuid('device_id')
+    .notNull()
+    .references(() => devices.id, { onDelete: 'cascade' });
+
+/** One row per device, created with it. Minutes and seconds-of-day are local (Toronto). */
+export const settings = pgTable(
+  'settings',
+  {
+    deviceId: owner().primaryKey(),
+    arriveBufferMin: smallint('arrive_buffer_min').notNull().default(10),
+    headsUpMin: smallint('heads_up_min').notNull().default(10),
+    homeGapMin: smallint('home_gap_min').notNull().default(180),
+    /** Quiet hours as seconds after local midnight; both null when off. May wrap midnight. */
+    quietStartSecs: integer('quiet_start_secs'),
+    quietEndSecs: integer('quiet_end_secs'),
+    /** §5.4: course names appear on the lock screen only when this is on. */
+    showClassNames: boolean('show_class_names').notNull().default(false),
+    /** §2.4 "pause until <date>": no alerts before this date; alerts resume on it. */
+    pausedUntil: date('paused_until'),
+  },
+  (t) => [
+    check('settings_quiet_hours', sql`(${t.quietStartSecs} is null) = (${t.quietEndSecs} is null)`),
+  ],
+);
+
+/** Home stops (§5.1): up to three per device, kept in the order the user gave. */
+export const places = pgTable(
+  'places',
+  {
+    deviceId: owner(),
+    position: smallint('position').notNull(),
+    stopId: text('stop_id').notNull(),
+    walkMinutes: smallint('walk_minutes').notNull(),
+    label: text('label'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.deviceId, t.position] }),
+    unique('places_device_stop').on(t.deviceId, t.stopId),
+  ],
+);
+
+export const scheduleItems = pgTable(
+  'schedule_items',
+  {
+    id: uuid('id').primaryKey(),
+    deviceId: owner(),
+    label: text('label').notNull(),
+    buildingCode: text('building_code').notNull(),
+    room: text('room'),
+    /** ISO weekdays, 1 = Monday. */
+    weekdays: smallint('weekdays').array().notNull(),
+    /** Seconds after local midnight. */
+    startSecs: integer('start_secs').notNull(),
+    endSecs: integer('end_secs').notNull(),
+    firstDate: date('first_date').notNull(),
+    lastDate: date('last_date').notNull(),
+    intervalWeeks: smallint('interval_weeks').notNull().default(1),
+    exdates: date('exdates').array().notNull(),
+    kind: text('kind').notNull(),
+  },
+  (t) => [
+    index('schedule_items_device').on(t.deviceId),
+    check('schedule_items_kind', sql`${t.kind} in ('class', 'exam', 'custom')`),
+  ],
+);
+
+/**
+ * "Was this alert right?" (§2.4 item 12). plan_id has no foreign key until commute_plans
+ * exists (M4). device_id becomes null when the retention job unlinks it after 30 days (§9).
+ */
+export const feedback = pgTable(
+  'feedback',
+  {
+    id: uuid('id').primaryKey(),
+    deviceId: uuid('device_id').references(() => devices.id, { onDelete: 'cascade' }),
+    planId: uuid('plan_id').notNull(),
+    verdict: text('verdict').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+  },
+  (t) => [
+    unique('feedback_device_plan').on(t.deviceId, t.planId),
+    check(
+      'feedback_verdict',
+      sql`${t.verdict} in ('right', 'bus_late', 'bus_full', 'bus_never_came')`,
     ),
   ],
 );

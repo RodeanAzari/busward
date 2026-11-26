@@ -15,6 +15,13 @@
       "when": 1795653331227,
       "tag": "0001_rt_observations",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795656087191,
+      "tag": "0002_devices_and_user_data",
+      "breakpoints": true
     }
   ]
 }

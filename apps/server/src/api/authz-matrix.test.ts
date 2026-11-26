@@ -1,0 +1,298 @@
+// Authorisation matrix (CLAUDE.md §10.3): device A cannot read, change or delete device B's
+// rows on any route. Every registered route needs a row here; adding a route without one
+// fails the first test.
+
+import type { FastifyInstance } from 'fastify';
+import type pg from 'pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  Places,
+  ScheduleItem,
+  ScheduleItemsResponse,
+  SettingsResponse,
+  StopsResponse,
+} from '@bustle/shared';
+import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
+import {
+  apiApp,
+  createDevice,
+  loadFixtureFeed,
+  SAMPLE_ITEM,
+  STOP_A,
+  STOP_B,
+  testClock,
+  type TestDevice,
+} from './testing.ts';
+
+interface Ctx {
+  app: FastifyInstance;
+  pool: pg.Pool;
+  /** The attacker: a device with no data of its own. */
+  a: TestDevice;
+  /** The victim, with data in every table. */
+  b: TestDevice;
+  bItemId: string;
+  bPlanId: string;
+  /** Everything B owns, read straight from the database. */
+  snapshotB: () => Promise<unknown>;
+}
+
+type Row =
+  { public: string } | { attempt: (ctx: Ctx) => Promise<void>; url?: (ctx: Ctx) => string };
+
+const MATRIX: Record<string, Row> = {
+  'GET /v1/health': { public: 'liveness, no data' },
+  'GET /v1/status': { public: 'feed freshness, no user data' },
+  'POST /v1/devices': { public: 'creates a new device; takes no device id' },
+
+  'PUT /v1/devices/me/push-token': {
+    attempt: async ({ app, a }) => {
+      const res = await app.inject({
+        method: 'PUT',
+        url: '/v1/devices/me/push-token',
+        headers: a.headers,
+        payload: { push_token: 'ExponentPushToken[attacker]', platform: 'android' },
+      });
+      expect(res.statusCode).toBe(204);
+    },
+  },
+  'DELETE /v1/devices/me': {
+    attempt: async ({ app }) => {
+      const throwaway = await createDevice(app);
+      const res = await app.inject({
+        method: 'DELETE',
+        url: '/v1/devices/me',
+        headers: throwaway.headers,
+      });
+      expect(res.statusCode).toBe(204);
+    },
+  },
+  'GET /v1/settings': {
+    attempt: async ({ app, a }) => {
+      const res = await app.inject({ url: '/v1/settings', headers: a.headers });
+      expect(SettingsResponse.parse(res.json()).arrive_buffer_min).toBe(10); // A's default
+    },
+  },
+  'PUT /v1/settings': {
+    attempt: async ({ app, a }) => {
+      const res = await app.inject({
+        method: 'PUT',
+        url: '/v1/settings',
+        headers: a.headers,
+        payload: {
+          arrive_buffer_min: 0,
+          heads_up_min: 1,
+          home_gap_min: 30,
+          quiet_hours: null,
+          show_class_names: false,
+        },
+      });
+      expect(res.statusCode).toBe(200);
+    },
+  },
+  'POST /v1/pause': {
+    attempt: async ({ app, a }) => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/v1/pause',
+        headers: a.headers,
+        payload: { until: '2026-12-25' },
+      });
+      expect(res.statusCode).toBe(200);
+    },
+  },
+  'GET /v1/places': {
+    attempt: async ({ app, a }) => {
+      const res = await app.inject({ url: '/v1/places', headers: a.headers });
+      expect(Places.parse(res.json()).places).toEqual([]);
+    },
+  },
+  'PUT /v1/places': {
+    attempt: async ({ app, a }) => {
+      const res = await app.inject({
+        method: 'PUT',
+        url: '/v1/places',
+        headers: a.headers,
+        payload: { places: [{ stop_id: STOP_A }] },
+      });
+      expect(res.statusCode).toBe(200);
+    },
+  },
+  'GET /v1/schedule-items': {
+    attempt: async ({ app, a }) => {
+      const res = await app.inject({ url: '/v1/schedule-items', headers: a.headers });
+      expect(ScheduleItemsResponse.parse(res.json()).items).toEqual([]);
+    },
+  },
+  'POST /v1/schedule-items': {
+    attempt: async ({ app, a, pool }) => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/v1/schedule-items',
+        headers: a.headers,
+        payload: SAMPLE_ITEM,
+      });
+      const item = ScheduleItem.parse(res.json());
+      const owner = await pool.query('select device_id from schedule_items where id = $1', [
+        item.id,
+      ]);
+      expect(owner.rows).toEqual([{ device_id: a.id }]);
+    },
+  },
+  'PUT /v1/schedule-items/:id': {
+    url: ({ bItemId }) => `/v1/schedule-items/${bItemId}`,
+    attempt: async ({ app, a, bItemId }) => {
+      const res = await app.inject({
+        method: 'PUT',
+        url: `/v1/schedule-items/${bItemId}`,
+        headers: a.headers,
+        payload: { ...SAMPLE_ITEM, label: 'Hijacked' },
+      });
+      expect(res.statusCode).toBe(404);
+    },
+  },
+  'DELETE /v1/schedule-items/:id': {
+    url: ({ bItemId }) => `/v1/schedule-items/${bItemId}`,
+    attempt: async ({ app, a, bItemId }) => {
+      const res = await app.inject({
+        method: 'DELETE',
+        url: `/v1/schedule-items/${bItemId}`,
+        headers: a.headers,
+      });
+      expect(res.statusCode).toBe(404);
+    },
+  },
+  'POST /v1/feedback': {
+    // Until commute_plans exists (M4) a plan id is not checked for ownership; A's answer for
+    // B's plan is stored under A and leaves B's answer alone.
+    attempt: async ({ app, a, bPlanId, pool }) => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/v1/feedback',
+        headers: a.headers,
+        payload: { plan_id: bPlanId, verdict: 'bus_full' },
+      });
+      expect(res.statusCode).toBe(204);
+      const rows = await pool.query(
+        'select device_id from feedback where plan_id = $1 order by device_id = $2',
+        [bPlanId, a.id],
+      );
+      expect(rows.rows).toHaveLength(2);
+    },
+  },
+  'GET /v1/stops': {
+    // Shared transit data, not device data; it still requires a device.
+    attempt: async ({ app, a }) => {
+      const res = await app.inject({ url: '/v1/stops', headers: a.headers });
+      expect(StopsResponse.parse(res.json()).stops.length).toBeGreaterThan(0);
+    },
+  },
+};
+
+describe.skipIf(testDatabaseUrl === undefined)(
+  'authorisation matrix (Postgres)',
+  { timeout: 30_000 },
+  () => {
+    let pool: pg.Pool;
+    let app: FastifyInstance;
+    const registered = new Set<string>();
+    let ctx: Ctx;
+
+    beforeAll(async () => {
+      pool = await freshTestPool();
+      await loadFixtureFeed(pool);
+      app = apiApp(pool, testClock().clock);
+      app.addHook('onRoute', (route) => {
+        const methods = Array.isArray(route.method) ? route.method : [route.method];
+        for (const m of methods) registered.add(`${m} ${route.url}`);
+      });
+      await app.ready();
+
+      const a = await createDevice(app);
+      const b = await createDevice(app);
+      const send = (method: 'PUT' | 'POST', url: string, payload: object) =>
+        app.inject({ method, url, headers: b.headers, payload });
+      await send('PUT', '/v1/devices/me/push-token', {
+        push_token: 'ExponentPushToken[victim]',
+        platform: 'ios',
+      });
+      await send('PUT', '/v1/settings', {
+        arrive_buffer_min: 25,
+        heads_up_min: 15,
+        home_gap_min: 200,
+        quiet_hours: { start_secs: 0, end_secs: 3600 },
+        show_class_names: true,
+      });
+      await send('POST', '/v1/pause', { until: '2026-12-01' });
+      await send('PUT', '/v1/places', { places: [{ stop_id: STOP_B, label: 'Home' }] });
+      const item = ScheduleItem.parse(
+        (await send('POST', '/v1/schedule-items', SAMPLE_ITEM)).json(),
+      );
+      const bPlanId = crypto.randomUUID();
+      await send('POST', '/v1/feedback', { plan_id: bPlanId, verdict: 'right' });
+
+      const snapshotB = async (): Promise<Record<string, unknown[]>> => {
+        const out: Record<string, unknown[]> = {};
+        for (const [table, column] of [
+          ['devices', 'id'],
+          ['settings', 'device_id'],
+          ['places', 'device_id'],
+          ['schedule_items', 'device_id'],
+          ['feedback', 'device_id'],
+        ] as const) {
+          const res = await pool.query(`select * from ${table} where ${column} = $1 order by 1`, [
+            b.id,
+          ]);
+          out[table] = res.rows;
+        }
+        return out;
+      };
+      const before = await snapshotB();
+      // The victim really has data everywhere, or the matrix proves nothing.
+      for (const [table, rows] of Object.entries(before)) {
+        expect(rows, table).toHaveLength(1);
+      }
+      ctx = { app, pool, a, b, bItemId: item.id, bPlanId, snapshotB };
+    });
+    afterAll(async () => {
+      await app.close();
+      await (pool as pg.Pool | undefined)?.end();
+    });
+
+    it('has a row for every registered route, and no row for a route that does not exist', () => {
+      // Fastify adds HEAD for every GET; it runs the GET handler and is covered by its row.
+      const routes = [...registered].filter(
+        (r) => !(r.startsWith('HEAD ') && registered.has(r.replace(/^HEAD /, 'GET '))),
+      );
+      expect(routes.length).toBeGreaterThan(10);
+      expect(routes.sort()).toEqual(Object.keys(MATRIX).sort());
+    });
+
+    for (const [route, row] of Object.entries(MATRIX)) {
+      if ('public' in row) continue;
+      const [method = '', path = ''] = route.split(' ');
+
+      it(`${route}: device A leaves device B's rows untouched`, async () => {
+        const before = await ctx.snapshotB();
+        await row.attempt(ctx);
+        expect(await ctx.snapshotB()).toEqual(before);
+      });
+
+      it(`${route}: requires a valid device secret`, async () => {
+        const url = row.url?.(ctx) ?? path;
+        const before = await ctx.snapshotB();
+        const forged = `${ctx.b.id}.${'A'.repeat(43)}`;
+        for (const headers of [{}, { authorization: `Bearer ${forged}` }]) {
+          const res = await ctx.app.inject({
+            method: method as 'GET',
+            url,
+            headers,
+            ...(method === 'GET' || method === 'DELETE' ? {} : { payload: {} }),
+          });
+          expect(res.statusCode).toBe(401);
+        }
+        expect(await ctx.snapshotB()).toEqual(before);
+      });
+    }
+  },
+);

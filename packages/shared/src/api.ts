@@ -25,3 +25,144 @@ export const StatusResponse = z.strictObject({
   realtime_feed_age_seconds: z.number().int().nonnegative().nullable(),
 });
 export type StatusResponse = z.infer<typeof StatusResponse>;
+
+// ---- Devices, settings, places, schedule, feedback, stops (CLAUDE.md §7.2, §10.3).
+// Requests are strict objects: unknown fields are rejected. Limits follow §10.3.
+
+const IsoDate = z.iso.date();
+/** Seconds after local (America/Toronto) midnight. */
+const SecondsOfDay = z.int().min(0).max(86_399);
+
+export const Platform = z.enum(['ios', 'android']);
+export type Platform = z.infer<typeof Platform>;
+
+export const CreateDeviceRequest = z.strictObject({
+  platform: Platform,
+  app_version: z
+    .string()
+    .max(20)
+    .regex(/^[0-9A-Za-z.+-]+$/),
+});
+export type CreateDeviceRequest = z.infer<typeof CreateDeviceRequest>;
+
+/** `secret` is returned once; the app sends it as `Authorization: Bearer <secret>`. */
+export const CreateDeviceResponse = z.strictObject({
+  device_id: z.uuid(),
+  secret: z.string(),
+});
+export type CreateDeviceResponse = z.infer<typeof CreateDeviceResponse>;
+
+export const PushTokenRequest = z.strictObject({
+  push_token: z
+    .string()
+    .max(200)
+    .regex(/^Expo(nent)?PushToken\[[A-Za-z0-9_-]+\]$/),
+  platform: Platform,
+});
+export type PushTokenRequest = z.infer<typeof PushTokenRequest>;
+
+const QuietHours = z
+  .strictObject({ start_secs: SecondsOfDay, end_secs: SecondsOfDay })
+  .refine((q) => q.start_secs !== q.end_secs, { message: 'start and end must differ' });
+
+/** Settings the user edits (§5.1). Quiet hours may wrap midnight (start after end). */
+export const SettingsUpdate = z.strictObject({
+  arrive_buffer_min: z.int().min(0).max(60),
+  heads_up_min: z.int().min(1).max(60),
+  home_gap_min: z.int().min(30).max(720),
+  quiet_hours: QuietHours.nullable(),
+  show_class_names: z.boolean(),
+});
+export type SettingsUpdate = z.infer<typeof SettingsUpdate>;
+
+export const SettingsResponse = SettingsUpdate.extend({
+  /** No alerts before this date; they resume on it. Null when not paused. */
+  paused_until: IsoDate.nullable(),
+});
+export type SettingsResponse = z.infer<typeof SettingsResponse>;
+
+/** Pause alerts until a date (alerts resume on it), or null to resume now. */
+export const PauseRequest = z.strictObject({ until: IsoDate.nullable() });
+export type PauseRequest = z.infer<typeof PauseRequest>;
+
+export const Place = z.strictObject({
+  stop_id: z.string().min(1).max(64),
+  walk_minutes: z.int().min(0).max(60).default(4),
+  label: z.string().trim().min(1).max(40).nullable().default(null),
+});
+export type Place = z.infer<typeof Place>;
+
+/** Home stops, replaced as a whole list (at most three, no repeats). */
+export const Places = z.strictObject({
+  places: z
+    .array(Place)
+    .max(3)
+    .refine((ps) => new Set(ps.map((p) => p.stop_id)).size === ps.length, {
+      message: 'stops must not repeat',
+    }),
+});
+export type Places = z.infer<typeof Places>;
+
+export const MAX_SCHEDULE_ITEMS = 60;
+
+const ScheduleItemFields = z.strictObject({
+  label: z.string().trim().min(1).max(40),
+  /** Format only until the checked building list lands (M2). */
+  building_code: z
+    .string()
+    .max(8)
+    .regex(/^[A-Za-z0-9&]+$/),
+  room: z.string().trim().min(1).max(20).nullable().default(null),
+  /** ISO weekdays, 1 = Monday. */
+  weekdays: z
+    .array(z.int().min(1).max(7))
+    .min(1)
+    .max(7)
+    .refine((d) => new Set(d).size === d.length, { message: 'weekdays must not repeat' }),
+  start_secs: SecondsOfDay,
+  end_secs: z.int().min(1).max(86_400),
+  first_date: IsoDate,
+  last_date: IsoDate,
+  interval_weeks: z.int().min(1).max(4).default(1),
+  exdates: z
+    .array(IsoDate)
+    .max(60)
+    .refine((d) => new Set(d).size === d.length, { message: 'dates must not repeat' })
+    .default([]),
+  kind: z.enum(['class', 'exam', 'custom']).default('class'),
+});
+
+export const ScheduleItemInput = ScheduleItemFields.refine((i) => i.end_secs > i.start_secs, {
+  path: ['end_secs'],
+  message: 'must be after start',
+}).refine((i) => i.last_date >= i.first_date, {
+  path: ['last_date'],
+  message: 'must not be before first_date',
+});
+export type ScheduleItemInput = z.input<typeof ScheduleItemInput>;
+
+export const ScheduleItem = ScheduleItemFields.extend({ id: z.uuid() });
+export type ScheduleItem = z.infer<typeof ScheduleItem>;
+
+export const ScheduleItemsResponse = z.strictObject({ items: z.array(ScheduleItem) });
+export type ScheduleItemsResponse = z.infer<typeof ScheduleItemsResponse>;
+
+export const FeedbackRequest = z.strictObject({
+  plan_id: z.uuid(),
+  verdict: z.enum(['right', 'bus_late', 'bus_full', 'bus_never_came']),
+});
+export type FeedbackRequest = z.infer<typeof FeedbackRequest>;
+
+export const StopsResponse = z.strictObject({
+  feed_version: z.string(),
+  stops: z.array(
+    z.strictObject({
+      stop_id: z.string(),
+      code: z.string().nullable(),
+      name: z.string(),
+      lat: z.number(),
+      lon: z.number(),
+    }),
+  ),
+});
+export type StopsResponse = z.infer<typeof StopsResponse>;
