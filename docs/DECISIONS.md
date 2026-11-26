@@ -793,3 +793,11 @@ any of them.
   device, the token is sent to the new device a second time (harmless; avoiding it would risk
   skipping a send after a concurrent replacement). Nothing runs when the app returns from the
   background; a token change mid-session waits for the next launch.
+
+## 2026-11-26 (repo move)
+
+- **Development moved to `RodeanAzari/bustle-v2` (founder decision).** A new private repo;
+  its `main` starts at the tip of the old `feat/m1-rt-capture` (M0–M6, full history). The old
+  `RodeanAzari/bustle` repo, its stacked branches and PR #1 are frozen and not touched again.
+  The local checkout's `origin` points at bustle-v2. Branch protection on `main` (§10.4) still
+  needs a founder to set it up on the new repo.
