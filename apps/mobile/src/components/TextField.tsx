@@ -7,27 +7,48 @@ import {
   type TextInputInstance,
   type TextInputProps,
 } from 'react-native';
-import { joinLabel } from '../components/a11y';
 import { lightTheme as theme } from '../theme/tokens';
-
-// A labelled text input for the class form. There is no shared input component yet
-// (src/components has none); this one stays local to class entry until a second screen needs
-// it. Built only from tokens: card fill, `control` border (accent and 2 px when focused, `warn`
-// when there is an error), radius 14, at least 44 high, label above, hint or error below.
+import { textFieldAccessibility, textFieldAppearance, type TextFieldVariant } from './text-field';
 
 type Props = Omit<TextInputProps, 'style' | 'accessibilityLabel'> & {
   label: string;
+  /** `search` is the search box on 02-home-stop; see text-field.ts for the differences. */
+  variant?: TextFieldVariant;
   hint?: string;
   /** Shown in place of the hint, in `warn`, and read with the label. */
   error?: string | undefined;
-  /** Something beside the input (the am/pm choice). */
+  /** Something beside the input (the am/pm choice on class entry). */
   trailing?: ReactNode;
   ref?: Ref<TextInputInstance>;
 };
 
-export function TextField({ label, hint, error, trailing, onFocus, onBlur, ref, ...input }: Props) {
+/** Search boxes do not autocorrect or capitalise, and their return key says "search". */
+const searchDefaults: TextInputProps = {
+  autoCorrect: false,
+  autoCapitalize: 'none',
+  returnKeyType: 'search',
+  clearButtonMode: 'while-editing',
+};
+
+/**
+ * A labelled text input on tokens: label above, hint or error below, at least 44 high, text that
+ * grows with the system text size. Screen readers hear the label, error and hint on the input
+ * itself (text-field.ts).
+ */
+export function TextField({
+  label,
+  variant = 'default',
+  hint,
+  error,
+  trailing,
+  onFocus,
+  onBlur,
+  ref,
+  ...input
+}: Props) {
   const [focused, setFocused] = useState(false);
   const below = error ?? hint;
+  const a = textFieldAppearance(variant, { focused, invalid: error !== undefined });
   return (
     <View style={styles.field}>
       <Text style={styles.label} {...hiddenFromReaders}>
@@ -36,9 +57,9 @@ export function TextField({ label, hint, error, trailing, onFocus, onBlur, ref, 
       <View style={styles.row}>
         <TextInput
           ref={ref}
+          {...(variant === 'search' && searchDefaults)}
           {...input}
-          accessibilityLabel={joinLabel([label, error])}
-          {...(hint !== undefined && { accessibilityHint: hint })}
+          {...textFieldAccessibility({ label, hint, error })}
           placeholderTextColor={theme.colours.muted}
           onFocus={(e) => {
             setFocused(true);
@@ -48,7 +69,16 @@ export function TextField({ label, hint, error, trailing, onFocus, onBlur, ref, 
             setFocused(false);
             onBlur?.(e);
           }}
-          style={[styles.input, focused && styles.focused, error !== undefined && styles.invalid]}
+          style={[
+            styles.input,
+            {
+              minHeight: a.minHeight,
+              paddingVertical: a.paddingVertical,
+              borderColor: theme.colours[a.border],
+              borderWidth: a.borderWidth,
+              borderRadius: a.radius,
+            },
+          ]}
         />
         {trailing}
       </View>
@@ -83,16 +113,9 @@ const styles = StyleSheet.create({
     color: c.ink,
     flexGrow: 1,
     flexBasis: 120,
-    minHeight: theme.spacing.touchTarget,
     paddingHorizontal: theme.spacing.cardPadding,
-    paddingVertical: 10,
     backgroundColor: c.card,
-    borderColor: c.control,
-    borderWidth: theme.borders.card,
-    borderRadius: theme.radii.smallButton,
   },
-  focused: { borderColor: c.accent, borderWidth: theme.borders.selected },
-  invalid: { borderColor: c.warn, borderWidth: theme.borders.selected },
   below: fieldStyles.below,
   error: fieldStyles.error,
 });

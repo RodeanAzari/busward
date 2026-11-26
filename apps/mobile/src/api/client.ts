@@ -83,9 +83,15 @@ export interface ApiClient {
    * the secret is kept and the error thrown, so the student can try again.
    */
   deleteDevice(options?: CallOptions): Promise<void>;
+  /**
+   * Any other API call, with the same device auth and one re-register on 401 as the methods
+   * above. Typed wrappers for it live in their own modules (src/api/schedule.ts, stops.ts,
+   * settings-api.ts), so screens built in parallel do not all edit this file.
+   */
+  request(request: AuthedRequest): Promise<RawResponse>;
 }
 
-type Request = Omit<SendOptions, 'secret' | 'signal'> & CallOptions;
+export type AuthedRequest = Omit<SendOptions, 'secret' | 'signal'> & CallOptions;
 
 export function createApiClient(options: ApiClientOptions): ApiClient {
   const { baseUrl, fetch: fetchFn, secretStore } = options;
@@ -128,7 +134,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
    * Send with the device secret. On a 401 the secret is cleared and a new device registered,
    * then the request is sent once more; a second 401 is thrown, never retried again.
    */
-  async function authed(request: Request): Promise<RawResponse> {
+  async function authed(request: AuthedRequest): Promise<RawResponse> {
     const { signal, ...rest } = request;
     const used = secret();
     const first = await send(
@@ -251,5 +257,6 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       current = null;
       await secretStore.clear();
     },
+    request: authed,
   };
 }

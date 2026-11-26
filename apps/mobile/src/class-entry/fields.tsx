@@ -1,11 +1,11 @@
 import type { Ref } from 'react';
 import { StyleSheet, Text, View, type SubmitBehavior, type TextInputInstance } from 'react-native';
+import { Chip } from '../components/Chip';
+import { fieldStyles, TextField } from '../components/TextField';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
-import { Chip } from './Chip';
 import { formatClock, meridiemOf, withMeridiem, type ClockResult } from './clock';
 import { limits, normalizeBuildingCode } from './form';
-import { fieldStyles, TextField } from './TextField';
 
 const s = strings.classEntry;
 
