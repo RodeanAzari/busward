@@ -992,3 +992,13 @@ Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 p
   would, and none are planned). The founder first proposed `ca.rodeanazari.dev.bustle`; the
   reverse-domain form of the domain they own was chosen instead. Replaces
   `dev.bustle.placeholder` (2026-11-25 "M6 start").
+
+## 2026-11-27 (EAS project)
+
+- **EAS project `@bustle/bustle`, owned by the Expo organisation `bustle` (founder decision).**
+  An organisation rather than the founder's personal account, so co-founders can be members
+  and the project need not move if a company takes over. Created with `eas init --account
+  bustle`; the project ID (not a secret) and `owner` are set in `apps/mobile/app.config.ts`,
+  which is dynamic, so EAS cannot write them itself. A test checks the app's push-token reader
+  (`projectIdFrom`) finds the ID where the config puts it. Creating the project registers
+  nothing with Apple or Google.

@@ -14,7 +14,7 @@ _Last updated: 2026-11-27_
 | GitHub `RodeanAzari/bustle-v2` | Code, PRs, CI | Founder's personal GitHub account | None in the repo; gitleaks scans every PR | Active. Old `RodeanAzari/bustle` is frozen, never touched |
 | GitHub Actions | CI: typecheck, lint, tests, `pnpm audit`, gitleaks secret scan | Same repo | None | Active |
 | Dependabot | Dependency update PRs | Same repo | None | Active |
-| Expo / EAS | Builds the app; Expo Push Service sends alerts (wraps APNs and FCM) | Founder's personal Expo account (created 2026-11-27) | Login on the dev machine (`eas login`); FCM key stored in EAS credentials | Login in progress; project not created yet (`eas init`) |
+| Expo / EAS | Builds the app; Expo Push Service sends alerts (wraps APNs and FCM) | Expo organisation `bustle` (founder is owner); project `@bustle/bustle`, ID in `apps/mobile/app.config.ts` | Login on the dev machine (`eas login`); FCM key to be stored in EAS credentials | Project created 2026-11-27 |
 | LTC open data | GTFS static zip (HTTPS) and live feeds (HTTP only) | No account, no key | None | Active (fetched by the server only) |
 | Docker + PostgreSQL (local) | Development database | Founder's machine | `.env` (git-ignored) | Active |
 
@@ -48,8 +48,8 @@ Ask the founder before doing any of these registrations (bundle ID becomes perma
       Play upload, or iOS EAS build.
 - [ ] **App name.** "Bustle" pending trademark and store-name check (CLAUDE.md §11). The display
       name can change later; the bundle ID cannot.
-- [ ] **Expo account owner.** Currently a personal account. If a company will own the app, move
-      the project to an Expo organisation before store builds.
+- [x] **Expo account owner.** Project owned by the Expo organisation `bustle` (2026-11-27). Add
+      co-founders as members.
 - [ ] **Firebase project owner.** Same question: personal Google account or a shared/company one.
 - [ ] **Apple and Google developer accounts.** Individual accounts show the founder's legal name
       as the seller (H2).

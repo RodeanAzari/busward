@@ -2,7 +2,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import config, { APP_ID, extraFrom } from '../app.config';
+import config, { APP_ID, EAS_PROJECT_ID, extraFrom } from '../app.config';
+import { projectIdFrom } from './notifications/setup';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -43,7 +44,12 @@ describe('app.config.ts', () => {
 
   it('reads the API base URL from BUSTLE_API_URL at build time', () => {
     vi.stubEnv('BUSTLE_API_URL', 'https://api.example.test/');
-    expect(config().extra).toEqual({ apiBaseUrl: 'https://api.example.test' });
+    expect(config().extra).toMatchObject({ apiBaseUrl: 'https://api.example.test' });
+  });
+
+  it('links the EAS project in the place the app reads it for its push token', () => {
+    expect(c.owner).toBe('bustle');
+    expect(projectIdFrom({ expoConfig: { extra: c.extra } })).toBe(EAS_PROJECT_ID);
   });
 
   it('holds the bundle ID in one file only', () => {

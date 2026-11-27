@@ -7,6 +7,13 @@ import type { ExpoConfig } from 'expo/config';
 export const APP_ID = 'dev.rodeanazari.bustle';
 
 /**
+ * The EAS project `@bustle/bustle`, owned by the Expo organisation `bustle` (DECISIONS.md
+ * 2026-11-27 "EAS project"). Not a secret. The app reads it to get its Expo push token.
+ */
+export const EAS_OWNER = 'bustle';
+export const EAS_PROJECT_ID = '654f884f-451f-4f6b-93c2-15ce0ed1ead1';
+
+/**
  * The API base URL is not a secret, but it differs per environment, so it comes from
  * BUSTLE_API_URL at build time. Only HTTPS is accepted (CLAUDE.md §10.2). Unset is allowed
  * until the app calls the API (M6 onboarding). Unset leaves the key out of `extra`: Expo's
@@ -28,6 +35,7 @@ export default function config(): ExpoConfig {
   return {
     name: 'Bustle',
     slug: 'bustle',
+    owner: EAS_OWNER,
     scheme: 'bustle',
     version: '0.1.0',
     platforms: ['ios', 'android'],
@@ -51,6 +59,6 @@ export default function config(): ExpoConfig {
       'expo-notifications',
       ['expo-build-properties', { android: { usesCleartextTraffic: false } }],
     ],
-    extra: extraFrom(process.env.BUSTLE_API_URL),
+    extra: { ...extraFrom(process.env.BUSTLE_API_URL), eas: { projectId: EAS_PROJECT_ID } },
   };
 }
