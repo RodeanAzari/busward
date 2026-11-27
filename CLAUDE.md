@@ -38,7 +38,9 @@ Transit" in the app name, icon or bundle ID (see §11 Legal and branding).
   gotchas, what is waiting on founders, known issues, and the next steps in order. Rewrite it;
   don't append a log. Remove anything finished or no longer true. History belongs in git and
   `docs/DECISIONS.md`.
-- Keep `docs/DECISIONS.md` (dated, one paragraph each) and `docs/OPEN_QUESTIONS.md` current.
+- Keep `docs/DECISIONS.md` (dated, one paragraph each) and `docs/OPEN_QUESTIONS.md` current. Keep
+  `docs/SERVICES.md` (outside services and accounts, and what to change before store
+  submission) current in the same PR that adds or changes a service.
   When you resolve a **VERIFY** item, record the answer in DECISIONS.md and edit this file.
 - "Done" means: typecheck, lint and tests pass; new logic has tests; no new warnings; the
   change is described in the PR in plain language. Never report work as done without running
