@@ -127,7 +127,7 @@ describe('pollsFrom', () => {
 
   it('after the last snapshot the feed is live up to 120 s old, then stale (§4.1, §5.5)', () => {
     // Route 10 trip 2388024 stop 7 (Wonderland at Fanshawe) is predicted in every snapshot.
-    const probe = (p: Poll) => liveAt(p, indexLive).at('2388024', SERVICE_DATE, 7).kind;
+    const probe = (p: Poll) => liveAt(p, indexLive).at('2388024', SERVICE_DATE, 7, 'WONDFAN2').kind;
     const polls = pollsFrom(snapshots, { until: at('00:41:00') });
     const kinds = polls.map((p) => `${hms(p.now)} ${probe(p)}`);
     // Last header 00:38:00: 120 s old at 00:40:00 is still fresh; 150 s at 00:40:30 is not.

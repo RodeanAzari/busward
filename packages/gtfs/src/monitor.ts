@@ -74,7 +74,7 @@ export function forecast(option: WatchOption, live: LiveIndex): Forecast {
   let lastArrive = first.arriveAt;
 
   for (const [i, leg] of option.legs.entries()) {
-    const dep = live.at(leg.tripId, leg.serviceDate, leg.fromSeq);
+    const dep = live.at(leg.tripId, leg.serviceDate, leg.fromSeq, leg.fromStopId);
     let depAt = leg.departAt;
     if (dep.kind === 'predicted') {
       depAt = expectedDeparture(
@@ -91,7 +91,7 @@ export function forecast(option: WatchOption, live: LiveIndex): Forecast {
       broken ??= { reason: 'transfer', leg: i };
     }
 
-    const arr = live.at(leg.tripId, leg.serviceDate, leg.toSeq);
+    const arr = live.at(leg.tripId, leg.serviceDate, leg.toSeq, leg.toStopId);
     if (arr.kind === 'skipped') broken ??= { reason: 'skipped', leg: i };
     // No prediction for the alighting stop: carry the boarding stop's delay forward.
     const arrAt =

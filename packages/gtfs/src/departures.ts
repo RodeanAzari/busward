@@ -2,14 +2,13 @@
 // Pure: the caller supplies the timetable for today, the latest Trip Updates feed (or null when
 // there is none or it is stale) and "now".
 //
-// Live data matches a static visit on trip_id + start_date (= the visit's service date, §4.2)
-// and stop_sequence (+ stop_id, so a mismatched feed never lends a time to the wrong stop).
-// LTC drops a stop from a trip's update once the bus has passed it (observe.ts header), so a
-// trip in the feed whose updates all have higher sequences than this stop has already gone.
+// Live data is matched by `indexLive` (live.ts), the same matcher the monitor uses: trip_id +
+// start_date (= the visit's service date, §4.2), stop_sequence + stop_id, and a trip in the feed
+// whose updates all have higher sequences than this stop has already passed it.
 
 import { serviceTimeToInstant } from '@bustle/shared';
-import { expectedDeparture } from './live.ts';
-import type { RtStopUpdate, RtTripUpdate, TripUpdatesFeed } from './rt.ts';
+import { expectedDeparture, indexLive, NO_LIVE, type LiveIndex } from './live.ts';
+import type { TripUpdatesFeed } from './rt.ts';
 import { canBoard, type StopVisit, type Timetable } from './timetable.ts';
 
 export type DepartureStatus = 'scheduled' | 'on_time' | 'late' | 'early' | 'cancelled' | 'skipped';
@@ -44,39 +43,14 @@ export const EARLY_AFTER_SECONDS = 60;
 /** A live departure at least this much after the timetable is "late". */
 export const LATE_AFTER_SECONDS = 180;
 
-/**
- * Relationships whose trip_id names the timetabled trip itself. ADDED/DUPLICATED entities are
- * extra service (LTC sends each added trip twice, once as each), so they never lend their times
- * to a timetabled trip.
- */
-const MATCHES_STATIC = new Set<RtTripUpdate['relationship']>(['SCHEDULED', 'CANCELED']);
-
-const key = (tripId: string, serviceDate: Temporal.PlainDate) =>
-  `${serviceDate.toString()}|${tripId}`;
-
-function liveTrips(feed: TripUpdatesFeed | null): Map<string, RtTripUpdate> {
-  const out = new Map<string, RtTripUpdate>();
-  if (feed === null) return out;
-  for (const t of feed.trips) {
-    if (!MATCHES_STATIC.has(t.relationship)) continue;
-    const k = key(t.tripId, t.startDate);
-    if (!out.has(k)) out.set(k, t);
-  }
-  return out;
-}
-
 function statusFor(delaySecs: number): DepartureStatus {
   if (delaySecs <= -EARLY_AFTER_SECONDS) return 'early';
   if (delaySecs >= LATE_AFTER_SECONDS) return 'late';
   return 'on_time';
 }
 
-/** Merge one visit with its live update; null means the bus has already passed the stop. */
-function merge(
-  timetable: Timetable,
-  visit: StopVisit,
-  live: RtTripUpdate | undefined,
-): Departure | null {
+/** Merge one visit with its live state; null means the bus has already passed the stop. */
+function merge(timetable: Timetable, visit: StopVisit, live: LiveIndex): Departure | null {
   const { trip, stopTime } = visit;
   const scheduledAt = serviceTimeToInstant(timetable.date, visit.departSecs);
   const base: Departure = {
@@ -92,32 +66,31 @@ function merge(
     status: 'scheduled',
     delayMinutes: null,
   };
-  if (live === undefined) return base;
-  if (live.relationship === 'CANCELED') return { ...base, status: 'cancelled' };
-
-  const update: RtStopUpdate | undefined = live.stops.find(
-    (s) => s.stopSequence === stopTime.stopSequence && s.stopId === stopTime.stopId,
-  );
-  if (update === undefined) {
-    const first = live.stops.reduce<number | null>(
-      (min, s) => (min === null || s.stopSequence < min ? s.stopSequence : min),
-      null,
-    );
-    if (first !== null && stopTime.stopSequence < first) return null; // already passed
-    return base; // no prediction for this stop: show the timetable, honestly labelled
+  const s = live.at(trip.trip.tripId, trip.serviceDate, stopTime.stopSequence, stopTime.stopId);
+  switch (s.kind) {
+    case 'none':
+      return base; // no prediction for this stop: show the timetable, honestly labelled
+    case 'passed':
+      return null;
+    case 'canceled':
+      return { ...base, status: 'cancelled' };
+    case 'skipped':
+      return { ...base, status: 'skipped' };
+    case 'predicted': {
+      const predicted = expectedDeparture(
+        { time: s.departAt, scheduled: s.departScheduledAt },
+        scheduledAt,
+      );
+      const delaySecs = predicted.since(scheduledAt).total('seconds');
+      return {
+        ...base,
+        expectedAt: predicted,
+        timeSource: 'live',
+        status: statusFor(delaySecs),
+        delayMinutes: Math.round(delaySecs / 60),
+      };
+    }
   }
-  if (update.skipped) return { ...base, status: 'skipped' };
-  const event = update.departure ?? update.arrival;
-  if (event === null) return base;
-  const predicted = expectedDeparture(event, scheduledAt);
-  const delaySecs = predicted.since(scheduledAt).total('seconds');
-  return {
-    ...base,
-    expectedAt: predicted,
-    timeSource: 'live',
-    status: statusFor(delaySecs),
-    delayMinutes: Math.round(delaySecs / 60),
-  };
 }
 
 /**
@@ -138,16 +111,12 @@ export function departuresAt(
   options: DepartureOptions = {},
 ): Departure[] {
   const until = now.add({ minutes: options.windowMinutes ?? DEFAULT_WINDOW_MINUTES });
-  const live = liveTrips(feed);
+  const live = feed === null ? NO_LIVE : indexLive(feed);
   const out: Departure[] = [];
   for (const visit of timetable.visits.get(stopId) ?? []) {
     if (!canBoard(visit.stopTime)) continue;
     if (visit.index === visit.trip.stopTimes.length - 1) continue; // arrives only
-    const d = merge(
-      timetable,
-      visit,
-      live.get(key(visit.trip.trip.tripId, visit.trip.serviceDate)),
-    );
+    const d = merge(timetable, visit, live);
     if (d === null) continue;
     if (Temporal.Instant.compare(d.expectedAt, now) < 0) continue;
     if (Temporal.Instant.compare(d.expectedAt, until) > 0) continue;

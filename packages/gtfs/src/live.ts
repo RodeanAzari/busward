@@ -1,5 +1,15 @@
 // Live state of one stop on one trip, from the latest Trip Updates feed (CLAUDE.md §4.2, §5.3).
-// Matched on trip_id + start_date (the service date), then stop_sequence.
+// Matched on trip_id + start_date (the service date), then stop_sequence + stop_id. This is the
+// one live matcher: the monitor, /today and /departures all read live data through it.
+//
+// stop_id is checked because LTC's live stop list can differ from the static trip (2026-11-30:
+// trip 2320649 listed a sixth stop, EXEWONDE, that the zip's five-stop trip does not have). An
+// update at the right sequence for another stop is no data for this stop, never a time for it.
+//
+// Every relationship is read, ADDED and DUPLICATED included: on the matched 2026-11-30 feed the
+// one ADDED trip (2316438, route 10, sent twice, once ADDED and once DUPLICATED, identical
+// stops) is a timetabled trip in the zip, with the same stops and scheduled_time equal to the
+// static time. The first copy is used.
 //
 // LTC drops a stop from its trip's update once the bus has passed it (observe.ts, measured
 // 2026-11-25), so a trip in the feed without the stop, at a lower sequence than the first stop
@@ -25,7 +35,13 @@ export type LiveStop =
     };
 
 export interface LiveIndex {
-  at(tripId: string, serviceDate: Temporal.PlainDate, stopSequence: number): LiveStop;
+  /** `stopId` is the static stop at `stopSequence` on that trip. */
+  at(
+    tripId: string,
+    serviceDate: Temporal.PlainDate,
+    stopSequence: number,
+    stopId: string,
+  ): LiveStop;
 }
 
 /** For a stale or missing feed (§5.5): everything falls back to the schedule. */
@@ -41,7 +57,7 @@ export function indexLive(feed: TripUpdatesFeed): LiveIndex {
   const trips = new Map<string, LiveTrip>();
   for (const t of feed.trips) {
     const key = `${t.tripId}|${t.startDate.toString()}`;
-    // LTC sends each ADDED trip twice (once as DUPLICATED); the first entity wins.
+    // LTC sends each ADDED trip twice (once as DUPLICATED, identical); the first entity wins.
     if (trips.has(key)) continue;
     const stops = new Map(t.stops.map((s) => [s.stopSequence, s]));
     trips.set(key, {
@@ -52,7 +68,7 @@ export function indexLive(feed: TripUpdatesFeed): LiveIndex {
     });
   }
   return {
-    at(tripId, serviceDate, stopSequence) {
+    at(tripId, serviceDate, stopSequence, stopId) {
       const trip = trips.get(`${tripId}|${serviceDate.toString()}`);
       if (trip === undefined) return { kind: 'none' };
       if (trip.canceled) return { kind: 'canceled' };
@@ -60,6 +76,7 @@ export function indexLive(feed: TripUpdatesFeed): LiveIndex {
       if (s === undefined) {
         return stopSequence < trip.firstSeq ? { kind: 'passed' } : { kind: 'none' };
       }
+      if (s.stopId !== stopId) return { kind: 'none' };
       if (s.skipped) return { kind: 'skipped' };
       const depart = s.departure ?? s.arrival;
       const arriveAt = (s.arrival ?? s.departure)?.time;
