@@ -373,7 +373,7 @@ docs/
 ```
 pnpm i                      install
 pnpm dev:server             API + workers with local Postgres
-pnpm dev:mobile             Expo dev client
+pnpm dev:mobile             Expo Go over a tunnel (demo mode only until a development build exists)
 pnpm typecheck && pnpm lint && pnpm test     run before every commit
 pnpm db:generate / db:migrate                Drizzle migrations
 pnpm gtfs:refresh           download + load LTC static feed

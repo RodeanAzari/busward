@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "dev:server": "pnpm --filter @bustle/server dev",
+    "dev:mobile": "pnpm --filter @bustle/mobile start --go --tunnel",
     "db:up": "docker compose up -d db",
     "db:generate": "pnpm --filter @bustle/server db:generate",
     "db:migrate": "pnpm --filter @bustle/server db:migrate",

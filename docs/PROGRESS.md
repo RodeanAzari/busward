@@ -66,6 +66,10 @@ _Last updated: 2026-12-01_
   port 5433; the init script creates `bustle_test` only when the volume is first created.
   Copy `.env.example` to `.env`, then `pnpm db:migrate`.
 - LTC real-time hosts are `http://` only.
+- Phone without a development build: `pnpm dev:mobile` runs Expo Go over a tunnel (2026-12-01:
+  the LAN address did not reach the phone; the tunnel did). Only demo mode works there: real
+  setup needs an HTTPS server (H1 or a tunnel to `dev:server`), and server push needs a
+  development build (H3). The founder saw the demo on a phone this way.
 
 ## Waiting on founders
 
