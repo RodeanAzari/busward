@@ -1093,3 +1093,26 @@ Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 p
   wording exists in the app, so the two cannot drift (with no shift the text is the recording,
   tested). Permission is asked for only at that tap, after an in-app explanation; whatever the
   answer, the alert text is also shown in the app.
+
+## 2026-12-01 (About screen and "alerts are off")
+
+- **About is its own screen (engineering default; founders review, undesigned).** Settings had the
+  §11 disclaimer inline; it moves to `app/about.tsx`, reached from an "About Bustle" row. The
+  screen shows the §11 disclaimer word for word (a test reads it from CLAUDE.md), the "data may be
+  wrong; times are estimates" notice, the version from `app.config.ts`, and link rows that open in
+  the system browser or mail app, never a WebView (§10.2). The privacy policy and support rows are
+  set in `src/about/about.ts` (`aboutLinksConfig`) and are not shown until configured (H7): no
+  invented URL, address or placeholder (§12.0). A configured value must be HTTPS (support may
+  also be an email address, opened as `mailto:`), or the tests fail. Welcome already carried the
+  estimates notice, so it is unchanged.
+- **Notifications denied (engineering default; founders review, undesigned).** §5.5 "one gentle
+  prompt, never nag": Today shows one prompt card, "Alerts are off", with "Open phone settings"
+  (`Linking.openSettings`) and "Don't show this again". Once dismissed it never returns on that
+  phone; Settings keeps a quiet, non-dismissible row with the same button, since that is where a
+  student looks. Both hide when alerts are allowed or not yet asked, and in the demo (its panel
+  handles notifications for the test alert, and the demo sends no leave alerts). The permission is
+  checked again each time the screen becomes active, so the card goes once alerts are turned on.
+  The dismissal is one flag in `expo-secure-store` (the app has no other on-device store, and
+  adding one is a new dependency); it holds nothing personal and is not cleared by "Delete my
+  data". On iOS the keychain can outlive a reinstall (Q24), so the dismissal may too. A failed read counts as dismissed, so a storage fault cannot bring the card back on every
+  launch. Location and photo denied states arrive with those features (neither is in this build).
