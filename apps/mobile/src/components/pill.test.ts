@@ -26,7 +26,7 @@ describe('pillAppearance', () => {
 
   it.each(tones)('%s text meets 4.5:1 on every surface it can sit on', (tone) => {
     const a = pillAppearance(tone);
-    const surfaces = a.background === null ? (['bg', 'card'] as const) : [a.background];
+    const surfaces = a.background === null ? (['bg', 'card', 'promptBg'] as const) : [a.background];
     for (const s of surfaces) expect(contrast(c[a.textColour], c[s])).toBeGreaterThanOrEqual(4.5);
   });
 

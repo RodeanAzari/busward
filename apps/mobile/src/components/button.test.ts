@@ -7,8 +7,10 @@ const variants: ButtonVariant[] = ['primary', 'secondary', 'text', 'prompt'];
 const sizes: ButtonSize[] = ['regular', 'compact'];
 const all = variants.flatMap((v) => sizes.map((s) => [v, s] as const));
 
-// A transparent button can sit on the page or on a card, so it must pass on both.
-const surfaces = (bg: keyof typeof c | null) => (bg === null ? (['bg', 'card'] as const) : [bg]);
+// A transparent button can sit on the page, a card or a pink prompt card ("Resume", "Leave
+// demo"), so it must pass on all three.
+const surfaces = (bg: keyof typeof c | null) =>
+  bg === null ? (['bg', 'card', 'promptBg'] as const) : [bg];
 
 describe('buttonAppearance', () => {
   it.each(all)('%s %s is at least 44 pt high (CLAUDE.md §8)', (v, s) => {
@@ -54,7 +56,7 @@ describe('buttonAppearance', () => {
   it.each(all)('%s %s outline (if any) meets 3:1 against the page and cards', (v, s) => {
     const a = buttonAppearance(v, s);
     if (a.border === null) return;
-    for (const surface of ['bg', 'card'] as const) {
+    for (const surface of ['bg', 'card', 'promptBg'] as const) {
       expect(contrast(c[a.border], c[surface])).toBeGreaterThanOrEqual(3);
     }
   });
