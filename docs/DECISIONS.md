@@ -1002,3 +1002,30 @@ Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 p
   which is dynamic, so EAS cannot write them itself. A test checks the app's push-token reader
   (`projectIdFrom`) finds the ID where the config puts it. Creating the project registers
   nothing with Apple or Google.
+
+## 2026-11-30 (Live trip IDs match; layover departures)
+
+- **VERIFY resolved: live `trip_id`s match the schedule in force (CLAUDE.md §4.1 item 3).**
+  Ten snapshots taken Monday 2026-11-30 18:47 Toronto against the 2026-11-29 zip (sha256
+  `22d69ea7…`, `feed_version` "2026 November_20261111"): all 479 trips matched by `trip_id`,
+  all `start_date`s were 20261130, every route matched, and 19,909 of 19,910 stop updates
+  matched `stop_sequence` + `stop_id` (trip 2320649 lists a sixth stop, EXEWONDE, that the
+  zip's five-stop trip does not have). The ADDED and DUPLICATED trips matched too. Committed as
+  fixture `ltc/2026-11-30` (routes 02, 13), the first set usable for joins and replays.
+- **Live departures at timed waits are read as "not before the timetable" (engineering
+  default, evidence-based).** `scheduled_time` matched the static time everywhere except 83
+  stop updates per snapshot, all at stops where the static departure is later than the
+  arrival (timed waits: mall terminals, downtown, and campus stops NATSCI, ALUMHAL1, UNIVHOS2
+  on routes 27 and 34). There, on trips LTC is not yet tracking, both the departure's `time`
+  and `scheduled_time` equal the static *arrival*; the next stop's prediction shows the bus
+  leaving at the static departure (e.g. 2314264 at ARGYMAL2: 20:07 arrive, 20:17 depart; live
+  departure 20:07; next stop predicted 20:17:53). Over all ten snapshots, 600 layover
+  predictions were before the static departure, all on such trips; 518 on tracked trips never
+  were. Taken as given, a student boarding there would be told to leave up to 12 minutes early,
+  and Stops would show the bus leaving before it does. Rule (`expectedDeparture` in
+  `packages/gtfs/src/live.ts`, used by the monitor and `/departures`): when a live departure's
+  `scheduled_time` is before the timetabled departure, the expected departure is the later of
+  the live time and the timetabled departure. Ordinary stops are untouched, so genuinely early
+  buses (85 predictions ≥ 1 min early in one snapshot) still move the leave time earlier
+  (§5.3). Six injected bugs (no rule, rule everywhere, rule hiding late buses, scheduled time
+  dropped, monitor or departures bypassing it) each failed a test.

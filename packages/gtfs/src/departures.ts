@@ -8,6 +8,7 @@
 // trip in the feed whose updates all have higher sequences than this stop has already gone.
 
 import { serviceTimeToInstant } from '@bustle/shared';
+import { expectedDeparture } from './live.ts';
 import type { RtStopUpdate, RtTripUpdate, TripUpdatesFeed } from './rt.ts';
 import { canBoard, type StopVisit, type Timetable } from './timetable.ts';
 
@@ -106,8 +107,9 @@ function merge(
     return base; // no prediction for this stop: show the timetable, honestly labelled
   }
   if (update.skipped) return { ...base, status: 'skipped' };
-  const predicted = update.departure?.time ?? update.arrival?.time;
-  if (predicted === undefined) return base;
+  const event = update.departure ?? update.arrival;
+  if (event === null) return base;
+  const predicted = expectedDeparture(event, scheduledAt);
   const delaySecs = predicted.since(scheduledAt).total('seconds');
   return {
     ...base,

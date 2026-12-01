@@ -413,9 +413,14 @@ What the feeds do (inspected 2026-11-21; evidence in DECISIONS.md):
    Conditional GETs (`If-Modified-Since`, `If-None-Match`) return 304 on every feed.
 3. Live `trip_id`s match only the static zip that covers today. LTC publishes the next zip
    2–3 weeks early at the same single URL, so the schedule in force can become undownloadable.
-   (**VERIFY** on or after 2026-11-29 that live `trip_id`s match the 2026-11-29 zip exactly.)
+   Confirmed 2026-11-30: every live trip (479 of 479) matched the 2026-11-29 zip by `trip_id`,
+   route, `stop_sequence` and `stop_id` (one stop update named a stop not in the zip).
 4. Stop time updates carry arrival and departure, always with absolute `time`, sometimes
-   `delay`, and always `scheduled_time`.
+   `delay`, and always `scheduled_time`. At a timed wait (static departure later than
+   arrival), a trip LTC is not yet tracking gets departure = the static *arrival*, in both
+   `time` and `scheduled_time`. The bus will not leave before the static departure; read live
+   departures with `expectedDeparture` (`packages/gtfs/src/live.ts`). Campus stops NATSCI,
+   ALUMHAL1 and UNIVHOS2 have timed waits on some routes.
 5. `SKIPPED` stops, `ADDED`/`DUPLICATED` trips (each added trip is sent twice, once as each)
    and `CANCELED` trips (all stops `SKIPPED`) appear. `direction_id` can be out of spec (11).
 6. Vehicle Positions include `occupancy_status` and `occupancy_percentage`.

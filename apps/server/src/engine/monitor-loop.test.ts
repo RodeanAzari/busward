@@ -230,7 +230,9 @@ describe.skipIf(testDatabaseUrl === undefined)(
       const arriveAt = Temporal.Instant.from('2026-12-01T13:58:10Z');
       live = {
         at: (trip) =>
-          trip === '2317793' ? { kind: 'predicted', departAt, arriveAt } : { kind: 'none' },
+          trip === '2317793'
+            ? { kind: 'predicted', departAt, departScheduledAt: null, arriveAt }
+            : { kind: 'none' },
       };
       expect(await ticks('13:43:30', '14:00:00', newMonitor())).toEqual([]);
       expect(await logRows()).toEqual([
