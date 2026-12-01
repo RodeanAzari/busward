@@ -10,6 +10,7 @@ import { Card } from '../../components/Card';
 import { ListGroup, ListRow } from '../../components/ListRow';
 import { Stepper } from '../../components/Stepper';
 import { SectionLabel, TabScreen } from '../../components/TabScreen';
+import { DemoSettings, useDemoActive } from '../../demo/ui';
 import { arriveBufferMinutes } from '../../onboarding/arrive-buffer';
 import { routes } from '../../onboarding/steps';
 import {
@@ -38,6 +39,8 @@ export default function Settings() {
   const settings = useSettings();
   // Here, not in the editor: the editor is replaced after a save, and "Saved" must survive it.
   const save = useSaveSettings();
+  // The demo holds nothing on a server, so there is nothing to export or delete.
+  const demo = useDemoActive();
   return (
     <TabScreen title={s.title}>
       {settings.data === undefined ? (
@@ -57,7 +60,8 @@ export default function Settings() {
           save={save}
         />
       )}
-      <DataSection />
+      {!demo && <DataSection />}
+      <DemoSettings />
       <About />
       {__DEV__ && (
         <Button
