@@ -581,6 +581,32 @@ const enStrings = {
     openFailed: 'Could not open the link.',
   },
   // ---- End of M7 Schedule, Stops and Settings.
+  // Demo mode (src/demo, CLAUDE.md §12.1). Not designed; founders review the wording.
+  demo: {
+    welcomeLink: 'See a demo',
+    welcomeLinkHint: 'Shows Bustle with a recorded commute. Nothing is set up or sent.',
+    // The marker on every screen while in the demo: words, not colour alone.
+    marker: 'Demo',
+    markerA11y: 'Demo mode: recorded sample data, not your own',
+    intro:
+      'This is a demo. It replays a recorded trip using real London Transit data, moved to the time on your phone. Nothing is sent to a server.',
+    timesNote: 'Times are London, Ontario time.',
+    sendAlert: 'Send test alert now',
+    sendAlertHint: 'Moves the demo to the moment Bustle sends the leave alert, then sends it',
+    explainTitle: 'Bustle needs to show notifications',
+    explainBody:
+      'To show the alert on your lock screen, Bustle asks for permission to send notifications. You can say no and still read the alert here.',
+    explainContinue: 'Continue',
+    explainNotNow: 'Not now',
+    sent: 'Alert sent. It says:',
+    shown: 'Notifications are off, so here is the alert:',
+    failed: 'The notification could not be sent. Here is the alert:',
+    leave: 'Leave demo',
+    leaveHint: 'Back to your own setup',
+    settingsRow: 'Demo mode',
+    settingsRowDetail: 'See Bustle with a recorded commute. Your own setup is kept.',
+    settingsLeaveDetail: 'Back to your own setup. Nothing from the demo is kept.',
+  },
   dev: {
     // Shown only in development builds (__DEV__), on the Settings tab.
     galleryLink: 'Component gallery (development only)',

@@ -1063,3 +1063,33 @@ Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 p
   file, so a server change that alters the demo fails CI until the file is regenerated. The
   file is excluded from Prettier (generated). It holds no secret, push token or real device ID
   (tested). The tool uses a scratch database `<TEST_DATABASE_URL>_0`, dropped each run.
+
+## 2026-12-01 (Demo mode in the app)
+
+- **Demo mode runs on the phone only (founder decision 2026-12-01; design is an engineering
+  default).** Entered from "See a demo" on Welcome or "Demo mode" in Settings, left with "Leave
+  demo" (Today's demo card or Settings); a "Demo" text marker shows on every screen while in it.
+  `src/api/instance.ts` is the one switch: screens hold a client that sends each call to the demo
+  client (`src/demo/client.ts`, answered from the bundled recording) or the server client.
+  Entering and leaving cancel queries and clear the whole query cache. The demo flag lives in
+  memory only, so reopening the app starts outside it; leaving goes back through `app/index.tsx`.
+  No device is registered, no push token is sent (the token sync sees no device in the demo),
+  and nothing reaches a server. Writes (home stops, classes, settings, pause, skips) are kept in
+  memory for the demo only; skip and "I missed it" also change Today (the backup is promoted).
+  Export is refused in the demo and the "Your data" section is hidden; "delete" leaves the demo.
+  A bundle that fails `DemoData` or has no leave-now/heads-up message hides both entries.
+- **Demo clock and dates (engineering default).** Every instant moves by `shift = demo start −
+  anchor`, rounded down to a whole minute; the frame shown is the latest whose shifted time has
+  passed (the last one stays after the recording ends). Dates move by Toronto calendar days, never
+  the phone's zone: Today's `date` is the viewer's Toronto date now (so a demo started near
+  midnight keeps its commute), `service_date` and `paused_until` move by the days between the
+  anchor's and the shifted anchor's Toronto dates, and each class moves with its own class start
+  (time of day, weekdays and dates), so Schedule shows it on the day Today's commute serves.
+  Rules and tests in `src/demo/shift.ts`.
+- **Test alert text (engineering default).** "Send test alert now" first moves the demo clock so
+  the recorded leave-now push is sent now, then fires a local notification on the "leave-alerts"
+  channel with that push's own title and body, only its clock times moved by the same shift. The
+  relative parts ("in 11 min", "17 min late") are then already true, and no copy of the server's
+  wording exists in the app, so the two cannot drift (with no shift the text is the recording,
+  tested). Permission is asked for only at that tap, after an in-app explanation; whatever the
+  answer, the alert text is also shown in the app.

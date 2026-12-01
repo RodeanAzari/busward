@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/Button';
 import { HeroSplit } from '../../components/HeroSplit';
+import { DemoWelcomeLink } from '../../demo/ui';
 import { OnboardingScreen } from '../../onboarding/OnboardingScreen';
 import { routes } from '../../onboarding/steps';
 import { strings } from '../../strings';
@@ -24,6 +25,7 @@ export default function Welcome() {
               router.push(routes.homeStop);
             }}
           />
+          <DemoWelcomeLink />
           <Text style={styles.disclaimer}>{s.disclaimer}</Text>
         </>
       }

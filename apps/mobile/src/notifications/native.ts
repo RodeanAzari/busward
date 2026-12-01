@@ -72,10 +72,15 @@ export async function expoPushToken(projectId: string): Promise<string> {
 }
 
 /** A local notification, shown at once, on the Leave alerts channel so it looks like one. */
-export async function sendTestAlert(): Promise<void> {
+export async function sendLocalAlert(text: { title: string; body: string }): Promise<void> {
   await ensureChannels();
   await Notifications.scheduleNotificationAsync({
-    content: { title: strings.notifications.test.title, body: strings.notifications.test.body },
+    content: { title: text.title, body: text.body },
     trigger: RNPlatform.OS === 'android' ? { channelId: LEAVE_ALERTS_CHANNEL } : null,
   });
+}
+
+/** Onboarding's test alert (05). */
+export function sendTestAlert(): Promise<void> {
+  return sendLocalAlert(strings.notifications.test);
 }

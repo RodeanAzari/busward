@@ -11,6 +11,7 @@ import { HeroSplit } from '../../components/HeroSplit';
 import { ListGroup, ListRow } from '../../components/ListRow';
 import { Pill } from '../../components/Pill';
 import { formatDate } from '../../class-entry/dates';
+import { DemoPanel } from '../../demo/ui';
 import { strings } from '../../strings';
 import { fill } from '../../strings/format';
 import { lightTheme as theme } from '../../theme/tokens';
@@ -64,6 +65,7 @@ export default function Today() {
           />
         }
       >
+        <DemoPanel />
         {screen.kind === 'ready' ? (
           <TodayContent
             today={screen.today}

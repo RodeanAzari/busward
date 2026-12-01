@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../components/Button';
+import { DemoMarker } from '../demo/ui';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import { lightTheme as theme } from '../theme/tokens';
@@ -44,6 +45,7 @@ export function TripScreenFrame(props: {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.headerRow}>
           <Button label={s.trip.back} variant="text" onPress={goBackToToday} style={styles.back} />
+          <DemoMarker />
           {props.header !== null && (
             <Text style={styles.header} accessibilityRole="header">
               {props.header}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
+import { DemoMarker } from '../demo/ui';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { lightTheme as theme } from '../theme/tokens';
 
@@ -16,6 +17,7 @@ export function TabScreen({ title, children }: Props) {
         <Text style={styles.title} accessibilityRole="header">
           {title}
         </Text>
+        <DemoMarker />
         {children}
       </ScrollView>
     </SafeAreaView>
