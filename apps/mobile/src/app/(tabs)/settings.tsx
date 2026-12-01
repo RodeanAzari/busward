@@ -1,7 +1,7 @@
 import type { SettingsResponse } from '@bustle/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Share, StyleSheet, Text, View } from 'react-native';
 import { useExportMyData } from '../../api/daily-hooks';
 import { useDeleteMyData, useSaveSettings, useSettings } from '../../api/hooks';
 import { TimeField } from '../../class-entry/fields';
@@ -11,6 +11,7 @@ import { ListGroup, ListRow } from '../../components/ListRow';
 import { Stepper } from '../../components/Stepper';
 import { SectionLabel, TabScreen } from '../../components/TabScreen';
 import { DemoSettings, useDemoActive } from '../../demo/ui';
+import { AlertsOffLine } from '../../notifications/AlertsOff';
 import { arriveBufferMinutes } from '../../onboarding/arrive-buffer';
 import { routes } from '../../onboarding/steps';
 import {
@@ -25,15 +26,12 @@ import { strings } from '../../strings';
 import { lightTheme as theme } from '../../theme/tokens';
 
 const s = strings.settings;
-/** CLAUDE.md §11: the LTC open data page, linked from About. */
-const LTC_OPEN_DATA_URL = 'https://www.londontransit.ca/open-data/';
 
 /**
  * 11-settings (Phase 1 parts): timing, lock-screen class names, quiet hours, export, delete,
  * About. Left out: "Leave alerts" (the server has no such switch; turning alerts off is the
  * phone's notification setting), food and coffee and night-before summary (Phase 2), Ride mode
- * (Phase 3), insights (Phase 2), "Upload new timetable" (M8). Privacy policy and support links
- * are left out until their URLs exist (H7); a dead link would fail §12.0.
+ * (Phase 3), insights (Phase 2), "Upload new timetable" (M8). The About row opens app/about.tsx.
  */
 export default function Settings() {
   const settings = useSettings();
@@ -148,6 +146,7 @@ function SettingsEditor({
           }}
         />
       </ListGroup>
+      <AlertsOffLine />
       {form.quietOn && (
         <Card>
           <TimeField
@@ -295,28 +294,18 @@ function DataSection() {
 }
 
 function About() {
-  const [openFailed, setOpenFailed] = useState(false);
   return (
     <>
       <SectionLabel>{s.about}</SectionLabel>
-      <Card>
-        <Text style={styles.body}>{s.disclaimer}</Text>
-        <Text style={styles.body}>{s.estimates}</Text>
-        <Button
-          label={s.openData}
-          variant="secondary"
-          size="compact"
-          accessibilityHint={s.openDataHint}
+      <ListGroup>
+        <ListRow
+          title={s.aboutRow}
+          detail={s.aboutRowDetail}
           onPress={() => {
-            setOpenFailed(false);
-            // The system browser, never an in-app WebView (CLAUDE.md §10.2).
-            Linking.openURL(LTC_OPEN_DATA_URL).catch(() => {
-              setOpenFailed(true);
-            });
+            router.push('/about');
           }}
         />
-        {openFailed && <Text style={styles.error}>{s.openFailed}</Text>}
-      </Card>
+      </ListGroup>
     </>
   );
 }
@@ -324,7 +313,6 @@ function About() {
 const c = theme.colours;
 const styles = StyleSheet.create({
   note: { ...theme.type.secondary, color: c.muted },
-  body: { ...theme.type.secondary, color: c.muted },
   error: { ...theme.type.body, color: c.warn },
   rowTitle: { ...theme.type.body, color: c.ink, flexGrow: 1, flexShrink: 1, minWidth: 120 },
   stepperRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },

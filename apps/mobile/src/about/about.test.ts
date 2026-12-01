@@ -1,0 +1,84 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { en } from '../strings/en';
+import { aboutLinks, aboutLinksConfig, appVersion, LTC_OPEN_DATA_URL } from './about';
+
+describe('About text (CLAUDE.md §11)', () => {
+  it('carries the independence disclaimer word for word, as CLAUDE.md states it', () => {
+    // Read from CLAUDE.md itself, so the two can never drift apart.
+    const claude = readFileSync(new URL('../../../../CLAUDE.md', import.meta.url), 'utf8');
+    const quoted = /"(Bustle is not affiliated[\s\S]*?open-data\/)"/.exec(claude)?.[1];
+    expect(quoted).toBeDefined();
+    expect(en.about.disclaimer).toBe(quoted?.replace(/\s+/g, ' '));
+  });
+
+  it('says the data may be wrong and times are estimates', () => {
+    expect(en.about.estimates).toMatch(/may be wrong/);
+    expect(en.about.estimates).toMatch(/estimates/);
+  });
+
+  it('links the same LTC page the disclaimer names, over HTTPS', () => {
+    expect(en.about.disclaimer.endsWith(LTC_OPEN_DATA_URL)).toBe(true);
+    expect(LTC_OPEN_DATA_URL.startsWith('https://')).toBe(true);
+  });
+});
+
+describe('aboutLinks', () => {
+  it('shows only the LTC open data link while the privacy policy and support are unset (H7)', () => {
+    expect(aboutLinks({})).toEqual([{ kind: 'openData', url: LTC_OPEN_DATA_URL }]);
+  });
+
+  it('the shipped config parses (a bad value would throw here, not on a phone)', () => {
+    expect(() => aboutLinks(aboutLinksConfig)).not.toThrow();
+  });
+
+  it('adds the privacy policy and support rows once configured, in that order', () => {
+    expect(
+      aboutLinks({
+        privacyPolicyUrl: 'https://example.test/privacy',
+        supportUrl: 'https://example.test/help',
+      }).map((l) => l.kind),
+    ).toEqual(['openData', 'privacy', 'support']);
+  });
+
+  it('adds only the configured row when just one is set', () => {
+    expect(aboutLinks({ supportUrl: 'https://example.test/help' }).map((l) => l.kind)).toEqual([
+      'openData',
+      'support',
+    ]);
+    expect(aboutLinks({ privacyPolicyUrl: 'https://example.test/p' }).map((l) => l.kind)).toEqual([
+      'openData',
+      'privacy',
+    ]);
+  });
+
+  it('opens a support email address as mailto:', () => {
+    expect(aboutLinks({ supportUrl: 'help@example.test' })[1]).toEqual({
+      kind: 'support',
+      url: 'mailto:help@example.test',
+    });
+  });
+
+  it('refuses links that are not HTTPS (§10.2) or not a link at all', () => {
+    expect(() => aboutLinks({ privacyPolicyUrl: 'http://example.test/privacy' })).toThrow();
+    expect(() => aboutLinks({ privacyPolicyUrl: 'help@example.test' })).toThrow();
+    expect(() => aboutLinks({ privacyPolicyUrl: '' })).toThrow();
+    expect(() => aboutLinks({ supportUrl: 'http://example.test/help' })).toThrow();
+    expect(() => aboutLinks({ supportUrl: 'javascript:alert(1)' })).toThrow();
+    expect(() => aboutLinks({ supportUrl: 'not an address' })).toThrow();
+  });
+});
+
+describe('appVersion', () => {
+  it('reads the version set in app.config.ts', () => {
+    expect(appVersion({ expoConfig: { version: '0.1.0' } })).toBe('0.1.0');
+  });
+
+  it('is null when there is no version, so no empty row is shown', () => {
+    expect(appVersion({})).toBeNull();
+    expect(appVersion({ expoConfig: null })).toBeNull();
+    expect(appVersion({ expoConfig: { version: '' } })).toBeNull();
+    expect(appVersion({ expoConfig: { version: '  ' } })).toBeNull();
+    expect(appVersion({ expoConfig: { version: 3 } })).toBeNull();
+  });
+});
