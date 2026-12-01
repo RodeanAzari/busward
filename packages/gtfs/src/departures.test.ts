@@ -215,11 +215,12 @@ describe('departuresAt (real LTC schedule)', () => {
     expect(next).toMatchObject({ status: 'late', timeSource: 'live', delayMinutes: 5 });
   });
 
-  it('ignores ADDED and DUPLICATED entities for timetabled trips', () => {
+  it('reads ADDED and DUPLICATED entities for timetabled trips (DECISIONS.md 2026-11-30)', () => {
+    // On the matched 2026-11-30 feed, ADDED trip 2316438 is a timetabled trip in the zip.
     for (const relationship of ['ADDED', 'DUPLICATED'] as const) {
       const t = liveTrip('2314167', '2026-11-30', 8 * 60, { relationship });
       const d = departuresAt(MONDAY, STOP, NOW, feed(t)).find((x) => x.tripId === '2314167');
-      expect(d?.timeSource).toBe('scheduled');
+      expect(d).toMatchObject({ timeSource: 'live', status: 'late', delayMinutes: 8 });
     }
   });
 

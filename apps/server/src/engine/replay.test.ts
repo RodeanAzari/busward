@@ -127,7 +127,7 @@ describe('pollsFrom', () => {
 
   it('after the last snapshot the feed is live up to 120 s old, then stale (§4.1, §5.5)', () => {
     // Route 10 trip 2388024 stop 7 (Wonderland at Fanshawe) is predicted in every snapshot.
-    const probe = (p: Poll) => liveAt(p, indexLive).at('2388024', SERVICE_DATE, 7).kind;
+    const probe = (p: Poll) => liveAt(p, indexLive).at('2388024', SERVICE_DATE, 7, 'WONDFAN2').kind;
     const polls = pollsFrom(snapshots, { until: at('00:41:00') });
     const kinds = polls.map((p) => `${hms(p.now)} ${probe(p)}`);
     // Last header 00:38:00: 120 s old at 00:40:00 is still fresh; 150 s at 00:40:30 is not.
@@ -423,22 +423,31 @@ describe('replay of real snapshots through the monitor', () => {
     expect(() => replay({ polls, commutes: [c], names: names() })).toThrow(/backwards/);
   });
 
-  // CLAUDE.md §5.6 cases that need live trip_ids matching a static zip, so the commute comes
-  // from the planner and a bus has a schedule to be late or early against. No such pair exists
-  // yet: LTC's only downloadable zip starts 2026-11-29 (PROGRESS.md). Capture one on or after
-  // that date (pnpm rt:capture + fixtures:trim), then turn each into a replay test.
-  it.todo('late 3 / 8 / 20 min against a planned commute (waits for the 2026-11-29 capture)');
-  it.todo('early 4 min against a planned commute (waits for the 2026-11-29 capture)');
+  // CLAUDE.md §5.6 cases on planned commutes (live trip_ids matching the static zip) live in
+  // replay-matched.test.ts: on time, late 3½ / 8 / 16 min, early 1½ min, home stop skipped,
+  // transfer missed. These need a matched capture (pnpm rt:capture + fixtures:trim) that
+  // ltc/2026-11-30 (routes 02 and 13, 18:47–18:52 Toronto) does not contain.
   it.todo(
-    'cancelled before the heads-up: quiet switch to the backup (cancelled trips carry no scheduled_time; waits for the 2026-11-29 capture)',
+    'late ≥ 20 min, so the backup gets there first: needs a matched capture where a late bus on a campus route is overtaken by the next one (2026-11-30: at most 16 min late, with the next bus bunched behind it)',
   );
-  it.todo('cancelled after the heads-up: one update (waits for the 2026-11-29 capture)');
   it.todo(
-    'home stop skipped (skipped stops carry no scheduled_time; waits for the 2026-11-29 capture)',
+    'early ≥ 3 min, enough for an update after the heads-up: needs a matched capture with a bus that early before campus (2026-11-30: at most 2:18 early at an ordinary stop on 02 or 13)',
   );
-  it.todo('transfer missed on a one-transfer plan (waits for the 2026-11-29 capture)');
-  it.todo('DST change days, spring and fall (waits for captures on 2027-03-14 and 2027-11-07)');
-  it.todo('trip after midnight (waits for a late-night capture matching static)');
-  it.todo('holiday service (waits for a holiday capture matching static)');
-  it.todo('static feed swap mid-day re-plans with new trip_ids (waits for two matching versions)');
+  it.todo(
+    'cancelled before the heads-up: quiet switch to the backup (needs a matched capture with a CANCELED trip on a campus route; 2026-11-30 has none on 02 or 13)',
+  );
+  it.todo('cancelled after the heads-up: one update (needs the same capture, starting earlier)');
+  it.todo(
+    'home stop skipped after the heads-up: one update (needs a matched capture where a stop becomes SKIPPED mid-capture; on 2026-11-30 the detour skips were in every snapshot)',
+  );
+  it.todo(
+    'transfer missed after the student was told: one update (needs a matched capture covering a whole commute, from 60 min before leave time, with the feeder late enough to break the transfer)',
+  );
+  it.todo(
+    'timed wait (layover) in a replay: needs a matched capture starting ≥ 60 min before an untracked trip leaves a timed-wait stop (2026-11-30: the first is 02 at HALEBRY1 at 20:03; the 10 min waits at ARGYMAL2 from 20:17)',
+  );
+  it.todo('DST change days, spring and fall (needs matched captures on 2027-03-14 and 2027-11-07)');
+  it.todo('trip after midnight (needs a matched late-night capture)');
+  it.todo('holiday service (needs a matched capture on a holiday)');
+  it.todo('static feed swap mid-day re-plans with new trip_ids (needs two matching versions)');
 });
