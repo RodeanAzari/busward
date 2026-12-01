@@ -8,6 +8,8 @@ type Props = {
   variant?: ButtonVariant;
   size?: ButtonSize;
   disabled?: boolean;
+  /** Work started by this button is in progress ("Saving…"); read as busy. */
+  busy?: boolean;
   /** What happens on press, when the label alone does not say ("Opens the trip"). */
   accessibilityHint?: string;
   /** Layout only (flex, margins). Colours and type come from the variant. */
@@ -21,6 +23,7 @@ export function Button({
   variant = 'primary',
   size = 'regular',
   disabled = false,
+  busy = false,
   accessibilityHint,
   style,
 }: Props) {
@@ -31,13 +34,14 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={label}
       {...(accessibilityHint !== undefined && { accessibilityHint })}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, busy }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
         {
           minHeight: a.minHeight,
+          minWidth: a.minWidth,
           borderRadius: a.radius,
           backgroundColor: a.background === null ? 'transparent' : c[a.background],
           borderWidth: a.borderWidth,

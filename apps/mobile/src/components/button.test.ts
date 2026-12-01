@@ -17,6 +17,12 @@ describe('buttonAppearance', () => {
     expect(buttonAppearance(v, s).minHeight).toBeGreaterThanOrEqual(44);
   });
 
+  // "Back" and "Cancel" are text buttons with no side padding; their words alone are narrower
+  // than a finger.
+  it.each(all)('%s %s is at least 44 pt wide, however short its label', (v, s) => {
+    expect(buttonAppearance(v, s).minWidth).toBeGreaterThanOrEqual(44);
+  });
+
   it('primary matches DESIGN.md: 54 high, accent fill, white text, radius 18', () => {
     expect(buttonAppearance('primary')).toMatchObject({
       minHeight: 54,
