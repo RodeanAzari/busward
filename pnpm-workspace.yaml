@@ -5,5 +5,8 @@ allowBuilds:
   esbuild: false
 # react-dom comes in as an optional peer of Expo's web runtime; keep it on the version Expo SDK 58
 # bundles (expo/bundledNativeModules.json) so it matches react 19.3.0.
+# cross-spawn 7.0.x: critical advisory GHSA-ghv9-86vm-4v8m (2026-12-01; Windows batch files). Dev
+# tooling only (eslint). Drop once eslint's own range requires >= 7.1.0.
 overrides:
+  cross-spawn: 7.1.2
   react-dom: 19.3.0
