@@ -23,8 +23,8 @@ _Last updated: 2026-11-30_
 - **Feed (2026-11-30):** live trip_ids now match the downloadable zip (the 2026-11-29
   schedule); fixture `ltc/2026-11-30` (routes 02, 13, ten snapshots) is the first matched set.
   At timed waits LTC predicts an untracked trip's departure as the timetabled arrival; all live
-  departures go through `expectedDeparture` (DECISIONS 2026-11-30). Branch
-  `fix/layover-departures` holds this; open its PR if not yet open.
+  departures go through `expectedDeparture` (DECISIONS 2026-11-30). This is PR #17
+  (`fix/layover-departures`), open for review.
 - **Mobile (`apps/mobile`, Expo SDK 58 / RN 0.88):** placeholder bundle ID
   `dev.rodeanazari.bustle` in `app.config.ts` only (interim; see H3); tokens + Inter/Sora; shared components
   (`src/components`) and a dev-only gallery (Settings, `__DEV__`); API client (`src/api`:
