@@ -3,7 +3,7 @@
 // message. Sending, persistence and idempotency keys are the caller's (notifier) job; the
 // message's (kind, sequence) is the key's tail (§5.4).
 
-import type { LiveIndex } from './live.ts';
+import { expectedDeparture, type LiveIndex } from './live.ts';
 import { MIN_TRANSFER_SECS } from './search.ts';
 
 /** §5.3: monitoring starts this long before the leave time. */
@@ -77,7 +77,10 @@ export function forecast(option: WatchOption, live: LiveIndex): Forecast {
     const dep = live.at(leg.tripId, leg.serviceDate, leg.fromSeq);
     let depAt = leg.departAt;
     if (dep.kind === 'predicted') {
-      depAt = dep.departAt;
+      depAt = expectedDeparture(
+        { time: dep.departAt, scheduled: dep.departScheduledAt },
+        leg.departAt,
+      );
       if (i === 0) isLive = true;
     } else if (dep.kind === 'canceled' || dep.kind === 'skipped') {
       broken ??= { reason: dep.kind, leg: i };

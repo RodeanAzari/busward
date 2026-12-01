@@ -97,6 +97,7 @@ function live(entries: Record<string, LiveStop>): LiveIndex {
 const predicted = (dep: string, arr = dep): LiveStop => ({
   kind: 'predicted',
   departAt: at(dep),
+  departScheduledAt: null,
   arriveAt: at(arr),
 });
 
