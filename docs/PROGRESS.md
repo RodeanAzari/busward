@@ -11,7 +11,7 @@ _Last updated: 2026-12-01_
   Maestro flows and a device run. M6 code complete; its "Done when" needs a device run (blocked
   on H3: EAS project exists, but no development build or push token yet). M5 built; M1 done except the
   staleness ops alert; M3 done; M4 done on stand-in campus data; M9 export, retention and demo
-  mode, About and the notifications-denied state built (the accessibility pass remains).
+  mode, About and the notifications-denied state built, accessibility pass done (on-device checks wait on H3).
 - **Repo (2026-11-26):** development moved to the private GitHub repo
   `RodeanAzari/bustle-v2`; its `main` holds all work to date. The old `RodeanAzari/bustle`
   repo and its PR #1 are frozen: never push or open PRs there (founder decision). New work
@@ -110,8 +110,9 @@ _Last updated: 2026-12-01_
    intent-send-save ordering; review the undesigned screens (class entry, onboarding wording,
    active-tab marker, Today's new "Transfer won’t connect" / "Already left your stop" wording,
    the demo card, "See a demo" link and "Demo" marker, the About screen, and the "Alerts are
-  off" card on Today and row in Settings)
-   in a development build once H3 allows one; answer Q20–Q34 (Q32–Q34 are alert behaviour
+   off" card on Today and row in Settings) in a development build once H3 allows one, and run
+   the on-device accessibility checks listed in `docs/ACCESSIBILITY.md` (VoiceOver, TalkBack,
+   largest text, reduce motion); answer Q20–Q34 (Q32–Q34 are alert behaviour
    seen in the 2026-11-30 replays) (Q30 decides whether the app
    parses responses loosely; until then a new server field breaks older app builds).
 2. **Next build work:** Maestro flows for onboarding, add a class, skip today (M7 "Done when";
@@ -122,10 +123,10 @@ _Last updated: 2026-12-01_
    mid-commute, late ≥ 20 min, early ≥ 3 min, a whole commute from 60 min before leave time, a
    timed wait inside the window. Trim with routes 02, 13 plus any cancelled campus route.
    Later: after midnight, a holiday, DST days.
-4. **Rest of M9 that needs no founder input:** accessibility pass over every screen (§8).
-   About's privacy policy and support rows wait on H7: set `aboutLinksConfig` in
+4. **M9 left:** About's privacy policy and support rows wait on H7: set `aboutLinksConfig` in
    `apps/mobile/src/about/about.ts` once the founders publish them. Location and photo denied
-   states arrive with those features.
+   states arrive with those features. The accessibility pass is merged; its source and contrast
+   rules are enforced by `components/a11y-source.test.ts` and `theme/contrast-usage.test.ts`.
 5. **Blocked on founders:** a phone receiving heads-up + leave now (H3); the monitor against
    live LTC (`POLLER_CONTACT`); M1 staleness ops alert (H1).
 6. Once H1 is answered: deploy, HTTPS health check, uptime monitor; logger runs in production.
