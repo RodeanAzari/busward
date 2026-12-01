@@ -5,6 +5,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { pushToken, queryClient } from '../api/instance';
+import { stackAnimation } from '../components/a11y';
+import { useReduceMotion } from '../components/useA11y';
 import { ensureChannels, showNotificationsInForeground } from '../notifications/native';
 import { fontAssets } from '../theme/fonts';
 import { lightTheme as theme } from '../theme/tokens';
@@ -14,6 +16,7 @@ showNotificationsInForeground();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts(fontAssets);
+  const reduceMotion = useReduceMotion();
 
   useEffect(() => {
     if (loaded || error) void SplashScreen.hideAsync();
@@ -42,7 +45,11 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <StatusBar style="dark" />
       <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colours.bg } }}
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: theme.colours.bg },
+          animation: stackAnimation(reduceMotion),
+        }}
       >
         <Stack.Screen name="(onboarding)" />
         <Stack.Screen name="(tabs)" />
