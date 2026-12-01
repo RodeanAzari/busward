@@ -101,9 +101,6 @@ _Last updated: 2026-12-01_
 - 223 of 472 live trips (2026-11-30 snapshot) carry predictions but no vehicle, likely
   propagated from the bus's previous trip. We label any prediction "live" (§5.5: never present
   a scheduled time as live). Check whether these move like tracked trips before relying on it.
-- Feed logger stores LTC's `scheduled_time` as `scheduled_departure_secs`. At timed waits that
-  is the arrival on untracked trips; probably corrected by the time the bus passes (tracked),
-  unchecked. Check on a logged day, or take the scheduled time from the static feed.
 - A skipped return trip has no undo yet; it is planned again if its block changes.
 - `pnpm audit` reports 2 moderate advisories, both in dev-only tools. CI fails only on high
   or critical.

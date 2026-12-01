@@ -1116,3 +1116,28 @@ Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 p
   adding one is a new dependency); it holds nothing personal and is not cleared by "Delete my
   data". On iOS the keychain can outlive a reinstall (Q24), so the dismissal may too. A failed read counts as dismissed, so a storage fault cannot bring the card back on every
   launch. Location and photo denied states arrive with those features (neither is in this build).
+
+## 2026-12-01 (feed logger scheduled times)
+
+- **The logger's scheduled time comes from the timetable (engineering default).**
+  `rt_observations.scheduled_departure_secs` is now the static `departure_secs` for the row's
+  trip and stop sequence in the version in force on the service date, not LTC's
+  `scheduled_time`. At a timed wait LTC sends an untracked trip's timetabled *arrival* as its
+  departure (2314264 seq 17 ARGYMAL2: timetable 20:07/20:17, live 20:07), and statistics key on
+  scheduled time (§4.4), so one stop's history could have split between two keys. `delay_secs` is
+  measured from the same timetabled departure, and the logged departure is read with
+  `expectedDeparture` (a bus does not leave a timed wait before its timetabled departure). On the
+  full 2026-11-30 capture (600 observations in five minutes, all routes) every timed-wait stop
+  was logged after LTC had started tracking the trip, so the arrival-as-departure value was never
+  the one logged; the path still exists (a trip that leaves the feed while untracked and within
+  10 minutes of the stop) and costs one comparison to close. Skipped stops, for which LTC often
+  sends no times (15 of those 600), now get a scheduled time too.
+- **No timetable match: keep the row, leave the key empty (engineering default).** When the
+  version in force has no stop at that trip and sequence, the stop there is a different
+  `stop_id` (one such update on 2026-11-30), or no version covers the service date, the row is
+  still written with its observed time and cancel/skip flags, but `scheduled_departure_secs` and
+  `delay_secs` are null. Keeping LTC's `scheduled_time` would reintroduce the split for exactly
+  these rows, since we cannot tell a departure from a timed wait's arrival without the
+  timetable; dropping the row would lose history that cannot be backfilled. Trip, sequence and
+  service date stay on the row, so it can be keyed later from the archived zip. On the matched
+  2026-11-30 feed this was 1 row in 600. No schema change: the column was already nullable.
