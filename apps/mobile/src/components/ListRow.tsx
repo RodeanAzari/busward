@@ -32,6 +32,8 @@ type Props = {
   /** Makes the whole row a switch, with the switch graphic on the right. */
   toggle?: { value: boolean; onValueChange: (value: boolean) => void };
   accessibilityHint?: string;
+  /** The row's action is in progress ("Exporting…"): read as busy and not pressable. */
+  busy?: boolean;
 };
 
 export function ListRow({
@@ -42,6 +44,7 @@ export function ListRow({
   onPress,
   toggle,
   accessibilityHint,
+  busy = false,
 }: Props) {
   const label = joinLabel([title, detail]);
   const content = (
@@ -77,8 +80,10 @@ export function ListRow({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityState={{ disabled: busy, busy }}
         {...(value !== undefined && { accessibilityValue: { text: value } })}
         {...hint}
+        disabled={busy}
         onPress={onPress}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >

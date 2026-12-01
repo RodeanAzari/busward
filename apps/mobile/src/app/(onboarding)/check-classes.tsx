@@ -60,6 +60,7 @@ export default function CheckClasses() {
           <Button
             label={saveSettings.isPending ? s.saving : s.confirm}
             disabled={saveSettings.isPending || !canConfirmClasses(list?.length)}
+            busy={saveSettings.isPending}
             onPress={onConfirm}
           />
         </>

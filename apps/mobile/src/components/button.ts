@@ -19,6 +19,8 @@ export type ButtonAppearance = {
   readonly text: TextStyleToken;
   readonly radius: number;
   readonly minHeight: number;
+  /** A short text button ("Back") with no side padding is still a full touch target wide. */
+  readonly minWidth: number;
 };
 
 const heights = {
@@ -38,7 +40,7 @@ export function buttonAppearance(
     size === 'regular' && (variant === 'primary' || variant === 'prompt')
       ? radii.primaryButton
       : radii.smallButton;
-  const base = { minHeight, radius, text: type.rowTitle };
+  const base = { minHeight, minWidth: spacing.touchTarget, radius, text: type.rowTitle };
 
   switch (variant) {
     case 'primary':

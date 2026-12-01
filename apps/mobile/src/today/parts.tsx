@@ -4,6 +4,8 @@ import { useStops } from '../api/hooks';
 import { useSkipPlan } from '../api/today';
 import { Card } from '../components/Card';
 import { Pill, StatusPill } from '../components/Pill';
+import { joinLabel } from '../components/a11y';
+import { useAnnounceChange } from '../components/useA11y';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import { lightTheme as theme } from '../theme/tokens';
@@ -18,9 +20,15 @@ import { routeName, type CommuteView } from './view-model';
 
 const s = strings.today;
 
-/** Live or scheduled for the planned bus, always in words (CLAUDE.md §5.5). */
+/**
+ * Live or scheduled for the planned bus, always in words (CLAUDE.md §5.5). A problem that
+ * appears while the screen is open (cancelled, stop skipped, transfer missed) is also spoken by
+ * the screen reader; delay minutes and the countdown are not, so they never talk over the
+ * student.
+ */
 export function BusStatus({ live }: { live: LiveInfo }) {
   const status = departureStatus(live);
+  useAnnounceChange(status === null ? joinLabel([s.busStatus, liveWords(live)]) : null);
   if (status !== null) return <StatusPill status={status} />;
   return <Pill label={liveWords(live)} tone="warn" />;
 }

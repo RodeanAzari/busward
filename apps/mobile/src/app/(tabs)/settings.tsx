@@ -44,7 +44,9 @@ export default function Settings() {
       {settings.data === undefined ? (
         settings.isError ? (
           <>
-            <Text style={styles.error}>{s.loadFailed}</Text>
+            <Text style={styles.error} accessibilityLiveRegion="polite">
+              {s.loadFailed}
+            </Text>
             <Button label={s.retry} variant="secondary" onPress={() => void settings.refetch()} />
           </>
         ) : (
@@ -190,6 +192,7 @@ function SettingsEditor({
           <Button
             label={save.isPending ? s.saving : s.save}
             disabled={save.isPending}
+            busy={save.isPending}
             onPress={onSave}
           />
           <Button
@@ -266,6 +269,7 @@ function DataSection() {
         <ListRow
           title={exportData.isPending ? s.exporting : s.export}
           detail={s.exportDetail}
+          busy={exportData.isPending}
           onPress={() => {
             if (!exportData.isPending) onExport();
           }}
@@ -274,6 +278,7 @@ function DataSection() {
           title={remove.isPending ? s.deleting : s.delete}
           detail={s.deleteDetail}
           tone="destructive"
+          busy={remove.isPending}
           onPress={() => {
             if (!remove.isPending) onDelete();
           }}

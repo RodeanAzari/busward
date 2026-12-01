@@ -48,7 +48,9 @@ export default function Stops() {
       <TabScreen title={s.title}>
         {places.isError ? (
           <>
-            <Text style={styles.error}>{s.loadFailed}</Text>
+            <Text style={styles.error} accessibilityLiveRegion="polite">
+              {s.loadFailed}
+            </Text>
             <Button label={s.retry} variant="secondary" onPress={() => void places.refetch()} />
           </>
         ) : (
@@ -188,6 +190,7 @@ function WalkCard(props: { place: Place; saving: boolean; onSave: (walk: number)
           label={props.saving ? s.saving : s.saveWalk}
           size="compact"
           disabled={props.saving}
+          busy={props.saving}
           onPress={() => {
             props.onSave(walk);
           }}
@@ -230,7 +233,9 @@ function AddStop(props: {
       {stops.isPending && <Text style={styles.note}>{s.stopsLoading}</Text>}
       {stops.isError && (
         <>
-          <Text style={styles.error}>{s.stopsFailed}</Text>
+          <Text style={styles.error} accessibilityLiveRegion="polite">
+            {s.stopsFailed}
+          </Text>
           <Button label={s.retry} variant="secondary" onPress={() => void stops.refetch()} />
         </>
       )}
@@ -247,6 +252,7 @@ function AddStop(props: {
               key={stop.stop_id}
               title={stop.name}
               accessibilityHint={s.pickHint}
+              busy={props.saving}
               onPress={() => {
                 if (!props.saving) props.onPick(stop.stop_id);
               }}

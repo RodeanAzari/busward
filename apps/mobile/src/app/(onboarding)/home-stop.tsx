@@ -71,6 +71,7 @@ export default function HomeStop() {
           <Button
             label={save.isPending ? s.saving : s.continue}
             disabled={save.isPending || !canContinueHomeStop(selectedId, walk)}
+            busy={save.isPending}
             onPress={onContinue}
           />
         </>
