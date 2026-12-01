@@ -152,9 +152,15 @@ export const rtObservations = pgTable(
     /** From the real-time feed when it is 0 or 1; null when absent or out of range. */
     directionId: smallint('direction_id'),
     stopId: text('stop_id').notNull(),
-    /** Seconds after the service-day origin; null when the feed never gave a scheduled time. */
+    /**
+     * Timetabled departure from the static version in force (never LTC's scheduled_time), in
+     * seconds after the service-day origin; null when that timetable has no such trip and stop.
+     */
     scheduledDepartureSecs: integer('scheduled_departure_secs'),
-    /** Last predicted departure before the stop dropped out; null for skipped or cancelled. */
+    /**
+     * Last predicted departure before the stop dropped out, never before the timetabled
+     * departure (live.ts expectedDeparture); null for skipped or cancelled.
+     */
     observedDepartureTs: timestamp('observed_departure_ts', { withTimezone: true, mode: 'string' }),
     delaySecs: integer('delay_secs'),
     wasCanceled: boolean('was_canceled').notNull(),

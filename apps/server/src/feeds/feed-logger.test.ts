@@ -45,7 +45,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
       await db.query('truncate rt_observations, feed_versions cascade');
     });
 
-    it('stores the known stop with service-day seconds, delay and no feed version', async () => {
+    it('stores the known stop, with no scheduled time or delay when no version is in force', async () => {
       await runAll(db);
       const r = await db.query(
         `select service_date::text, route_id, direction_id, stop_id, scheduled_departure_secs,
@@ -59,9 +59,11 @@ describe.skipIf(testDatabaseUrl === undefined)(
           route_id: '02',
           direction_id: null,
           stop_id: 'CARLCAPR',
-          scheduled_departure_secs: 70350, // 19:32:30 Toronto (EST)
+          // LTC said 19:32:30 (delay 63 s), but with no timetable in force there is nothing to
+          // check that against (DECISIONS.md 2026-12-01).
+          scheduled_departure_secs: null,
           observed_ok: true,
-          delay_secs: 63,
+          delay_secs: null,
           was_canceled: false,
           was_skipped: false,
           // The only loadable schedule starts 2026-11-29; nothing was in force on the 25th.
@@ -87,6 +89,13 @@ describe.skipIf(testDatabaseUrl === undefined)(
         'select distinct feed_version_id as v from rt_observations',
       );
       expect(r.rows).toEqual([{ v: loaded.id }]);
+      // The live trips belong to the older schedule (trip IDs renumbered), so none is in this
+      // version's timetable: no row gets a scheduled time or delay.
+      const timed = await db.query<{ n: string }>(
+        `select count(*)::text as n from rt_observations
+          where scheduled_departure_secs is not null or delay_secs is not null`,
+      );
+      expect(timed.rows).toEqual([{ n: '0' }]);
     });
 
     it('a restart that sees the same snapshots again writes no duplicate rows', async () => {
