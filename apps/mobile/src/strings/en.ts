@@ -572,13 +572,39 @@ const enStrings = {
     deleteFailed:
       'Could not delete your data. Nothing was deleted. Check your connection and try again.',
     about: 'About',
+    aboutRow: 'About Bustle',
+    aboutRowDetail: 'Version, data source and notices',
+  },
+  // About (CLAUDE.md §11). Not designed; founders review the wording.
+  about: {
+    title: 'About',
+    back: 'Back',
     // CLAUDE.md §11, word for word.
     disclaimer:
       'Bustle is not affiliated with or endorsed by London Transit Commission or Western University. Transit data provided by London Transit Commission under its Open Data Terms of Use: https://www.londontransit.ca/open-data/',
     estimates: 'Data may be wrong; times are estimates.',
+    version: 'Version',
+    links: 'Links',
     openData: 'LTC open data',
+    openDataDetail: 'Where Bustle’s bus data comes from',
     openDataHint: 'Opens the London Transit open data page in your browser',
+    privacy: 'Privacy policy',
+    privacyHint: 'Opens the privacy policy in your browser',
+    support: 'Support',
+    supportHint: 'Opens Bustle support',
     openFailed: 'Could not open the link.',
+  },
+  // Notifications turned off in the phone's settings (CLAUDE.md §5.5: one gentle prompt).
+  alertsOff: {
+    title: 'Alerts are off',
+    body: 'Bustle can’t tell you when to leave. This screen still shows your buses. You can turn alerts on in your phone’s settings.',
+    open: 'Open phone settings',
+    openHint: 'Opens Bustle’s page in your phone’s settings',
+    dismiss: 'Don’t show this again',
+    dismissHint: 'Hides this message for good. Settings still shows that alerts are off.',
+    openFailed: 'Could not open your phone’s settings. Open them yourself and find Bustle.',
+    settingsRow: 'Alerts are off on this phone',
+    settingsRowDetail: 'Turn them on in your phone’s settings',
   },
   // ---- End of M7 Schedule, Stops and Settings.
   // Demo mode (src/demo, CLAUDE.md §12.1). Not designed; founders review the wording.

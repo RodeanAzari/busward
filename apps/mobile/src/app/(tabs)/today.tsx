@@ -12,6 +12,7 @@ import { ListGroup, ListRow } from '../../components/ListRow';
 import { Pill } from '../../components/Pill';
 import { formatDate } from '../../class-entry/dates';
 import { DemoPanel } from '../../demo/ui';
+import { AlertsOffCard } from '../../notifications/AlertsOff';
 import { strings } from '../../strings';
 import { fill } from '../../strings/format';
 import { lightTheme as theme } from '../../theme/tokens';
@@ -164,6 +165,8 @@ function TodayContent(props: {
         />
       )}
       {skipError !== undefined && <ErrorText>{skipError}</ErrorText>}
+
+      <AlertsOffCard />
 
       {later.length > 0 && (
         <View style={styles.section}>
