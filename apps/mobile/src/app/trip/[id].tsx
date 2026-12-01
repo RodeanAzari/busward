@@ -76,6 +76,7 @@ export default function Trip() {
               variant="prompt"
               accessibilityHint={s.trip.missedHint}
               disabled={pending}
+              busy={missed.isPending}
               onPress={reportMissed}
             />
           )}

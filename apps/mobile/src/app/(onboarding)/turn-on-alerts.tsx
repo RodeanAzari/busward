@@ -144,6 +144,7 @@ export default function TurnOnAlerts() {
             <Button
               label={ui.primaryBusy ? s.asking : s.allow}
               disabled={ui.primaryBusy}
+              busy={ui.primaryBusy}
               onPress={allow}
             />
           )}

@@ -117,7 +117,11 @@ export default function Schedule() {
       {pausedUntil !== null && isPaused(pausedUntil, today) && (
         <Card tone="prompt">
           <Text style={styles.prompt}>{fill(s.paused, { date: formatDate(pausedUntil) })}</Text>
-          {pause.isError && <Text style={styles.error}>{s.resumeFailed}</Text>}
+          {pause.isError && (
+            <Text style={styles.error} accessibilityLiveRegion="polite">
+              {s.resumeFailed}
+            </Text>
+          )}
           <Button
             label={s.resume}
             variant="secondary"

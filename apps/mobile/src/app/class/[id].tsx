@@ -106,17 +106,14 @@ function EditForm({
         <Button
           label={update.isPending ? s.saving : s.saveChanges}
           disabled={pending}
+          busy={update.isPending}
           onPress={save}
         />
       }
       footer={
         <View style={styles.footer}>
           <ListGroup>
-            <ListRow
-              title={s.delete}
-              tone="destructive"
-              {...(!pending && { onPress: confirmDelete })}
-            />
+            <ListRow title={s.delete} tone="destructive" busy={pending} onPress={confirmDelete} />
           </ListGroup>
         </View>
       }

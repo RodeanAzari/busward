@@ -84,6 +84,7 @@ export function PauseSheet({ visible, onClose, today, pending, failed, onConfirm
               : s.pickDate
         }
         disabled={pending || !checked.ok}
+        busy={pending}
         onPress={() => {
           if (checked.ok) onConfirm(checked.until);
         }}

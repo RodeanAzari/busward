@@ -48,6 +48,7 @@ export function SkipSheet(props: Props) {
           <ListRow
             title={fill(s.skipDay, { date: dateWithDay(day) })}
             detail={s.skipDayDetail}
+            busy={pending}
             onPress={() => {
               if (!pending) props.onSkipDay(day);
             }}
@@ -58,6 +59,7 @@ export function SkipSheet(props: Props) {
             key={c.id}
             title={fill(s.skipClass, { label: c.label })}
             detail={fill(s.skipClassDetail, { date: dateWithDay(c.date) })}
+            busy={pending}
             onPress={() => {
               if (!pending) props.onSkipClass(c);
             }}
@@ -66,6 +68,7 @@ export function SkipSheet(props: Props) {
         <ListRow
           title={s.pause}
           detail={s.pauseDetail}
+          busy={pending}
           onPress={() => {
             if (!pending) props.onPause();
           }}

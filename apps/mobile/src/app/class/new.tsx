@@ -64,6 +64,7 @@ export default function NewClass() {
           <Button
             label={pending ? s.saving : s.save}
             disabled={pending}
+            busy={pending}
             onPress={() => {
               save(false);
             }}
