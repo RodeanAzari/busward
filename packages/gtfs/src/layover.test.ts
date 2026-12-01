@@ -36,8 +36,8 @@ const at = (hms: string) =>
 const clock = (i: Temporal.Instant) =>
   i.toZonedDateTimeISO('America/Toronto').toPlainTime().toString();
 
-function departure(trip: string, seq: number, timetabled: string): string {
-  const s: LiveStop = live.at(trip, DAY, seq);
+function departure(trip: string, seq: number, stopId: string, timetabled: string): string {
+  const s: LiveStop = live.at(trip, DAY, seq, stopId);
   if (s.kind !== 'predicted') throw new Error(`expected a prediction, got ${s.kind}`);
   return clock(
     expectedDeparture({ time: s.departAt, scheduled: s.departScheduledAt }, at(timetabled)),
@@ -46,15 +46,15 @@ function departure(trip: string, seq: number, timetabled: string): string {
 
 describe('expectedDeparture on a real snapshot', () => {
   it('waits for the timetabled departure when LTC predicts the arrival instead', () => {
-    expect(departure('2314264', 17, '20:17:00')).toBe('20:17:00');
+    expect(departure('2314264', 17, 'ARGYMAL2', '20:17:00')).toBe('20:17:00');
   });
 
   it('keeps a tracked bus that will leave later than the timetable', () => {
-    expect(departure('2314261', 17, '18:48:00')).toBe('18:49:59');
+    expect(departure('2314261', 17, 'ARGYMAL2', '18:48:00')).toBe('18:49:59');
   });
 
   it('keeps an early prediction at an ordinary stop (§5.3)', () => {
-    expect(departure('2314260', 59, '19:02:00')).toBe('19:00:21');
+    expect(departure('2314260', 59, 'NATSCI', '19:02:00')).toBe('19:00:21');
   });
 
   it('keeps the prediction when LTC sends no scheduled_time', () => {

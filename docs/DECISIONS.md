@@ -1029,3 +1029,22 @@ Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 p
   buses (85 predictions ≥ 1 min early in one snapshot) still move the leave time earlier
   (§5.3). Six injected bugs (no rule, rule everywhere, rule hiding late buses, scheduled time
   dropped, monitor or departures bypassing it) each failed a test.
+
+## 2026-11-30 (One live matcher)
+
+- **The monitor, `/today` and `GET /v1/departures` read live data through one matcher,
+  `indexLive` (engineering default, evidence-based).** `departures.ts` had its own copy that
+  disagreed on two points; its copy is deleted. (1) **stop_id is checked:** a live update
+  counts for a static stop only if trip_id + start_date, `stop_sequence` and `stop_id` all
+  match. LTC's live stop list can differ from the zip's (2026-11-30: trip 2320649 listed a
+  sixth stop, EXEWONDE, absent from the five-stop static trip), so a sequence-only match could
+  lend a time to the wrong stop. A mismatch is "no live data" for that stop: the schedule,
+  labelled as such; it is not "passed". `LiveIndex.at` now takes the static stop_id. (2)
+  **ADDED and DUPLICATED trips are read**, first copy wins. This supersedes the 2026-11-26
+  departures note that ignored them: on the matched 2026-11-30 full feed the one ADDED trip
+  (2316438, route 10, sent once ADDED and once DUPLICATED) is a timetabled trip in the zip,
+  with the same stops and sequences and `scheduled_time` equal to the static time
+  (seq 42 SOUTJAL1, 18:43:44), predicted 18:47:29; ignoring it showed that bus
+  at its timetabled 18:43. In all 43 captured snapshots, the only trip keys sent twice are such
+  ADDED+DUPLICATED pairs with identical stops, so which copy wins makes no difference today.
+  "Passed" is unchanged: a stop below the lowest listed sequence of a trip in the feed.
