@@ -1029,3 +1029,18 @@ Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 p
   buses (85 predictions ≥ 1 min early in one snapshot) still move the leave time earlier
   (§5.3). Six injected bugs (no rule, rule everywhere, rule hiding late buses, scheduled time
   dropped, monitor or departures bypassing it) each failed a test.
+
+## 2026-12-01 (Demo data generated from a real capture)
+
+- **Demo data is recorded, not written (engineering default).** `pnpm demo:generate` runs the
+  real API, planner, monitor and notifier in-process over fixture `ltc/2026-11-30` with a fake
+  clock and a push client that records instead of sending, and writes
+  `apps/mobile/src/demo/demo-data.json` (`DemoData`). The demo student is demo-only data in
+  `apps/server/src/demo/generate.ts`: home DUNDADE2 (walk 10), "Demo class" at NS, Monday 19:40
+  Toronto, campus stops from the stand-in list as in production (the planner picks ALUMHAL1).
+  Result: heads-up at 18:47:14 and leave now at 18:52:14 for route 02 trip 2314261, with a
+  backup. The server's random UUIDs are replaced by fixed ones in order of first appearance, so
+  two runs differ only in `generated_at`; a test regenerates and compares with the committed
+  file, so a server change that alters the demo fails CI until the file is regenerated. The
+  file is excluded from Prettier (generated). It holds no secret, push token or real device ID
+  (tested). The tool uses a scratch database `<TEST_DATABASE_URL>_0`, dropped each run.
