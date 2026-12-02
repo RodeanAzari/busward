@@ -111,6 +111,8 @@ interface Sent {
   live: boolean | null;
   held: string | null;
   urgent: boolean;
+  /** The backup the message offers (its first departure), if any. */
+  backup: string | null;
 }
 
 /** Tick every 30 s from `from` to `to` (inclusive), like the poller. */
@@ -165,6 +167,7 @@ function run(
           live: m.trip?.live ?? null,
           held: m.held,
           urgent: m.urgent,
+          backup: clock(m.backup?.departAt),
         });
       }
     }
@@ -276,6 +279,30 @@ describe('step: late and early buses', () => {
     expect(brief(r.sent)).toEqual([
       '08:23:00 heads_up#0 2314240 leave 08:33:00',
       '08:25:00 update#0 2314240 leave 08:53:00 (moved)',
+    ]);
+  });
+
+  it('never offers a backup the student can no longer catch (regression, real data 2026-12-02)', () => {
+    // Seen replaying 2026-12-02 (route 02 at Dundas at Adelaide, ~30 min late): updates at 2:55
+    // and 3:00 offered "backup 2:45 (on time)", a bus with no live data whose timetabled
+    // departure had passed 10–15 min earlier. Here: 2314240 runs 20 min late (8:58, leave_at
+    // 8:53; NATSCI 9:24 by carried delay, door 9:27), then 24 min (9:02, leave_at 8:57, door
+    // 9:31) from 8:50. The backup 2314205 has no live data, so it is due at 8:52 (leave_at
+    // 8:47): offered with the heads-up at 8:43, not with the 8:50 update, 3 min past its
+    // leave_at. (Not catchable, so the late primary is not swapped for it either.)
+    const r = run('8:30', '8:51', {
+      liveAt: (now) =>
+        live({
+          '2314240|37': predicted(Temporal.Instant.compare(now, at('8:50')) < 0 ? '8:58' : '9:02'),
+        }),
+    });
+    expect(
+      r.sent.map(
+        (m) => `${m.at} ${m.kind} ${m.bus ?? '-'} ${m.reason ?? ''} backup ${m.backup ?? '-'}`,
+      ),
+    ).toEqual([
+      '08:43:00 heads_up 2314240  backup 08:52:00',
+      '08:50:00 update 2314240 moved backup -',
     ]);
   });
 
