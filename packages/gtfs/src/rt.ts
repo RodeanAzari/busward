@@ -39,6 +39,11 @@ export interface RtTripUpdate {
   /** The service day the trip belongs to (may be yesterday's date after midnight). */
   startDate: Temporal.PlainDate;
   relationship: TripRelationship;
+  /**
+   * LTC has named the bus for this trip (`trip_update.vehicle`). Without one, LTC's times are
+   * the timetable copied out, not a prediction (live.ts).
+   */
+  hasVehicle: boolean;
   stops: RtStopUpdate[];
 }
 
@@ -132,6 +137,7 @@ const Entity = z.object({
           ])
           .optional(),
       }),
+      vehicle: z.object({ id: z.string().max(100).optional() }).optional(),
       stopTimeUpdate: z.array(StopTimeUpdate).default([]),
     })
     .optional(),
@@ -169,6 +175,7 @@ export function decodeTripUpdates(bytes: Uint8Array): TripUpdatesFeed {
       directionId: tu.trip.directionId,
       startDate: tu.trip.startDate,
       relationship: tu.trip.scheduleRelationship ?? 'SCHEDULED',
+      hasVehicle: tu.vehicle !== undefined,
       stops: tu.stopTimeUpdate,
     });
   }

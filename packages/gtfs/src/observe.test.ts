@@ -115,6 +115,7 @@ function trip(stops: RtStopUpdate[], over: Partial<RtTripUpdate> = {}): RtTripUp
     directionId: 0,
     startDate: DATE,
     relationship: 'SCHEDULED',
+    hasVehicle: true,
     stops,
     ...over,
   };

@@ -15,6 +15,8 @@ import { indexFeed, timetableOn } from './timetable.ts';
 // At a timed wait LTC sets a not-yet-tracked trip's departure to the timetabled *arrival*:
 //   2314264 (02) seq 17 ARGYMAL2: timetable arrive 20:07, depart 20:17; live departure 20:07
 //     with scheduled_time 20:07; the next stop, DUNDCLK4, is predicted at its timetabled 20:17:53.
+//   The trip has no bus named (no trip_update.vehicle) and every time equals its scheduled_time,
+//   so indexLive reads it as no live data (live.ts); expectedDeparture is tested on its raw event.
 // A tracked trip at a timed wait, already later than the timetable:
 //   2314261 (02) seq 17 ARGYMAL2: timetable 18:42 / 18:48; live departure 18:49:59, scheduled 18:48.
 // An ordinary stop with a genuinely early bus:
@@ -46,7 +48,12 @@ function departure(trip: string, seq: number, stopId: string, timetabled: string
 
 describe('expectedDeparture on a real snapshot', () => {
   it('waits for the timetabled departure when LTC predicts the arrival instead', () => {
-    expect(departure('2314264', 17, 'ARGYMAL2', '20:17:00')).toBe('20:17:00');
+    const raw = feed.trips
+      .find((t) => t.tripId === '2314264')
+      ?.stops.find((s) => s.stopSequence === 17)?.departure;
+    if (raw == null) throw new Error('fixture changed: 2314264 seq 17 has no departure');
+    expect(clock(raw.time)).toBe('20:07:00');
+    expect(clock(expectedDeparture(raw, at('20:17:00')))).toBe('20:17:00');
   });
 
   it('keeps a tracked bus that will leave later than the timetable', () => {
@@ -70,15 +77,15 @@ describe('expectedDeparture on a real snapshot', () => {
 });
 
 describe('the layover rule reaches what the student sees', () => {
-  it('departures at ARGYMAL2 show trip 2314264 at 20:17, not 20:07', () => {
+  it('departures at ARGYMAL2 show trip 2314264 at 20:17, not 20:07, as scheduled', () => {
     const ds = departuresAt(timetableOn(index, DAY), 'ARGYMAL2', at('20:00:00'), feed, {
       windowMinutes: 20,
     });
     const d = ds.find((x) => x.tripId === '2314264');
     expect(d && { at: clock(d.expectedAt), source: d.timeSource, status: d.status }).toEqual({
       at: '20:17:00',
-      source: 'live',
-      status: 'on_time',
+      source: 'scheduled',
+      status: 'scheduled',
     });
   });
 
@@ -114,7 +121,7 @@ describe('the layover rule reaches what the student sees', () => {
       leaveAt: '20:12:00', // 20:17 − 4 min walk − 1 min margin (§5.3)
       door: '20:52:00',
       delaySecs: 0,
-      live: true,
+      live: false, // no bus named yet: LTC's times are the timetable (live.ts)
       broken: null,
     });
   });

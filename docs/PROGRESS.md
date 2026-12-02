@@ -98,9 +98,11 @@ _Last updated: 2026-12-01_
 - Mobile: Expo's template declares Android `SYSTEM_ALERT_WINDOW`, `VIBRATE`,
   `READ/WRITE_EXTERNAL_STORAGE`, unused by the app; §12.0 forbids unused permissions. Block
   them (`android.blockedPermissions`) after checking a device build still works.
-- 223 of 472 live trips (2026-11-30 snapshot) carry predictions but no vehicle, likely
-  propagated from the bus's previous trip. We label any prediction "live" (§5.5: never present
-  a scheduled time as live). Check whether these move like tracked trips before relying on it.
+- Trips with a bus named but not yet started are labelled live; measured as accurate as
+  tracked trips on 21 minutes of midday data and 90 of late night (DECISIONS 2026-12-02).
+  Recheck on the whole 2026-12-02 6-hour capture. Trips with no bus named are now scheduled.
+- VehiclePositions gives the calendar date as `start_date` after midnight (Trip Updates give
+  the service date). Match on trip_id plus the Trip Updates date when the map reads positions.
 - Daily planning runs at 03:00 for that calendar date, so a class starting 00:00–03:00 is
   planned only after it starts (found 2026-12-02; unlikely on Western's timetable). Plan the
   next day's early items in the previous night's run if this ever matters.

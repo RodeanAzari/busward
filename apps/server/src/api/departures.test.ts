@@ -42,6 +42,7 @@ function feedAt(
         directionId: null,
         startDate: Temporal.PlainDate.from(trip.startDate),
         relationship: trip.relationship ?? 'SCHEDULED',
+        hasVehicle: true,
         stops: stops.map((s) => {
           const scheduled = at(s.scheduled);
           const event = { time: scheduled.add({ seconds: s.delaySecs }), scheduled };

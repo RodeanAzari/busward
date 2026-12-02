@@ -94,6 +94,7 @@ describe('indexLive edge cases', () => {
           directionId: 0,
           startDate: day,
           relationship: 'SCHEDULED',
+          hasVehicle: true,
           stops: [],
         },
       ],

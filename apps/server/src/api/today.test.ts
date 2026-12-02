@@ -256,6 +256,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
             directionId: null,
             startDate: DATE,
             relationship: t.canceled === true ? 'CANCELED' : 'SCHEDULED',
+            hasVehicle: true,
             stops: t.canceled === true ? [] : [stop],
           };
         }),
