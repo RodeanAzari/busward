@@ -425,15 +425,10 @@ describe('replay of real snapshots through the monitor', () => {
 
   // CLAUDE.md §5.6 cases on planned commutes (live trip_ids matching the static zip) live in
   // replay-matched.test.ts: on time, late 3½ / 8 / 16 min, early 1½ min, home stop skipped,
-  // transfer missed; trip after midnight is in replay-after-midnight.test.ts. The cases below
-  // need a matched capture (pnpm rt:capture + fixtures:trim) that
-  // ltc/2026-11-30 (routes 02 and 13, 18:47–18:52 Toronto) does not contain.
-  it.todo(
-    'late ≥ 20 min, so the backup gets there first: needs a matched capture where a late bus on a campus route is overtaken by the next one (2026-11-30: at most 16 min late, with the next bus bunched behind it)',
-  );
-  it.todo(
-    'early ≥ 3 min, enough for an update after the heads-up: needs a matched capture with a bus that early before campus (2026-11-30: at most 2:18 early at an ordinary stop on 02 or 13)',
-  );
+  // transfer missed; trip after midnight is in replay-after-midnight.test.ts; late 24 min with
+  // the backup overtaking, and early 4 min after the heads-up, are in replay-late-early.test.ts.
+  // The cases below need a matched capture (pnpm rt:capture + fixtures:trim) that none of
+  // those fixtures contains.
   it.todo(
     'cancelled before the heads-up: quiet switch to the backup (needs a matched capture with a CANCELED trip on a campus route; 2026-11-30 has none on 02 or 13)',
   );
