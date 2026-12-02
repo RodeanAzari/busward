@@ -120,3 +120,39 @@ export async function captureStatic(
   await writeFile(join(dir, `${hash}.json`), JSON.stringify(entry, null, 2) + '\n');
   return { entry, saved: true };
 }
+
+export type SnapshotResult = { ok: true; entries: CaptureEntry[] } | { ok: false; error: Error };
+
+/**
+ * Takes `count` snapshots with `wait()` between them. One failed fetch (LTC drops a request now
+ * and then) is reported and leaves a gap; it does not end a multi-hour capture. After
+ * `maxConsecutiveFailures` failures in a row the feed is down, so the run stops by rethrowing
+ * the last error.
+ */
+export async function captureSeries(
+  count: number,
+  takeOne: () => Promise<CaptureEntry[]>,
+  wait: () => Promise<void>,
+  report: (index: number, result: SnapshotResult) => void,
+  maxConsecutiveFailures = 5,
+): Promise<{ saved: number; failed: number }> {
+  let saved = 0;
+  let failed = 0;
+  let inARow = 0;
+  for (let i = 1; i <= count; i++) {
+    if (i > 1) await wait();
+    try {
+      const entries = await takeOne();
+      saved++;
+      inARow = 0;
+      report(i, { ok: true, entries });
+    } catch (e) {
+      const error = e instanceof Error ? e : new Error(String(e));
+      failed++;
+      inARow++;
+      report(i, { ok: false, error });
+      if (inARow >= maxConsecutiveFailures) throw error;
+    }
+  }
+  return { saved, failed };
+}

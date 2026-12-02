@@ -1,10 +1,11 @@
 // pnpm rt:capture [--snapshots N] [--no-static]
-// Saves real LTC feeds into data/captures/ (gitignored). Snapshots are taken 30 s apart.
+// Saves real LTC feeds into data/captures/ (gitignored). Snapshots are taken 30 s apart; a failed
+// snapshot is skipped, and five failures in a row stop the run.
 
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { captureRealtime, captureStatic } from '../feeds/capture.ts';
+import { captureRealtime, captureSeries, captureStatic } from '../feeds/capture.ts';
 import { MIN_POLL_INTERVAL_MS } from '../feeds/sources.ts';
 
 const { values } = parseArgs({
@@ -30,9 +31,15 @@ if (!values['no-static']) {
   );
 }
 
-for (let i = 1; i <= snapshots; i++) {
-  if (i > 1) await sleep(MIN_POLL_INTERVAL_MS);
-  const entries = await captureRealtime(fetch, root, now);
-  const sizes = entries.map((e) => `${e.feed} ${String(e.bytes)}`).join(', ');
-  console.log(`rt ${String(i)}/${String(snapshots)}: ${sizes}`);
-}
+const { saved, failed } = await captureSeries(
+  snapshots,
+  () => captureRealtime(fetch, root, now),
+  () => sleep(MIN_POLL_INTERVAL_MS),
+  (i, r) => {
+    const n = `${String(i)}/${String(snapshots)}`;
+    if (r.ok)
+      console.log(`rt ${n}: ${r.entries.map((e) => `${e.feed} ${String(e.bytes)}`).join(', ')}`);
+    else console.error(`rt ${n}: skipped, ${r.error.message}`);
+  },
+);
+console.log(`saved ${String(saved)} snapshots, ${String(failed)} failed`);

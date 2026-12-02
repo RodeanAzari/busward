@@ -2,7 +2,15 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { captureRealtime, captureStatic, sha256, stamp, type Fetcher } from './capture.ts';
+import {
+  captureRealtime,
+  captureSeries,
+  captureStatic,
+  sha256,
+  stamp,
+  type CaptureEntry,
+  type Fetcher,
+} from './capture.ts';
 import { LTC_FEEDS, USER_AGENT } from './sources.ts';
 
 let root: string;
@@ -111,5 +119,49 @@ describe('captureStatic', () => {
   it('fails loudly on an HTTP error', async () => {
     const { fetcher } = fakeFetch({ [LTC_FEEDS.static]: 404 });
     await expect(captureStatic(fetcher, root, clock)).rejects.toThrow(/HTTP 404/);
+  });
+});
+
+describe('captureSeries', () => {
+  /** Snapshot taker that fails on the listed call numbers (1-based). */
+  function taker(failOn: number[]) {
+    let call = 0;
+    return () => {
+      call++;
+      return failOn.includes(call)
+        ? Promise.reject(new Error(`fetch failed ${String(call)}`))
+        : Promise.resolve([] as CaptureEntry[]);
+    };
+  }
+  const noWait = () => Promise.resolve();
+
+  it('skips a failed snapshot, reports it, and still takes the rest', async () => {
+    const log: string[] = [];
+    let waits = 0;
+    const result = await captureSeries(
+      5,
+      taker([2]),
+      () => {
+        waits++;
+        return Promise.resolve();
+      },
+      (i, r) => log.push(`${String(i)} ${r.ok ? 'ok' : r.error.message}`),
+    );
+    expect(result).toEqual({ saved: 4, failed: 1 });
+    expect(log).toEqual(['1 ok', '2 fetch failed 2', '3 ok', '4 ok', '5 ok']);
+    expect(waits).toBe(4); // keeps the 30 s cadence: one wait between each pair, none before the first
+  });
+
+  it('stops after the limit of failures in a row, rethrowing the last error', async () => {
+    const log: number[] = [];
+    await expect(
+      captureSeries(10, taker([3, 4, 5]), noWait, (i) => log.push(i), 3),
+    ).rejects.toThrow('fetch failed 5');
+    expect(log).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it('resets the count after a success, so scattered failures never stop the run', async () => {
+    const result = await captureSeries(9, taker([1, 2, 4, 5, 7, 8]), noWait, () => undefined, 3);
+    expect(result).toEqual({ saved: 3, failed: 6 });
   });
 });
