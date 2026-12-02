@@ -3,8 +3,9 @@
 // there is none or it is stale) and "now".
 //
 // Live data is matched by `indexLive` (live.ts), the same matcher the monitor uses: trip_id +
-// start_date (= the visit's service date, §4.2), stop_sequence + stop_id, and a trip in the feed
-// whose updates all have higher sequences than this stop has already passed it.
+// start_date (= the visit's service date, §4.2), stop_sequence + stop_id. A stop the trip's
+// update no longer lists is passed when only stops LTC timed before the feed header are listed
+// below it (live.ts); a passed bus is not shown.
 
 import { serviceTimeToInstant } from '@bustle/shared';
 import { expectedDeparture, indexLive, NO_LIVE, type LiveIndex } from './live.ts';
