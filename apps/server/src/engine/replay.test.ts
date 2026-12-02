@@ -426,19 +426,14 @@ describe('replay of real snapshots through the monitor', () => {
   // CLAUDE.md §5.6 cases on planned commutes (live trip_ids matching the static zip) live in
   // replay-matched.test.ts: on time, late 3½ / 8 / 16 min, early 1½ min, home stop skipped,
   // transfer missed; trip after midnight is in replay-after-midnight.test.ts; late 24 min with
-  // the backup overtaking, and early 4 min after the heads-up, are in replay-late-early.test.ts.
-  // The cases below need a matched capture (pnpm rt:capture + fixtures:trim) that none of
-  // those fixtures contains.
+  // the backup overtaking, and early 4 min after the heads-up, are in replay-late-early.test.ts;
+  // home stop skipped and transfer missed, each after the heads-up, are in
+  // replay-skip-transfer.test.ts. The cases below need a matched capture (pnpm rt:capture +
+  // fixtures:trim) that none of those fixtures contains.
   it.todo(
     'cancelled before the heads-up: quiet switch to the backup (needs a matched capture with a CANCELED trip on a campus route; 2026-11-30 has none on 02 or 13)',
   );
   it.todo('cancelled after the heads-up: one update (needs the same capture, starting earlier)');
-  it.todo(
-    'home stop skipped after the heads-up: one update (needs a matched capture where a stop becomes SKIPPED mid-capture; on 2026-11-30 the detour skips were in every snapshot)',
-  );
-  it.todo(
-    'transfer missed after the student was told: one update (needs a matched capture covering a whole commute, from 60 min before leave time, with the feeder late enough to break the transfer)',
-  );
   it.todo(
     'timed wait (layover) in a replay: needs a matched capture starting ≥ 60 min before an untracked trip leaves a timed-wait stop (2026-11-30: the first is 02 at HALEBRY1 at 20:03; the 10 min waits at ARGYMAL2 from 20:17)',
   );
