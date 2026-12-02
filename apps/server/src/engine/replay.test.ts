@@ -425,7 +425,8 @@ describe('replay of real snapshots through the monitor', () => {
 
   // CLAUDE.md §5.6 cases on planned commutes (live trip_ids matching the static zip) live in
   // replay-matched.test.ts: on time, late 3½ / 8 / 16 min, early 1½ min, home stop skipped,
-  // transfer missed. These need a matched capture (pnpm rt:capture + fixtures:trim) that
+  // transfer missed; trip after midnight is in replay-after-midnight.test.ts. The cases below
+  // need a matched capture (pnpm rt:capture + fixtures:trim) that
   // ltc/2026-11-30 (routes 02 and 13, 18:47–18:52 Toronto) does not contain.
   it.todo(
     'late ≥ 20 min, so the backup gets there first: needs a matched capture where a late bus on a campus route is overtaken by the next one (2026-11-30: at most 16 min late, with the next bus bunched behind it)',
@@ -447,7 +448,6 @@ describe('replay of real snapshots through the monitor', () => {
     'timed wait (layover) in a replay: needs a matched capture starting ≥ 60 min before an untracked trip leaves a timed-wait stop (2026-11-30: the first is 02 at HALEBRY1 at 20:03; the 10 min waits at ARGYMAL2 from 20:17)',
   );
   it.todo('DST change days, spring and fall (needs matched captures on 2027-03-14 and 2027-11-07)');
-  it.todo('trip after midnight (needs a matched late-night capture)');
   it.todo('holiday service (needs a matched capture on a holiday)');
   it.todo('static feed swap mid-day re-plans with new trip_ids (needs two matching versions)');
 });

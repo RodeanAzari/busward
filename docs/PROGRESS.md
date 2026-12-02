@@ -123,7 +123,7 @@ _Last updated: 2026-12-01_
    `replay.test.ts` (each todo names what it needs): cancelled trips, a stop skipped
    mid-commute, late ≥ 20 min, early ≥ 3 min, a whole commute from 60 min before leave time, a
    timed wait inside the window. Trim with routes 02, 13 plus any cancelled campus route.
-   Later: after midnight, a holiday, DST days.
+   Later: a holiday, DST days.
 4. **M9 left:** About's privacy policy and support rows wait on H7: set `aboutLinksConfig` in
    `apps/mobile/src/about/about.ts` once the founders publish them. Location and photo denied
    states arrive with those features. The accessibility pass is merged; its source and contrast
