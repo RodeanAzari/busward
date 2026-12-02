@@ -20,6 +20,16 @@
 // every time it carries before the header. Measured on the 2026-11-24/25, 11-30 and 12-01
 // captures: no stop this calls passed ever came back in a later snapshot (DECISIONS
 // 2026-12-02). With nothing listed below, this is the plain rule above.
+//
+// LTC lists trips no bus has been named for yet (no `trip_update.vehicle`), with every time
+// equal to its `scheduled_time`: the timetable, not a prediction. Measured on the 2026-11-30
+// and 2026-12-02 captures (DECISIONS 2026-12-02): 229 of 478 trips on a Monday evening, 833 of
+// 1,127 on a Wednesday midday; in 37,028 trip-snapshots no such time differed from
+// `scheduled_time` or changed between snapshots. Such a stop is "no live data" (§5.5: never
+// present a scheduled time as live), so the timetable is shown, labelled as scheduled. A trip
+// whose bus is named but still finishing its previous trip keeps its times as live: they move
+// with that bus and were as accurate as tracked trips'. A no-vehicle time that differs from
+// its `scheduled_time` is not a copy and stays a prediction.
 
 import type { RtStopEvent, RtStopUpdate, TripUpdatesFeed } from './rt.ts';
 
@@ -55,6 +65,8 @@ export const NO_LIVE: LiveIndex = { at: () => ({ kind: 'none' }) };
 
 interface LiveTrip {
   canceled: boolean;
+  /** LTC has named a bus for the trip; without one, timetable copies are not predictions. */
+  hasVehicle: boolean;
   stops: Map<number, RtStopUpdate>;
   /** A stop not listed and below this sequence has been passed. */
   passedBelow: number;
@@ -67,6 +79,15 @@ function isPast(s: RtStopUpdate, header: Temporal.Instant): boolean {
     !s.skipped &&
     times.length > 0 &&
     times.every((e) => Temporal.Instant.compare(e.time, header) < 0)
+  );
+}
+
+/** Every time the stop carries is its own `scheduled_time`. */
+function isTimetableCopy(s: RtStopUpdate): boolean {
+  const events = [s.arrival, s.departure].filter((e) => e !== null);
+  return (
+    events.length > 0 &&
+    events.every((e) => e.scheduled !== null && Temporal.Instant.compare(e.time, e.scheduled) === 0)
   );
 }
 
@@ -90,6 +111,7 @@ export function indexLive(feed: TripUpdatesFeed): LiveIndex {
     const stops = new Map(t.stops.map((s) => [s.stopSequence, s]));
     trips.set(key, {
       canceled: t.relationship === 'CANCELED',
+      hasVehicle: t.hasVehicle,
       stops,
       passedBelow: passedBelow(t.stops, feed.timestamp),
     });
@@ -105,6 +127,7 @@ export function indexLive(feed: TripUpdatesFeed): LiveIndex {
       }
       if (s.stopId !== stopId) return { kind: 'none' };
       if (s.skipped) return { kind: 'skipped' };
+      if (!trip.hasVehicle && isTimetableCopy(s)) return { kind: 'none' };
       const depart = s.departure ?? s.arrival;
       const arriveAt = (s.arrival ?? s.departure)?.time;
       if (depart === null || arriveAt === undefined) return { kind: 'none' };

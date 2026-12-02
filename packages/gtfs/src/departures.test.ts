@@ -69,6 +69,7 @@ function liveTrip(
     directionId: null,
     startDate: sd,
     relationship: opts.relationship ?? 'SCHEDULED',
+    hasVehicle: true,
     stops: trip.stopTimes
       .filter((st) => st.stopSequence >= (opts.fromSequence ?? 1))
       .map((st) =>

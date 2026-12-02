@@ -1171,3 +1171,41 @@ Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 p
   /departures output is unchanged on them; the monitor now finishes such a commute as soon as
   the stop drops instead of 5 minutes after the timetabled time, and /today reports "Already
   left your stop" instead of a scheduled time. Demo data is unchanged.
+
+## 2026-12-02 (Trips with no bus named are the timetable)
+
+- **A stop on a trip LTC has named no bus for (`trip_update.vehicle` absent) whose every time
+  equals its `scheduled_time` is "no live data": the timetable, labelled scheduled
+  (engineering default, evidence-based; §5.5).** Until now any listed time counted as live.
+  Measured with throwaway scripts on the full captures (schedule in force, sha256 `22d69ea7…`):
+  2026-11-30 18:47 Toronto (10 snapshots), 2026-12-01/02 23:45–01:15 (180) and 2026-12-02
+  13:22–13:43 (42 of the 6-hour capture then recording). LTC's Trip Updates hold three kinds of
+  trip: **tracked** (the trip a bus reports in VehiclePositions), **bus named**
+  (trip_update.vehicle set, but the bus is still on the previous trip of its block) and **no
+  bus** (no vehicle). No-bus trips were 229 of 478 in the first Monday snapshot (the "223 with
+  no vehicle" in the old known issue were these) and 833 of 1,127 at Wednesday midday.
+  In 37,028 no-bus trip-snapshots every time equalled `scheduled_time` and none changed between
+  snapshots (35,952 consecutive pairs); none was ever within 11 minutes of its first stop and none
+  passed a stop or left the feed without first getting a bus (named 16–80 minutes before the
+  trip's start). They are also the only source of the timed-wait anomaly: 12,895 timed-wait
+  departures on no-bus trips carried the timetabled arrival, 0 of 6,371 on the others, so
+  `expectedDeparture` now only guards. The rule is per stop and narrow: a skipped stop on a no-bus
+  trip is still reported (detours), a no-bus time that differs from `scheduled_time` stays a
+  prediction, and a trip with a bus named is never treated as a copy, even when on time.
+- **Trips with a bus named stay live (measured).** Their times vary along the trip and over time
+  (2,336 of 5,985 consecutive pairs changed at midday, against 4,309 of 6,003 for tracked trips)
+  and are not the block's previous delay copied (equal in 191 of 6,076). Error against the last
+  tracked prediction before the bus left (2,249 stops at midday): bus named, 5–10 min ahead, median
+  54 s, p90 141 s (n 1,196); tracked 62 s / 170 s (n 11,500); timetable 158–182 s / 761 s. At
+  10–20 min: 75 / 186 s, tracked 79 / 200 s, timetable 136 / 707 s. When the bus starts the trip,
+  its first tracked prediction is a median 2 s (p90 49 s) from the last bus-named one (2,323
+  stops, 64 trips). Late at night (low delays) both tracked and bus-named predictions more than
+  10 minutes ahead were slightly worse than the timetable (medians 87–112 s against 65–75 s), so
+  this is about LTC's model in general, not the bus-named kind; recheck on the whole 6-hour
+  capture.
+- **Effect.** /departures and /today show such buses as scheduled at the timetabled time, and a
+  commute boarding one gets "scheduled time, no live data" until a bus is named. Demo data: nine
+  Stops departures changed from "on time, live" to "scheduled"; the recorded alerts are
+  unchanged. Also seen, not acted on: after midnight VehiclePositions gives the calendar date as
+  `start_date` (3,592 of 7,746 positions on 2026-12-02 00:00–01:15) where Trip Updates give the
+  service date; nothing reads VehiclePositions yet.
