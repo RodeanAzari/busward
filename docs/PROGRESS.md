@@ -101,6 +101,9 @@ _Last updated: 2026-12-01_
 - 223 of 472 live trips (2026-11-30 snapshot) carry predictions but no vehicle, likely
   propagated from the bus's previous trip. We label any prediction "live" (§5.5: never present
   a scheduled time as live). Check whether these move like tracked trips before relying on it.
+- Daily planning runs at 03:00 for that calendar date, so a class starting 00:00–03:00 is
+  planned only after it starts (found 2026-12-02; unlikely on Western's timetable). Plan the
+  next day's early items in the previous night's run if this ever matters.
 - A skipped return trip has no undo yet; it is planned again if its block changes.
 - `pnpm audit` reports 2 moderate advisories, both in dev-only tools. CI fails only on high
   or critical.
