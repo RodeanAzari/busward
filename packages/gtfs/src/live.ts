@@ -13,7 +13,13 @@
 //
 // LTC drops a stop from its trip's update once the bus has passed it (observe.ts, measured
 // 2026-11-25), so a trip in the feed without the stop, at a lower sequence than the first stop
-// still listed, means the bus has gone.
+// still listed, means the bus has gone. On some trips LTC also keeps stale updates for the first
+// few stops, all timed before the feed header, after the bus has moved on (2026-12-01: trip
+// 2314270 kept seqs 1–8, timed ~23:33, while the bus was past seq 37). So a missing stop is
+// passed when a stop is listed above it and every stop listed below it is past: not skipped and
+// every time it carries before the header. Measured on the 2026-11-24/25, 11-30 and 12-01
+// captures: no stop this calls passed ever came back in a later snapshot (DECISIONS
+// 2026-12-02). With nothing listed below, this is the plain rule above.
 
 import type { RtStopEvent, RtStopUpdate, TripUpdatesFeed } from './rt.ts';
 
@@ -50,7 +56,29 @@ export const NO_LIVE: LiveIndex = { at: () => ({ kind: 'none' }) };
 interface LiveTrip {
   canceled: boolean;
   stops: Map<number, RtStopUpdate>;
-  firstSeq: number;
+  /** A stop not listed and below this sequence has been passed. */
+  passedBelow: number;
+}
+
+/** Not skipped, and every time it carries is before the header: LTC's own past. */
+function isPast(s: RtStopUpdate, header: Temporal.Instant): boolean {
+  const times = [s.arrival, s.departure].filter((e) => e !== null);
+  return (
+    !s.skipped &&
+    times.length > 0 &&
+    times.every((e) => Temporal.Instant.compare(e.time, header) < 0)
+  );
+}
+
+/**
+ * The lowest listed stop that is not past; the highest listed stop if all are past (nothing is
+ * concluded above the last listed stop). -Infinity with no stop updates.
+ */
+function passedBelow(stops: readonly RtStopUpdate[], header: Temporal.Instant): number {
+  const sorted = [...stops].sort((a, b) => a.stopSequence - b.stopSequence);
+  const last = sorted.at(-1);
+  if (last === undefined) return -Infinity;
+  return (sorted.find((s) => !isPast(s, header)) ?? last).stopSequence;
 }
 
 export function indexLive(feed: TripUpdatesFeed): LiveIndex {
@@ -63,8 +91,7 @@ export function indexLive(feed: TripUpdatesFeed): LiveIndex {
     trips.set(key, {
       canceled: t.relationship === 'CANCELED',
       stops,
-      // No stop updates at all: nothing to say about any stop.
-      firstSeq: stops.size === 0 ? -Infinity : Math.min(...stops.keys()),
+      passedBelow: passedBelow(t.stops, feed.timestamp),
     });
   }
   return {
@@ -74,7 +101,7 @@ export function indexLive(feed: TripUpdatesFeed): LiveIndex {
       if (trip.canceled) return { kind: 'canceled' };
       const s = trip.stops.get(stopSequence);
       if (s === undefined) {
-        return stopSequence < trip.firstSeq ? { kind: 'passed' } : { kind: 'none' };
+        return stopSequence < trip.passedBelow ? { kind: 'passed' } : { kind: 'none' };
       }
       if (s.stopId !== stopId) return { kind: 'none' };
       if (s.skipped) return { kind: 'skipped' };

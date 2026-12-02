@@ -1141,3 +1141,33 @@ Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 p
   timetable; dropping the row would lose history that cannot be backfilled. Trip, sequence and
   service date stay on the row, so it can be keyed later from the archived zip. On the matched
   2026-11-30 feed this was 1 row in 600. No schema change: the column was already nullable.
+
+## 2026-12-02 (Passed stops behind stale updates)
+
+- **A stop missing from a trip's update is "passed" when a stop is listed above it and every
+  stop listed below it is past: not SKIPPED, and every time it carries (arrival and departure)
+  before the feed header (engineering default, evidence-based).** Until now a missing stop was
+  passed only below the lowest listed stop. On some trips LTC keeps stale updates for the first
+  stops after the bus has moved on: trip 2314270 (route 02, fixture `ltc/2026-12-01-late`) kept
+  seqs 1–8, timed 23:30–23:36, for the whole half hour it was in the feed, so DUNDADE2 (seq 37)
+  read as "no live data" after the bus had gone and the monitor fell back to the timetable.
+  Measured on the full captures (throwaway scripts): 5 of 490 live trips on 2026-11-30, 5 of 149
+  on 2026-12-01 late, 9 of 908 on 2026-11-24/25 have such a prefix, followed by a gap in the listed
+  sequences; the stale stops' latest times were 1.7 to 43 min before the header. Every stop the new rule
+  calls passed (105, 169 and 293 distinct stops) was checked against all later snapshots: none
+  was ever listed again. Vehicle positions were not used: their `current_stop_sequence` runs one
+  or two ahead of the zip's and the feed interleaves stale positions for the same trip (2314270
+  alternated between FLORHIG2 and its real stop), though in every snapshot with a stale prefix
+  the vehicle was beyond it. The header, not the clock, is the reference, because the times are
+  LTC's as of that header; `indexLive` already receives the feed, so no API changed.
+- **Conservative on purpose.** Calling a stop passed when the bus has not reached it would drop
+  a real departure, which is worse than showing the timetable. So: a stop listed with a time at
+  or after the header, a skipped stop, or a stop with no times stops the rule; nothing is
+  concluded above the highest listed stop; a stop missing between stops timed ahead (seen once:
+  2314950 listed 2 and 4 but not 3) stays "no data". Listed past-timed stops are not themselves
+  called passed: the 2314270 capture shows such stops turning future again while the bus waited
+  (seqs 49–51 at 00:03–00:14), so they stay `predicted` with LTC's time. In these captures the
+  change never hid a bus whose timetabled time was still ahead (every affected bus was late), so
+  /departures output is unchanged on them; the monitor now finishes such a commute as soon as
+  the stop drops instead of 5 minutes after the timetabled time, and /today reports "Already
+  left your stop" instead of a scheduled time. Demo data is unchanged.

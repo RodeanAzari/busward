@@ -92,13 +92,13 @@ function plan(date: Temporal.PlainDate, home: StopWalk, start: string, end: stri
 }
 
 /** Plan a Wednesday class from DUNDADE2 and replay every snapshot through the monitor. */
-function run(walkMin: number, start: string, headsUpMin = 10) {
+function run(walkMin: number, start: string, headsUpMin = 10, replayed: Poll[] = polls) {
   const home = { stopId: 'DUNDADE2', walkMin };
   const { tt, day, classStartAt } = plan(WED, home, start, '23:00');
   const p = day.commutes[0];
   if (p?.kind !== 'outbound' || p.status !== 'PLANNED') throw new Error('expected a plan');
   const r = replay({
-    polls,
+    polls: replayed,
     commutes: [
       {
         id: 'plan-1',
@@ -232,10 +232,12 @@ describe('trip after midnight (§4.2, §5.6): matched late-night capture', () =>
     // heads-up; NATSCI 00:03:43 (early at the end of the line) → door 00:06:43. Leave now at
     // 23:49:57 (feed 23:49:37: bus 23:54:50, leave_at 23:49:50; at 23:49:27 the 23:48:57 feed
     // gave 23:50:05). Backup 2314235 then: DUNDADE2 00:23:16, NATSCI 00:39:12 → door 00:42:12,
-    // 17.2 min late. From the 23:57:07 feed 2314270 no longer lists DUNDADE2, but it still lists
-    // stale updates for seqs 1–8 (times around 23:33), so the stop does not read as passed and
-    // the monitor falls back to the timetable: done 5 min after 23:54:00, at the 23:59:27 poll,
-    // with nothing more sent.
+    // 17.2 min late. The 23:56:37 feed still lists DUNDADE2 (seq 37, timed 23:56:31, before its
+    // header). From the 23:57:07 feed 2314270 no longer lists it, while still listing stale
+    // updates for seqs 1–8 (times around 23:33, before the header): the stop reads as passed
+    // (live.ts), so the commute is done at the 23:57:27 poll, with nothing more sent. (Before
+    // stale updates were recognised, it fell back to the timetable and was done 5 min after
+    // 23:54:00, at the 23:59:27 poll.)
     const r = run(4, '00:25');
     expect(r.primary).toEqual([
       '2026-12-01 02:2314270 DUNDADE2 2026-12-01T23:54:00 → NATSCI 2026-12-02T00:08:00',
@@ -248,5 +250,9 @@ describe('trip after midnight (§4.2, §5.6): matched late-night capture', () =>
       '04:49:57Z leave_now#0 sent | Leave now | Route 2 in 5 min from Dundas at Adelaide WB · backup 12:23 (18 min late)',
     ]);
     expect(r.phase).toBe('DONE');
+    const upTo = (until: string) =>
+      run(4, '00:25', 10, pollsFrom(snapshots, { until: Temporal.Instant.from(until) })).phase;
+    expect(upTo('2026-12-02T04:56:57Z')).toBe('LEAVE_SENT');
+    expect(upTo('2026-12-02T04:57:27Z')).toBe('DONE');
   });
 });
