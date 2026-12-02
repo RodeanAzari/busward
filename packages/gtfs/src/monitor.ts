@@ -243,7 +243,9 @@ export function step(state: MonitorState, watch: Watch, input: StepInput): StepR
   }
 
   const backup = watch.backup && forecast(watch.backup, input.live);
-  const usableBackup = backup && backup.broken === null ? backup : null;
+  // Offer a backup only while the student can still catch it: one whose bus has gone (or, with
+  // no live data, whose timetabled leave time has passed) is no backup at all.
+  const usableBackup = backup && viable(backup, now) ? backup : null;
   if (ACTIVE_BEFORE_LEAVE.includes(s.phase) && Temporal.Instant.compare(now, f.leaveAt) >= 0) {
     return emit(s, watch, input, 'leave_now', null, f, usableBackup, 'LEAVE_SENT');
   }
@@ -319,7 +321,7 @@ function switchBus(
     'update',
     reason,
     next,
-    backup && backup.broken === null ? backup : null,
+    backup && viable(backup, now) ? backup : null,
     leaveNow ? 'LEAVE_SENT' : 'REPLANNED',
     leaveNow,
     previous,

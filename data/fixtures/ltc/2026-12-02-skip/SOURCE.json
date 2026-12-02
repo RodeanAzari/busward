@@ -1,0 +1,342 @@
+{
+  "note": "Cut from real LTC captures by pnpm fixtures:trim. Do not edit by hand; re-run the trim.",
+  "routes": [
+    "02"
+  ],
+  "static": {
+    "source_sha256": "22d69ea78ddcd039c33e63ba2f272bbff1996226767442c50ac35cdefa308f98",
+    "sha256": "a1aa0e133c2889ab067b75bb0e86cefbc5929307d64296a5ece524f51a4ead17",
+    "rows": {
+      "routes.txt": {
+        "kept": 1,
+        "total": 38
+      },
+      "trips.txt": {
+        "kept": 884,
+        "total": 14500
+      },
+      "stop_times.txt": {
+        "kept": 47257,
+        "total": 619098
+      },
+      "stops.txt": {
+        "kept": 151,
+        "total": 1947
+      },
+      "shapes.txt": {
+        "kept": 4969,
+        "total": 49567
+      },
+      "transfers.txt": {
+        "kept": 2,
+        "total": 9
+      },
+      "agency.txt": {
+        "kept": 1,
+        "total": 1
+      },
+      "calendar.txt": {
+        "kept": 12,
+        "total": 12
+      },
+      "calendar_dates.txt": {
+        "kept": 137,
+        "total": 137
+      },
+      "feed_info.txt": {
+        "kept": 1,
+        "total": 1
+      }
+    }
+  },
+  "realtime": [
+    {
+      "captured": "2026-12-02T19-59-13Z",
+      "feeds": [
+        {
+          "feed": "tripUpdates",
+          "source_sha256": "ab58dcad59bdac8486668cbbc30d102595dad1c9ccce4859d57b6c4fecfda677",
+          "sha256": "2d26f191a96e3054c63e186e08870b65fcbf39d09e7b941de8c023a98eea119b",
+          "entities": {
+            "kept": 83,
+            "total": 1003
+          }
+        },
+        {
+          "feed": "vehiclePositions",
+          "source_sha256": "07fe3c510fc4e384d15a4f6c0d4bd39d006096353258b6805fd628b8b3c2ea3c",
+          "sha256": "4b6d9c4e6b1d575f93b0dc25693bb6eb0bf9a196532ebbdb4cb06bba69569a9b",
+          "entities": {
+            "kept": 9,
+            "total": 181
+          }
+        },
+        {
+          "feed": "alerts",
+          "source_sha256": "737078b29e68a100574583b41aa2f0ef7f2cc3ca8e7c013f722b49d6ee65f08a",
+          "sha256": "e3b1c83025038a055fd5d6524c7933b89bbe309fec162f7b1b73e8eaa95fb871",
+          "entities": {
+            "kept": 5,
+            "total": 65
+          }
+        }
+      ]
+    },
+    {
+      "captured": "2026-12-02T19-59-44Z",
+      "feeds": [
+        {
+          "feed": "tripUpdates",
+          "source_sha256": "5521c8780ccaddc6ae2c1800b1ec330cc0d0dadd62d9e76dfe740fe07963b051",
+          "sha256": "ca59f3d6e06064e335b471088d72fcd660241dffb3e8cd039d0510e5f895ada0",
+          "entities": {
+            "kept": 83,
+            "total": 1003
+          }
+        },
+        {
+          "feed": "vehiclePositions",
+          "source_sha256": "d2a2fd10f1d9383666c035f4e81773e443225887c0727047e74002bed7e4b837",
+          "sha256": "ba389c7a548387b03fd1b892ba3a107b79cca635242ad3aa58c0007be75d0691",
+          "entities": {
+            "kept": 9,
+            "total": 181
+          }
+        },
+        {
+          "feed": "alerts",
+          "source_sha256": "737078b29e68a100574583b41aa2f0ef7f2cc3ca8e7c013f722b49d6ee65f08a",
+          "sha256": "e3b1c83025038a055fd5d6524c7933b89bbe309fec162f7b1b73e8eaa95fb871",
+          "entities": {
+            "kept": 5,
+            "total": 65
+          }
+        }
+      ]
+    },
+    {
+      "captured": "2026-12-02T20-00-16Z",
+      "feeds": [
+        {
+          "feed": "tripUpdates",
+          "source_sha256": "c6acdf9a75e74061c29f514db2082915dac94681934da74392c2d8dd7cac6b68",
+          "sha256": "73f0b5adb586dab64473538e43a9df2cbc642bb1cdb5078d03be4c4a54920333",
+          "entities": {
+            "kept": 83,
+            "total": 1003
+          }
+        },
+        {
+          "feed": "vehiclePositions",
+          "source_sha256": "b87a03cefa0fd211061561eb45b898c8247cce849109bfb976cb86188d79f93d",
+          "sha256": "016c6db78a74ee55295e1693c6c2d14da7775dbb653c799c0a8fc253bea69836",
+          "entities": {
+            "kept": 9,
+            "total": 181
+          }
+        },
+        {
+          "feed": "alerts",
+          "source_sha256": "737078b29e68a100574583b41aa2f0ef7f2cc3ca8e7c013f722b49d6ee65f08a",
+          "sha256": "e3b1c83025038a055fd5d6524c7933b89bbe309fec162f7b1b73e8eaa95fb871",
+          "entities": {
+            "kept": 5,
+            "total": 65
+          }
+        }
+      ]
+    },
+    {
+      "captured": "2026-12-02T20-00-46Z",
+      "feeds": [
+        {
+          "feed": "tripUpdates",
+          "source_sha256": "cfd432d43963bd86327c53e0de48cf23909bccfa5a4dff6ca9d0a0e60a9f4db3",
+          "sha256": "e6096a54ca469a40130ad9a7bb953e98d6f1b2862b98f627a2372174991af101",
+          "entities": {
+            "kept": 82,
+            "total": 999
+          }
+        },
+        {
+          "feed": "vehiclePositions",
+          "source_sha256": "c04f76dc053d01d3039dce3edfbbcbe6e4b4c4dc7b9d593f40d7a0344b6f0f28",
+          "sha256": "21c07c8f04e402a1345359846eabc01db077355f6d1c86754e3b75f89c662f10",
+          "entities": {
+            "kept": 9,
+            "total": 181
+          }
+        },
+        {
+          "feed": "alerts",
+          "source_sha256": "737078b29e68a100574583b41aa2f0ef7f2cc3ca8e7c013f722b49d6ee65f08a",
+          "sha256": "e3b1c83025038a055fd5d6524c7933b89bbe309fec162f7b1b73e8eaa95fb871",
+          "entities": {
+            "kept": 5,
+            "total": 65
+          }
+        }
+      ]
+    },
+    {
+      "captured": "2026-12-02T20-01-17Z",
+      "feeds": [
+        {
+          "feed": "tripUpdates",
+          "source_sha256": "c55f167afa4c784784ce32dc783e460c818bab7963fa147d414a5e4f2a86e48a",
+          "sha256": "858202245ccf2f9112232dd2571b077c2e5704b1d607f990239d4238e7f84ce3",
+          "entities": {
+            "kept": 82,
+            "total": 1000
+          }
+        },
+        {
+          "feed": "vehiclePositions",
+          "source_sha256": "7f30c5b03cf3fc1af5b3e27c71febad0f8a9369446351ea6967283123d13450a",
+          "sha256": "0b52cf70a3663254f60feaa8ab5435d103bbf0d60fd6b00b7fadcd858201127b",
+          "entities": {
+            "kept": 9,
+            "total": 181
+          }
+        },
+        {
+          "feed": "alerts",
+          "source_sha256": "737078b29e68a100574583b41aa2f0ef7f2cc3ca8e7c013f722b49d6ee65f08a",
+          "sha256": "e3b1c83025038a055fd5d6524c7933b89bbe309fec162f7b1b73e8eaa95fb871",
+          "entities": {
+            "kept": 5,
+            "total": 65
+          }
+        }
+      ]
+    },
+    {
+      "captured": "2026-12-02T20-01-48Z",
+      "feeds": [
+        {
+          "feed": "tripUpdates",
+          "source_sha256": "8a7906fc0d56346c1decd01e09e64a3f73983cd6ff33f117d796ffa197568122",
+          "sha256": "4517e8bbeb320c954cb686102fab48eef108424ccdad35d8d9e5d7d6c1c418dd",
+          "entities": {
+            "kept": 82,
+            "total": 999
+          }
+        },
+        {
+          "feed": "vehiclePositions",
+          "source_sha256": "2ce89ed1670efcee2dde0bf90ac919bd2632b71c6098280f832e60824ba85dbb",
+          "sha256": "7bb3ef19a4e5106e6686540a4123399e0a2ec3464481867279858c13c106350e",
+          "entities": {
+            "kept": 9,
+            "total": 180
+          }
+        },
+        {
+          "feed": "alerts",
+          "source_sha256": "737078b29e68a100574583b41aa2f0ef7f2cc3ca8e7c013f722b49d6ee65f08a",
+          "sha256": "e3b1c83025038a055fd5d6524c7933b89bbe309fec162f7b1b73e8eaa95fb871",
+          "entities": {
+            "kept": 5,
+            "total": 65
+          }
+        }
+      ]
+    },
+    {
+      "captured": "2026-12-02T20-02-20Z",
+      "feeds": [
+        {
+          "feed": "tripUpdates",
+          "source_sha256": "7f82eb907516d3cabe0dc5d7530e8255e3487170e021aecac8589cbce89086a0",
+          "sha256": "aba97d38391afe5a6435d44e1814e5320477d44f6bb3ee2a8875347352f85d26",
+          "entities": {
+            "kept": 82,
+            "total": 996
+          }
+        },
+        {
+          "feed": "vehiclePositions",
+          "source_sha256": "64f6f97588df1022cb800152087cd67b3fd05c2ed3ae55061352228eabab8c7c",
+          "sha256": "07b0312741b9668f045b114df68f18f72a21d183c966deb37620328620da33c7",
+          "entities": {
+            "kept": 9,
+            "total": 180
+          }
+        },
+        {
+          "feed": "alerts",
+          "source_sha256": "737078b29e68a100574583b41aa2f0ef7f2cc3ca8e7c013f722b49d6ee65f08a",
+          "sha256": "e3b1c83025038a055fd5d6524c7933b89bbe309fec162f7b1b73e8eaa95fb871",
+          "entities": {
+            "kept": 5,
+            "total": 65
+          }
+        }
+      ]
+    },
+    {
+      "captured": "2026-12-02T20-02-50Z",
+      "feeds": [
+        {
+          "feed": "tripUpdates",
+          "source_sha256": "4e9691554ef7aad1a7d3f5f8b0ca328fab56d4cbe73a4ea463fe29472a16ce26",
+          "sha256": "ae61261bcea823fde67d93c8cdb921b54e50ddc358f313084dbcc279820cf8fe",
+          "entities": {
+            "kept": 82,
+            "total": 998
+          }
+        },
+        {
+          "feed": "vehiclePositions",
+          "source_sha256": "4e09177849516d484d64864acc124d7cf7f76f2ff932c59316b55c8ac1d14d76",
+          "sha256": "1860588d1d9d46a844fd840c4c1e687adb1bffb59bc4f6482314d16c1eafd76d",
+          "entities": {
+            "kept": 9,
+            "total": 181
+          }
+        },
+        {
+          "feed": "alerts",
+          "source_sha256": "737078b29e68a100574583b41aa2f0ef7f2cc3ca8e7c013f722b49d6ee65f08a",
+          "sha256": "e3b1c83025038a055fd5d6524c7933b89bbe309fec162f7b1b73e8eaa95fb871",
+          "entities": {
+            "kept": 5,
+            "total": 65
+          }
+        }
+      ]
+    },
+    {
+      "captured": "2026-12-02T20-03-22Z",
+      "feeds": [
+        {
+          "feed": "tripUpdates",
+          "source_sha256": "0acf8da25e940492eaf5f0705fed2e1a38bf9df51b8dd695d062b77e8294b473",
+          "sha256": "3eedf36d8ea45ce511b8e59e7bf143ad5c7a32ad89e3382a25b39ce02f407edd",
+          "entities": {
+            "kept": 82,
+            "total": 998
+          }
+        },
+        {
+          "feed": "vehiclePositions",
+          "source_sha256": "12aff3ae316a9e5d5a9621b23fb8c76ddcbe49b64d179f92c9babbf6375b03eb",
+          "sha256": "ed0f385410700984c08a31f6a4ccf62c3f809a4c78e3aa8f2fac180884539f91",
+          "entities": {
+            "kept": 9,
+            "total": 181
+          }
+        },
+        {
+          "feed": "alerts",
+          "source_sha256": "737078b29e68a100574583b41aa2f0ef7f2cc3ca8e7c013f722b49d6ee65f08a",
+          "sha256": "e3b1c83025038a055fd5d6524c7933b89bbe309fec162f7b1b73e8eaa95fb871",
+          "entities": {
+            "kept": 5,
+            "total": 65
+          }
+        }
+      ]
+    }
+  ]
+}
