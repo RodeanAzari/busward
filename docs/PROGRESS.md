@@ -3,7 +3,7 @@
 Where the build stands and what to do next. Keep it short: only what the next session needs.
 Update it at the end of every session (CLAUDE.md §1). History lives in git and `DECISIONS.md`.
 
-_Last updated: 2026-12-02_
+_Last updated: 2026-12-03_
 
 ## Current state
 
@@ -12,6 +12,21 @@ _Last updated: 2026-12-02_
   on H3: EAS project exists, but no development build or push token yet). M5 built; M1 done except the
   staleness ops alert; M3 done; M4 done on stand-in campus data; M9 export, retention and demo
   mode, About and the notifications-denied state built, accessibility pass done (on-device checks wait on H3).
+  M2: `data/campus/academic-calendar.json` (2026–27 + summer 2027, from the Registrar) and
+  `buildings.json` (41 rows, all `verified: false`) with loaders in `packages/campus` (#48); the
+  planner still uses the stand-in stops (`campus_id` "western-main" there vs "western" in the
+  new files: align them when wiring buildings in). Typed classes default to the end of term (#53;
+  the app bundles the calendar via `@bustle/campus/calendar`, which must not import `node:fs`).
+- **Founder answers 2026-12-03** (DECISIONS): alert fixes Q32–Q39 (#50), delivered alerts count
+  as activity (Q20, #45), iOS reinstall = new device (#49), tab icons with `react-native-svg`
+  (#51, merged inside #52), `temporal-polyfill` loaded from `apps/mobile/index.ts` (#52), loose
+  response parsing in the app (#47). **Timetable import is PDF only** (CLAUDE.md §6).
+- **M8 (PDF import):** one real sample (a founder's own, at the repo root as
+  `Timetable_660847.pdf`, **not committed: ask before committing it as a fixture**). Format notes
+  in DECISIONS 2026-12-03: iText 2.1.0, plain positioned text in Flate streams (a small reader
+  plus a pure-JS inflate such as `fflate` is enough; no PDF library), Fall/Winter grids side by
+  side, times without am/pm (use the block's position on the time axis), no building or room
+  (Q40).
 - **Repo (2026-11-26):** development moved to the private GitHub repo
   `RodeanAzari/bustle-v2`; its `main` holds all work to date. The old `RodeanAzari/bustle`
   repo and its PR #1 are frozen: never push or open PRs there (founder decision). New work
@@ -86,9 +101,10 @@ _Last updated: 2026-12-02_
 | H1 | Hosting provider, region (Canadian preferred), domain | M0 deploy + uptime monitor |
 | H2 | Who enrols with Apple and Google, as an individual or an organisation | Store accounts, Play 14-day closed test |
 | H3 | Name stays "Bustle" (display name can change before launch). Interim bundle ID `dev.rodeanazari.bustle`: **ask the founder before any Apple/Google registration or store upload**, they may switch it first. EAS project `@bustle/bustle` exists (2026-11-27). Still needed: Firebase for Android push, approval to add `expo-dev-client` (native code), a server the phone can reach (H1 or a tunnel), Apple enrolment (H2) for iOS. See `SERVICES.md` | Device builds, push tokens, M6 sign-off |
-| H5 | Checked list of buildings with codes | M2 (building picker list, walk hint) |
-| H6 | 2026–27 term dates, reading weeks, holidays, exam periods | M2 (class date defaults, closures) |
-| Q20–Q39 | Open questions added 2026-11-25 to 12-02 (OPEN_QUESTIONS.md). Most urgent: Q37 (the push cap can hide a cancellation), Q20 (180-day inactivity deletes zero-touch users), Q24 (iOS reinstall keeps the device), Q27 (Temporal on the phone) | Launch, M6 |
+| H5 | Check every row of `data/campus/buildings.json` (41, unverified; judgement calls: AH, STVH, WL, CSB, Huron/King's rows) and confirm the codes match what timetables show | M2 (building picker, walk hint) |
+| H4 / Q40 | More timetable PDFs; is there an export that shows building and room? Permission to commit the founder's sample as a fixture | M8 |
+| — | Typed times: am/pm toggle for 6–11 (Western has 6:30 and 8:30 pm classes; the Q29 rule reads "8:30" as morning) | Class entry |
+| Q31, Q34, Q1–Q14 | Remaining open questions (OPEN_QUESTIONS.md) | Various |
 
 ## Known issues
 
@@ -100,7 +116,14 @@ _Last updated: 2026-12-02_
 - After a crash between send and save, the `state` column (read by `/today` and skips) lags
   by one tick; a skip or re-plan landing between load and send delays that alert one tick.
 - Mobile: nothing run on a device. Unchecked: permission prompts, channels, keyboard cover on
-  the stop search, large text, screen readers, Hermes `Intl` time zones and Temporal (Q27).
+  the stop search, large text, screen readers, Hermes `Intl` time zones through the Temporal
+  polyfill, the new `index.ts` entry, the reinstall marker on a real iOS reinstall, tab icons
+  (and their 16 KB page-size check on Android).
+- Q24: the old device's server rows after a reinstall stay until the 180-day purge, and the
+  "alerts off" dismissed flag lives in the Keychain and survives a reinstall.
+- Q37 side effect: uncapped switches still count toward the 12/day total (no reason column in
+  `notification_log`), leaving fewer pushes for later commutes that day.
+- `monitor.ts` is about 520 lines (guideline ~300); split it when next changed.
 - Mobile: Expo's template declares Android `SYSTEM_ALERT_WINDOW`, `VIBRATE`,
   `READ/WRITE_EXTERNAL_STORAGE`, unused by the app; §12.0 forbids unused permissions. Block
   them (`android.blockedPermissions`) after checking a device build still works.
@@ -121,30 +144,24 @@ _Last updated: 2026-12-02_
   planned only after it starts (found 2026-12-02; unlikely on Western's timetable). Plan the
   next day's early items in the previous night's run if this ever matters.
 - A skipped return trip has no undo yet; it is planned again if its block changes.
-- `pnpm audit` reports 2 moderate advisories, both in dev-only tools. CI fails only on high
+- `pnpm audit` reports 3 moderate advisories, all in dev-only tools (esbuild via drizzle-kit,
+  minimatch via @expo/fingerprint). CI fails only on high
   or critical.
 
 ## Next steps
 
-1. **Founders:** sign off the M5 defaults, the `skips` table (new data field) and the
-   intent-send-save ordering; review the undesigned screens (class entry, onboarding wording,
-   active-tab marker, Today's new "Transfer won’t connect" / "Already left your stop" wording,
-   the demo card, "See a demo" link and "Demo" marker, the About screen, and the "Alerts are
-   off" card on Today and row in Settings) in a development build once H3 allows one, and run
-   the on-device accessibility checks listed in `docs/ACCESSIBILITY.md` (VoiceOver, TalkBack,
-   largest text, reduce motion); answer Q20–Q39 (Q32–Q39 are alert behaviour
-   seen in the 2026-11-30 and 2026-12-02 replays) (Q30 decides whether the app
-   parses responses loosely; until then a new server field breaks older app builds).
-2. **Next build work:** Maestro flows for onboarding, add a class, skip today (M7 "Done when";
-   they can only be run once a development build exists, H3). If Q30 is approved, loosen
-   response parsing in the app.
-3. **§5.6 cases still `it.todo` in `replay.test.ts`:** a holiday (Dec 25/26 and Jan 1
-   have special service in the 2026-11-29 zip; capture on the day), DST days (2027-03-14,
-   2027-11-07) and a static feed swap mid-day (needs two matching versions).
-4. **M9 left:** About's privacy policy and support rows wait on H7: set `aboutLinksConfig` in
-   `apps/mobile/src/about/about.ts` once the founders publish them. Location and photo denied
-   states arrive with those features. The accessibility pass is merged; its source and contrast
-   rules are enforced by `components/a11y-source.test.ts` and `theme/contrast-usage.test.ts`.
-5. **Blocked on founders:** a phone receiving heads-up + leave now (H3); the monitor against
-   live LTC (`POLLER_CONTACT`); M1 staleness ops alert (H1).
-6. Once H1 is answered: deploy, HTTPS health check, uptime monitor; logger runs in production.
+1. **Founders:** H1, H2, H3 first (they set the launch date); then H5 building check, Q40 and
+   the timetable fixture permission, the am/pm toggle, H7; sign off the M5 defaults, the `skips`
+   table (new data field) and the intent-send-save ordering. Review the undesigned screens and run
+   the on-device accessibility checks (`docs/ACCESSIBILITY.md`) once a development build exists.
+2. **M8 PDF import** once Q40 and the fixture are settled: on-device reader for the Draft My
+   Schedule PDF, preview with a per-course building picker (from `buildings.json`), online
+   sections skipped with a note.
+3. **Wire M2 into the engine:** buildings → candidate campus stops with walking minutes
+   (`building_stops`, §4.5), term and closure rules from the real calendar in daily planning,
+   and `GET /v1/campus/:id` (§7.2) so the app need not bundle the calendar.
+4. **§5.6 cases still `it.todo` in `replay.test.ts`:** a holiday (record Dec 25 if the machine
+   is on), DST days (2027-03-14, 2027-11-07) and a static feed swap mid-day.
+5. **Blocked on founders:** Maestro flows and a phone receiving real alerts (H3); deploy,
+   health check, uptime monitor, logger in production, staleness ops alert (H1); About's
+   privacy and support links (H7, `aboutLinksConfig` in `apps/mobile/src/about/about.ts`).
