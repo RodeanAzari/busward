@@ -38,6 +38,12 @@ describe('app.config.ts', () => {
     expect(c.plugins).toContain('expo-notifications');
   });
 
+  it('reads the Firebase file from EAS when set, else the local git-ignored copy', () => {
+    expect(c.android?.googleServicesFile).toBe('./google-services.json');
+    vi.stubEnv('GOOGLE_SERVICES_JSON', '/eas/secret/google-services.json');
+    expect(config().android?.googleServicesFile).toBe('/eas/secret/google-services.json');
+  });
+
   it('ships iOS and Android only', () => {
     expect(c.platforms).toEqual(['ios', 'android']);
   });
@@ -57,7 +63,11 @@ describe('app.config.ts', () => {
     const hits: string[] = [];
     const walk = (dir: string) => {
       for (const name of readdirSync(dir)) {
-        if (['node_modules', '.expo', 'dist', 'android', 'ios'].includes(name)) continue;
+        // google-services.json is Firebase's own git-ignored file and must name the package.
+        if (
+          ['node_modules', '.expo', 'dist', 'android', 'ios', 'google-services.json'].includes(name)
+        )
+          continue;
         const path = join(dir, name);
         if (statSync(path).isDirectory()) walk(path);
         else if (!name.endsWith('.test.ts') && readFileSync(path, 'utf8').includes(APP_ID))

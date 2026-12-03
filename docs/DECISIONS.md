@@ -1279,3 +1279,16 @@ positioned text.
 - A section missing from the grid (WRITING 2130F section 650) is treated as online and skipped.
 - The sample has no building or room, so a building has to come from the student in the
   preview unless another export shows locations.
+
+## 2026-12-03 (Firebase and the development client)
+
+A founder created the Firebase project `bustle-e4223` with Analytics off, registered the Android
+app under the interim ID `dev.rodeanazari.bustle` (Firebase does not reserve the Play package
+name; a new ID would only need a second Firebase Android app), and uploaded the FCM V1 service
+account key to EAS credentials. `google-services.json` names no secret but stays out of git; EAS
+builds get it from the file variable `GOOGLE_SERVICES_JSON`, which `app.config.ts` reads before
+falling back to the local git-ignored copy. The founder approved `expo-dev-client` 58.0.22
+(Expo's own module, with native code; it adds the development launcher used to load the app
+from the bundler during testing). `apps/mobile/eas.json` has one `development` profile: internal
+distribution, Android APK.
+

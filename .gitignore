@@ -37,3 +37,6 @@ data/captures/
 .claude/worktrees/
 .claude/settings.local.json
 apps/mobile/expo-env.d.ts
+
+# Firebase Android config: kept out of git, given to EAS builds as a secret file
+google-services.json

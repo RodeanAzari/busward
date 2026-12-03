@@ -16,14 +16,14 @@ _Last updated: 2026-11-27_
 | Dependabot | Dependency update PRs | Same repo | None | Active |
 | Expo / EAS | Builds the app; Expo Push Service sends alerts (wraps APNs and FCM) | Expo organisation `bustle` (founder is owner); project `@bustle/bustle`, ID in `apps/mobile/app.config.ts` | Login on the dev machine (`eas login`); FCM key to be stored in EAS credentials | Project created 2026-11-27 |
 | LTC open data | GTFS static zip (HTTPS) and live feeds (HTTP only) | No account, no key | None | Active (fetched by the server only) |
+| Firebase (Google) | Android push channel (FCM) for Expo Push | Project `bustle-e4223` ("Bustle"), Android app `dev.rodeanazari.bustle`, Google Analytics off | `google-services.json`: git-ignored, in `apps/mobile/` locally, EAS file variable `GOOGLE_SERVICES_JSON` (sensitive, all environments); FCM V1 service account key in EAS credentials only (local copy deleted) | Set up 2026-12-03 |
 | Docker + PostgreSQL (local) | Development database | Founder's machine | `.env` (git-ignored) | Active |
 
 ## Being set up
 
 | Service | What for | Account / where | Secrets | Next step |
 |---|---|---|---|---|
-| Firebase (Google) | Android push channel (FCM) for Expo Push | Founder's Google account, project "Bustle", Google Analytics **off** | `google-services.json` (kept out of git, uploaded to EAS); FCM V1 service account key (uploaded to EAS only, local copy deleted) | Founder creates project and Android app `dev.rodeanazari.bustle` |
-| Expo development build (Android) | Run the app on a real phone, receive push | EAS | As above | Needs `expo-dev-client` (founder approval, native code) and a server the phone can reach (H1 or a temporary tunnel) |
+| Expo development build (Android) | Run the app on a real phone, receive push | EAS, profile `development` in `apps/mobile/eas.json` (`expo-dev-client`, approved 2026-12-03) | As above | First build: `eas build --profile development --platform android` (lets EAS create the Android keystore); then a server the phone can reach (H1 or a temporary tunnel) |
 
 ## Needed later (not yet chosen or not yet opened)
 
