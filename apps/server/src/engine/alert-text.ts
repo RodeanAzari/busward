@@ -20,8 +20,12 @@ export const STRINGS = {
   early: (min: number) => `${String(min)} min early`,
   scheduled: 'scheduled time, no live data',
   arrive: (building: string, time: string) => `arrive ${building} ${time}`,
-  backup: (time: string, lateness: string) => `backup ${time} (${lateness})`,
+  backup: (time: string, live: boolean, lateness: string) =>
+    `backup ${time}${live ? '' : ' scheduled'} (${lateness})`,
   leaveAt: (time: string) => `Leave at ${time}`,
+  /** An update after "leave now": the bus's new time, no leave time (Q35). */
+  nowAt: (bus: string) => `${bus} now at`,
+  from: (stop: string) => `From ${stop}`,
   instead: (what: string) => `Take ${what} instead`,
   reason: {
     canceled: (bus: string) => `${bus} is cancelled`,
@@ -78,33 +82,54 @@ function status(f: Forecast): string {
   return min > 0 ? STRINGS.late(min) : STRINGS.early(-min);
 }
 
-function bus(f: Forecast, names: Names): string {
+function route(f: Forecast, names: Names): string {
   const leg = f.option.legs[0];
-  if (leg === undefined) return '';
-  return `${STRINGS.route(names.route(leg.routeId))} at ${clockTime(f.departAt)}`;
+  return leg === undefined ? '' : STRINGS.route(names.route(leg.routeId));
+}
+
+/** "Route 2 at 8:49"; `departAt` overrides the forecast's time (the time last told, Q36). */
+function bus(f: Forecast, names: Names, departAt = f.departAt): string {
+  const r = route(f, names);
+  return r === '' ? '' : `${r} at ${clockTime(departAt)}`;
+}
+
+/** Whole minutes after the class start the student reaches the door, rounded up; 0 if in time. */
+function minutesLate(f: Forecast, classStartAt: Temporal.Instant): number {
+  return Math.max(0, Math.ceil(f.doorArrivalAt.since(classStartAt).total('minutes')));
 }
 
 /** How the arrival compares with the class start: "on time" or "6 min late". */
 function lateness(f: Forecast, classStartAt: Temporal.Instant): string {
-  const min = Math.ceil(f.doorArrivalAt.since(classStartAt).total('minutes'));
+  const min = minutesLate(f, classStartAt);
   return min > 0 ? STRINGS.late(min) : STRINGS.onTime;
 }
 
 export function alertText(m: Message, ctx: AlertContext): AlertText {
   const { names } = ctx;
-  const arrive = (f: Forecast) => STRINGS.arrive(ctx.building, clockTime(f.doorArrivalAt));
+  const arrival = (f: Forecast) => STRINGS.arrive(ctx.building, clockTime(f.doorArrivalAt));
+  // Any arrival after the class start says by how much (founder answer to Q33, 2026-12-03).
+  const late = (f: Forecast) => minutesLate(f, ctx.classStartAt) > 0;
+  const arrive = (f: Forecast) =>
+    late(f) ? `${arrival(f)} (${lateness(f, ctx.classStartAt)})` : arrival(f);
 
   if (m.kind === 'no_route' || m.trip === null) {
     const why = STRINGS.why[m.reason ?? 'missed'];
     return {
       title: STRINGS.noRoute,
-      body: m.previous ? STRINGS.noRouteBody(bus(m.previous, names), why) : STRINGS.noRoute,
+      body: m.previous
+        ? STRINGS.noRouteBody(bus(m.previous, names, m.previousAt ?? undefined), why)
+        : STRINGS.noRoute,
     };
   }
   const f = m.trip;
   const from = names.stop(f.option.from.stopId);
+  // A backup without live data says so (§5.5; founder answer to Q39, 2026-12-03).
   const backup = m.backup
-    ? STRINGS.backup(clockTime(m.backup.departAt), lateness(m.backup, ctx.classStartAt))
+    ? STRINGS.backup(
+        clockTime(m.backup.departAt),
+        m.backup.live,
+        lateness(m.backup, ctx.classStartAt),
+      )
     : null;
 
   switch (m.kind) {
@@ -113,22 +138,30 @@ export function alertText(m: Message, ctx: AlertContext): AlertText {
         title: STRINGS.leaveIn(Math.max(0, minutesUntil(ctx.now, f.leaveAt))),
         body: [`${bus(f, names)} from ${from}`, status(f), arrive(f)].join(' · '),
       };
-    case 'leave_now': {
-      const leg = f.option.legs[0];
-      const route = leg ? STRINGS.route(names.route(leg.routeId)) : '';
+    case 'leave_now':
       return {
         title: STRINGS.leaveNow,
         body: [
-          `${route} ${STRINGS.inMin(minutesUntil(ctx.now, f.departAt))} from ${from}`,
+          `${route(f, names)} ${STRINGS.inMin(minutesUntil(ctx.now, f.departAt))} from ${from}`,
           ...(f.live ? [] : [STRINGS.scheduled]),
+          // No arrival when in time (the heads-up gave it); a late one is worth the space.
+          ...(late(f) ? [arrive(f)] : []),
           ...(backup ? [backup] : []),
         ].join(' · '),
       };
-    }
     case 'update': {
       const reason = m.reason ?? 'moved';
-      const head = STRINGS.reason[reason](bus(m.previous ?? f, names));
+      const head = STRINGS.reason[reason](
+        m.previous ? bus(m.previous, names, m.previousAt ?? undefined) : bus(f, names),
+      );
       const action = m.urgent ? STRINGS.leaveNow : STRINGS.leaveAt(clockTime(f.leaveAt));
+      if (reason === 'moved' && m.leaveSent) {
+        // The student has been told to leave and is probably at the stop: the new time only.
+        return {
+          title: `${STRINGS.nowAt(route(f, names))} ${clockTime(f.departAt)} · ${status(f)}`,
+          body: [STRINGS.from(from), arrive(f), ...(backup ? [backup] : [])].join(' · '),
+        };
+      }
       if (reason === 'moved') {
         return {
           title: `${action} · ${status(f)}`,
@@ -142,7 +175,7 @@ export function alertText(m: Message, ctx: AlertContext): AlertText {
         body: [
           STRINGS.instead(`${bus(f, names)} from ${from}`),
           status(f),
-          `${arrive(f)} (${lateness(f, ctx.classStartAt)})`,
+          `${arrival(f)} (${lateness(f, ctx.classStartAt)})`,
         ].join(' · '),
       };
     }

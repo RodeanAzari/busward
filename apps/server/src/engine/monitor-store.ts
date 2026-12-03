@@ -72,7 +72,14 @@ const StoredState = z.object({
   ]),
   sent: z.number().int(),
   counts: Kinds,
-  told: z.object({ leaveAt: instant, tripId: z.string() }).nullable(),
+  told: z
+    .object({
+      leaveAt: instant,
+      tripId: z.string(),
+      // Absent in states saved before the told departure was kept (Q36, 2026-12-03).
+      departAt: instant.nullable().default(null),
+    })
+    .nullable(),
   // Absent in states saved before the two-poll confirmation existed.
   confirming: z.string().nullable().default(null),
 });
