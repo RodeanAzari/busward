@@ -1,9 +1,9 @@
 import type { ScheduleItem, Skip, SkipRequest } from '@bustle/shared';
-import { addDays, isIsoDate } from '../class-entry/dates';
+import { addDays, daysBetween, isoWeekdayOf } from '../class-entry/dates';
 
 // The Schedule tab (16-schedule): classes by weekday, the campus blocks they make, and the
-// dates a skip applies to. Dates are YYYY-MM-DD in America/Toronto (`transitToday`); no
-// Temporal on the phone yet (OPEN_QUESTIONS Q27), so plain calendar arithmetic.
+// dates a skip applies to. Dates are YYYY-MM-DD in America/Toronto (`transitToday`); calendar
+// arithmetic is in class-entry/dates.ts.
 //
 // `occursOn` and `campusBlocks` follow the server's planner (packages/gtfs/src/day.ts,
 // CLAUDE.md §5.2) so the screen shows what the alerts will do.
@@ -12,23 +12,13 @@ export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 /** ISO weekday of a date: 1 Monday … 7 Sunday. */
 export function weekdayOf(iso: string): IsoWeekday {
-  if (!isIsoDate(iso)) throw new Error('not a date');
-  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
-  const js = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 Sunday
-  return (js === 0 ? 7 : js) as IsoWeekday;
+  // Temporal's ISO calendar numbers weekdays 1–7, Monday first.
+  return isoWeekdayOf(iso) as IsoWeekday;
 }
 
 /** The next date on `weekday`, today included. */
 export function nextDateOn(today: string, weekday: IsoWeekday): string {
   return addDays(today, (weekday - weekdayOf(today) + 7) % 7);
-}
-
-function daysBetween(a: string, b: string): number {
-  const ms = (iso: string) => {
-    const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
-    return Date.UTC(y, m - 1, d);
-  };
-  return Math.round((ms(b) - ms(a)) / 86_400_000);
 }
 
 const mondayOf = (iso: string) => addDays(iso, 1 - weekdayOf(iso));

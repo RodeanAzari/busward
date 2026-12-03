@@ -1,7 +1,8 @@
-import { TRANSIT_TZ, type DeparturesResponse } from '@bustle/shared';
+import type { DeparturesResponse } from '@bustle/shared';
 import { statusPillContent } from '../components/pill';
 import type { PillTone } from '../components/pill';
 import { strings } from '../strings';
+import { torontoSecsOfDay } from '../today/time';
 
 // Departure rows on the Stops tab (10-stops). Every time says in words whether it is live or
 // from the timetable (CLAUDE.md §5.5: never present a scheduled time as live).
@@ -28,20 +29,9 @@ export function departureInstant(d: Departure): string {
   return d.status === 'cancelled' || d.status === 'skipped' ? d.scheduled_at : d.expected_at;
 }
 
-const torontoClock = new Intl.DateTimeFormat('en-CA', {
-  timeZone: TRANSIT_TZ,
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-});
-
 /** Seconds after local midnight in America/Toronto (CLAUDE.md §4.2) of an instant. */
 export function torontoSecondsOfDay(instant: string): number {
-  const ms = Date.parse(instant);
-  if (Number.isNaN(ms)) throw new Error('not an instant');
-  const parts = torontoClock.formatToParts(new Date(ms));
-  const num = (type: 'hour' | 'minute') => Number(parts.find((p) => p.type === type)?.value);
-  return num('hour') * 3600 + num('minute') * 60;
+  return torontoSecsOfDay(instant);
 }
 
 /** The route as riders know it ("2", "102"); the feed's route ID when there is no short name. */

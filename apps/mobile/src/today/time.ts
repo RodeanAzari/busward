@@ -1,31 +1,24 @@
 import { TRANSIT_TZ } from '@bustle/shared';
 import { strings } from '../strings';
+import { isIsoDate, isoWeekdayOf } from '../class-entry/dates';
 import { fill } from '../strings/format';
 
 // Clock times for the daily screens, always in America/Toronto (CLAUDE.md §4.2), whatever zone
-// the phone is in. Uses Intl, as class entry does (src/class-entry/dates.ts), not Temporal:
-// Hermes may not have Temporal (OPEN_QUESTIONS Q27).
+// the phone is in. Temporal, as everywhere else (src/polyfills/temporal.ts on the phone, Q27).
 
 const s = strings.today;
 
-let formatter: Intl.DateTimeFormat | undefined;
+/** An instant from an ISO string with an offset or Z, or from epoch milliseconds. */
+function toInstant(at: string | number): Temporal.Instant {
+  return typeof at === 'number'
+    ? Temporal.Instant.fromEpochMilliseconds(at)
+    : Temporal.Instant.from(at);
+}
 
 /** Hour (0–23) and minute of an instant on the Toronto clock. */
 export function torontoClock(at: string | number): { hour: number; minute: number } {
-  formatter ??= new Intl.DateTimeFormat('en-CA', {
-    timeZone: TRANSIT_TZ,
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  });
-  const parts = formatter.formatToParts(new Date(at));
-  const part = (type: 'hour' | 'minute') => {
-    const value = parts.find((p) => p.type === type)?.value;
-    if (value === undefined) throw new Error(`Intl gave no ${type}`);
-    return Number(value);
-  };
-  // Some engines write midnight as 24 even with h23.
-  return { hour: part('hour') % 24, minute: part('minute') };
+  const { hour, minute } = toInstant(at).toZonedDateTimeISO(TRANSIT_TZ);
+  return { hour, minute };
 }
 
 /** Seconds after Toronto midnight for an instant (no DST correction needed for display). */
@@ -59,16 +52,14 @@ export function minutesUntil(at: string, now: number): number {
 
 /** "Thursday, November 26" for a YYYY-MM-DD service date. */
 export function formatDayHeading(isoDate: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
-  if (m === null) return isoDate;
-  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  // getUTCDay: 0 = Sunday; the strings use ISO weekdays, 1 = Monday.
-  const isoWeekday = ((new Date(Date.UTC(y, mo - 1, d)).getUTCDay() + 6) % 7) + 1;
+  if (!isIsoDate(isoDate)) return isoDate;
+  const [, month, day] = isoDate.split('-').map(Number) as [number, number, number];
   const days = s.weekdays as Readonly<Record<string, string>>;
   const months = s.months as Readonly<Record<string, string>>;
   return fill(s.dayHeading, {
-    weekday: days[`d${String(isoWeekday)}`] ?? '',
-    month: months[`m${String(mo)}`] ?? '',
-    day: d,
+    // The strings use ISO weekdays, 1 = Monday.
+    weekday: days[`d${String(isoWeekdayOf(isoDate))}`] ?? '',
+    month: months[`m${String(month)}`] ?? '',
+    day,
   });
 }

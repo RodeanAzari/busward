@@ -1,5 +1,5 @@
 import { ScheduleItem, type DemoFrame } from '@bustle/shared';
-import { addDays, transitToday } from '../class-entry/dates';
+import { addDays, daysBetween, transitToday } from '../class-entry/dates';
 import { torontoSecsOfDay } from '../today/time';
 
 // Demo mode's clock (CLAUDE.md §2.4 #13, §12.1). The bundle was recorded on a fake clock; the
@@ -41,14 +41,6 @@ export function demoShift(fromIso: string, toMs: number): number {
 
 export function shiftInstant(iso: string, shiftMs: number): string {
   return new Date(Date.parse(iso) + shiftMs).toISOString();
-}
-
-function daysBetween(a: string, b: string): number {
-  const ms = (iso: string) => {
-    const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
-    return Date.UTC(y, m - 1, d);
-  };
-  return Math.round((ms(b) - ms(a)) / 86_400_000);
 }
 
 /** Toronto calendar days from the anchor's date to the shifted anchor's date. */
