@@ -217,7 +217,16 @@ export function createNotifier(deps: NotifierDeps): Notifier {
               receipt.status === 'error' ? receipt.error : null,
             ],
           );
-          if (receipt.status === 'ok') continue;
+          if (receipt.status === 'ok') {
+            // Q20 (founder 2026-12-03): a delivered alert counts as activity, so a zero-touch
+            // student who never reopens the app is not purged after 180 days (§9). An
+            // uninstalled app stops receiving, so its clock still runs out.
+            await pool.query(
+              'update devices set last_seen_at = greatest(last_seen_at, $2) where id = $1',
+              [row.device_id, at.toString()],
+            );
+            continue;
+          }
           if (receipt.error === 'DeviceNotRegistered') {
             // §5.4: remove tokens reported unregistered.
             const cleared = await pool.query(

@@ -133,6 +133,45 @@ describe.skipIf(testDatabaseUrl === undefined)(
         time.set('2026-12-01T13:00:00Z');
       });
 
+      it('a delivered alert counts as device activity; a failed one does not (Q20)', async () => {
+        await pool.query(`update notification_log set status = 'ok' where status = 'sent'`);
+        const delivered = await device();
+        const refused = await device();
+        const recent = await device();
+        const seenAt = (id: string, iso: string) =>
+          pool.query('update devices set last_seen_at = $2 where id = $1', [id, iso]);
+        const lastSeen = async (id: string) =>
+          (
+            await pool.query<{ ms: string }>(
+              `select (extract(epoch from last_seen_at) * 1000)::bigint::text as ms
+                 from devices where id = $1`,
+              [id],
+            )
+          ).rows[0]?.ms;
+        const ms = (iso: string) => String(Temporal.Instant.from(iso).epochMilliseconds);
+        const push = fakePush();
+        let n = 500;
+        push.ticket(() => ({ status: 'ok', id: `act${String(n++)}` }));
+        const { notifier } = setup(push);
+        const t1 = await sentAt(notifier, delivered, '2026-12-01T12:00:00Z', 1);
+        const t2 = await sentAt(notifier, refused, '2026-12-01T12:00:00Z', 1);
+        const t3 = await sentAt(notifier, recent, '2026-12-01T12:00:00Z', 1);
+        await seenAt(delivered.id, '2026-06-01T00:00:00Z');
+        await seenAt(refused.id, '2026-06-01T00:00:00Z');
+        // Seen after the receipt check time: never moved backwards.
+        await seenAt(recent.id, '2026-12-05T00:00:00Z');
+        push.receipts({
+          [t1]: { status: 'ok' },
+          [t2]: { status: 'error', error: 'MessageRateExceeded' },
+          [t3]: { status: 'ok' },
+        });
+        time.set('2026-12-01T13:00:00Z');
+        await notifier.checkReceipts();
+        expect(await lastSeen(delivered.id)).toBe(ms('2026-12-01T13:00:00Z'));
+        expect(await lastSeen(refused.id)).toBe(ms('2026-06-01T00:00:00Z'));
+        expect(await lastSeen(recent.id)).toBe(ms('2026-12-05T00:00:00Z'));
+      });
+
       it('a failed receipts request throws and changes nothing, so the next run retries', async () => {
         await pool.query(`update notification_log set status = 'ok' where status = 'sent'`);
         const d = await device();
