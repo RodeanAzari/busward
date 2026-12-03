@@ -36,7 +36,7 @@ Ask for these at the start. Each one blocks the milestone shown.
 | H1 | Git host, hosting provider and region, a domain | M0 | Prefer a Canadian region (§3) |
 | H2 | Apple Developer and Google Play accounts; who enrols and under what name | M0 (skeleton build) | A new personal Play account starts a 14-day closed-test clock (§12.3). Recruit 20 Android testers |
 | H3 | Final app name and bundle ID | M0 | 2026-11-26: name stays "Bustle" (display name can change later); interim bundle ID `dev.rodeanazari.bustle`, confirm with the founder before any store registration |
-| H4 | At least five real Draft My Schedule timetables (PDF and screenshot, phone and desktop, names removed) | M8 | Do not write the parser without them |
+| H4 | Real Draft My Schedule timetable PDFs (names removed); PDF only, no screenshots (2026-12-03) | M8 | Do not write the parser without them |
 | H5 | Checked list of teaching buildings with codes and locations | M2 | Start from Western's published building list; a founder confirms every row |
 | H6 | Term dates, reading weeks, holidays and exam periods for 2026–27 | M2 | From the Registrar's published dates |
 | H7 | Privacy policy and terms, support email, public deletion page | M9, M10 | §9 lists what the policy must say |
@@ -192,8 +192,8 @@ Done when
 ### M8. Timetable import (day 8–10, alongside M6–M7) — needs H4
 
 Tasks
-- Fixtures from the real samples. PDF text extraction and on-device text recognition for
-  images (§6). Choose the recognition module with founder approval; confirm 16 KB support.
+- Fixtures from the real samples. On-device PDF text extraction (§6); screenshots are not
+  supported (founder decision 2026-12-03).
 - Parser to structured items with a confidence per field; building-code matching with aliases.
 - Preview with flagged fields; file size and page caps; the file is discarded after parsing
   and never uploaded (§10.5).
@@ -202,7 +202,7 @@ Done when
 - Every sample parses with all classes found, or the misses are flagged in the preview and
   listed in the report.
 - Unrecognised buildings are flagged, never guessed (test).
-- A corrupt file, a 50 MB file and a photo of something else all fail safely to manual entry.
+- A corrupt file, a 50 MB file and a PDF of something else all fail safely to manual entry.
 
 If H4 has not arrived by the time M7 is done, ship M10 with manual entry only and add M8 as the
 first update.

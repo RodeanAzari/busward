@@ -87,7 +87,7 @@ First-years in residence are not the target. Fanshawe students are a later expan
 1. Open app → one screen explaining what it does → no sign-up, no email.
 2. Pick home stop (search by name/number, or "stops near me" computed on the device).
    Set "minutes to walk to this stop" (default 4).
-3. Add schedule: upload a PDF or screenshot of the Draft My Schedule timetable, or type
+3. Add schedule: upload the PDF of the Draft My Schedule timetable, or type
    classes in. Confirm a preview.
 4. Explain notifications, then request permission. Send a test notification.
 5. Done. Home screen shows today's commutes. The user can close the app for the term.
@@ -99,7 +99,7 @@ three phases so the launch build stays small and collects no location on our ser
 
 | F | Feature | Phase 1: launch (2 weeks) | Phase 2: weeks 3–8 | Phase 3: Ride mode and beyond |
 |---|---|---|---|---|
-| F1 | Class schedule import | PDF/screenshot upload + manual entry; days, times, building, room | Exam timetable import | |
+| F1 | Class schedule import | PDF upload + manual entry; days, times, building, room | Exam timetable import | |
 | F2 | Departure recommendations | Full (§5) | Reliability-weighted bus choice | Uses learned walking speed |
 | F3 | Real-time bus tracking | Live arrivals at the student's stops | Live map tab: the student's bus, route, stops and (with location) their own position | Positions improved by rider reports |
 | F4 | Smart route planning | Home stop → class building, direct or one transfer | Address-to-address trip planner: any address, leave now / leave at / arrive by; preferences (§2.7) | |
@@ -129,7 +129,7 @@ three phases so the launch build stays small and collects no location on our ser
 | 8 | Skip / snooze / pause | "Skip today", "skip this class this week", "pause until <date>". |
 | 9 | Term awareness | No alerts on holidays, reading week, or outside term dates. |
 | 10 | Walk-instead hint | If walking beats the next viable bus door to door, say so. |
-| 11 | Schedule import | PDF/screenshot upload and manual entry (§6). |
+| 11 | Schedule import | PDF upload and manual entry (§6). |
 | 12 | Feedback tap | "Was this alert right?" (yes / bus late / bus full / bus never came). |
 | 13 | Demo mode | Simulated schedule and feed for store reviewers and off-hours testing (§12). |
 | 14 | Delete my data | One tap, immediate, server-side (§9). |
@@ -331,7 +331,7 @@ Chosen for two developers plus Claude Code moving fast. Change only with founder
 | Language | TypeScript, `strict: true`, everywhere |
 | Repo | pnpm workspaces monorepo |
 | Mobile | Expo (latest stable SDK; SDK 58 / React Native 0.88 at time of writing), Expo Router, EAS Build + Submit |
-| Mobile libs | `expo-notifications`, `expo-secure-store`, `expo-document-picker`, `expo-image-picker`, `expo-location` (while-in-use, plus optional background for Ride mode; see §2.4), a maps SDK and a geocoding provider (**VERIFY**: founders choose), an on-device text-recognition module (**VERIFY** choice), TanStack Query, Zustand, zod |
+| Mobile libs | `expo-notifications`, `expo-secure-store`, `expo-document-picker`, `expo-location` (while-in-use, plus optional background for Ride mode; see §2.4), a maps SDK and a geocoding provider (**VERIFY**: founders choose), an on-device text-recognition module (**VERIFY** choice), TanStack Query, Zustand, zod |
 | Server | Node (current LTS), Fastify, zod, pino |
 | Database | PostgreSQL, Drizzle ORM + drizzle-kit migrations |
 | Jobs | pg-boss (Postgres-backed queue; no Redis) |
@@ -602,18 +602,21 @@ Always tell the truth about confidence. Never present a scheduled time as live.
 ## 6. Schedule import
 
 The student gets their timetable from Draft My Schedule (behind Western's login, which we never
-touch), saves it as a PDF or takes a screenshot, and uploads it during onboarding. Every path
+touch), saves it as a PDF, and uploads it during onboarding. Screenshots are not supported
+(founder decision 2026-12-03). Every path
 ends in the same **preview screen** where the user confirms or edits each item before anything
 is saved.
 
-1. **Upload PDF or screenshot (primary).** Pick from Files or Photos. Read it **on the device**:
-   text extraction for PDFs, on-device text recognition for images. Extract course, component
-   (lecture/lab/tutorial), days, start and end times, building code and room.
-   **VERIFY** the formats before writing the parser: ask the founders for at least five real
-   samples (PDF and screenshot, phone and desktop, light and dark mode, names removed), store
-   them as fixtures, and build against those. Do not guess the layout.
+1. **Upload PDF (primary).** Pick from Files. Read it **on the device** with PDF text
+   extraction. Extract course, component (lecture/lab/tutorial), term, days, start and end
+   times, and building code and room where the PDF has them.
+   Build against real samples stored as fixtures; do not guess the layout. First sample
+   (2026-12-03, a founder's own): a two-page Draft My Schedule PDF, a course list (subject,
+   number with term suffix, section, component, description, class number, instructor) and a
+   weekly grid split into Fall and Winter sessions, with times written without am/pm. It
+   shows no building or room.
 2. **Manual entry (always available).** Label, building picker (search by code or name), room,
-   days, start/end, date range defaulting to the current term. Must be fast: five classes in
+   days, start/end, date range defaulting to the current term (to the end of that term). Must be fast: five classes in
    under two minutes. This is the fallback whenever recognition fails.
 
 Rules:
@@ -1012,8 +1015,8 @@ App Store Connect checklist
 - [ ] Privacy manifest (`PrivacyInfo.xcprivacy`) present, including required-reason API
       declarations from third-party SDKs
 - [ ] Purpose strings for every permission used: location when-in-use, location always (only
-      once Ride mode's "Always" level ships), photos. Specific
-      wording ("to find bus stops near you"), not generic. Photo library access for screenshot upload.
+      once Ride mode's "Always" level ships). Specific
+      wording ("to find bus stops near you"), not generic.
 - [ ] Export compliance: only standard HTTPS encryption; set `ITSAppUsesNonExemptEncryption` to false
 - [ ] Age rating questionnaire completed
 - [ ] iPhone only for v1 (`supportsTablet: false`) to avoid iPad layout review
@@ -1119,15 +1122,15 @@ in the background: store accounts, the Play closed test, and the feed logger.
 |---|---|---|
 | 0 | Repo scaffold, CI, Postgres, deploy "hello" server | Apple + Google enrolment; domain; recruit 20 Android testers; draft privacy policy |
 | 1–2 | Feed inspection (§4.1 VERIFY list), GTFS loader, poller, **feed logger live in production** | Skeleton build with push registration → TestFlight internal + Play closed track (starts the 14-day clock) |
-| 3–5 | Planner: direct + one-transfer, campus blocks; campus data; device auth; schedule CRUD; onboarding + manual entry | Founders verify `buildings.json`; collect real timetable PDFs and screenshots |
-| 6–8 | Live monitor, state machine, notifier, replay harness with full §5.6 cases; PDF/screenshot import | Privacy policy + deletion page published |
+| 3–5 | Planner: direct + one-transfer, campus blocks; campus data; device auth; schedule CRUD; onboarding + manual entry | Founders verify `buildings.json`; collect real timetable PDFs |
+| 6–8 | Live monitor, state machine, notifier, replay harness with full §5.6 cases; PDF import | Privacy policy + deletion page published |
 | 9–10 | Today screen, departures, alerts, skip/pause, return trip, walk hint, demo mode | Screenshots, listing text, review notes |
 | 11–12 | Delete/export, retention job, security review, accessibility pass, error states | Store privacy forms filled from §9 |
 | 13–14 | Founders ride real buses with it for two mornings; fix; freeze | Submit to App Review; apply for Play production when the closed test qualifies |
 | Weeks 3–8 | Phase 2 features (§2.4): stats, full-bus reports, exam mode, weather, live map, planner, insights, share link, coffee and food stops | Private beta → wider release for the January term |
 | After that | Phase 3 Ride mode with automatic boarding detection ("While using" level first, "Always" level second) | Updated privacy policy and store forms; Play background-location declaration |
 
-Cut order if time runs short (cut from the top): walk hint, PDF/screenshot recognition polish
+Cut order if time runs short (cut from the top): walk hint, PDF import polish
 (manual entry must still work), return trip. Never cut: one-transfer trips, idempotent notifications,
 degraded-mode labelling, delete my data, demo mode.
 
@@ -1142,7 +1145,7 @@ degraded-mode labelling, delete my data, demo mode.
 - **Single point of failure.** If our server is down at 8 am, nobody is alerted. Uptime
   monitoring and auto-restart are launch requirements, not polish.
 - **Schedule import friction.** If import is painful, nobody finishes onboarding. Reading a PDF
-  or screenshot will sometimes be wrong, so the preview and manual entry must be excellent.
+  will sometimes be wrong, so the preview and manual entry must be excellent.
 - **Scope.** Fifteen features plus a planner, a live map, Ride mode and ads is a lot for a
   small team. Phase 1 must ship and be reliable
   before Phase 2 work starts; never let a later-phase feature slip into the launch build.
