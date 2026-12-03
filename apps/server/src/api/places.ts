@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { Places } from '@bustle/shared';
+import { Places, PlacesResponse } from '@bustle/shared';
 import { insertRows } from '../db/insert-rows.ts';
 import { deviceIdOf } from './auth.ts';
 import { inTransaction, type ApiDeps } from './deps.ts';
@@ -12,7 +12,7 @@ export function placeRoutes(app: FastifyInstance, deps: ApiDeps): void {
       `select stop_id, walk_minutes, label from places where device_id = $1 order by position`,
       [deviceIdOf(request)],
     );
-    return Places.parse({ places: res.rows });
+    return PlacesResponse.parse({ places: res.rows });
   });
 
   // Replaces the whole list. Each stop must be a boarding stop in the version GET /v1/stops serves.
@@ -45,6 +45,6 @@ export function placeRoutes(app: FastifyInstance, deps: ApiDeps): void {
         places.map((p, i) => [deviceId, i, p.stop_id, p.walk_minutes, p.label]),
       );
     });
-    return Places.parse({ places });
+    return PlacesResponse.parse({ places });
   });
 }
