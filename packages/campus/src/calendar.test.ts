@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { loadAcademicCalendar, parseAcademicCalendar, termFor } from './calendar.ts';
+import { parseAcademicCalendar, termFor } from './calendar.ts';
+import { loadAcademicCalendar } from './load-calendar.ts';
 
 const d = (s: string) => Temporal.PlainDate.from(s);
 const raw = () =>

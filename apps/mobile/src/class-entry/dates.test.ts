@@ -55,27 +55,51 @@ describe('addDays', () => {
 });
 
 describe('defaultDateRange', () => {
-  it('runs from today for exactly 16 whole weeks', () => {
+  // Founder answer to Q28 (2026-12-03): a typed class runs to the end of the term. Dates from
+  // Western's sessional dates (data/campus/academic-calendar.json): Fall classes Sep 9 – Dec 9,
+  // 2026; Winter Jan 4 – Apr 9, 2027; Summer May 3 – Aug 13, 2027.
+  const range = (today: string) => defaultDateRange(today);
+
+  it('during a term: today to the last day of classes', () => {
+    expect(range('2026-12-03')).toEqual({ firstDate: '2026-12-03', lastDate: '2026-12-09' });
+    expect(range('2027-02-15')).toEqual({ firstDate: '2027-02-15', lastDate: '2027-04-09' });
+  });
+
+  it('on the first and last day of classes', () => {
+    expect(range('2026-09-09')).toEqual({ firstDate: '2026-09-09', lastDate: '2026-12-09' });
+    expect(range('2026-12-09')).toEqual({ firstDate: '2026-12-09', lastDate: '2026-12-09' });
+    expect(range('2027-04-09')).toEqual({ firstDate: '2027-04-09', lastDate: '2027-04-09' });
+  });
+
+  it('before a term or in exams and the break: the whole next term', () => {
+    expect(range('2026-09-01')).toEqual({ firstDate: '2026-09-09', lastDate: '2026-12-09' });
+    expect(range('2026-12-10')).toEqual({ firstDate: '2027-01-04', lastDate: '2027-04-09' });
+    expect(range('2027-01-03')).toEqual({ firstDate: '2027-01-04', lastDate: '2027-04-09' });
+    expect(range('2027-04-10')).toEqual({ firstDate: '2027-05-03', lastDate: '2027-08-13' });
+  });
+
+  it('past the last term in the calendar: 16 whole weeks from today', () => {
     expect(DEFAULT_RANGE_WEEKS).toBe(16);
-    const r = defaultDateRange('2026-11-25');
-    expect(r.firstDate).toBe('2026-11-25');
-    expect(r.lastDate).toBe('2027-03-16');
+    const r = range('2027-08-14');
+    expect(r.firstDate).toBe('2027-08-14');
     // 16 weeks = 112 days, counting both ends.
     expect(addDays(r.firstDate, 111)).toBe(r.lastDate);
   });
 
   it('is a range the server accepts', () => {
-    const r = defaultDateRange('2026-11-25');
-    const ok = ScheduleItemInput.safeParse({
-      label: 'x',
-      building_code: 'X',
-      weekdays: [1],
-      start_secs: 0,
-      end_secs: 60,
-      first_date: r.firstDate,
-      last_date: r.lastDate,
-    }).success;
-    expect(ok).toBe(true);
+    for (const today of ['2026-12-03', '2026-12-10', '2027-08-14']) {
+      const r = range(today);
+      const ok = ScheduleItemInput.safeParse({
+        label: 'x',
+        building_code: 'X',
+        weekdays: [1],
+        start_secs: 0,
+        end_secs: 60,
+        first_date: r.firstDate,
+        last_date: r.lastDate,
+      }).success;
+      expect(ok).toBe(true);
+    }
   });
 });
 
