@@ -20,9 +20,7 @@ _Last updated: 2026-12-02_
   green (`gh pr merge` is allowed in the git-ignored `.claude/settings.local.json`). No branch
   protection exists (Q31), so check CI yourself. Stacked PRs: merge in order, then
   `gh pr update-branch` the next one and wait for its CI.
-- **Parallel sessions (CLAUDE.md §1):** one agent (2026-12-02 evening) is turning the
-  cancelled-before/after-heads-up and timed-wait todos into replays from the 2026-12-02 capture
-  (branch `test/replay-cancel-layover`); review and merge its PR. Dependabot #2 and #4 need a rebase on `main`
+- **Parallel sessions (CLAUDE.md §1):** none running. Dependabot #2 and #4 need a rebase on `main`
   (comment `@dependabot rebase`; auto mode blocks the lead from commenting), then merge. Do
   NOT merge #3 (react 19.3.1; Expo SDK 58 pins 19.3.0). Give each agent its own test base
   database (`bustle_<name>_test`).
@@ -34,7 +32,8 @@ _Last updated: 2026-12-02_
   /departures. §5.6 cases on real matched data: `replay-matched.test.ts` (2026-11-30),
   `replay-after-midnight.test.ts`, `replay-late-early.test.ts` (late 24 min with the backup
   overtaking; early 4 min after the heads-up) and `replay-skip-transfer.test.ts` (home stop
-  skipped and transfer missed after the heads-up), all 2026-12-02.
+  skipped and transfer missed after the heads-up) and `replay-cancel-layover.test.ts`
+  (cancelled before and after the heads-up, timed wait), all 2026-12-02.
 - **Demo mode (founder decision 2026-12-01: on the phone only; "See a demo" on Welcome and
   Settings).** `pnpm demo:generate` records `apps/mobile/src/demo/demo-data.json` by running
   the real server, planner and monitor over fixture `ltc/2026-11-30`; a test fails CI if the
@@ -89,7 +88,7 @@ _Last updated: 2026-12-02_
 | H3 | Name stays "Bustle" (display name can change before launch). Interim bundle ID `dev.rodeanazari.bustle`: **ask the founder before any Apple/Google registration or store upload**, they may switch it first. EAS project `@bustle/bustle` exists (2026-11-27). Still needed: Firebase for Android push, approval to add `expo-dev-client` (native code), a server the phone can reach (H1 or a tunnel), Apple enrolment (H2) for iOS. See `SERVICES.md` | Device builds, push tokens, M6 sign-off |
 | H5 | Checked list of buildings with codes | M2 (building picker list, walk hint) |
 | H6 | 2026–27 term dates, reading weeks, holidays, exam periods | M2 (class date defaults, closures) |
-| Q20–Q36 | Open questions added 2026-11-25 to 12-02 (OPEN_QUESTIONS.md). Most urgent: Q20 (180-day inactivity deletes zero-touch users), Q24 (iOS reinstall keeps the device), Q27 (Temporal on the phone) | Launch, M6 |
+| Q20–Q39 | Open questions added 2026-11-25 to 12-02 (OPEN_QUESTIONS.md). Most urgent: Q37 (the push cap can hide a cancellation), Q20 (180-day inactivity deletes zero-touch users), Q24 (iOS reinstall keeps the device), Q27 (Temporal on the phone) | Launch, M6 |
 
 ## Known issues
 
@@ -133,14 +132,13 @@ _Last updated: 2026-12-02_
    the demo card, "See a demo" link and "Demo" marker, the About screen, and the "Alerts are
    off" card on Today and row in Settings) in a development build once H3 allows one, and run
    the on-device accessibility checks listed in `docs/ACCESSIBILITY.md` (VoiceOver, TalkBack,
-   largest text, reduce motion); answer Q20–Q36 (Q32–Q36 are alert behaviour
+   largest text, reduce motion); answer Q20–Q39 (Q32–Q39 are alert behaviour
    seen in the 2026-11-30 and 2026-12-02 replays) (Q30 decides whether the app
    parses responses loosely; until then a new server field breaks older app builds).
 2. **Next build work:** Maestro flows for onboarding, add a class, skip today (M7 "Done when";
    they can only be run once a development build exists, H3). If Q30 is approved, loosen
    response parsing in the app.
-3. **§5.6 cases still `it.todo` in `replay.test.ts`:** cancelled before/after the heads-up and
-   timed wait are with an agent (see Parallel sessions). Left: a holiday (Dec 25/26 and Jan 1
+3. **§5.6 cases still `it.todo` in `replay.test.ts`:** a holiday (Dec 25/26 and Jan 1
    have special service in the 2026-11-29 zip; capture on the day), DST days (2027-03-14,
    2027-11-07) and a static feed swap mid-day (needs two matching versions).
 4. **M9 left:** About's privacy policy and support rows wait on H7: set `aboutLinksConfig` in
