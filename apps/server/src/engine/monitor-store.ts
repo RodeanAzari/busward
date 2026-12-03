@@ -73,6 +73,8 @@ const StoredState = z.object({
   sent: z.number().int(),
   counts: Kinds,
   told: z.object({ leaveAt: instant, tripId: z.string() }).nullable(),
+  // Absent in states saved before the two-poll confirmation existed.
+  confirming: z.string().nullable().default(null),
 });
 
 const Pending = z.object({

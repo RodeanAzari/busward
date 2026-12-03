@@ -17,8 +17,16 @@ export const MAX_PER_COMMUTE = 4;
 export const MAX_PER_DAY = 12;
 /** Default: with no sign of the bus leaving, a commute is done this long after its departure. */
 export const DONE_AFTER_SECS = 5 * 60;
-/** How many alternatives to try when buses keep turning out cancelled. */
-const MAX_ALTERNATIVES = 3;
+/**
+ * A re-plan also considers buses timetabled to leave up to this long ago: a late bus can still
+ * be caught (2026-12-02: route 02 ran up to 97 min late). Each is checked against live data.
+ */
+const LATE_LOOKBACK_SECS = 30 * 60;
+/**
+ * How many alternatives to try. Looking back means the first few are often buses that have
+ * gone; cancelled ones are skipped the same way.
+ */
+const MAX_ALTERNATIVES = 12;
 
 export interface WatchLeg {
   readonly tripId: string;
@@ -132,6 +140,11 @@ export interface MonitorState {
   readonly counts: Readonly<Record<MessageKind, number>>;
   /** The leave time and bus the student was last told about; null before the first alert. */
   readonly told: { readonly leaveAt: Temporal.Instant; readonly tripId: string } | null;
+  /**
+   * The bus (first trip) a re-plan trigger fired for on the last poll, waiting for a second
+   * poll to confirm it; null when none did. See `step`.
+   */
+  readonly confirming: string | null;
 }
 
 export const INITIAL_STATE: MonitorState = {
@@ -139,6 +152,7 @@ export const INITIAL_STATE: MonitorState = {
   sent: 0,
   counts: { heads_up: 0, leave_now: 0, update: 0, no_route: 0 },
   told: null,
+  confirming: null,
 };
 
 export type UpdateReason = BrokenReason | 'moved' | 'late' | 'too_late' | 'missed';
@@ -230,17 +244,17 @@ export function step(state: MonitorState, watch: Watch, input: StepInput): StepR
     return { state: { ...s, phase: 'EXPIRED' }, watch, message: null };
   }
 
-  // §5.3 re-plan triggers.
-  if (f.broken !== null) return switchBus(s, watch, input, f.broken.reason);
-  if (s.phase !== 'LEAVE_SENT' && secs(now, f.leaveAt) > LEAVE_MARGIN_SECS) {
-    return switchBus(s, watch, input, 'too_late');
+  // §5.3 re-plan triggers. LTC's feed sometimes jumps for a single 30 s snapshot and comes
+  // back (2026-12-02: a route 104 trip moved 10 min for one snapshot), and a switch is never
+  // undone, so a trigger must fire on two polls in a row for the same bus. Meanwhile nothing
+  // is sent: no alert about a bus that may be gone. "I missed it" (the student) is immediate.
+  const trigger = replanTrigger(s, watch, f, input);
+  const bus = firstTrip(watch.primary);
+  if (trigger !== null) {
+    if (s.confirming === bus) return switchBus(s, watch, input, trigger);
+    return { state: { ...s, confirming: bus }, watch, message: null };
   }
-  if (Temporal.Instant.compare(f.doorArrivalAt, watch.classStartAt) > 0 && watch.backup) {
-    const b = forecast(watch.backup, input.live);
-    if (viable(b, now) && Temporal.Instant.compare(b.doorArrivalAt, f.doorArrivalAt) < 0) {
-      return switchBus(s, watch, input, 'late');
-    }
-  }
+  if (s.confirming !== null) s = { ...s, confirming: null };
 
   const backup = watch.backup && forecast(watch.backup, input.live);
   // Offer a backup only while the student can still catch it: one whose bus has gone (or, with
@@ -256,6 +270,25 @@ export function step(state: MonitorState, watch: Watch, input: StepInput): StepR
     return emit(s, watch, input, 'update', 'moved', f, usableBackup, s.phase);
   }
   return { state: s, watch, message: null };
+}
+
+/** Why the primary should be replaced on this poll (§5.3), or null if it still works. */
+function replanTrigger(
+  s: MonitorState,
+  watch: Watch,
+  f: Forecast,
+  input: StepInput,
+): UpdateReason | null {
+  const { now } = input;
+  if (f.broken !== null) return f.broken.reason;
+  if (s.phase !== 'LEAVE_SENT' && secs(now, f.leaveAt) > LEAVE_MARGIN_SECS) return 'too_late';
+  if (Temporal.Instant.compare(f.doorArrivalAt, watch.classStartAt) > 0 && watch.backup) {
+    const b = forecast(watch.backup, input.live);
+    if (viable(b, now) && Temporal.Instant.compare(b.doorArrivalAt, f.doorArrivalAt) < 0) {
+      return 'late';
+    }
+  }
+  return null;
 }
 
 /** "I missed it" (§5.3): move to the backup or search again from now, and say so once. */
@@ -277,6 +310,8 @@ function switchBus(
   reason: UpdateReason,
 ): StepResult {
   const { now } = input;
+  // Whatever was being confirmed was about the bus being replaced.
+  s = { ...s, confirming: null };
   const previous = forecast(watch.primary, input.live);
   const exclude = new Set([firstTrip(watch.primary)]);
   let next: Forecast | null = null;
@@ -286,7 +321,7 @@ function switchBus(
   for (let i = 0; i < tries && next === null; i++) {
     if (candidate === null) {
       if (reason === 'late' || input.findAlternative === undefined) break;
-      candidate = input.findAlternative(now, exclude);
+      candidate = input.findAlternative(now.subtract({ seconds: LATE_LOOKBACK_SECS }), exclude);
       if (candidate === null) break;
     }
     const c = forecast(candidate, input.live);
@@ -363,6 +398,7 @@ function emit(
     counts: { ...s.counts, [kind]: s.counts[kind] + 1 },
     // Held messages count as told, so the next tick does not retry them every 30 s.
     told: trip === null ? s.told : { leaveAt: trip.leaveAt, tripId: firstTrip(trip.option) },
+    confirming: s.confirming,
   };
   return { state, watch, message };
 }

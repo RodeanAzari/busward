@@ -13,7 +13,7 @@ import {
   type Watch,
   type WatchOption,
 } from './monitor.ts';
-import { planDay, type OutboundPlan } from './plan.ts';
+import { alternativeFinder, planDay, type OutboundPlan } from './plan.ts';
 import { parseStaticZip } from './static.ts';
 import { indexFeed, timetableOn } from './timetable.ts';
 
@@ -259,7 +259,7 @@ describe('step: late and early buses', () => {
     const r = run('8:00', '8:50', { liveAt: lateFrom('8:25', '8:58', '9:28') });
     expect(brief(r.sent)).toEqual([
       '08:23:00 heads_up#0 2314240 leave 08:33:00',
-      '08:25:00 update#0 2314205 leave 08:47:00 (late)',
+      '08:25:30 update#0 2314205 leave 08:47:00 (late)', // confirmed on the second poll
       '08:47:00 leave_now#0 2314205 leave 08:47:00',
     ]);
   });
@@ -342,10 +342,10 @@ describe('step: cancelled and skipped', () => {
     const r = run('8:00', '9:00', { liveAt: from('8:25', { kind: 'canceled' }) });
     expect(brief(r.sent)).toEqual([
       '08:23:00 heads_up#0 2314240 leave 08:33:00',
-      '08:25:00 update#0 2314205 leave 08:47:00 (canceled)',
+      '08:25:30 update#0 2314205 leave 08:47:00 (canceled)', // confirmed on the second poll
       '08:47:00 leave_now#0 2314205 leave 08:47:00',
     ]);
-    expect(r.phases).toContainEqual(['08:25:00', 'REPLANNED']);
+    expect(r.phases).toContainEqual(['08:25:30', 'REPLANNED']);
   });
 
   it('cancelled after leave now (student at the stop): update to the backup', () => {
@@ -353,7 +353,7 @@ describe('step: cancelled and skipped', () => {
     expect(brief(r.sent)).toEqual([
       '08:23:00 heads_up#0 2314240 leave 08:33:00',
       '08:33:00 leave_now#0 2314240 leave 08:33:00',
-      '08:35:00 update#0 2314205 leave 08:47:00 (canceled)',
+      '08:35:30 update#0 2314205 leave 08:47:00 (canceled)',
       '08:47:00 leave_now#1 2314205 leave 08:47:00',
     ]);
   });
@@ -364,6 +364,7 @@ describe('step: cancelled and skipped', () => {
         ...INITIAL_STATE,
         phase: 'HEADS_UP_SENT',
         told: { leaveAt: at('8:33'), tripId: '2314240' },
+        confirming: '2314240', // the cancellation was seen on the poll before too
       },
       WATCH,
       {
@@ -400,9 +401,119 @@ describe('step: cancelled and skipped', () => {
     });
     expect(brief(r.sent)).toEqual([
       '08:23:00 heads_up#0 2314240 leave 08:33:00',
-      '08:25:00 no_route#0 - leave - (canceled)',
+      '08:25:30 no_route#0 - leave - (canceled)',
     ]);
     expect(r.state.phase).toBe('EXPIRED');
+  });
+
+  it('cancelled on one poll only (a feed glitch): no switch, no message', () => {
+    // LTC's feed sometimes jumps for a single 30 s snapshot and comes back (2026-12-02 15:03:52,
+    // a route 104 trip moved 10 min for one snapshot). A switch is never undone, so it waits
+    // for a second poll.
+    const r = run('8:00', '8:50', {
+      liveAt: (now) =>
+        Temporal.Instant.compare(now, at('8:25')) === 0
+          ? live({ '2314240|37': { kind: 'canceled' } })
+          : NO_LIVE,
+    });
+    expect(brief(r.sent)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:33:00 leave_now#0 2314240 leave 08:33:00',
+    ]);
+  });
+
+  it('a trigger that comes and goes must be seen twice in a row', () => {
+    // Cancelled at 8:25, fine at 8:25:30, cancelled again from 8:26: the switch is at 8:26:30.
+    const r = run('8:00', '8:50', {
+      liveAt: (now) =>
+        Temporal.Instant.compare(now, at('8:25')) === 0 ||
+        Temporal.Instant.compare(now, at('8:26')) >= 0
+          ? live({ '2314240|37': { kind: 'canceled' } })
+          : NO_LIVE,
+    });
+    expect(brief(r.sent).slice(0, 2)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:26:30 update#0 2314205 leave 08:47:00 (canceled)',
+    ]);
+  });
+
+  it('late for one poll only: stays on the bus, says nothing', () => {
+    // One snapshot has 2314240 20 min late (door after class, backup sooner); the next is back.
+    const r = run('8:00', '8:40', {
+      liveAt: (now) =>
+        Temporal.Instant.compare(now, at('8:25')) === 0
+          ? live({ '2314240|37': predicted('8:58'), '2314240|59': predicted('9:28') })
+          : NO_LIVE,
+    });
+    expect(brief(r.sent)).toEqual([
+      '08:23:00 heads_up#0 2314240 leave 08:33:00',
+      '08:33:00 leave_now#0 2314240 leave 08:33:00',
+    ]);
+  });
+
+  it('the bus being confirmed is kept in the state (so a restart does not lose it)', () => {
+    const input: StepInput = {
+      now: at('8:25'),
+      live: live({ '2314240|37': { kind: 'canceled' } }),
+      headsUpMin: 10,
+      quietHours: null,
+      sentToday: 1,
+    };
+    const told = { leaveAt: at('8:33'), tripId: '2314240' };
+    const first = step({ ...INITIAL_STATE, phase: 'HEADS_UP_SENT', told }, WATCH, input);
+    expect(first.message).toBeNull();
+    expect(first.state).toMatchObject({ phase: 'HEADS_UP_SENT', confirming: '2314240' });
+    const second = step(first.state, first.watch, { ...input, now: at('08:25:30') });
+    expect(second.message).toMatchObject({ kind: 'update', reason: 'canceled' });
+    expect(second.state.confirming).toBeNull();
+  });
+
+  it('a restart that loses the first sighting delays the switch by one poll, nothing worse', () => {
+    // The first sighting is saved like any state change; if the process dies before that save,
+    // the next poll counts as the first again.
+    const input: StepInput = {
+      now: at('8:25'),
+      live: live({ '2314240|37': { kind: 'canceled' } }),
+      headsUpMin: 10,
+      quietHours: null,
+      sentToday: 1,
+    };
+    const told = { leaveAt: at('8:33'), tripId: '2314240' };
+    const before = { ...INITIAL_STATE, phase: 'HEADS_UP_SENT' as const, told };
+    const lost = step(before, WATCH, { ...input, now: at('08:25:30') });
+    expect(lost.message).toBeNull();
+    const next = step(lost.state, lost.watch, { ...input, now: at('8:26') });
+    expect(next.message).toMatchObject({ kind: 'update', reason: 'canceled', sequence: 0 });
+  });
+
+  it('re-plans onto a late bus whose timetabled time has passed but that can still be caught', () => {
+    // Real timetable search (alternativeFinder), no stored backup. 2314240 runs 17 min late
+    // (8:55, leave_at 8:50, heads-up 8:40; NATSCI by carried delay 9:21, door 9:24, in time)
+    // and is cancelled from 8:48. By then 2314205's timetabled leave_at (8:47) has passed, but
+    // it is running 8 min late: DUNDADE2 9:00, NATSCI 9:26 → leave_at 8:55, door 9:29. Earlier
+    // buses in the 30 min look-back (no live data, timetabled leave_at passed) are skipped.
+    const r = run('8:00', '8:50', {
+      watch: { ...WATCH, backup: null },
+      liveAt: (now) =>
+        Temporal.Instant.compare(now, at('8:48')) < 0
+          ? live({ '2314240|37': predicted('8:55') })
+          : live({
+              '2314240|37': { kind: 'canceled' },
+              '2314205|31': predicted('9:00'),
+              '2314205|53': predicted('9:26'),
+            }),
+      input: {
+        findAlternative: alternativeFinder(
+          timetableOn(index, DAY),
+          [{ stopId: 'DUNDADE2', walkMin: 4 }],
+          [{ stopId: 'NATSCI', walkMin: 3 }],
+        ),
+      },
+    });
+    expect(brief(r.sent)).toEqual([
+      '08:40:00 heads_up#0 2314240 leave 08:50:00',
+      '08:48:30 update#0 2314205 leave 08:55:00 (canceled)',
+    ]);
   });
 
   it('searches for an alternative when there is no stored backup, skipping cancelled ones', () => {
@@ -419,7 +530,8 @@ describe('step: cancelled and skipped', () => {
     expect(r.sent[1]).toMatchObject({ kind: 'update', reason: 'canceled', bus: '2314205' });
     // First the replacement (from now, without the cancelled bus), then its own backup.
     expect(asked.slice(0, 2)).toEqual([
-      ['08:25:00', '2314240'],
+      // From 30 min back (a late bus can still be caught), without the cancelled bus.
+      ['07:55:30', '2314240'],
       ['08:52:01', '2314205', '2314240'],
     ]);
   });
@@ -448,7 +560,7 @@ describe('step: one-transfer trip (route 4 then route 2, class 10:30)', () => {
     });
     expect(brief(r.sent)).toEqual([
       '09:04:30 heads_up#0 2314904+2314242 leave 09:14:25',
-      '09:06:00 update#0 2314903+2314207 leave 09:29:21 (transfer)',
+      '09:06:30 update#0 2314903+2314207 leave 09:29:21 (transfer)',
     ]);
   });
 
@@ -503,9 +615,10 @@ describe('step: robustness', () => {
   });
 
   it('down past the leave time: no late "leave now" for a bus that cannot be caught', () => {
+    // Too late for 2314240 on the first poll back and again 30 s later; then the backup.
     const r = run('8:40', '9:00');
     expect(brief(r.sent)).toEqual([
-      '08:40:00 heads_up#0 2314205 leave 08:47:00',
+      '08:40:30 heads_up#0 2314205 leave 08:47:00',
       '08:47:00 leave_now#0 2314205 leave 08:47:00',
     ]);
   });

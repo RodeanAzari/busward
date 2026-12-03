@@ -1209,3 +1209,24 @@ Today (06), trip detail (07) and the re-plan after "I missed it" (09), Phase 1 p
   unchanged. Also seen, not acted on: after midnight VehiclePositions gives the calendar date as
   `start_date` (3,592 of 7,746 positions on 2026-12-02 00:00–01:15) where Trip Updates give the
   service date; nothing reads VehiclePositions yet.
+
+## 2026-12-02 (A re-plan needs two polls in a row)
+
+Founder approved (session 2026-12-02). LTC's feed sometimes jumps for a single 30 s snapshot
+and comes back (2026-12-02 15:03:52: a route 104 trip moved 10 min for one snapshot; on
+2026-11-30 a route 13 backup jumped 40 s early in the last snapshot). A switch to another bus is
+never undone, so the monitor (`packages/gtfs/src/monitor.ts`) now acts on a re-plan trigger
+(cancelled, skipped, transfer broken, overtaken by the backup, too late) only when it fires on
+two polls in a row for the same bus. The first sighting is stored in the monitor state
+(`confirming`, absent in older rows and read as null) and nothing is sent meanwhile. "I missed
+it" stays immediate. Cost: real re-plans reach the student 30 s later; the Today screen still
+shows the problem at once (the API reads the feed directly). A restart between the two polls
+delays the switch one more poll, never doubles a message. The replay harness's crash options
+now apply only to polls that send, as their docs say.
+
+Found while doing it: a re-plan searched only buses whose *timetabled* leave time was still
+ahead, so a late bus the student could still catch was skipped (2026-12-02 route 02 at Dundas
+at Adelaide: one poll later the student would have been told "19 min late" instead of "5 min
+late" on the 3:10). The search now also considers buses timetabled up to 30 min ago and checks
+each against live data, trying up to 12 (was 3). Test fixtures: `ltc/2026-12-02-cancel` re-cut
+with the two snapshots after each switch (16:09:32 and 16:45:13); the others are unchanged.
