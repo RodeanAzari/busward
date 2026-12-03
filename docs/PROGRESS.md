@@ -112,9 +112,9 @@ _Last updated: 2026-12-02_
   One not-yet-started route 13 trip (2317821) was predicted 68 min late, apparently carried over
   from the bus's previous trip, and left close to on time; a student would have missed it.
   Reliability stats should measure both.
-- One-snapshot glitches: a prediction can jump ~10 min for a single 30 s feed and come back
-  (route 104, 2026-12-02 15:03:52). One such glitch can break a transfer or trigger a switch that
-  is never undone. Consider requiring two polls in a row before a re-plan.
+- One-snapshot glitches now need a second poll before a re-plan (DECISIONS 2026-12-02), but a
+  glitch can still move a heads-up, leave now or "moved" update (they act on one poll). Watch
+  for it in the next captures before adding the same rule there.
 - VehiclePositions gives the calendar date as `start_date` after midnight (Trip Updates give
   the service date). Match on trip_id plus the Trip Updates date when the map reads positions.
 - Daily planning runs at 03:00 for that calendar date, so a class starting 00:00–03:00 is
