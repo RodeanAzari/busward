@@ -1,0 +1,449 @@
+{
+  "note": "Teaching buildings at Western's main campus (including the former Brescia campus) plus the Huron and King's affiliates. NOT VERIFIED: a founder checks every row before launch (CLAUDE.md 4.5). Which buildings count as 'teaching' is a judgement from building names, Western's map categories and IPB classroom/exam listings, not an official list. Coordinates are Western's own campus map markers (a point on or near the building, not necessarily an entrance).",
+  "campus_id": "western",
+  "checked_on": "2026-12-03",
+  "sources": [
+    "https://www.ipb.uwo.ca/documents/building_acronyms.pdf",
+    "https://www.uwo.ca/westerndir/buildings/abbr/index.html",
+    "https://www.uwo.ca/about/maps/buildings.xml?v=20251030",
+    "https://www.ipb.uwo.ca/reservations/rental-costs.pdf",
+    "https://www.ipb.uwo.ca/reservations/rooms/exam-room-layout.html",
+    "https://huronu.ca/wp-content/uploads/Huron-Campus-Map-2025.pdf",
+    "https://kings.uwo.ca/sites/2025/assets/files/campus/maps/2026-Kings-Campus.pdf",
+    "https://www.openstreetmap.org (via Overpass API, data as of 2026-07-15)"
+  ],
+  "buildings": [
+    {
+      "code": "3M",
+      "name": "3M Centre",
+      "lat": 43.007363,
+      "lon": -81.274028,
+      "aliases": ["3M Centre"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 0 '3M Centre (3M)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 1203774693 centre is 20 m from the map marker."
+    },
+    {
+      "code": "ACEB",
+      "name": "Amit Chakma Engineering Building",
+      "lat": 43.003789,
+      "lon": -81.276167,
+      "aliases": ["Amit Chakma Engineering Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 165 'Amit Chakma Engineering Building (ACEB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 626520018 centre is 50 m from the map marker."
+    },
+    {
+      "code": "AH",
+      "name": "Alumni Hall",
+      "lat": 43.005807,
+      "lon": -81.274476,
+      "aliases": ["Alumni Hall"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 3 'Alumni Hall (AH)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "Exam venue (IPB exam layouts for Alumni Hall Room 15, gym, stage). Regular class use not confirmed. OSM way 142216959 centre is 16 m from the map marker."
+    },
+    {
+      "code": "AHB",
+      "name": "Arts & Humanities Building",
+      "lat": 43.007388,
+      "lon": -81.272994,
+      "aliases": ["Arts & Humanities Building", "Arts & Humanities"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 104 'Arts & Humanities Building (AHB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 1203774692 centre is 9 m from the map marker."
+    },
+    {
+      "code": "B&GS",
+      "name": "Biological & Geological Sciences Building",
+      "lat": 43.010649,
+      "lon": -81.272136,
+      "aliases": [
+        "Biological & Geological Sciences Building",
+        "BGSB",
+        "Biological & Geological Sciences"
+      ],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 15 'Biological & Geological Sciences Building (BGSB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "IPB acronym list (Jan 2026) says B&GS; Western's map and directory say BGSB. Which one timetables print is not confirmed, so both are kept (BGSB as alias). OSM relation 7932251 centre is 9 m from the map marker."
+    },
+    {
+      "code": "CHB",
+      "name": "Chemistry Building",
+      "lat": 43.011619,
+      "lon": -81.272647,
+      "aliases": ["Chemistry Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 23 'Chemistry Building (CHB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM relation 7932252 centre is 24 m from the map marker."
+    },
+    {
+      "code": "CMLP",
+      "name": "Claudette MacKay-Lassonde Pavilion",
+      "lat": 43.004932,
+      "lon": -81.275594,
+      "aliases": ["Claudette MacKay-Lassonde Pavilion", "Claudette Mackay-Lassonde Pavilion"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 26 'Claudette MacKay-Lassonde Pavilion (CMLP)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 1203780928 centre is 15 m from the map marker."
+    },
+    {
+      "code": "CSB",
+      "name": "Dr. Don Rix Clinical Skills Learning Building",
+      "lat": 43.010031,
+      "lon": -81.274963,
+      "aliases": [
+        "Dr. Don Rix Clinical Skills Learning Building",
+        "Dr. Don Rix Clinical Skills Building"
+      ],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 33 'Dr. Don Rix Clinical Skills Building (CSB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "Mainly medical education; included as a teaching building. OSM way 562894113 centre is 2 m from the map marker."
+    },
+    {
+      "code": "DSB",
+      "name": "Dental Sciences Building",
+      "lat": 43.011213,
+      "lon": -81.274573,
+      "aliases": ["Dental Sciences Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 32 'Dental Sciences Building (DSB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 682172580 centre is 24 m from the map marker."
+    },
+    {
+      "code": "EC",
+      "name": "Elborn College",
+      "lat": 43.002823,
+      "lon": -81.278261,
+      "aliases": ["Elborn College"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 36 'Elborn College (EC)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "Rooms EC 2155 and EC 2168 have IPB exam layouts. OSM way 147379460 centre is 7 m from the map marker."
+    },
+    {
+      "code": "FEB",
+      "name": "John George Althouse Faculty of Education Building",
+      "lat": 42.999302,
+      "lon": -81.278041,
+      "aliases": [
+        "John George Althouse Faculty of Education Building",
+        "Althouse Faculty of Education Building",
+        "Althouse"
+      ],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 56 'Althouse Faculty of Education Building (FEB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM maps Althouse as two ways (119875051, 119875065); cross-check uses 119875065. OSM way 119875065 centre is 16 m from the map marker."
+    },
+    {
+      "code": "FNB",
+      "name": "FIMS & Nursing Building",
+      "lat": 43.006,
+      "lon": -81.272272,
+      "aliases": ["FIMS & Nursing Building", "FIMS and Nursing Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 163 'FIMS and Nursing Building (FNB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 558927474 centre is 24 m from the map marker."
+    },
+    {
+      "code": "HSB",
+      "name": "Arthur & Sonia Labatt Health Sciences Building",
+      "lat": 43.005375,
+      "lon": -81.272859,
+      "aliases": ["Arthur & Sonia Labatt Health Sciences Building", "Health Sciences Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 8 'Arthur & Sonia Labatt Health Sciences Building (HSB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 126668543 centre is 2 m from the map marker."
+    },
+    {
+      "code": "IVEY",
+      "name": "Richard Ivey Building",
+      "lat": 43.004313,
+      "lon": -81.277591,
+      "aliases": ["Richard Ivey Building", "Ivey Business School"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 102 'Ivey Business School (IVEY)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM relation 7379137 centre is 39 m from the map marker."
+    },
+    {
+      "code": "KB",
+      "name": "Kresge Building",
+      "lat": 43.010247,
+      "lon": -81.273632,
+      "aliases": ["Kresge Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 66 'Kresge Building (KB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 141710480 centre is 18 m from the map marker."
+    },
+    {
+      "code": "LB",
+      "name": "Josephine Spencer Niblett Faculty of Law Building",
+      "lat": 43.006494,
+      "lon": -81.276231,
+      "aliases": [
+        "Josephine Spencer Niblett Faculty of Law Building",
+        "Josephine Spencer Niblett Law Building",
+        "Law School"
+      ],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 62 'Josephine Spencer Niblett Law Building (LB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "CLAUDE.md seed listed LAW; every official source uses LB. OSM way 118764097 centre is 15 m from the map marker."
+    },
+    {
+      "code": "LWH",
+      "name": "Lawson Hall",
+      "lat": 43.008592,
+      "lon": -81.274239,
+      "aliases": ["Lawson Hall"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 73 'Lawson Hall (LWH)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 237302165 centre is 54 m from the map marker."
+    },
+    {
+      "code": "MB",
+      "name": "Music Building",
+      "lat": 43.00674,
+      "lon": -81.271335,
+      "aliases": ["Music Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 88 'Music Building (MB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 1264685790 centre is 25 m from the map marker."
+    },
+    {
+      "code": "MC",
+      "name": "Middlesex College",
+      "lat": 43.009531,
+      "lon": -81.270281,
+      "aliases": ["Middlesex College"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 85 'Middlesex College (MC)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 118764099 centre is 19 m from the map marker."
+    },
+    {
+      "code": "MSB",
+      "name": "Medical Sciences Building",
+      "lat": 43.010279,
+      "lon": -81.274401,
+      "aliases": ["Medical Sciences Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 79 'Medical Sciences Building (MSB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 141710482 centre is 14 m from the map marker."
+    },
+    {
+      "code": "NCB",
+      "name": "North Campus Building",
+      "lat": 43.010394,
+      "lon": -81.269372,
+      "aliases": ["North Campus Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 96 'North Campus Building (NCB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "NCB 101 is a large classroom (IPB rental schedule, May 2026). OSM way 142286116 centre is 4 m from the map marker."
+    },
+    {
+      "code": "NSC",
+      "name": "Natural Sciences Centre",
+      "lat": 43.01052,
+      "lon": -81.273165,
+      "aliases": ["Natural Sciences Centre", "Natural Sciences Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 94 'Natural Sciences Centre (NSC)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "NSC 145 is a large classroom (IPB rental schedule, May 2026). CLAUDE.md seed listed NS; every official source found uses NSC. Whether timetables print NS is not confirmed. OSM way 116779542 centre is 7 m from the map marker."
+    },
+    {
+      "code": "PAB",
+      "name": "Physics & Astronomy Building",
+      "lat": 43.009666,
+      "lon": -81.272551,
+      "aliases": ["Physics & Astronomy Building", "Physics Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 100 'Physics & Astronomy Building (PAB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM names this way 'Physics Building'. OSM way 142286122 centre is 12 m from the map marker."
+    },
+    {
+      "code": "SEB",
+      "name": "Alexander Charles Spencer Engineering Building",
+      "lat": 43.005259,
+      "lon": -81.276029,
+      "aliases": ["Alexander Charles Spencer Engineering Building", "Spencer Engineering Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 116 'Alexander Charles Spencer Engineering Building (SEB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 118764110 centre is 13 m from the map marker."
+    },
+    {
+      "code": "SEI",
+      "name": "Ronald D. Schmeichel Entrepreneurship and Innovation Building",
+      "lat": 43.007332,
+      "lon": -81.27661,
+      "aliases": [
+        "Ronald D. Schmeichel Entrepreneurship and Innovation Building",
+        "Ronald D. Schmeichel Building for Entrepreneurship and Innovation"
+      ],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 212 'Ronald D. Schmeichel Building for Entrepreneurship and Innovation (SEI)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "Rooms SEI 1110, 2110, 4105, 4106, 4109, 4110 are bookable classrooms (IPB rental schedule). OSM way 1300081894 centre is 28 m from the map marker."
+    },
+    {
+      "code": "SH",
+      "name": "Somerville House",
+      "lat": 43.007807,
+      "lon": -81.274264,
+      "aliases": ["Somerville House"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 114 'Somerville House (SH)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 142216964 centre is 19 m from the map marker."
+    },
+    {
+      "code": "SSC",
+      "name": "Social Science Centre",
+      "lat": 43.009444,
+      "lon": -81.275184,
+      "aliases": ["Social Science Centre", "Social Science Center"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 111 'Social Science Centre (SSC)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 141710484 centre is 19 m from the map marker."
+    },
+    {
+      "code": "STVH",
+      "name": "Stevenson Hall",
+      "lat": 43.008963,
+      "lon": -81.273941,
+      "aliases": ["Stevenson Hall"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 120 'Stevenson Hall (STVH)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "Western's map files this under 'services'; teaching use not confirmed. OSM way 118764109 centre is 55 m from the map marker."
+    },
+    {
+      "code": "TC",
+      "name": "Talbot College",
+      "lat": 43.007258,
+      "lon": -81.270574,
+      "aliases": ["Talbot College"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 128 'Talbot College (TC)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "Room TC 357 has an IPB exam layout. OSM way 116779543 centre is 14 m from the map marker."
+    },
+    {
+      "code": "TEB",
+      "name": "Thompson Engineering Building",
+      "lat": 43.004215,
+      "lon": -81.275324,
+      "aliases": ["Thompson Engineering Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 134 'Thompson Engineering Building (TEB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 118764098 centre is 4 m from the map marker."
+    },
+    {
+      "code": "TH",
+      "name": "Thames Hall",
+      "lat": 43.006889,
+      "lon": -81.27434,
+      "aliases": ["Thames Hall"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 133 'Thames Hall (TH)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 118764095 centre is 3 m from the map marker."
+    },
+    {
+      "code": "UC",
+      "name": "University College",
+      "lat": 43.008608,
+      "lon": -81.273226,
+      "aliases": ["University College"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 137 'University College (UC)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 118764092 centre is 3 m from the map marker."
+    },
+    {
+      "code": "UCC",
+      "name": "University Community Centre",
+      "lat": 43.008745,
+      "lon": -81.276316,
+      "aliases": ["University Community Centre", "University Community Center"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 138 'University Community Centre (UCC)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 141710486 centre is 14 m from the map marker."
+    },
+    {
+      "code": "VAC",
+      "name": "John Labatt Visual Arts Centre",
+      "lat": 43.010783,
+      "lon": -81.270032,
+      "aliases": ["John Labatt Visual Arts Centre", "John Labatt Visual Art Centre"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 60 'John Labatt Visual Arts Centre (VAC)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM relation 7380709 centre is 13 m from the map marker."
+    },
+    {
+      "code": "WL",
+      "name": "D.B. Weldon Library",
+      "lat": 43.007837,
+      "lon": -81.275552,
+      "aliases": ["D.B. Weldon Library", "Weldon Library"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 142 'Weldon Library (WL)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "In the CLAUDE.md seed list; teaching use not confirmed. OSM way 118764108 centre is 14 m from the map marker."
+    },
+    {
+      "code": "WSC",
+      "name": "Laurene O. Paterson (Western Science Centre)",
+      "lat": 43.009886,
+      "lon": -81.271486,
+      "aliases": [
+        "Laurene O. Paterson (Western Science Centre)",
+        "Western Science Centre (Laurene O. Patterson)",
+        "Western Science Centre"
+      ],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 71 'Western Science Centre (Laurene O. Patterson) (WSC)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "OSM way 118764093 centre is 5 m from the map marker."
+    },
+    {
+      "code": "SJB",
+      "name": "St. James Building",
+      "lat": 43.003321,
+      "lon": -81.281851,
+      "aliases": ["St. James Building"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 209 'St. James Building (SJB)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030)",
+      "verified": false,
+      "notes": "Former Brescia University College campus (integrated into Western May 2024). Room SJB 112 (auditorium) has an IPB exam layout. OSM ways on this campus are not individually named, so no OSM cross-check."
+    },
+    {
+      "code": "UH",
+      "name": "Ursuline Hall",
+      "lat": 43.004667,
+      "lon": -81.282885,
+      "aliases": ["Ursuline Hall"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 207 'Ursuline Hall (UH)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030)",
+      "verified": false,
+      "notes": "Former Brescia campus. OSM ways here are not individually named, so no OSM cross-check."
+    },
+    {
+      "code": "AP",
+      "name": "Academic Pavilion",
+      "lat": 43.002894,
+      "lon": -81.282448,
+      "aliases": ["Academic Pavilion"],
+      "source": "Code and name: https://www.ipb.uwo.ca/documents/building_acronyms.pdf (updated 2026-01-08); coordinates: Western campus map marker 211 'Academic Pavilion (AP)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030)",
+      "verified": false,
+      "notes": "Former Brescia campus. OSM ways here are not individually named, so no OSM cross-check."
+    },
+    {
+      "code": "HUC",
+      "name": "Huron University College",
+      "lat": 43.008395,
+      "lon": -81.278658,
+      "aliases": ["Huron University College", "Huron University"],
+      "source": "Code and name: https://www.uwo.ca/westerndir/buildings/abbr/index.html; coordinates: Western campus map marker 53 'Huron University College (HUC)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "Affiliate. One row for the whole campus at Western's map marker. Huron's 2025 campus map labels rooms by wing (H111-H233 Frank Holmes Centre, B Burnlea Hall, W West Wing, V Valley Wing, A1 Administration Wing). How Draft My Schedule prints a Huron room (building code) is not confirmed. OSM way 126668336 centre is 42 m from the map marker."
+    },
+    {
+      "code": "KUC",
+      "name": "King's University College",
+      "lat": 43.011651,
+      "lon": -81.256605,
+      "aliases": ["King's University College", "King's University College at Western"],
+      "source": "Code and name: https://www.uwo.ca/westerndir/buildings/abbr/index.html; coordinates: Western campus map marker 65 'King's University College (KUC)' (https://www.uwo.ca/about/maps/buildings.xml?v=20251030); cross-check: OpenStreetMap (ODbL)",
+      "verified": false,
+      "notes": "Affiliate. One row for the whole campus at Western's map marker. King's 2026 campus map lists several academic buildings (Monsignor Wemple Hall, Elizabeth A. 'Bessie' Labatt Hall, Faculty Building, Dante Lenardon Hall, Darryl J. King Student Life Centre, Broughdale Hall and others); their room prefixes, and how Draft My Schedule prints a King's room, are not confirmed. OSM way 749108037 centre is 31 m from the map marker."
+    }
+  ]
+}

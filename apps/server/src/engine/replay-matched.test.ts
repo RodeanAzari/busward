@@ -146,12 +146,14 @@ describe('replay of matched real snapshots against planned commutes (§5.6)', ()
     // door 19:42:14 to 19:43:28, after class start. The backup leaves about when it does
     // (19:16:50, then 19:15:13) but is predicted at DELAHALL 19:38:00 (door 19:44:00): never
     // earlier, so no switch. Heads-up 30 min (a valid setting) so it falls in the capture:
-    // leave_at 19:10:50 is 23:36 away; it then moves at most 40 s.
+    // leave_at 19:10:50 is 23:36 away; it then moves at most 40 s. The arrival is 2:14 after
+    // class start, so the heads-up says "(3 min late)", rounded up as the backup line does
+    // (founder answer to OPEN_QUESTIONS Q33, 2026-12-03).
     const r = run({ stopId: 'WELLCHES', walkMin: 4 }, DELAHALL, '19:40', 30);
     expect(r.primary).toEqual(['13:2317834 WELLCHES 19:00:07 → DELAHALL']);
     expect(r.backup).toEqual(['13:2317838 WELLCHES 19:15:07 → DELAHALL']);
     expect(r.messages).toEqual([
-      '23:47:14Z heads_up#0 sent | Leave in 24 min | Route 13 at 7:15 from Wellington at Chester NB · 16 min late · arrive NS 7:42',
+      '23:47:14Z heads_up#0 sent | Leave in 24 min | Route 13 at 7:15 from Wellington at Chester NB · 16 min late · arrive NS 7:42 (3 min late)',
     ]);
     expect(r.watch?.primary.legs[0]?.tripId).toBe('2317834');
   });
@@ -187,7 +189,7 @@ describe('replay of matched real snapshots against planned commutes (§5.6)', ()
     expect(r.phase).toBe('EXPIRED');
   });
 
-  it('transfer missed before any alert: quiet switch to the backup; its one-feed jump early is not acted on', () => {
+  it('transfer missed before any alert: quiet switch to the backup; leave now when its leave time passes between two polls', () => {
     // Class 19:15, target 19:05. Planned: 2317767 (13) RICHDUF2 18:33:01 → RICHQUE2 18:34, then
     // 2314260 (02) QUEERIC1 18:45 → NATSCI 19:02, door 19:05. Backup: 2317763 RICHDUF2 18:53:01
     // → RICHQUE2 18:54, then 2314225 QUEERIC1 19:00 → NATSCI 19:17, door 19:20.
@@ -195,15 +197,21 @@ describe('replay of matched real snapshots against planned commutes (§5.6)', ()
     // 4½ min late (QUEERIC1 18:49:23): 47 s before the feeder arrives, under the 4 min minimum.
     // Walk 1, so the late feeder itself is still catchable (leave_at 18:47:41): only the broken
     // transfer moves the commute, on the second poll (18:47:44; a switch needs its trigger on two
-    // polls in a row, DECISIONS 2026-12-02), where the transfer is still broken. The replay
-    // starts with nothing said, so the switch is quiet (§5.3) and the backup gets its own alerts:
-    // RICHDUF2 18:54:03 (+1:02), NATSCI 19:22:18 → door 19:25:18; leave_at 18:52:03, 4:19 away at
+    // polls in a row, DECISIONS 2026-12-02), where the transfer is still broken. A broken bus is
+    // replaced by the viable option reaching the door soonest on live times (Q38): the backup,
+    // door 19:25:18; the same feeder with the later 2314261 (QUEERIC1 19:10:27, NATSCI 19:25:21)
+    // gets there 3 min later. The replay starts with nothing said, so the switch is quiet (§5.3)
+    // and the backup gets its own alerts: RICHDUF2 18:54:03 (+1:02), NATSCI 19:22:18 → door
+    // 19:25:18, 10:18 after class start ("(11 min late)", Q33); leave_at 18:52:03, 4:19 away at
     // 18:47:44: heads-up "Leave in 4 min". Its departure then moves between 18:52:13 and 18:54:03
     // (never 3 min from what was said), keeping leave_at just ahead of the clock, until the last
-    // feed jumps it 40 s earlier: bus 18:53:12, leave_at 18:51:12, 62 s past at 18:52:14, beyond
-    // the 60 s margin. That is the last poll, so the "too late" is never confirmed: a one-feed
-    // jump is exactly what the second poll guards against, and the student is still told to
-    // take 2317763 (before this rule they were moved to the 19:13 bus, 41 min late).
+    // feed jumps it 40 s earlier: bus 18:53:12, leave_at 18:51:12, 62 s past at 18:52:14. It
+    // passed since the last poll and is within one poll interval plus the margin (90 s), so the
+    // student still gets "Leave now" rather than nothing (founder answer to Q32, 2026-12-03):
+    // the bus in 58 s ("in 1 min"); 2314225 at NATSCI 19:22:42 → door 19:25:42 ("11 min late").
+    // Backup 2317768 RICHDUF2 19:13:53 then 2314226 NATSCI 19:52:55 → door 19:55:55, 40.9 min
+    // after class: "41 min late", live. (Before Q32 this poll was a first sighting of "too
+    // late": no alert at all.)
     const r = run({ stopId: 'RICHDUF2', walkMin: 1 }, NATSCI, '19:15');
     expect(r.primary).toEqual([
       '13:2317767 RICHDUF2 18:33:01 → RICHQUE2',
@@ -214,12 +222,13 @@ describe('replay of matched real snapshots against planned commutes (§5.6)', ()
       '02:2314225 QUEERIC1 19:00:00 → NATSCI',
     ]);
     expect(r.messages).toEqual([
-      '23:47:44Z heads_up#0 sent | Leave in 4 min | Route 13 at 6:54 from Richmond at Dufferin SB · 1 min late · arrive NS 7:25',
+      '23:47:44Z heads_up#0 sent | Leave in 4 min | Route 13 at 6:54 from Richmond at Dufferin SB · 1 min late · arrive NS 7:25 (11 min late)',
+      '23:52:14Z leave_now#0 sent | Leave now | Route 13 in 1 min from Richmond at Dufferin SB · arrive NS 7:25 (11 min late) · backup 7:13 (41 min late)',
     ]);
     expect(legs(r.watch?.primary)).toEqual([
       '13:2317763 RICHDUF2 18:53:01 → RICHQUE2',
       '02:2314225 QUEERIC1 19:00:00 → NATSCI',
     ]);
-    expect(r.phase).toBe('HEADS_UP_SENT');
+    expect(r.phase).toBe('LEAVE_SENT');
   });
 });
