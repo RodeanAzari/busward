@@ -1,16 +1,17 @@
+import { termFor, type AcademicCalendar } from '@bustle/campus/calendar';
 import { transitDate } from '@bustle/shared';
+import { academicCalendar } from '../campus/calendar';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 
-// Date range of a class typed by hand. There is no academic calendar yet (H6, M2), so a new
-// class runs from today for DEFAULT_RANGE_WEEKS weeks, shown on the form so the student can
-// change it. Never Western's real term dates from memory (DECISIONS.md 2026-11-25, M6 class
-// entry). M2 replaces the default with the current term from the academic calendar.
+// Date range of a class typed by hand: the current term's classes, from the academic calendar
+// (founder answer to Q28, 2026-12-03), shown on the form so the student can change it. Past the
+// last term in the calendar it falls back to DEFAULT_RANGE_WEEKS weeks from today.
 //
 // Dates use Temporal through the shared time wrapper (CLAUDE.md §8); the phone gets Temporal
 // from src/polyfills/temporal.ts where Hermes has none (OPEN_QUESTIONS Q27).
 
-/** How long a new class runs when the student does not change the dates. */
+/** How long a new class runs when the calendar has no term for today or later. */
 export const DEFAULT_RANGE_WEEKS = 16;
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -57,9 +58,24 @@ export function isoWeekdayOf(iso: string): number {
   return dateOrThrow(iso).dayOfWeek;
 }
 
-/** The range a new class gets: today through the day before the same weekday 16 weeks on. */
-export function defaultDateRange(today: string): { firstDate: string; lastDate: string } {
-  return { firstDate: today, lastDate: addDays(today, DEFAULT_RANGE_WEEKS * 7 - 1) };
+/**
+ * The range a new class gets: from today (or the term's first day of classes, if it has not
+ * started) to the term's last day of classes. The term is the one running today, or the next one
+ * when today is between terms or in exams. With no such term in the calendar: today through the
+ * day before the same weekday 16 weeks on.
+ */
+export function defaultDateRange(
+  today: string,
+  calendar: AcademicCalendar = academicCalendar,
+): { firstDate: string; lastDate: string } {
+  const date = dateOrThrow(today);
+  const term = termFor(calendar, date);
+  if (term === undefined) {
+    return { firstDate: today, lastDate: addDays(today, DEFAULT_RANGE_WEEKS * 7 - 1) };
+  }
+  const start =
+    Temporal.PlainDate.compare(date, term.classes.start) < 0 ? term.classes.start : date;
+  return { firstDate: start.toString(), lastDate: term.classes.end.toString() };
 }
 
 /** "Nov 25, 2026". Text that is not a date is shown as typed. */

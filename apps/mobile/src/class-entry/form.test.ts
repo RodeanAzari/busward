@@ -164,7 +164,7 @@ describe('form setup', () => {
       end: '',
     });
     expect(f.firstDate).toBe('2026-11-25');
-    expect(f.lastDate).toBe('2027-03-16');
+    expect(f.lastDate).toBe('2026-12-09'); // end of Fall classes (Q28)
   });
 
   it('"add another" clears the class but keeps the dates the student set', () => {

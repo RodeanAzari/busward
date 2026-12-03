@@ -1,7 +1,6 @@
 // Academic calendar (CLAUDE.md §4.5): terms, reading weeks, no-class days and exam periods,
 // from the Registrar's published sessional dates in data/campus/academic-calendar.json.
 
-import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
 const isoDate = z.iso.date().transform((s) => Temporal.PlainDate.from(s));
@@ -149,12 +148,6 @@ export function parseAcademicCalendar(json: unknown): AcademicCalendar {
     years,
     terms,
   };
-}
-
-export function loadAcademicCalendar(
-  url = new URL('../../../data/campus/academic-calendar.json', import.meta.url),
-): AcademicCalendar {
-  return parseAcademicCalendar(JSON.parse(readFileSync(url, 'utf8')));
 }
 
 /**
