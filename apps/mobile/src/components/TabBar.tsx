@@ -2,12 +2,13 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { lightTheme as theme } from '../theme/tokens';
 import { tabLabelMaxFontScale } from './scale';
+import { TabIcon } from './TabIcon';
+import { tabIconFor } from './tab-icons';
 
 /**
- * DESIGN.md tab bar, used through `<Tabs tabBar>`. Text labels only for now: the designed icons
- * are 2 px stroke SVG line icons, and drawing them needs an SVG library the app does not have
- * (adding one needs founder approval, CLAUDE.md §1). The active tab is marked by an accent bar
- * and a heavier label as well as colour, so it is not shown by colour alone (CLAUDE.md §8).
+ * DESIGN.md tab bar, used through `<Tabs tabBar>`: the designed line icon over a text label
+ * (icons in tab-icons.ts, OPEN_QUESTIONS Q25). The active tab is marked by an accent bar and a
+ * heavier label as well as colour, so it is not shown by colour alone (CLAUDE.md §8, Q26).
  * Unlike the default bar it has no fixed height, so large text cannot clip.
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
@@ -23,6 +24,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
         const options = descriptors[route.key]?.options;
         const label = options?.title ?? route.name;
         const focused = index === state.index;
+        const icon = tabIconFor(route.name);
         return (
           <Pressable
             key={route.key}
@@ -43,6 +45,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
             style={styles.tab}
           >
             <View style={[styles.marker, focused && styles.markerActive]} />
+            {icon !== null && <TabIcon shapes={icon} colour={focused ? c.accent : c.muted} />}
             <Text
               maxFontSizeMultiplier={tabLabelMaxFontScale}
               style={[styles.label, focused ? styles.labelActive : styles.labelInactive]}

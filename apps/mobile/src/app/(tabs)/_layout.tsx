@@ -6,7 +6,7 @@ import { lightTheme as theme } from '../../theme/tokens';
 const t = strings.tabs;
 
 // Phase 1 tabs only (CLAUDE.md §16); Map joins in Phase 2. The bar itself is our TabBar
-// component (DESIGN.md "Tab bar"); see it for why labels are text only for now.
+// component (DESIGN.md "Tab bar"): icon over label, active marked by more than colour.
 export default function TabsLayout() {
   return (
     <Tabs
