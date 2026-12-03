@@ -137,8 +137,13 @@ async function run(
 }
 
 describe('replay of matched real snapshots, 2026-12-02: cancelled trips (§5.6)', () => {
-  // Fixture ltc/2026-12-02-cancel: route 13, the eleven snapshots with headers 15:55:02, 15:55:32,
-  // 16:03:22, 16:08:32, 16:09:02, 16:44:13, 16:44:43, 16:50:23, 16:50:53, 16:54:03 and 16:54:33.
+  // Fixture ltc/2026-12-02-cancel: route 13, the 27 snapshots with headers 15:55:02, 15:55:32,
+  // 16:03:22, 16:08:32, 16:09:02, 16:09:32, 16:10:02, 16:18:53, 16:19:23, 16:19:53, 16:22:03,
+  // 16:22:33, 16:27:13, 16:27:43, 16:36:23, 16:36:53, 16:44:13, 16:44:43, 16:45:13, 16:45:43,
+  // 16:46:13, 16:46:43, 16:47:13, 16:50:23, 16:50:53, 16:54:03 and 16:54:33 (16:44:13, 16:44:43
+  // and the last four are no longer read; kept so the earlier cut stays byte-identical).
+  // The windows below were checked against a throwaway replay of every snapshot of route 13
+  // from 15:55 to 16:56: it gives the same messages at the same times, and nothing else.
   //
   // Trip 2317824 (route 13 toward Masonville, direction 1), stop_times.txt: White Oaks Mall
   // WHITOMA1 16:05:00 (seq 1) … Wellington at Horton WELLHOR1 16:25:13 (seq 17) … Delaware Hall
@@ -146,125 +151,201 @@ describe('replay of matched real snapshots, 2026-12-02: cancelled trips (§5.6)'
   // at 16:08:32 its first stop is still predicted at 16:23:58 (+18:58). LTC marks it CANCELED,
   // every stop SKIPPED, in the 16:09:02 feed. Class 17:15 (target 17:05) for both students.
 
-  it('cancelled before the heads-up: quiet switch to the one bus still in time, a late-running earlier one (§5.3)', async () => {
-    // Home Wellington at Horton Station NB (WELLHOR1, walk 6), campus DELAHALL (walk 6).
-    // Route 13 from WELLHOR1 to DELAHALL, stop_times.txt:
-    //   2394501  16:04:13 (seq 17) → 16:25 (seq 32)
-    //   2317823  16:10:13 (seq 43) → 16:31 (seq 58)
-    //   2317824  16:25:13 (seq 17) → 16:46 (seq 32)   door 16:52: latest arriving by 17:05: primary
-    //   2317825  16:40:13 (seq 43) → 17:01 (seq 58)   door 17:07: earliest of those leaving later:
-    //            backup
-    // Live, WELLHOR1 departure → leave_at (departure − 7 min):
-    //   16:09:01 (feed 16:08:32)  2317824 16:44:19 → leave_at 16:37:19, 28:18 away: nothing yet.
-    //             DELAHALL 17:06:35 → door 17:12:35, before class: no reason to switch.
-    //   16:09:31 (feed 16:09:02)  2317824 CANCELED, first seen: wait one poll (DECISIONS
-    //             2026-12-02).
-    //   16:10:01 (feed 16:09:32)  still CANCELED. Every option timetabled to leave from 15:40:01
-    //             on is checked on live data (Q38):
-    //               2394501  16:11:29, leave_at 16:04:29: 5:32 past, cannot be caught
-    //               2317823  16:16:09 (+5:56), leave_at 16:09:09: 52 s past, still catchable;
-    //                        DELAHALL 16:36:33 → door 16:42:33, before class: the only one in time
-    //               2317825  17:08:53, DELAHALL 17:29:17 → door 17:35:17
-    //               2317826  17:03:54, DELAHALL 17:26:10 → door 17:32:10
-    //               2394502  16:57:53, DELAHALL 17:22:02 → door 17:28:02
-    //             The stored backup (2317825) would get there 20 min after class starts, 53 min
-    //             after 2317823. Nothing has been said, so the switch is quiet (§5.3) and the new
-    //             bus gets its alerts as usual: its leave_at has passed, so "Leave now", the bus
-    //             in 6:08. New backup (timetable, leaving at or after 16:16:10, i.e. departing ≥
-    //             16:22:10): 2317825, live 17:08:53, door 17:35:17, 20.3 min after class: "21 min
-    //             late". (Before Q38 the stored backup was promoted and the student heard nothing
-    //             until a heads-up at 16:51 for a bus arriving 19 min late.)
-    // The fixture has no snapshots between 16:09:32 and 16:44:13, so the replay stops here.
-    const r = await run(
-      '2026-12-02-cancel',
-      { stopId: 'WELLHOR1', walkMin: 6 },
-      DELAHALL,
-      '17:15',
-      [['16:09:01', '16:10:01']],
-    );
-    expect(r.polls).toEqual(['16:09:01 16:08:32', '16:09:31 16:09:02', '16:10:01 16:09:32']);
-    expect(r.primary).toEqual(['13:2317824 WELLHOR1 16:25:13 → DELAHALL']);
-    expect(r.backup).toEqual(['13:2317825 WELLHOR1 16:40:13 → DELAHALL']);
-    expect(r.messages).toEqual([
-      '21:10:01Z leave_now#0 sent | Leave now | Route 13 in 6 min from Wellington at Horton Station NB · backup 5:08 (21 min late)',
-    ]);
-    expect(legs(r.watch?.primary)).toEqual(['13:2317823 WELLHOR1 16:10:13 → DELAHALL']);
-    expect(legs(r.watch?.backup)).toEqual(['13:2317825 WELLHOR1 16:40:13 → DELAHALL']);
-    expect(r.phase).toBe('LEAVE_SENT');
-  });
+  it(
+    'cancelled before the heads-up: quiet switch to the one bus still in time, a late-running earlier one (§5.3)',
+    { timeout: 30_000 },
+    async () => {
+      // Home Wellington at Horton Station NB (WELLHOR1, walk 6), campus DELAHALL (walk 6).
+      // Route 13 from WELLHOR1 to DELAHALL, stop_times.txt:
+      //   2394501  16:04:13 (seq 17) → 16:25 (seq 32)
+      //   2317823  16:10:13 (seq 43) → 16:31 (seq 58)
+      //   2317824  16:25:13 (seq 17) → 16:46 (seq 32)   door 16:52: latest arriving by 17:05: primary
+      //   2317825  16:40:13 (seq 43) → 17:01 (seq 58)   door 17:07: earliest of those leaving later:
+      //            backup
+      // Live, WELLHOR1 departure → leave_at (departure − 7 min):
+      //   16:09:01 (feed 16:08:32)  2317824 16:44:19 → leave_at 16:37:19, 28:18 away: nothing yet.
+      //             DELAHALL 17:06:35 → door 17:12:35, before class: no reason to switch.
+      //   16:09:31 (feed 16:09:02)  2317824 CANCELED, first seen: wait one poll (DECISIONS
+      //             2026-12-02).
+      //   16:10:01 (feed 16:09:32)  still CANCELED. Every option timetabled to leave from 15:40:01
+      //             on is checked on live data (Q38):
+      //               2394501  16:11:29, leave_at 16:04:29: 5:32 past, cannot be caught
+      //               2317823  16:16:09 (+5:56), leave_at 16:09:09: 52 s past, still catchable;
+      //                        DELAHALL 16:36:33 → door 16:42:33, before class: the only one in time
+      //               2317825  17:08:53, DELAHALL 17:29:17 → door 17:35:17
+      //               2317826  17:03:54, DELAHALL 17:26:10 → door 17:32:10
+      //               2394502  16:57:53, DELAHALL 17:22:02 → door 17:28:02
+      //             The stored backup (2317825) would get there 20 min after class starts, 53 min
+      //             after 2317823. Nothing has been said, so the switch is quiet (§5.3) and the new
+      //             bus gets its alerts as usual: its leave_at has passed, so "Leave now", the bus
+      //             in 6:08. New backup (timetable, leaving at or after 16:16:10, i.e. departing ≥
+      //             16:22:10): 2317825, live 17:08:53, door 17:35:17, 20.3 min after class: "21 min
+      //             late". (Before Q38 the stored backup was promoted and the student heard nothing
+      //             until a heads-up at 16:51 for a bus arriving 19 min late.)
+      //   (to 16:18:31 2317823 is predicted 16:16:39 … 16:18:19: leave_at at most 2:10 from the
+      //   16:09:09 told; "leave now" sent, so nothing)
+      //   16:19:01 (feed 16:18:53)  16:18:48 → leave_at 16:11:48, 2:39 from what was said: nothing.
+      //   16:19:31 (feed 16:19:23)  16:19:18 (+9:05) → leave_at 16:12:18, moved 3:09: update. After
+      //             "leave now", so it gives the bus's new time, no leave time (Q35): "Route 13 now
+      //             at 4:19 · 9 min late". DELAHALL 16:39:26 → door 16:45:26, in time. Backup
+      //             2317825: WELLHOR1 17:05:52, DELAHALL 17:26:00 → door 17:32:00, 17.0 min after
+      //             class: "17 min late".
+      //   16:20:01 (feed 16:19:53)  WELLHOR1 no longer listed for 2317823 (the bus has left it):
+      //             done.
+      const r = await run(
+        '2026-12-02-cancel',
+        { stopId: 'WELLHOR1', walkMin: 6 },
+        DELAHALL,
+        '17:15',
+        [
+          ['16:09:01', '16:10:01'],
+          ['16:19:01', '16:20:01'],
+        ],
+      );
+      expect(r.polls).toEqual([
+        '16:09:01 16:08:32',
+        '16:09:31 16:09:02',
+        '16:10:01 16:09:32',
+        '16:19:01 16:18:53',
+        '16:19:31 16:19:23',
+        '16:20:01 16:19:53',
+      ]);
+      expect(r.primary).toEqual(['13:2317824 WELLHOR1 16:25:13 → DELAHALL']);
+      expect(r.backup).toEqual(['13:2317825 WELLHOR1 16:40:13 → DELAHALL']);
+      expect(r.messages).toEqual([
+        '21:10:01Z leave_now#0 sent | Leave now | Route 13 in 6 min from Wellington at Horton Station NB · backup 5:08 (21 min late)',
+        '21:19:31Z update#0 sent | Route 13 now at 4:19 · 9 min late | From Wellington at Horton Station NB · arrive NS 4:45 · backup 5:05 (17 min late)',
+      ]);
+      expect(legs(r.watch?.primary)).toEqual(['13:2317823 WELLHOR1 16:10:13 → DELAHALL']);
+      expect(legs(r.watch?.backup)).toEqual(['13:2317825 WELLHOR1 16:40:13 → DELAHALL']);
+      expect(r.phase).toBe('DONE');
+    },
+  );
 
-  it('cancelled after the heads-up: the switch is sent despite the per-commute cap (§5.3, §5.4)', async () => {
-    // Home White Oaks Mall Stop 2 (WHITOMA1, walk 5), campus DELAHALL (walk 6).
-    // Route 13 from WHITOMA1 to DELAHALL, stop_times.txt:
-    //   2317824  16:05 (seq 1) → 16:46 (seq 32)    door 16:52: primary
-    //   2317825  16:05 (seq 1) → 17:01 (seq 58)    leaves no later than the primary: not a backup
-    //   2317827  16:33 → 17:29 (seq 58)            door 17:35
-    //   2317826  16:35 → 17:16 (seq 32)            door 17:22: earliest of those leaving later:
-    //            backup
-    //   2394502  16:40 → 17:21                     door 17:27
-    //   2317828  17:01 → 17:42                     door 17:48
-    // Live, WHITOMA1 departure → leave_at (departure − 6 min); pushes sent so far in brackets:
-    //   15:55:31 (feed 15:55:02)  16:11:37 → leave_at 16:05:37, 10:06 away: nothing.
-    //   15:56:01 (feed 15:55:32)  16:11:43 (+6:43) → leave_at 16:05:43, 9:42 away: heads-up [1].
-    //             DELAHALL 16:46:00 → door 16:52.
-    //   (to 16:03:01 leave_at stays within 1:20 of 16:05:43: nothing in the full capture)
-    //   16:03:31 (feed 16:03:22)  16:18:46 (+13:46) → leave_at 16:12:46, moved 7:03: update [2].
-    //             DELAHALL 16:57:38 → door 17:03:38. Backup 2317826: WHITOMA1 16:46:55, DELAHALL
-    //             17:25:47 → door 17:31:47, 16.8 min after class: "17 min late".
-    //   (to 16:08:31 leave_at at most 16:15:19, 2:33 from 16:12:46: nothing)
-    //   16:09:01 (feed 16:08:32)  16:23:58 (+18:58) → leave_at 16:17:58, moved 5:12: update [3].
-    //             DELAHALL 17:06:35 → door 17:12:35. Backup: 16:48:02, door 17:32:54: "18 min late".
-    //   16:09:31 (feed 16:09:02)  2317824 CANCELED, first seen: wait one poll (a switch needs the
-    //             trigger on two polls in a row; DECISIONS 2026-12-02).
-    //   16:10:01 (feed 16:09:32)  still CANCELED. Live, the options timetabled to leave from
-    //             15:40:01 on (Q38), none in time for class:
-    //               2317825  16:33:16, DELAHALL 17:29:17 → door 17:35:17
-    //               2317826  16:47:18, DELAHALL 17:26:10 → door 17:32:10 (the stored backup)
-    //               2394502  16:40:30 (+0:30, "1 min late"), DELAHALL 17:22:02 → door 17:28:02
-    //               2317827  16:55:12, DELAHALL 17:51:56 → door 17:57:56
-    //               2317828  17:06:20, DELAHALL 17:45:12 → door 17:51:12
-    //             Soonest to the door: 2394502, leave_at 16:34:30, 13.03 min after class: "14
-    //             min late". The update would be the 4th push with "leave now" still to come, but
-    //             a switch away from a cancelled bus is always sent (Q37), and does not use up a
-    //             capped push, so 3 are still counted. The cancelled bus is named by the 4:23 the
-    //             student was last told, not its timetabled 4:05 (Q36). New backup (timetable,
-    //             leaving at or after 16:40:31): 2317828 17:01. (Before these answers the update
-    //             was held by the cap; the student, last told to leave at 4:17, heard nothing
-    //             until a "leave now" at 4:55 for another bus.)
-    // The fixture has no snapshots between 16:09:32 and 16:44:13, so the replay stops here.
-    const r = await run(
-      '2026-12-02-cancel',
-      { stopId: 'WHITOMA1', walkMin: 5 },
-      DELAHALL,
-      '17:15',
-      [
-        ['15:55:31', '15:56:01'],
-        ['16:03:31', '16:03:31'],
-        ['16:09:01', '16:10:01'],
-      ],
-    );
-    expect(r.polls).toEqual([
-      '15:55:31 15:55:02',
-      '15:56:01 15:55:32',
-      '16:03:31 16:03:22',
-      '16:09:01 16:08:32',
-      '16:09:31 16:09:02',
-      '16:10:01 16:09:32',
-    ]);
-    expect(r.primary).toEqual(['13:2317824 WHITOMA1 16:05:00 → DELAHALL']);
-    expect(r.backup).toEqual(['13:2317826 WHITOMA1 16:35:00 → DELAHALL']);
-    expect(r.messages).toEqual([
-      '20:56:01Z heads_up#0 sent | Leave in 10 min | Route 13 at 4:11 from White Oaks Mall Stop 2 · 7 min late · arrive NS 4:52',
-      '21:03:31Z update#0 sent | Leave at 4:12 · 14 min late | Route 13 at 4:18 from White Oaks Mall Stop 2 · arrive NS 5:03 · backup 4:46 (17 min late)',
-      '21:09:01Z update#1 sent | Leave at 4:17 · 19 min late | Route 13 at 4:23 from White Oaks Mall Stop 2 · arrive NS 5:12 · backup 4:48 (18 min late)',
-      '21:10:01Z update#2 sent | Route 13 at 4:23 is cancelled · Leave at 4:34 | Take Route 13 at 4:40 from White Oaks Mall Stop 2 instead · 1 min late · arrive NS 5:28 (14 min late)',
-    ]);
-    expect(legs(r.watch?.primary)).toEqual(['13:2394502 WHITOMA1 16:40:00 → DELAHALL']);
-    expect(legs(r.watch?.backup)).toEqual(['13:2317828 WHITOMA1 17:01:00 → DELAHALL']);
-    expect(r.phase).toBe('REPLANNED');
-    // The uncapped switch leaves the one push kept for "leave now".
-    expect(r.sent).toBe(3);
-  });
+  it(
+    'cancelled after the heads-up: the switch is sent despite the per-commute cap (§5.3, §5.4)',
+    { timeout: 30_000 },
+    async () => {
+      // Home White Oaks Mall Stop 2 (WHITOMA1, walk 5), campus DELAHALL (walk 6).
+      // Route 13 from WHITOMA1 to DELAHALL, stop_times.txt:
+      //   2317824  16:05 (seq 1) → 16:46 (seq 32)    door 16:52: primary
+      //   2317825  16:05 (seq 1) → 17:01 (seq 58)    leaves no later than the primary: not a backup
+      //   2317827  16:33 → 17:29 (seq 58)            door 17:35
+      //   2317826  16:35 → 17:16 (seq 32)            door 17:22: earliest of those leaving later:
+      //            backup
+      //   2394502  16:40 → 17:21                     door 17:27
+      //   2317828  17:01 → 17:42                     door 17:48
+      // Live, WHITOMA1 departure → leave_at (departure − 6 min); pushes sent so far in brackets:
+      //   15:55:31 (feed 15:55:02)  16:11:37 → leave_at 16:05:37, 10:06 away: nothing.
+      //   15:56:01 (feed 15:55:32)  16:11:43 (+6:43) → leave_at 16:05:43, 9:42 away: heads-up [1].
+      //             DELAHALL 16:46:00 → door 16:52.
+      //   (to 16:03:01 leave_at stays within 1:20 of 16:05:43: nothing in the full capture)
+      //   16:03:31 (feed 16:03:22)  16:18:46 (+13:46) → leave_at 16:12:46, moved 7:03: update [2].
+      //             DELAHALL 16:57:38 → door 17:03:38. Backup 2317826: WHITOMA1 16:46:55, DELAHALL
+      //             17:25:47 → door 17:31:47, 16.8 min after class: "17 min late".
+      //   (to 16:08:31 leave_at at most 16:15:19, 2:33 from 16:12:46: nothing)
+      //   16:09:01 (feed 16:08:32)  16:23:58 (+18:58) → leave_at 16:17:58, moved 5:12: update [3].
+      //             DELAHALL 17:06:35 → door 17:12:35. Backup: 16:48:02, door 17:32:54: "18 min late".
+      //   16:09:31 (feed 16:09:02)  2317824 CANCELED, first seen: wait one poll (a switch needs the
+      //             trigger on two polls in a row; DECISIONS 2026-12-02).
+      //   16:10:01 (feed 16:09:32)  still CANCELED. Live, the options timetabled to leave from
+      //             15:40:01 on (Q38), none in time for class:
+      //               2317825  16:33:16, DELAHALL 17:29:17 → door 17:35:17
+      //               2317826  16:47:18, DELAHALL 17:26:10 → door 17:32:10 (the stored backup)
+      //               2394502  16:40:30 (+0:30, "1 min late"), DELAHALL 17:22:02 → door 17:28:02
+      //               2317827  16:55:12, DELAHALL 17:51:56 → door 17:57:56
+      //               2317828  17:06:20, DELAHALL 17:45:12 → door 17:51:12
+      //             Soonest to the door: 2394502, leave_at 16:34:30, 13.03 min after class: "14
+      //             min late". The update would be the 4th push with "leave now" still to come, but
+      //             a switch away from a cancelled bus is always sent (Q37), and does not use up a
+      //             capped push, so 3 are still counted. The cancelled bus is named by the 4:23 the
+      //             student was last told, not its timetabled 4:05 (Q36). New backup (timetable,
+      //             leaving at or after 16:40:31): 2317828 17:01. (Before these answers the update
+      //             was held by the cap; the student, last told to leave at 4:17, heard nothing
+      //             until a "leave now" at 4:55 for another bus.)
+      //   16:10:31 (feed 16:10:02)  2394502 16:43:59 (+3:59) → leave_at 16:37:59, moved 3:29: update,
+      //             the 4th push with "leave now" still owed one: held (cap). DELAHALL 17:22:51 →
+      //             door 17:28:51 ("14 min late"). Backup 2317828 17:06:50, DELAHALL 17:45:42 →
+      //             door 17:51:42 ("37 min late").
+      //   (to 16:22:31 leave_at 16:35:44 … 16:38:07, under 3 min from 16:37:59: nothing)
+      //   16:22:31 (feed 16:22:03)  16:43:06 → leave_at 16:37:06: nothing.
+      //   16:23:01 (feed 16:22:33)  16:40:00 (on time) → leave_at 16:34:00, moved 3:59: held (cap).
+      //             DELAHALL 17:23:06 → door 17:29:06 ("15 min late"). Backup 17:06:41, DELAHALL
+      //             17:48:41 → door 17:54:41 ("40 min late").
+      //   (to 16:27:31 leave_at 16:34:00 … 16:36:50: nothing)
+      //   16:27:31 (feed 16:27:13)  16:42:50 → leave_at 16:36:50, 2:50 from 16:34:00: nothing.
+      //   16:28:01 (feed 16:27:43)  16:43:20 (+3:20) → leave_at 16:37:20, moved 3:20: held (cap).
+      //             DELAHALL 17:25:37 → door 17:31:37 ("17 min late"). Backup 17:05:07, DELAHALL
+      //             17:47:24 → door 17:53:24 ("39 min late").
+      //   (to 16:36:31 leave_at 16:36:54 … 16:37:59, within 3 min and not yet reached: nothing)
+      //   16:36:31 (feed 16:36:23)  16:42:55 → leave_at 16:36:55, 24 s away: nothing.
+      //   16:37:01 (feed 16:36:53)  same, passed: leave now [4] (the kept push), bus in 5:54.
+      //             DELAHALL 17:24:11 → door 17:30:11, 15.2 min after class: "(16 min late)"
+      //             (Q33). Backup 2317828 17:03:20, DELAHALL 17:44:36 → door 17:50:36 ("36 min
+      //             late").
+      //   (to 16:45:31 leave_at 16:35:48 … 16:39:10, under 3 min from 16:36:55: nothing)
+      //   16:45:31 (feed 16:45:13)  16:45:10 → leave_at 16:39:10, 2:15 from 16:36:55: nothing.
+      //   16:46:01 (feed 16:45:43)  16:50:01 (+10:01) → leave_at 16:44:01, moved 7:06: update after
+      //             "leave now" (Q35 wording), held (cap: 4 sent). DELAHALL 17:29:44 → door 17:35:44
+      //             ("21 min late"). Backup 17:01:17, DELAHALL 17:44:08 → door 17:50:08 ("36 min
+      //             late"). (A jump: in the 16:47:13 feed the bus has already left WHITOMA1.)
+      //   16:46:31, 16:47:01  unchanged: nothing.
+      //   16:47:31 (feed 16:47:13)  WHITOMA1 no longer listed for 2394502: done.
+      const r = await run(
+        '2026-12-02-cancel',
+        { stopId: 'WHITOMA1', walkMin: 5 },
+        DELAHALL,
+        '17:15',
+        [
+          ['15:55:31', '15:56:01'],
+          ['16:03:31', '16:03:31'],
+          ['16:09:01', '16:10:31'],
+          ['16:22:31', '16:23:01'],
+          ['16:27:31', '16:28:01'],
+          ['16:36:31', '16:37:01'],
+          ['16:45:31', '16:47:31'],
+        ],
+      );
+      expect(r.polls).toEqual([
+        '15:55:31 15:55:02',
+        '15:56:01 15:55:32',
+        '16:03:31 16:03:22',
+        '16:09:01 16:08:32',
+        '16:09:31 16:09:02',
+        '16:10:01 16:09:32',
+        '16:10:31 16:10:02',
+        '16:22:31 16:22:03',
+        '16:23:01 16:22:33',
+        '16:27:31 16:27:13',
+        '16:28:01 16:27:43',
+        '16:36:31 16:36:23',
+        '16:37:01 16:36:53',
+        '16:45:31 16:45:13',
+        '16:46:01 16:45:43',
+        '16:46:31 16:46:13',
+        '16:47:01 16:46:43',
+        '16:47:31 16:47:13',
+      ]);
+      expect(r.primary).toEqual(['13:2317824 WHITOMA1 16:05:00 → DELAHALL']);
+      expect(r.backup).toEqual(['13:2317826 WHITOMA1 16:35:00 → DELAHALL']);
+      expect(r.messages).toEqual([
+        '20:56:01Z heads_up#0 sent | Leave in 10 min | Route 13 at 4:11 from White Oaks Mall Stop 2 · 7 min late · arrive NS 4:52',
+        '21:03:31Z update#0 sent | Leave at 4:12 · 14 min late | Route 13 at 4:18 from White Oaks Mall Stop 2 · arrive NS 5:03 · backup 4:46 (17 min late)',
+        '21:09:01Z update#1 sent | Leave at 4:17 · 19 min late | Route 13 at 4:23 from White Oaks Mall Stop 2 · arrive NS 5:12 · backup 4:48 (18 min late)',
+        '21:10:01Z update#2 sent | Route 13 at 4:23 is cancelled · Leave at 4:34 | Take Route 13 at 4:40 from White Oaks Mall Stop 2 instead · 1 min late · arrive NS 5:28 (14 min late)',
+        '21:10:31Z update#3 suppressed (cap) | Leave at 4:37 · 4 min late | Route 13 at 4:43 from White Oaks Mall Stop 2 · arrive NS 5:28 (14 min late) · backup 5:06 (37 min late)',
+        '21:23:01Z update#4 suppressed (cap) | Leave at 4:34 · on time | Route 13 at 4:40 from White Oaks Mall Stop 2 · arrive NS 5:29 (15 min late) · backup 5:06 (40 min late)',
+        '21:28:01Z update#5 suppressed (cap) | Leave at 4:37 · 3 min late | Route 13 at 4:43 from White Oaks Mall Stop 2 · arrive NS 5:31 (17 min late) · backup 5:05 (39 min late)',
+        '21:37:01Z leave_now#0 sent | Leave now | Route 13 in 6 min from White Oaks Mall Stop 2 · arrive NS 5:30 (16 min late) · backup 5:03 (36 min late)',
+        '21:46:01Z update#6 suppressed (cap) | Route 13 now at 4:50 · 10 min late | From White Oaks Mall Stop 2 · arrive NS 5:35 (21 min late) · backup 5:01 (36 min late)',
+      ]);
+      expect(legs(r.watch?.primary)).toEqual(['13:2394502 WHITOMA1 16:40:00 → DELAHALL']);
+      expect(legs(r.watch?.backup)).toEqual(['13:2317828 WHITOMA1 17:01:00 → DELAHALL']);
+      expect(r.phase).toBe('DONE');
+      // The uncapped switch did not use up the push kept for "leave now", which went out.
+      expect(r.sent).toBe(4);
+    },
+  );
 });
 
 describe('replay of matched real snapshots, 2026-12-02: a timed wait (§4.1 item 4, §5.6)', () => {
