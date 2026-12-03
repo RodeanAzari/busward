@@ -1230,3 +1230,52 @@ at Adelaide: one poll later the student would have been told "19 min late" inste
 late" on the 3:10). The search now also considers buses timetabled up to 30 min ago and checks
 each against live data, trying up to 12 (was 3). Test fixtures: `ltc/2026-12-02-cancel` re-cut
 with the two snapshots after each switch (16:09:32 and 16:45:13); the others are unchanged.
+
+## 2026-12-03 (Founder answers: alerts, app approvals, defaults, PDF-only import)
+
+Founder answers in session 2026-12-03, moved here from OPEN_QUESTIONS.md.
+**Alerts (recommended answers approved):**
+- Q37: a switch away from a cancelled, skipped or missed bus is always sent, outside the §5.4 caps.
+- Q38: on a cancellation or skip, search again with live times.
+- Q32: "Leave now" is sent when `leave_at` passed during the last poll and the bus is still catchable.
+- Q33: alerts arriving after class start say "(N min late)".
+- Q35: updates after "Leave now" drop the past leave time.
+- Q36: a dropped bus is named by the time last told to the student.
+- Q39: a backup with no live data is labelled "scheduled".
+- Q20: a delivered alert (push receipt ok) counts as activity for the 180-day purge, through
+  `last_seen_at`; no new field.
+
+**Mobile approvals:**
+- Q24: a first-run marker in app storage so an iOS reinstall creates a new device.
+- Q25: `react-native-svg` for tab icons.
+- Q27: a Temporal polyfill so the phone uses the shared time wrapper.
+- Q30: the app parses responses with non-strict schemas.
+
+**Defaults confirmed (Q15, Q17–Q19, Q21–Q23, Q26, Q29),** except Q28:
+- Q15: rate limits as built.
+- Q17: `trustProxy` behind the host's proxy.
+- Q18: planner defaults.
+- Q19: exams and custom items follow the same term and closure rules as classes, as built.
+- Q21: skips purged 30 days after their date.
+- Q22: feedback rows keep no route, stop or time after unlinking; no new field.
+- Q23: calendar days on the Toronto clock.
+- Q26: accent bar on the active tab.
+- Q29: am/pm guessing for typed times.
+
+**Q28 changed:** a class typed by hand runs until the end of the current term, not 16 weeks.
+Western has two terms: Fall (start of September to end of December) and Winter (start of
+January to end of April). Exact dates come from `data/campus/academic-calendar.json`.
+
+**Import is PDF only:** students upload the Draft My Schedule PDF; screenshots and on-device
+text recognition are dropped (Q5 is moot). CLAUDE.md §6 and BUILD_PLAN M8 are updated.
+
+**First real sample (a founder's own, 2026-12-03):** iText 2.1.0, standard Times fonts, plain
+positioned text.
+- Page 1 lists each section: subject, course number with term suffix (A/F = Fall, B = Winter
+  here), section, component, description, class number, instructor.
+- Page 2 is a weekly grid with Fall on the left and Winter on the right. Times appear as
+  "01:30-03:30" with no am/pm, so am/pm must come from the block's position against the time
+  axis. A Tuesday "08:30-09:30 TUT" is 8:30 pm.
+- A section missing from the grid (WRITING 2130F section 650) is treated as online and skipped.
+- The sample has no building or room, so a building has to come from the student in the
+  preview unless another export shows locations.
