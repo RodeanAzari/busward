@@ -428,15 +428,9 @@ describe('replay of real snapshots through the monitor', () => {
   // transfer missed; trip after midnight is in replay-after-midnight.test.ts; late 24 min with
   // the backup overtaking, and early 4 min after the heads-up, are in replay-late-early.test.ts;
   // home stop skipped and transfer missed, each after the heads-up, are in
-  // replay-skip-transfer.test.ts. The cases below need a matched capture (pnpm rt:capture +
-  // fixtures:trim) that none of those fixtures contains.
-  it.todo(
-    'cancelled before the heads-up: quiet switch to the backup (needs a matched capture with a CANCELED trip on a campus route; 2026-11-30 has none on 02 or 13)',
-  );
-  it.todo('cancelled after the heads-up: one update (needs the same capture, starting earlier)');
-  it.todo(
-    'timed wait (layover) in a replay: needs a matched capture starting ≥ 60 min before an untracked trip leaves a timed-wait stop (2026-11-30: the first is 02 at HALEBRY1 at 20:03; the 10 min waits at ARGYMAL2 from 20:17)',
-  );
+  // replay-skip-transfer.test.ts; cancelled before and after the heads-up, and an untracked bus
+  // at a timed wait, are in replay-cancel-layover.test.ts. The cases below need a matched
+  // capture (pnpm rt:capture + fixtures:trim) that none of those fixtures contains.
   it.todo('DST change days, spring and fall (needs matched captures on 2027-03-14 and 2027-11-07)');
   it.todo('holiday service (needs a matched capture on a holiday)');
   it.todo('static feed swap mid-day re-plans with new trip_ids (needs two matching versions)');
