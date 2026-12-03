@@ -1,15 +1,15 @@
 import { z } from 'zod';
 
 /** Every API error has this shape (CLAUDE.md §7.2). Never includes stack traces or internal IDs. */
-export const ErrorResponse = z.strictObject({
-  error: z.strictObject({
+export const ErrorResponse = z.object({
+  error: z.object({
     code: z.string(),
     message: z.string(),
   }),
 });
 export type ErrorResponse = z.infer<typeof ErrorResponse>;
 
-export const HealthResponse = z.strictObject({
+export const HealthResponse = z.object({
   status: z.literal('ok'),
 });
 export type HealthResponse = z.infer<typeof HealthResponse>;
@@ -19,7 +19,7 @@ export type HealthResponse = z.infer<typeof HealthResponse>;
  * `static_feed_version` is the loaded version in force today (America/Toronto); null when none
  * covers today or it could not be read. Null always means "unknown", never "fine".
  */
-export const StatusResponse = z.strictObject({
+export const StatusResponse = z.object({
   database: z.enum(['ok', 'unreachable']),
   static_feed_version: z.string().nullable(),
   realtime_feed_age_seconds: z.number().int().nonnegative().nullable(),
@@ -28,6 +28,9 @@ export type StatusResponse = z.infer<typeof StatusResponse>;
 
 // ---- Devices, settings, places, schedule, feedback, stops (CLAUDE.md §7.2, §10.3).
 // Requests are strict objects: unknown fields are rejected. Limits follow §10.3.
+// Responses are plain objects, which drop unknown fields: an app build parses answers from a
+// newer server that added a field (§7.2 "additive changes only within /v1"). A schema used both
+// ways (settings, places, schedule items) has a strict request form and a plain response form.
 
 const IsoDate = z.iso.date();
 /** Seconds after local (America/Toronto) midnight. */
@@ -46,7 +49,7 @@ export const CreateDeviceRequest = z.strictObject({
 export type CreateDeviceRequest = z.infer<typeof CreateDeviceRequest>;
 
 /** `secret` is returned once; the app sends it as `Authorization: Bearer <secret>`. */
-export const CreateDeviceResponse = z.strictObject({
+export const CreateDeviceResponse = z.object({
   device_id: z.uuid(),
   secret: z.string(),
 });
@@ -61,9 +64,12 @@ export const PushTokenRequest = z.strictObject({
 });
 export type PushTokenRequest = z.infer<typeof PushTokenRequest>;
 
-const QuietHours = z
-  .strictObject({ start_secs: SecondsOfDay, end_secs: SecondsOfDay })
-  .refine((q) => q.start_secs !== q.end_secs, { message: 'start and end must differ' });
+const quietHoursFields = { start_secs: SecondsOfDay, end_secs: SecondsOfDay };
+const quietHoursDiffer = [
+  (q: { start_secs: number; end_secs: number }) => q.start_secs !== q.end_secs,
+  { message: 'start and end must differ' },
+] as const;
+const QuietHours = z.strictObject(quietHoursFields).refine(...quietHoursDiffer);
 
 /** Settings the user edits (§5.1). Quiet hours may wrap midnight (start after end). */
 export const SettingsUpdate = z.strictObject({
@@ -75,7 +81,12 @@ export const SettingsUpdate = z.strictObject({
 });
 export type SettingsUpdate = z.infer<typeof SettingsUpdate>;
 
-export const SettingsResponse = SettingsUpdate.extend({
+export const SettingsResponse = z.object({
+  ...SettingsUpdate.shape,
+  quiet_hours: z
+    .object(quietHoursFields)
+    .refine(...quietHoursDiffer)
+    .nullable(),
   /** No alerts before this date; they resume on it. Null when not paused. */
   paused_until: IsoDate.nullable(),
 });
@@ -86,7 +97,7 @@ export const PauseRequest = z.strictObject({ until: IsoDate.nullable() });
 export type PauseRequest = z.infer<typeof PauseRequest>;
 
 /** A skip (§2.4 item 8): one schedule item on one date, or the whole date when item_id is null. */
-export const Skip = z.strictObject({ date: IsoDate, item_id: z.uuid().nullable() });
+export const Skip = z.object({ date: IsoDate, item_id: z.uuid().nullable() });
 export type Skip = z.infer<typeof Skip>;
 
 /** POST and DELETE /v1/skips. Omitting item_id means the whole date. */
@@ -97,34 +108,48 @@ export const SkipRequest = z.strictObject({
 export type SkipRequest = z.input<typeof SkipRequest>;
 
 /** GET /v1/skips: skips from today (Toronto) on, by date. */
-export const SkipsResponse = z.strictObject({ skips: z.array(Skip) });
+export const SkipsResponse = z.object({ skips: z.array(Skip) });
 export type SkipsResponse = z.infer<typeof SkipsResponse>;
 
 /** POST /v1/plans/:id/skip: the commute, now SKIPPED, and the skips it added (none for a return). */
-export const SkipPlanResponse = z.strictObject({
+export const SkipPlanResponse = z.object({
   id: z.uuid(),
   state: z.literal('SKIPPED'),
   skips: z.array(Skip),
 });
 export type SkipPlanResponse = z.infer<typeof SkipPlanResponse>;
 
-export const Place = z.strictObject({
+const placeFields = {
   stop_id: z.string().min(1).max(64),
   walk_minutes: z.int().min(0).max(60).default(4),
   label: z.string().trim().min(1).max(40).nullable().default(null),
-});
+};
+export const Place = z.strictObject(placeFields);
 export type Place = z.infer<typeof Place>;
+const PlaceResponse = z.object(placeFields);
 
-/** Home stops, replaced as a whole list (at most three, no repeats). */
+const stopsDistinct = [
+  (ps: { stop_id: string }[]) => new Set(ps.map((p) => p.stop_id)).size === ps.length,
+  { message: 'stops must not repeat' },
+] as const;
+
+/** Home stops, replaced as a whole list (at most three, no repeats): PUT /v1/places. */
 export const Places = z.strictObject({
   places: z
     .array(Place)
     .max(3)
-    .refine((ps) => new Set(ps.map((p) => p.stop_id)).size === ps.length, {
-      message: 'stops must not repeat',
-    }),
+    .refine(...stopsDistinct),
 });
 export type Places = z.infer<typeof Places>;
+
+/** GET and PUT /v1/places answer with the list as saved. */
+export const PlacesResponse = z.object({
+  places: z
+    .array(PlaceResponse)
+    .max(3)
+    .refine(...stopsDistinct),
+});
+export type PlacesResponse = z.infer<typeof PlacesResponse>;
 
 export const MAX_SCHEDULE_ITEMS = 60;
 
@@ -164,10 +189,10 @@ export const ScheduleItemInput = ScheduleItemFields.refine((i) => i.end_secs > i
 });
 export type ScheduleItemInput = z.input<typeof ScheduleItemInput>;
 
-export const ScheduleItem = ScheduleItemFields.extend({ id: z.uuid() });
+export const ScheduleItem = z.object({ ...ScheduleItemFields.shape, id: z.uuid() });
 export type ScheduleItem = z.infer<typeof ScheduleItem>;
 
-export const ScheduleItemsResponse = z.strictObject({ items: z.array(ScheduleItem) });
+export const ScheduleItemsResponse = z.object({ items: z.array(ScheduleItem) });
 export type ScheduleItemsResponse = z.infer<typeof ScheduleItemsResponse>;
 
 export const FeedbackRequest = z.strictObject({
@@ -176,10 +201,10 @@ export const FeedbackRequest = z.strictObject({
 });
 export type FeedbackRequest = z.infer<typeof FeedbackRequest>;
 
-export const StopsResponse = z.strictObject({
+export const StopsResponse = z.object({
   feed_version: z.string(),
   stops: z.array(
-    z.strictObject({
+    z.object({
       stop_id: z.string(),
       code: z.string().nullable(),
       name: z.string(),
@@ -202,10 +227,10 @@ export const AlertsQuery = z.strictObject({
  * LTC service alerts active now on the requested routes. `as_of` is the alerts feed's own
  * timestamp, so the app can say how fresh it is.
  */
-export const AlertsResponse = z.strictObject({
+export const AlertsResponse = z.object({
   as_of: z.string(),
   alerts: z.array(
-    z.strictObject({
+    z.object({
       id: z.string(),
       header: z.string(),
       description: z.string(),
@@ -222,7 +247,7 @@ export const AlertsResponse = z.strictObject({
 });
 export type AlertsResponse = z.infer<typeof AlertsResponse>;
 
-const TodayLeg = z.strictObject({
+const TodayLeg = z.object({
   trip_id: z.string(),
   route_id: z.string(),
   service_date: z.string(),
@@ -231,7 +256,7 @@ const TodayLeg = z.strictObject({
   depart_at: z.string(),
   arrive_at: z.string(),
 });
-const TodayOption = z.strictObject({
+const TodayOption = z.object({
   kind: z.enum(['direct', 'transfer']),
   leave_at: z.string(),
   door_arrival_at: z.string(),
@@ -239,7 +264,7 @@ const TodayOption = z.strictObject({
 });
 export type TodayOption = z.infer<typeof TodayOption>;
 
-const TodayBackup = z.strictObject({ option: TodayOption, minutes_late: z.number().int() });
+const TodayBackup = z.object({ option: TodayOption, minutes_late: z.number().int() });
 
 /** Why a forecast uses the timetable (§5.5). */
 export const ScheduledReason = z.enum([
@@ -252,7 +277,7 @@ export const ScheduledReason = z.enum([
 ]);
 export type ScheduledReason = z.infer<typeof ScheduledReason>;
 
-const ForecastTimes = z.strictObject({
+const ForecastTimes = z.object({
   /** The option's first bus. */
   trip_id: z.string(),
   /** Departure from the boarding stop: the live prediction when `time_source` is "live". */
@@ -276,14 +301,14 @@ export type TodayForecast = z.infer<typeof TodayForecast>;
  * send already recorded but not yet saved. `forecast` is made when the response is, from the
  * latest feed, with the monitor's own rule (the same answer its next tick would get).
  */
-export const TodayMonitor = z.strictObject({
+export const TodayMonitor = z.object({
   phase: z.enum(['MONITORING', 'HEADS_UP_SENT', 'REPLANNED', 'LEAVE_SENT', 'DONE', 'EXPIRED']),
   /** The leave time and bus in the last alert; null before the first one. */
-  told: z.strictObject({ leave_at: z.string(), trip_id: z.string() }).nullable(),
+  told: z.object({ leave_at: z.string(), trip_id: z.string() }).nullable(),
   /** The buses being watched (timetabled times); differ from the plan's after a switch. */
   primary: TodayOption,
   backup: TodayBackup.nullable(),
-  forecast: z.strictObject({
+  forecast: z.object({
     /** When the forecast was made (server clock). */
     as_of: z.string(),
     /** Header time of the feed used; null when none was used (stale or unavailable). */
@@ -301,12 +326,12 @@ export type TodayMonitor = z.infer<typeof TodayMonitor>;
  * returns, skipped and no-route commutes). `campus_data` is "stand_in" while the
  * building-to-stop data is unverified (H5).
  */
-export const TodayResponse = z.strictObject({
+export const TodayResponse = z.object({
   date: z.string(),
   times: z.literal('scheduled'),
   campus_data: z.enum(['stand_in', 'verified']),
   commutes: z.array(
-    z.strictObject({
+    z.object({
       id: z.uuid(),
       item_id: z.uuid(),
       kind: z.enum(['outbound', 'return']),
@@ -343,14 +368,14 @@ export const DeparturesQuery = z.strictObject({
  * - `realtime`: "live" when a fresh Trip Updates feed was used, "stale" when the latest is
  *   older than 120 s (all times are then timetabled), "unavailable" when there is none.
  */
-export const DeparturesResponse = z.strictObject({
+export const DeparturesResponse = z.object({
   stop_id: z.string(),
   as_of: z.string(),
   realtime: z.enum(['live', 'stale', 'unavailable']),
   /** Header time of the Trip Updates feed used; null unless `realtime` is "live". */
   realtime_as_of: z.string().nullable(),
   departures: z.array(
-    z.strictObject({
+    z.object({
       trip_id: z.string(),
       route_id: z.string(),
       route_short_name: z.string().nullable(),
@@ -367,7 +392,7 @@ export const DeparturesResponse = z.strictObject({
 export type DeparturesResponse = z.infer<typeof DeparturesResponse>;
 
 /** POST /v1/plans/:id/missed: the commute after "I missed it" (CLAUDE.md §5.3). */
-export const MissedResponse = z.strictObject({
+export const MissedResponse = z.object({
   id: z.uuid(),
   /** Monitor state: usually REPLANNED (alert coming) or LEAVE_SENT (leave now); EXPIRED if no bus is left. */
   state: z.string(),
@@ -384,9 +409,9 @@ const Instant = z.iso.datetime();
  * already unlinked from the device is no longer the device's, so it is not included. `plan`
  * and `monitor` are the engine's stored JSON, as held.
  */
-export const DeviceExport = z.strictObject({
+export const DeviceExport = z.object({
   exported_at: Instant,
-  device: z.strictObject({
+  device: z.object({
     id: z.uuid(),
     platform: Platform,
     push_token: z.string().nullable(),
@@ -395,11 +420,11 @@ export const DeviceExport = z.strictObject({
     last_seen_at: Instant,
   }),
   settings: SettingsResponse,
-  places: z.array(Place),
+  places: z.array(PlaceResponse),
   schedule_items: z.array(ScheduleItem),
   skips: z.array(Skip),
   commute_plans: z.array(
-    z.strictObject({
+    z.object({
       id: z.uuid(),
       service_date: IsoDate,
       item_id: z.uuid(),
@@ -414,7 +439,7 @@ export const DeviceExport = z.strictObject({
     }),
   ),
   notification_log: z.array(
-    z.strictObject({
+    z.object({
       plan_id: z.uuid(),
       kind: z.string(),
       sequence: z.int(),
@@ -426,7 +451,7 @@ export const DeviceExport = z.strictObject({
     }),
   ),
   feedback: z.array(
-    z.strictObject({
+    z.object({
       id: z.uuid(),
       plan_id: z.uuid().nullable(),
       verdict: FeedbackRequest.shape.verdict,
