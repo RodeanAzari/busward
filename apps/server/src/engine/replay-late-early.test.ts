@@ -118,9 +118,12 @@ describe('replay of matched real snapshots, 2026-12-02 (§5.6)', () => {
     //             14:46:31 poll: heads-up; door 15:24:22, still before class
     //   14:46:42  15:02:47 (+24:40) → 15:22:56 | 14:52:35 (−0:32) → 15:14:52. Door 15:25:56,
     //             after class start; the backup's door 15:17:52 is 8 min earlier and its leave_at
-    //             14:47:35 is still ahead at the 14:47:01 poll: switch, with an update (the
-    //             student was told about 2314252). New backup (timetable): 2314253 15:08:07.
-    //   14:47:12  2314217 14:52:57 → leave_at 14:47:57, not reached at the 14:47:31 poll
+    //             14:47:35 is still ahead at the 14:47:01 poll: first seen, so wait one poll (a
+    //             switch needs its trigger on two polls in a row; DECISIONS 2026-12-02).
+    //   14:47:12  2314252 15:03:12 (+25:05) → 15:23:21, door 15:26:21, still after class |
+    //             2314217 14:52:57 (−0:10) → 15:14:52, door 15:17:52, leave_at 14:47:57, ahead
+    //             at the 14:47:31 poll: switch, with an update (the student was told about
+    //             2314252). New backup (timetable): 2314253 15:08:07.
     //   14:47:52  2314217 14:52:55 → leave_at 14:47:55, passed at the 14:48:01 poll: leave now,
     //             bus in 4:54. Backup 2314253: DUNDMAI2 15:08:11, NATSCI 15:29:54 → door
     //             15:32:54, 7.9 min after class start.
@@ -139,7 +142,7 @@ describe('replay of matched real snapshots, 2026-12-02 (§5.6)', () => {
     expect(r.backup).toEqual(['02:2314217 DUNDMAI2 14:53:07 → NATSCI']);
     expect(r.messages).toEqual([
       '19:46:31Z heads_up#0 sent | Leave in 10 min | Route 2 at 3:01 from Dundas at Maitland WB · 23 min late · arrive NS 3:24',
-      '19:47:01Z update#0 sent | Route 2 at 3:02 is running late · Leave at 2:47 | Take Route 2 at 2:52 from Dundas at Maitland WB instead · 1 min early · arrive NS 3:17 (on time)',
+      '19:47:31Z update#0 sent | Route 2 at 3:03 is running late · Leave at 2:47 | Take Route 2 at 2:52 from Dundas at Maitland WB instead · on time · arrive NS 3:17 (on time)',
       '19:48:01Z leave_now#0 sent | Leave now | Route 2 in 5 min from Dundas at Maitland WB · backup 3:08 (8 min late)',
     ]);
     expect(r.polls.map((p) => clock(p.now))).toEqual(

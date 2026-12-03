@@ -175,34 +175,35 @@ describe('replay of matched real snapshots against planned commutes (§5.6)', ()
     // DUNDWEL2 (Dundas at Wellington WB) is SKIPPED in every snapshot on every route 02 trip
     // that serves it: 2314225 (18:57), 2314261 (19:07), 2314226 (19:22), 2314262 (19:37), ….
     // Planned (timetable): 2314225 → NATSCI 19:17, backup 2314261. At the first poll the primary
-    // is broken; the backup and the next two alternatives (2314226, 2314262: three tries) are
-    // skipped too. Nothing gets there, and the student has heard nothing yet: no_route (§5.3).
+    // is broken; at the second (a switch needs two polls in a row; DECISIONS 2026-12-02) the
+    // backup and every alternative tried are skipped too, or already gone. Nothing gets there,
+    // and the student has heard nothing yet: no_route (§5.3).
     const r = run({ stopId: 'DUNDWEL2', walkMin: 4 }, NATSCI, '19:30');
     expect(r.primary).toEqual(['02:2314225 DUNDWEL2 18:57:00 → NATSCI']);
     expect(r.backup).toEqual(['02:2314261 DUNDWEL2 19:07:00 → NATSCI']);
     expect(r.messages).toEqual([
-      '23:47:14Z no_route#0 sent | No bus gets you there on time | Route 2 at 6:57: stop skipped. Open the app for options.',
+      '23:47:44Z no_route#0 sent | No bus gets you there on time | Route 2 at 6:57: stop skipped. Open the app for options.',
     ]);
     expect(r.phase).toBe('EXPIRED');
   });
 
-  it('transfer missed before any alert: quiet switch to the backup, which then jumps too early to catch', () => {
+  it('transfer missed before any alert: quiet switch to the backup; its one-feed jump early is not acted on', () => {
     // Class 19:15, target 19:05. Planned: 2317767 (13) RICHDUF2 18:33:01 → RICHQUE2 18:34, then
     // 2314260 (02) QUEERIC1 18:45 → NATSCI 19:02, door 19:05. Backup: 2317763 RICHDUF2 18:53:01
     // → RICHQUE2 18:54, then 2314225 QUEERIC1 19:00 → NATSCI 19:17, door 19:20.
     // First poll: 2317767 is 16½ min late (RICHDUF2 18:49:41, RICHQUE2 18:50:10) and 2314260 is
     // 4½ min late (QUEERIC1 18:49:23): 47 s before the feeder arrives, under the 4 min minimum.
     // Walk 1, so the late feeder itself is still catchable (leave_at 18:47:41): only the broken
-    // transfer moves the commute. The replay starts with nothing said, so the switch is quiet
-    // (§5.3) and the backup gets its own alerts: RICHDUF2 18:54:03 (+1:02), NATSCI 19:22:18 →
-    // door 19:25:18; leave_at 18:52:03, 4:49 away. Its departure then moves between 18:52:13 and
-    // 18:54:03 (never 3 min from what was said), keeping leave_at just ahead of the clock (18:51:52
-    // at the 18:51:44 poll) until the last feed jumps it 40 s earlier: bus 18:53:12, leave_at
-    // 18:51:12, 62 s past at 18:52:14, beyond the 60 s margin (walking 1 min from now reaches the
-    // stop 2 s after the bus). So no leave now: too late, and the commute moves on (§5.3) to the
-    // backup re-planned after 18:54:04: 2317768 RICHDUF2 19:13:01 → 2314226 QUEERIC1 19:25. At
-    // 18:52:14 it is live: RICHDUF2 19:13:53 (+0:52), leave_at 19:11:53, NATSCI 19:52:55 → door
-    // 19:55:55, 40.9 min after class start.
+    // transfer moves the commute, on the second poll (18:47:44; a switch needs its trigger on two
+    // polls in a row, DECISIONS 2026-12-02), where the transfer is still broken. The replay
+    // starts with nothing said, so the switch is quiet (§5.3) and the backup gets its own alerts:
+    // RICHDUF2 18:54:03 (+1:02), NATSCI 19:22:18 → door 19:25:18; leave_at 18:52:03, 4:19 away at
+    // 18:47:44: heads-up "Leave in 4 min". Its departure then moves between 18:52:13 and 18:54:03
+    // (never 3 min from what was said), keeping leave_at just ahead of the clock, until the last
+    // feed jumps it 40 s earlier: bus 18:53:12, leave_at 18:51:12, 62 s past at 18:52:14, beyond
+    // the 60 s margin. That is the last poll, so the "too late" is never confirmed: a one-feed
+    // jump is exactly what the second poll guards against, and the student is still told to
+    // take 2317763 (before this rule they were moved to the 19:13 bus, 41 min late).
     const r = run({ stopId: 'RICHDUF2', walkMin: 1 }, NATSCI, '19:15');
     expect(r.primary).toEqual([
       '13:2317767 RICHDUF2 18:33:01 → RICHQUE2',
@@ -213,13 +214,12 @@ describe('replay of matched real snapshots against planned commutes (§5.6)', ()
       '02:2314225 QUEERIC1 19:00:00 → NATSCI',
     ]);
     expect(r.messages).toEqual([
-      '23:47:14Z heads_up#0 sent | Leave in 5 min | Route 13 at 6:54 from Richmond at Dufferin SB · 1 min late · arrive NS 7:25',
-      '23:52:14Z update#0 sent | Too late for Route 13 at 6:53 · Leave at 7:11 | Take Route 13 at 7:13 from Richmond at Dufferin SB instead · 1 min late · arrive NS 7:55 (41 min late)',
+      '23:47:44Z heads_up#0 sent | Leave in 4 min | Route 13 at 6:54 from Richmond at Dufferin SB · 1 min late · arrive NS 7:25',
     ]);
     expect(legs(r.watch?.primary)).toEqual([
-      '13:2317768 RICHDUF2 19:13:01 → RICHQUE2',
-      '02:2314226 QUEERIC1 19:25:00 → NATSCI',
+      '13:2317763 RICHDUF2 18:53:01 → RICHQUE2',
+      '02:2314225 QUEERIC1 19:00:00 → NATSCI',
     ]);
-    expect(r.phase).toBe('REPLANNED');
+    expect(r.phase).toBe('HEADS_UP_SENT');
   });
 });

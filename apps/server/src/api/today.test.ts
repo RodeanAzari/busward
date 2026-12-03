@@ -359,7 +359,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
       });
     });
 
-    it('cancelled: reported at once, then the switched bus is the one watched', async () => {
+    it('cancelled: shown at once, switched on the next poll, then the new bus is watched', async () => {
       await tickAt('12:45:00');
       await tickAt('13:33:00');
       clock.set(at('13:34:00').toString());
@@ -370,7 +370,15 @@ describe.skipIf(testDatabaseUrl === undefined)(
         problem: 'canceled',
         time_source: 'scheduled',
       });
+      // The monitor waits for a second poll before switching (a one-feed glitch must not move
+      // the student; DECISIONS 2026-12-02); the screen keeps showing the problem meanwhile.
       await monitor.tick();
+      expect((await outbound()).monitor).toMatchObject({
+        phase: 'HEADS_UP_SENT',
+        told: { trip_id: PRIMARY },
+        forecast: { primary: { trip_id: PRIMARY, problem: 'canceled' } },
+      });
+      await tickAt('13:34:30');
       const c = await outbound();
       expect(c.monitor).toMatchObject({
         phase: 'REPLANNED',

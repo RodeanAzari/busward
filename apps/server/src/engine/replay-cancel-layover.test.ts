@@ -171,13 +171,14 @@ describe('replay of matched real snapshots, 2026-12-02: cancelled trips (§5.6)'
       DELAHALL,
       '17:15',
       [
-        ['16:09:01', '16:09:31'],
+        ['16:09:01', '16:10:01'],
         ['16:50:31', '16:51:01'],
       ],
     );
     expect(r.polls).toEqual([
       '16:09:01 16:08:32',
       '16:09:31 16:09:02',
+      '16:10:01 16:09:32',
       '16:50:31 16:50:23',
       '16:51:01 16:50:53',
     ]);
@@ -211,8 +212,10 @@ describe('replay of matched real snapshots, 2026-12-02: cancelled trips (§5.6)'
     //   (to 16:08:31 leave_at at most 16:15:19, 2:33 from 16:12:46: nothing)
     //   16:09:01 (feed 16:08:32)  16:23:58 (+18:58) → leave_at 16:17:58, moved 5:12: update [3].
     //             DELAHALL 17:06:35 → door 17:12:35. Backup: 16:48:02, door 17:32:54: "18 min late".
-    //   16:09:31 (feed 16:09:02)  2317824 CANCELED: switch to 2317826, WHITOMA1 16:47:30 (+12:30),
-    //             leave_at 16:41:30, DELAHALL 17:26:22 → door 17:32:22 ("18 min late"). The
+    //   16:09:31 (feed 16:09:02)  2317824 CANCELED, first seen: wait one poll (a switch needs the
+    //             trigger on two polls in a row; DECISIONS 2026-12-02).
+    //   16:10:01 (feed 16:09:32)  still CANCELED: switch to 2317826, WHITOMA1 16:47:18 (+12:18),
+    //             leave_at 16:41:18, DELAHALL 17:26:10 → door 17:32:10 ("18 min late"). The
     //             update would be the 4th push with "leave now" still to come, so it is held
     //             (cap): the student, last told to leave at 4:17 for a cancelled bus, hears
     //             nothing (OPEN_QUESTIONS Q37). The cancelled bus is named by its timetabled 4:05
@@ -221,7 +224,8 @@ describe('replay of matched real snapshots, 2026-12-02: cancelled trips (§5.6)'
     //   16:44:31 (feed 16:44:13)  2317826 16:50:35 → leave_at 16:44:35, moved 3:05: update, held
     //             (cap). Door 17:36:18. Backup 2317828 17:01:00, DELAHALL 17:44:08 → 17:50:08.
     //   16:45:01 (feed 16:44:43)  2317826 16:49:55 → leave_at 16:43:55, 1:06 past: too late (the
-    //             leave-now never went out: 4 s short at 16:44:31; Q32). Switch to 2317828, 17:01:07
+    //             leave-now never went out: 4 s short at 16:44:31; Q32), first seen.
+    //   16:45:31 (feed 16:45:13)  unchanged, 1:36 past: confirmed. Switch to 2317828, 17:01:07
     //             (+0:07, "on time"), leave_at 16:55:07, door 17:50:08; update held (cap). New
     //             backup (timetable, leaving at or after 17:01:08): 2317830 17:31.
     //   16:54:31 (feed 16:54:03)  2317828 17:01:00 → leave_at 16:55:00, not yet: nothing.
@@ -236,8 +240,8 @@ describe('replay of matched real snapshots, 2026-12-02: cancelled trips (§5.6)'
       [
         ['15:55:31', '15:56:01'],
         ['16:03:31', '16:03:31'],
-        ['16:09:01', '16:09:31'],
-        ['16:44:31', '16:45:01'],
+        ['16:09:01', '16:10:01'],
+        ['16:44:31', '16:45:31'],
         ['16:54:31', '16:55:01'],
       ],
     );
@@ -247,8 +251,10 @@ describe('replay of matched real snapshots, 2026-12-02: cancelled trips (§5.6)'
       '16:03:31 16:03:22',
       '16:09:01 16:08:32',
       '16:09:31 16:09:02',
+      '16:10:01 16:09:32',
       '16:44:31 16:44:13',
       '16:45:01 16:44:43',
+      '16:45:31 16:45:13',
       '16:54:31 16:54:03',
       '16:55:01 16:54:33',
     ]);
@@ -258,9 +264,9 @@ describe('replay of matched real snapshots, 2026-12-02: cancelled trips (§5.6)'
       '20:56:01Z heads_up#0 sent | Leave in 10 min | Route 13 at 4:11 from White Oaks Mall Stop 2 · 7 min late · arrive NS 4:52',
       '21:03:31Z update#0 sent | Leave at 4:12 · 14 min late | Route 13 at 4:18 from White Oaks Mall Stop 2 · arrive NS 5:03 · backup 4:46 (17 min late)',
       '21:09:01Z update#1 sent | Leave at 4:17 · 19 min late | Route 13 at 4:23 from White Oaks Mall Stop 2 · arrive NS 5:12 · backup 4:48 (18 min late)',
-      '21:09:31Z update#2 suppressed (cap) | Route 13 at 4:05 is cancelled · Leave at 4:41 | Take Route 13 at 4:47 from White Oaks Mall Stop 2 instead · 13 min late · arrive NS 5:32 (18 min late)',
+      '21:10:01Z update#2 suppressed (cap) | Route 13 at 4:05 is cancelled · Leave at 4:41 | Take Route 13 at 4:47 from White Oaks Mall Stop 2 instead · 12 min late · arrive NS 5:32 (18 min late)',
       '21:44:31Z update#3 suppressed (cap) | Leave at 4:44 · 16 min late | Route 13 at 4:50 from White Oaks Mall Stop 2 · arrive NS 5:36 · backup 5:01 (36 min late)',
-      '21:45:01Z update#4 suppressed (cap) | Too late for Route 13 at 4:49 · Leave at 4:55 | Take Route 13 at 5:01 from White Oaks Mall Stop 2 instead · on time · arrive NS 5:50 (36 min late)',
+      '21:45:31Z update#4 suppressed (cap) | Too late for Route 13 at 4:49 · Leave at 4:55 | Take Route 13 at 5:01 from White Oaks Mall Stop 2 instead · on time · arrive NS 5:50 (36 min late)',
       '21:55:01Z leave_now#0 sent | Leave now | Route 13 in 6 min from White Oaks Mall Stop 2 · backup 5:37 (70 min late)',
     ]);
     expect(legs(r.watch?.primary)).toEqual(['13:2317828 WHITOMA1 17:01:00 → DELAHALL']);

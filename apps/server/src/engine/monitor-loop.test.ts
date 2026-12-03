@@ -247,11 +247,12 @@ describe.skipIf(testDatabaseUrl === undefined)(
     it('a crash after a bus-switch update resumes on the new bus: no second update', async () => {
       await ticks('13:00:00', '13:35:30');
       live = { at: (trip) => (trip === '2317793' ? { kind: 'canceled' } : { kind: 'none' }) };
-      expect(await ticks('13:36:00', '13:36:00', crashingOn('update', 'after'))).toEqual([
-        '13:36:00 Route 13 at 8:48 is cancelled · Leave at 8:58',
+      expect(await ticks('13:36:00', '13:36:00')).toEqual([]); // first seen; confirmed next poll
+      expect(await ticks('13:36:30', '13:36:30', crashingOn('update', 'after'))).toEqual([
+        '13:36:30 Route 13 at 8:48 is cancelled · Leave at 8:58',
       ]);
       expect((await outbound())?.primary?.legs[0]?.trip_id).toBe('2317793'); // not saved
-      expect(await ticks('13:36:30', '14:00:00', newMonitor())).toEqual(['13:58:00 Leave now']);
+      expect(await ticks('13:37:00', '14:00:00', newMonitor())).toEqual(['13:58:00 Leave now']);
       expect((await logRows()).map((r) => `${r.kind}#${String(r.sequence)}`)).toEqual([
         'heads_up#0',
         'update#0',
@@ -297,8 +298,9 @@ describe.skipIf(testDatabaseUrl === undefined)(
     it('a bus cancelled after the heads-up: one update, the plan moves to the backup', async () => {
       await ticks('13:00:00', '13:35:30');
       live = { at: (trip) => (trip === '2317793' ? { kind: 'canceled' } : { kind: 'none' }) };
+      // First seen at 13:36:00; switched on the next poll (DECISIONS 2026-12-02).
       expect(await ticks('13:36:00', '14:00:00')).toEqual([
-        '13:36:00 Route 13 at 8:48 is cancelled · Leave at 8:58',
+        '13:36:30 Route 13 at 8:48 is cancelled · Leave at 8:58',
         '13:58:00 Leave now',
       ]);
       const out = await outbound();

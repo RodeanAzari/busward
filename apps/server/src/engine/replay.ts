@@ -325,7 +325,8 @@ export function replay(input: ReplayInput): ReplayResult {
           ...text,
         });
       }
-      if (!crash && !crashEarly) stored.set(c.id, toStored(r.state, r.watch));
+      // The crashes are around a send; a poll that sends nothing saves as usual.
+      if (m === null || (!crash && !crashEarly)) stored.set(c.id, toStored(r.state, r.watch));
     }
   });
 

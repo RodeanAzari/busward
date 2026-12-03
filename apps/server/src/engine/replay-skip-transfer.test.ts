@@ -123,13 +123,14 @@ describe('replay of matched real snapshots, 2026-12-02: skipped stop and missed 
     //             catchable (the bus has passed DUNDADE2: the trip lists only seq 35 and on), so
     //             no switch to it.
     //   to 15:02:12  leave_at 15:04:06 … 15:05:21: never 3 min from what was said, never reached.
-    //   15:02:42  home stop skipped: re-plan (§5.3). The stored backup has gone; the timetable's
-    //             earliest-arriving option leaving at or after 15:02:42 is 2314253 (leaves
+    //   15:02:42  home stop skipped, first seen: wait one poll (DECISIONS 2026-12-02).
+    //   15:03:12  same feed, still skipped: re-plan (§5.3). The stored backup has gone; the
+    //             timetable's earliest-arriving option among those timetabled to leave from 30
+    //             min before 15:03:12 on, and catchable on live data, is 2314253 (leaves
     //             15:06 − 3 = 15:03:00, NATSCI 15:33). Live: DUNDADE2 15:10:06 (+4:06), leave_at
     //             15:06:06; NATSCI 15:31:46 → door 15:34:46, 4.8 min after class start: "5 min
     //             late". One update. The old bus is named by its timetabled 2:36, not the 3:08
     //             the heads-up gave (a skipped stop has no live time; OPEN_QUESTIONS Q36).
-    //   15:03:12  same feed: nothing.
     //   15:03:42  (feed 15:03:22) 2314253 at DUNDADE2 15:10:29, leave_at 15:06:29: nothing more.
     // Polls run to 15:03:42 so the last snapshot (header 15:03:22) is read.
     const r = await run(
@@ -155,7 +156,7 @@ describe('replay of matched real snapshots, 2026-12-02: skipped stop and missed 
     expect(r.backup).toEqual(['02:2314217 DUNDADE2 14:51:00 → NATSCI']);
     expect(r.messages).toEqual([
       '19:59:12Z heads_up#0 sent | Leave in 5 min | Route 2 at 3:08 from Dundas at Adelaide WB · 32 min late · arrive NS 3:32',
-      "20:02:42Z update#0 sent | Route 2 at 2:36 won't stop where you need it · Leave at 3:06 | Take Route 2 at 3:10 from Dundas at Adelaide WB instead · 4 min late · arrive NS 3:34 (5 min late)",
+      "20:03:12Z update#0 sent | Route 2 at 2:36 won't stop where you need it · Leave at 3:06 | Take Route 2 at 3:10 from Dundas at Adelaide WB instead · 4 min late · arrive NS 3:34 (5 min late)",
     ]);
     expect(legs(r.watch?.primary)).toEqual(['02:2314253 DUNDADE2 15:06:00 → NATSCI']);
     expect(r.phase).toBe('REPLANNED');
@@ -186,11 +187,12 @@ describe('replay of matched real snapshots, 2026-12-02: skipped stop and missed 
     //   13:57:22  14:11:17 / 14:18:09, 14:22:34   transfer 4:25
     //   13:57:52  14:11:48 / 14:18:40, 14:22:34   transfer 3:54, under the 4 min minimum: the
     //             feeder still leaves the student's stop, but the connection is gone (§5.3).
+    //             First seen: wait one poll (DECISIONS 2026-12-02).
+    //   13:58:22  14:12:17 / 14:19:09, 14:22:34   transfer 3:25, still broken: confirmed.
     //             Re-plan to the stored backup: 2315754 at SOUTGAR1 14:34:56 (+1:23, "1 min
     //             late"), leave_at 14:30:56; it reaches WESTMAL5 14:41:48, and 2317550 (not yet
     //             in the feed: timetable) leaves WESTMAL6 at 14:52:00, 10:12 later. NATSCI 15:23
     //             → door 15:26, before class. One update.
-    //   13:58:22  14:12:17 / 14:19:09, 14:22:34   on the new bus: leave_at unchanged, nothing
     //   13:59:02  14:12:05 / 14:18:57, 14:22:34   nothing (read at the 13:59:22 poll)
     //   13:59:32  same values (read at the 13:59:52 poll): nothing
     // Polls run to 13:59:52 so the last snapshot (header 13:59:32) is read.
@@ -225,7 +227,7 @@ describe('replay of matched real snapshots, 2026-12-02: skipped stop and missed 
     ]);
     expect(r.messages).toEqual([
       '18:56:22Z heads_up#0 sent | Leave in 10 min | Route 7 at 2:10 from Southcrest at Gardenwood Dr WB · 2 min late · arrive NS 2:54',
-      "18:57:52Z update#0 sent | Your transfer won't connect · Leave at 2:30 | Take Route 7 at 2:34 from Southcrest at Gardenwood Dr WB instead · 1 min late · arrive NS 3:26 (on time)",
+      "18:58:22Z update#0 sent | Your transfer won't connect · Leave at 2:30 | Take Route 7 at 2:34 from Southcrest at Gardenwood Dr WB instead · 1 min late · arrive NS 3:26 (on time)",
     ]);
     expect(legs(r.watch?.primary)).toEqual([
       '07:2315754 SOUTGAR1 14:33:33 → WESTMAL5',
