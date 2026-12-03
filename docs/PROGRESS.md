@@ -3,7 +3,7 @@
 Where the build stands and what to do next. Keep it short: only what the next session needs.
 Update it at the end of every session (CLAUDE.md §1). History lives in git and `DECISIONS.md`.
 
-_Last updated: 2026-12-01_
+_Last updated: 2026-12-02_
 
 ## Current state
 
@@ -20,7 +20,9 @@ _Last updated: 2026-12-01_
   green (`gh pr merge` is allowed in the git-ignored `.claude/settings.local.json`). No branch
   protection exists (Q31), so check CI yourself. Stacked PRs: merge in order, then
   `gh pr update-branch` the next one and wait for its CI.
-- **Parallel sessions (CLAUDE.md §1):** none running. Dependabot #2 and #4 need a rebase on `main`
+- **Parallel sessions (CLAUDE.md §1):** one agent (2026-12-02 evening) is turning the
+  cancelled-before/after-heads-up and timed-wait todos into replays from the 2026-12-02 capture
+  (branch `test/replay-cancel-layover`); review and merge its PR. Dependabot #2 and #4 need a rebase on `main`
   (comment `@dependabot rebase`; auto mode blocks the lead from commenting), then merge. Do
   NOT merge #3 (react 19.3.1; Expo SDK 58 pins 19.3.0). Give each agent its own test base
   database (`bustle_<name>_test`).
@@ -29,7 +31,10 @@ _Last updated: 2026-12-01_
   matched set. At timed waits LTC predicts an untracked trip's departure as the timetabled
   arrival; all live departures go through `expectedDeparture` (DECISIONS 2026-11-30). One live
   matcher (`indexLive`, trip + date + sequence + stop_id) serves monitor, /today and
-  /departures. 7 §5.6 cases are real replays (`replay-matched.test.ts`).
+  /departures. §5.6 cases on real matched data: `replay-matched.test.ts` (2026-11-30),
+  `replay-after-midnight.test.ts`, `replay-late-early.test.ts` (late 24 min with the backup
+  overtaking; early 4 min after the heads-up) and `replay-skip-transfer.test.ts` (home stop
+  skipped and transfer missed after the heads-up), all 2026-12-02.
 - **Demo mode (founder decision 2026-12-01: on the phone only; "See a demo" on Welcome and
   Settings).** `pnpm demo:generate` records `apps/mobile/src/demo/demo-data.json` by running
   the real server, planner and monitor over fixture `ltc/2026-11-30`; a test fails CI if the
@@ -38,10 +43,12 @@ _Last updated: 2026-12-01_
   to the viewer's clock (rules in `shift.ts`); "Send test alert now" sends the recorded
   leave-now push as a local notification. Reviewer steps: `docs/REVIEW_NOTES.md` (recording
   link TODO).
-- **Live capture scheduled:** a background job in the 2026-12-01 session runs
-  `pnpm rt:capture --snapshots 240` at Wed 2026-12-02 07:00 Toronto (needs this machine awake).
-  Output lands in `data/captures/rt/2026-12-02T12-*` (gitignored). If it is missing, run it again
-  on a weekday morning.
+- **Raw capture 2026-12-02 (this machine only, gitignored, 1.4 GB):** the whole live feed every
+  30 s, 13:22–18:57 Toronto with no gaps, in `data/captures/rt/2026-12-02T18-22-03Z` …
+  `T23-57-03Z` (plus 23:45–01:15 the night before). Static in force:
+  `data/captures/static/22d69ea7….zip`. A heavy-delay day (route 02 up to 97 min late) with
+  mid-route cancellations (13, 94, 90, 106) and a route 13 detour starting at 14:13. Cut fixtures
+  from it with `pnpm fixtures:trim`. `rt:capture` now skips a failed snapshot instead of ending.
 - **Mobile (`apps/mobile`, Expo SDK 58 / RN 0.88):** placeholder bundle ID
   `dev.rodeanazari.bustle` in `app.config.ts` only (interim; see H3); tokens + Inter/Sora; shared components
   (`src/components`) and a dev-only gallery (Settings, `__DEV__`); API client (`src/api`:
@@ -82,7 +89,7 @@ _Last updated: 2026-12-01_
 | H3 | Name stays "Bustle" (display name can change before launch). Interim bundle ID `dev.rodeanazari.bustle`: **ask the founder before any Apple/Google registration or store upload**, they may switch it first. EAS project `@bustle/bustle` exists (2026-11-27). Still needed: Firebase for Android push, approval to add `expo-dev-client` (native code), a server the phone can reach (H1 or a tunnel), Apple enrolment (H2) for iOS. See `SERVICES.md` | Device builds, push tokens, M6 sign-off |
 | H5 | Checked list of buildings with codes | M2 (building picker list, walk hint) |
 | H6 | 2026–27 term dates, reading weeks, holidays, exam periods | M2 (class date defaults, closures) |
-| Q20–Q34 | Open questions added 2026-11-25 to 11-30 (OPEN_QUESTIONS.md). Most urgent: Q20 (180-day inactivity deletes zero-touch users), Q24 (iOS reinstall keeps the device), Q27 (Temporal on the phone) | Launch, M6 |
+| Q20–Q36 | Open questions added 2026-11-25 to 12-02 (OPEN_QUESTIONS.md). Most urgent: Q20 (180-day inactivity deletes zero-touch users), Q24 (iOS reinstall keeps the device), Q27 (Temporal on the phone) | Launch, M6 |
 
 ## Known issues
 
@@ -98,9 +105,17 @@ _Last updated: 2026-12-01_
 - Mobile: Expo's template declares Android `SYSTEM_ALERT_WINDOW`, `VIBRATE`,
   `READ/WRITE_EXTERNAL_STORAGE`, unused by the app; §12.0 forbids unused permissions. Block
   them (`android.blockedPermissions`) after checking a device build still works.
-- Trips with a bus named but not yet started are labelled live; measured as accurate as
-  tracked trips on 21 minutes of midday data and 90 of late night (DECISIONS 2026-12-02).
-  Recheck on the whole 2026-12-02 6-hour capture. Trips with no bus named are now scheduled.
+- Trips with a bus named but not yet started are labelled live. Rechecked on 13:22–16:06 of
+  2026-12-02 (about 600 such trips): as accurate as trips under way (5 min ahead: median error
+  44 s, 83% within 2 min; timetable 53%). Trips with no bus named never differed from the
+  timetable (8.5 M stop readings) and are shown as scheduled.
+- LTC predictions lean early: at 30 min ahead buses left a median 1–2 min after the prediction.
+  One not-yet-started route 13 trip (2317821) was predicted 68 min late, apparently carried over
+  from the bus's previous trip, and left close to on time; a student would have missed it.
+  Reliability stats should measure both.
+- One-snapshot glitches: a prediction can jump ~10 min for a single 30 s feed and come back
+  (route 104, 2026-12-02 15:03:52). One such glitch can break a transfer or trigger a switch that
+  is never undone. Consider requiring two polls in a row before a re-plan.
 - VehiclePositions gives the calendar date as `start_date` after midnight (Trip Updates give
   the service date). Match on trip_id plus the Trip Updates date when the map reads positions.
 - Daily planning runs at 03:00 for that calendar date, so a class starting 00:00–03:00 is
@@ -118,17 +133,16 @@ _Last updated: 2026-12-01_
    the demo card, "See a demo" link and "Demo" marker, the About screen, and the "Alerts are
    off" card on Today and row in Settings) in a development build once H3 allows one, and run
    the on-device accessibility checks listed in `docs/ACCESSIBILITY.md` (VoiceOver, TalkBack,
-   largest text, reduce motion); answer Q20–Q34 (Q32–Q34 are alert behaviour
-   seen in the 2026-11-30 replays) (Q30 decides whether the app
+   largest text, reduce motion); answer Q20–Q36 (Q32–Q36 are alert behaviour
+   seen in the 2026-11-30 and 2026-12-02 replays) (Q30 decides whether the app
    parses responses loosely; until then a new server field breaks older app builds).
 2. **Next build work:** Maestro flows for onboarding, add a class, skip today (M7 "Done when";
    they can only be run once a development build exists, H3). If Q30 is approved, loosen
    response parsing in the app.
-3. **Use the Wednesday morning capture** for the §5.6 cases still `it.todo` in
-   `replay.test.ts` (each todo names what it needs): cancelled trips, a stop skipped
-   mid-commute, late ≥ 20 min, early ≥ 3 min, a whole commute from 60 min before leave time, a
-   timed wait inside the window. Trim with routes 02, 13 plus any cancelled campus route.
-   Later: a holiday, DST days.
+3. **§5.6 cases still `it.todo` in `replay.test.ts`:** cancelled before/after the heads-up and
+   timed wait are with an agent (see Parallel sessions). Left: a holiday (Dec 25/26 and Jan 1
+   have special service in the 2026-11-29 zip; capture on the day), DST days (2027-03-14,
+   2027-11-07) and a static feed swap mid-day (needs two matching versions).
 4. **M9 left:** About's privacy policy and support rows wait on H7: set `aboutLinksConfig` in
    `apps/mobile/src/about/about.ts` once the founders publish them. Location and photo denied
    states arrive with those features. The accessibility pass is merged; its source and contrast
