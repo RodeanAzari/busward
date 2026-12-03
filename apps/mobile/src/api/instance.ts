@@ -8,6 +8,8 @@ import { createDemoMode, createSwitchingClient } from '../demo/demo-mode';
 import { onboardingStore } from '../state/onboarding';
 import { createApiClient } from './client';
 import { createQueryClient, deleteMyData as deleteAll } from './query-client';
+import { fileInstallMarker } from './file-install-marker';
+import { freshInstallSecretStore } from './fresh-install';
 import { secureSecretStore } from './secure-secret-store';
 
 // The app's single API client and query cache. Pure logic lives in the modules imported here;
@@ -16,13 +18,16 @@ import { secureSecretStore } from './secure-secret-store';
 
 export const queryClient = createQueryClient();
 
+/** The device secret, forgotten when left over from an earlier install (src/api/fresh-install.ts). */
+export const deviceSecretStore = freshInstallSecretStore(secureSecretStore, fileInstallMarker);
+
 /** Demo mode (src/demo): in memory only; entering and leaving clear the query cache. */
 export const demoMode = createDemoMode({ queryClient, now: () => Date.now() });
 
 const serverApi = createApiClient({
   baseUrl: appConfig.apiBaseUrl,
   fetch: (url, init) => fetch(url, init),
-  secretStore: secureSecretStore,
+  secretStore: deviceSecretStore,
   device: {
     // The app ships for iOS and Android only (app.config.ts), so this parse cannot fail there.
     platform: Platform.parse(RNPlatform.OS),
@@ -42,7 +47,7 @@ export const api = createSwitchingClient(() => demoMode.client() ?? serverApi);
 /** Keeps the server's push token current (notifications/push-token.ts). */
 export const pushToken = createPushTokenSync({
   // In the demo there is no device: nothing is sent, so the token never meets demo mode.
-  device: () => (demoMode.active() ? Promise.resolve(null) : secureSecretStore.get()),
+  device: () => (demoMode.active() ? Promise.resolve(null) : deviceSecretStore.get()),
   permission: getPermission,
   projectId: easProjectId,
   expoToken: expoPushToken,

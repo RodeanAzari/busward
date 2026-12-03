@@ -2,8 +2,7 @@ import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { placesQuery, scheduleItemsQuery } from '../api/hooks';
-import { queryClient } from '../api/instance';
-import { secureSecretStore } from '../api/secure-secret-store';
+import { deviceSecretStore, queryClient } from '../api/instance';
 import { launchRoute, type LaunchState } from '../onboarding/steps';
 import { strings } from '../strings';
 import { lightTheme as theme } from '../theme/tokens';
@@ -11,7 +10,8 @@ import { lightTheme as theme } from '../theme/tokens';
 /** Whether setup is done, from what the server holds (see `launchRoute` for why). */
 async function launchState(): Promise<LaunchState> {
   // No secret means a fresh install: no network call, and no device registered just by opening.
-  if ((await secureSecretStore.get()) === null) return { hasSecret: false };
+  // A secret left in the iOS Keychain by an earlier install is dropped here (api/fresh-install.ts).
+  if ((await deviceSecretStore.get()) === null) return { hasSecret: false };
   try {
     // No retries here: a student offline at launch should reach Today quickly.
     const [places, schedule] = await Promise.all([
