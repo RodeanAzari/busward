@@ -3,6 +3,7 @@ import {
   MissedResponse,
   CreateDeviceResponse,
   Places,
+  PlacesResponse,
   PushTokenRequest,
   ScheduleItem,
   ScheduleItemInput,
@@ -160,13 +161,13 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       );
     },
     async getPlaces(o) {
-      return expectJson(await authed({ method: 'GET', path: '/v1/places', ...o }), Places);
+      return expectJson(await authed({ method: 'GET', path: '/v1/places', ...o }), PlacesResponse);
     },
     async putPlaces(body, o) {
       const parsed = parseBody(Places, body);
       return expectJson(
         await authed({ method: 'PUT', path: '/v1/places', body: parsed, ...o }),
-        Places,
+        PlacesResponse,
       );
     },
     async getScheduleItems(o) {

@@ -25,6 +25,16 @@ describe('parseMonitorState', () => {
     expect(state.told?.leaveAt.toString()).toBe('2026-12-02T13:33:00Z');
   });
 
+  it('reads a told bus saved before its departure was kept as no departure told (Q36)', () => {
+    expect(parseMonitorState(saved).told?.departAt).toBeNull();
+  });
+
+  it('keeps the departure told across a save and load', () => {
+    const told = { ...saved.told, departAt: '2026-12-02T13:38:00Z' };
+    const state = parseMonitorState(JSON.parse(JSON.stringify({ ...saved, told })));
+    expect(state.told?.departAt?.toString()).toBe('2026-12-02T13:38:00Z');
+  });
+
   it('round-trips the initial state', () => {
     expect(parseMonitorState(JSON.parse(JSON.stringify(INITIAL_STATE)))).toEqual(INITIAL_STATE);
   });

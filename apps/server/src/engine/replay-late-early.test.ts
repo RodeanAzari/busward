@@ -129,8 +129,9 @@ describe('replay of matched real snapshots, 2026-12-02 (§5.6)', () => {
     //             15:32:54, 7.9 min after class start.
     //   14:49:52  2314217 14:54:06 → leave_at 14:49:06, 1:11 from what was said: nothing more.
     // The 14:51:52 snapshot only bounds the polls (the last is 14:51:31). In the full capture
-    // the 14:52:22 feed moves leave_at 3:03 later and an update follows "Leave now" with a leave
-    // time already past; OPEN_QUESTIONS Q35.
+    // the 14:52:22 feed moves leave_at 3:03 later and an update follows "Leave now"; since the
+    // founder's answer to OPEN_QUESTIONS Q35 it gives the bus's new time ("Route 2 now at …"),
+    // not a leave time already past (monitor.test.ts, alert-text.test.ts).
     const r = await run(
       '2026-12-02-late',
       { stopId: 'DUNDMAI2', walkMin: 4 },

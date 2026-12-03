@@ -1,0 +1,86 @@
+{
+  "note": "Western undergraduate sessional dates, copied from the Registrar's Academic Calendar (type 'Undergraduate'). NOT VERIFIED: a founder updates and checks this each term (CLAUDE.md 4.5). Terms are the class periods (first to last day of classes); exam periods are listed separately. Professional programs (Law, Ivey HBA, Medicine, Dentistry, Education) have different dates and are not covered.",
+  "campus_id": "western",
+  "source_url": "https://www.westerncalendar.uwo.ca/SessionalDates.cfm?SelectedCalendar=Live&ArchiveID=",
+  "checked_on": "2026-12-03",
+  "verified": false,
+  "academic_years": [
+    {
+      "id": "2026-27",
+      "terms": [
+        {
+          "id": "fall-2026",
+          "kind": "fall",
+          "name": "Fall 2026",
+          "classes_start": "2026-09-09",
+          "classes_end": "2026-12-09",
+          "reading_week": { "start": "2026-10-10", "end": "2026-10-18" }
+        },
+        {
+          "id": "winter-2027",
+          "kind": "winter",
+          "name": "Winter 2027",
+          "classes_start": "2027-01-04",
+          "classes_end": "2027-04-09",
+          "reading_week": { "start": "2027-02-13", "end": "2027-02-21" }
+        },
+        {
+          "id": "summer-2027",
+          "kind": "summer",
+          "name": "Summer 2027",
+          "classes_start": "2027-05-03",
+          "classes_end": "2027-08-13",
+          "notes": "Span of the in-person summer sessions below, from the first start (Summer Evening, May 3) to the last end (Summer Day, Aug 13). A summer course runs only within its session. Summer Distance Studies (online, May 3 to Jul 23) is left out because it has no commute."
+        }
+      ],
+      "summer_sessions": [
+        {
+          "id": "summer-2027-evening",
+          "name": "Summer Evening",
+          "classes_start": "2027-05-03",
+          "classes_end": "2027-07-23",
+          "notes": "12-week courses; 6-week first-term courses May 3 to Jun 11, second-term Jun 14 to Jul 23."
+        },
+        {
+          "id": "summer-2027-intersession",
+          "name": "Intersession",
+          "classes_start": "2027-05-10",
+          "classes_end": "2027-06-18",
+          "notes": "6-week courses; 3-week first-term courses May 10 to May 28, second-term May 31 to Jun 18."
+        },
+        {
+          "id": "summer-2027-day",
+          "name": "Summer Day",
+          "classes_start": "2027-07-05",
+          "classes_end": "2027-08-13",
+          "notes": "6-week courses; 3-week first-term courses Jul 5 to Jul 23, second-term Jul 26 to Aug 13."
+        }
+      ],
+      "no_class_days": [
+        { "start": "2026-09-07", "end": "2026-09-07", "name": "Labour Day" },
+        {
+          "start": "2026-09-30",
+          "end": "2026-09-30",
+          "name": "National Day for Truth and Reconciliation (non-instructional day)"
+        },
+        { "start": "2026-10-10", "end": "2026-10-12", "name": "Thanksgiving Weekend" },
+        { "start": "2026-12-10", "end": "2026-12-10", "name": "Study Day" },
+        { "start": "2027-02-15", "end": "2027-02-15", "name": "Family Day" },
+        { "start": "2027-03-26", "end": "2027-03-26", "name": "Good Friday" },
+        { "start": "2027-03-28", "end": "2027-03-28", "name": "Easter Sunday" },
+        { "start": "2027-04-10", "end": "2027-04-11", "name": "Study Days" },
+        { "start": "2027-05-24", "end": "2027-05-24", "name": "Victoria Day" },
+        { "start": "2027-07-01", "end": "2027-07-01", "name": "Canada Day" },
+        { "start": "2027-08-02", "end": "2027-08-02", "name": "Civic Holiday" }
+      ],
+      "exam_periods": [
+        { "start": "2026-12-11", "end": "2026-12-22", "name": "Mid-year examination period" },
+        { "start": "2027-04-12", "end": "2027-04-30", "name": "Final examination period" },
+        { "start": "2027-06-21", "end": "2027-06-22", "name": "Intersession: Examinations" },
+        { "start": "2027-07-26", "end": "2027-07-27", "name": "Summer Evening: Examinations" },
+        { "start": "2027-08-16", "end": "2027-08-17", "name": "Summer Day: Examinations" }
+      ],
+      "notes": "The sessional dates page lists no winter-break closure; the gap between the December exams and Jan 4 has no classes or exams. Summer Distance Studies exams (Jul 26 to Jul 29, 2027) are left out with that session. Christmas Day, New Year's Day and similar closures are not listed on the page and are outside every term and exam period here."
+    }
+  ]
+}

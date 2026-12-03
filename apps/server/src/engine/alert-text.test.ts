@@ -53,6 +53,8 @@ const msg = (m: Partial<Message>): Message => ({
   backup: BACKUP,
   held: null,
   previous: null,
+  previousAt: null,
+  leaveSent: false,
   ...m,
 });
 const ctx = (now: string): AlertContext => ({
@@ -144,6 +146,74 @@ describe('alertText (CLAUDE.md §5.3 examples)', () => {
       title: 'No bus gets you there on time',
       body: 'Route 2 at 8:38: cancelled. Open the app for options.',
     });
+  });
+
+  it('says how late any arrival after class start is (founder answer to Q33)', () => {
+    // 2314240 running 30 min late: door 9:37, 7 min after the 9:30 start.
+    const late = fc('2314240', '08:38', '09:04', 30);
+    expect(alertText(msg({ trip: late }), ctx('08:53')).body).toBe(
+      'Route 2 at 9:08 from Dundas at Adelaide WB · 30 min late · arrive NS 9:37 (7 min late)',
+    );
+    expect(
+      alertText(msg({ kind: 'update', reason: 'moved', trip: late, backup: null }), ctx('08:53'))
+        .body,
+    ).toBe('Route 2 at 9:08 from Dundas at Adelaide WB · arrive NS 9:37 (7 min late)');
+    // Leave now gives the arrival only when it is late (the in-time case is above).
+    expect(
+      alertText(msg({ kind: 'leave_now', urgent: true, trip: late, backup: null }), ctx('09:03'))
+        .body,
+    ).toBe('Route 2 in 5 min from Dundas at Adelaide WB · arrive NS 9:37 (7 min late)');
+    // Exactly at the start is in time: nothing added.
+    const onTheDot = fc('2314240', '08:38', '09:27');
+    expect(alertText(msg({ trip: onTheDot }), ctx('08:23')).body).toMatch(/arrive NS 9:30$/);
+  });
+
+  it('after "leave now", a moved bus gets its new time, not a leave time already past (Q35)', () => {
+    const late = fc('2314240', '08:38', '09:04', 8);
+    expect(
+      alertText(
+        msg({ kind: 'update', reason: 'moved', trip: late, leaveSent: true }),
+        ctx('08:36'),
+      ),
+    ).toEqual({
+      title: 'Route 2 now at 8:46 · 8 min late',
+      body: 'From Dundas at Adelaide WB · arrive NS 9:15 · backup 8:52 (on time)',
+    });
+  });
+
+  it('names the replaced bus by the time last told, when given (Q36)', () => {
+    const text = alertText(
+      msg({
+        kind: 'update',
+        reason: 'skipped',
+        trip: BACKUP,
+        backup: null,
+        previous: PRIMARY,
+        previousAt: at('08:50'),
+      }),
+      ctx('08:40'),
+    );
+    expect(text.title).toBe("Route 2 at 8:50 won't stop where you need it · Leave at 8:47");
+    expect(
+      alertText(
+        msg({
+          kind: 'no_route',
+          reason: 'canceled',
+          trip: null,
+          backup: null,
+          previous: PRIMARY,
+          previousAt: at('08:50'),
+        }),
+        ctx('08:40'),
+      ).body,
+    ).toBe('Route 2 at 8:50: cancelled. Open the app for options.');
+  });
+
+  it('a backup without live data says it is scheduled (§5.5; Q39)', () => {
+    const sched = fc('2314205', '08:52', '09:19', 0, false);
+    expect(alertText(msg({ kind: 'leave_now', backup: sched }), ctx('08:33')).body).toBe(
+      'Route 2 in 5 min from Dundas at Adelaide WB · backup 8:52 scheduled (on time)',
+    );
   });
 
   it('never includes anything but routes, stops, times and the building code', () => {
