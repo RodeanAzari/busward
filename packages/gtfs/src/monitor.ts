@@ -10,11 +10,39 @@ import { MIN_TRANSFER_SECS } from './search.ts';
 export const MONITOR_LEAD_SECS = 60 * 60;
 /** §5.3: leave_at = predicted departure − walk − this margin. */
 export const LEAVE_MARGIN_SECS = 60;
+/** §4.1: the poller reads the feed every 30 s, so the monitor steps that often. */
+export const POLL_INTERVAL_SECS = 30;
+/**
+ * "Leave now" still goes out if leave_at passed since the last poll (a prediction can jump
+ * earlier between two polls) and the bus can be caught at a run: leave_at at most one poll
+ * interval plus the margin past. Only later is it too late (founder answer to Q32, 2026-12-03).
+ */
+export const LEAVE_NOW_GRACE_SECS = POLL_INTERVAL_SECS + LEAVE_MARGIN_SECS;
 /** §5.4 hysteresis: an update only if leave_at moved at least this much (or the bus changed). */
 export const HYSTERESIS_SECS = 3 * 60;
 /** §5.4 caps. */
 export const MAX_PER_COMMUTE = 4;
 export const MAX_PER_DAY = 12;
+/**
+ * Switches away from a bus the student can no longer take are always delivered, outside both
+ * caps (quiet hours still apply), so a cap never hides that the bus they were told about is
+ * gone (founder answer to Q37, 2026-12-03). Other updates ("moved", "late") stay capped.
+ */
+const UNCAPPED: ReadonlySet<UpdateReason> = new Set([
+  'canceled',
+  'skipped',
+  'transfer',
+  'passed',
+  'too_late',
+  'missed',
+]);
+/**
+ * When the bus stops working (cancelled, stop skipped, transfer broken), every catchable option
+ * is checked on live times and the replacement is the one reaching the door soonest, not the
+ * first one found (founder answer to Q38, 2026-12-03); if some reach it before class starts,
+ * the one of those leaving latest (`better`). Other re-plans take the stored backup first.
+ */
+const SEARCH_LIVE: ReadonlySet<UpdateReason> = new Set(['canceled', 'skipped', 'transfer']);
 /** Default: with no sign of the bus leaving, a commute is done this long after its departure. */
 export const DONE_AFTER_SECS = 5 * 60;
 /**
@@ -134,12 +162,20 @@ export type MessageKind = 'heads_up' | 'leave_now' | 'update' | 'no_route';
 
 export interface MonitorState {
   readonly phase: Phase;
-  /** Pushes delivered for this commute; held messages do not count. */
+  /** Capped pushes delivered for this commute; held and uncapped (UNCAPPED) ones do not count. */
   readonly sent: number;
   /** Messages produced so far per kind (held ones too): the next one's sequence. */
   readonly counts: Readonly<Record<MessageKind, number>>;
   /** The leave time and bus the student was last told about; null before the first alert. */
-  readonly told: { readonly leaveAt: Temporal.Instant; readonly tripId: string } | null;
+  readonly told: {
+    readonly leaveAt: Temporal.Instant;
+    readonly tripId: string;
+    /**
+     * That bus's departure as last delivered to the student; null when none was (held), or in
+     * states saved before this field existed. Names the bus once it stops serving the stop.
+     */
+    readonly departAt: Temporal.Instant | null;
+  } | null;
   /**
    * The bus (first trip) a re-plan trigger fired for on the last poll, waiting for a second
    * poll to confirm it; null when none did. See `step`.
@@ -168,6 +204,17 @@ export interface Message {
   readonly backup: Forecast | null;
   /** For a switch or no_route: the bus that stopped working (or was missed). */
   readonly previous: Forecast | null;
+  /**
+   * The departure to name `previous` by: the one last told to the student when the feed has no
+   * live time for it any more (a skipped or cancelled stop has none; founder answer to Q36,
+   * 2026-12-03), else its forecast departure. Null when there is no `previous`.
+   */
+  readonly previousAt: Temporal.Instant | null;
+  /**
+   * "Leave now" already went out for this bus: an update then gives the bus's new time, not a
+   * leave time that has passed (founder answer to Q35, 2026-12-03).
+   */
+  readonly leaveSent: boolean;
   /** Not to be delivered (logged only): quiet hours or a cap (§5.4). */
   readonly held: 'quiet_hours' | 'cap' | null;
 }
@@ -281,7 +328,7 @@ function replanTrigger(
 ): UpdateReason | null {
   const { now } = input;
   if (f.broken !== null) return f.broken.reason;
-  if (s.phase !== 'LEAVE_SENT' && secs(now, f.leaveAt) > LEAVE_MARGIN_SECS) return 'too_late';
+  if (s.phase !== 'LEAVE_SENT' && secs(now, f.leaveAt) > LEAVE_NOW_GRACE_SECS) return 'too_late';
   if (Temporal.Instant.compare(f.doorArrivalAt, watch.classStartAt) > 0 && watch.backup) {
     const b = forecast(watch.backup, input.live);
     if (viable(b, now) && Temporal.Instant.compare(b.doorArrivalAt, f.doorArrivalAt) < 0) {
@@ -289,6 +336,17 @@ function replanTrigger(
     }
   }
   return null;
+}
+
+/**
+ * Is `a` a better replacement than `b` (Q38)? The sooner arrival at the door, except that of two
+ * both there before class starts, the one leaving later (no reason to send the student out
+ * early). Ties keep `b`, the one found first.
+ */
+function better(a: Forecast, b: Forecast, classStartAt: Temporal.Instant): boolean {
+  const inTime = (f: Forecast) => Temporal.Instant.compare(f.doorArrivalAt, classStartAt) <= 0;
+  if (inTime(a) && inTime(b)) return Temporal.Instant.compare(a.leaveAt, b.leaveAt) > 0;
+  return Temporal.Instant.compare(a.doorArrivalAt, b.doorArrivalAt) < 0;
 }
 
 /** "I missed it" (§5.3): move to the backup or search again from now, and say so once. */
@@ -313,20 +371,36 @@ function switchBus(
   // Whatever was being confirmed was about the bus being replaced.
   s = { ...s, confirming: null };
   const previous = forecast(watch.primary, input.live);
+  const told = s.told;
+  const previousAt =
+    told !== null && told.tripId === firstTrip(watch.primary) && !previous.live
+      ? (told.departAt ?? previous.departAt)
+      : previous.departAt;
+  // Buses that cannot be the replacement's backup: the old one, and any found not viable.
   const exclude = new Set([firstTrip(watch.primary)]);
+  // Buses already looked at, so the search moves on to the next.
+  const seen = new Set(exclude);
+  const compare = SEARCH_LIVE.has(reason);
   let next: Forecast | null = null;
   let candidate = watch.backup;
   // A late bus is swapped only for the stored backup, and only if it arrives earlier.
   const tries = reason === 'late' ? 1 : MAX_ALTERNATIVES;
-  for (let i = 0; i < tries && next === null; i++) {
+  for (let i = 0; i < tries; i++) {
     if (candidate === null) {
       if (reason === 'late' || input.findAlternative === undefined) break;
-      candidate = input.findAlternative(now.subtract({ seconds: LATE_LOOKBACK_SECS }), exclude);
+      candidate = input.findAlternative(now.subtract({ seconds: LATE_LOOKBACK_SECS }), seen);
       if (candidate === null) break;
     }
-    const c = forecast(candidate, input.live);
-    if (viable(c, now) && !exclude.has(firstTrip(candidate))) next = c;
-    else exclude.add(firstTrip(candidate));
+    const trip = firstTrip(candidate);
+    if (!seen.has(trip)) {
+      seen.add(trip);
+      const c = forecast(candidate, input.live);
+      if (!viable(c, now)) exclude.add(trip);
+      else if (next === null || better(c, next, watch.classStartAt)) {
+        next = c;
+        if (!compare) break;
+      }
+    }
     candidate = null;
   }
 
@@ -336,7 +410,10 @@ function switchBus(
     if (Temporal.Instant.compare(now, watch.classStartAt) >= 0) {
       return { state, watch, message: null };
     }
-    return emit(s, watch, input, 'no_route', reason, null, null, 'EXPIRED', false, previous);
+    return emit(s, watch, input, 'no_route', reason, null, null, 'EXPIRED', false, {
+      previous,
+      previousAt,
+    });
   }
 
   exclude.add(firstTrip(next.option));
@@ -359,7 +436,7 @@ function switchBus(
     backup && viable(backup, now) ? backup : null,
     leaveNow ? 'LEAVE_SENT' : 'REPLANNED',
     leaveNow,
-    previous,
+    { previous, previousAt },
   );
 }
 
@@ -373,13 +450,14 @@ function emit(
   backup: Forecast | null,
   phase: Phase,
   urgent = kind === 'leave_now',
-  previous: Forecast | null = null,
+  replaced: { previous: Forecast; previousAt: Temporal.Instant } | null = null,
 ): StepResult {
   // Keep one push for "leave now" until it has gone out, so updates cannot use it up.
   const reserve = kind !== 'leave_now' && s.counts.leave_now === 0 && phase !== 'EXPIRED' ? 1 : 0;
+  const capped = reason === null || !UNCAPPED.has(reason);
   const held = isQuiet(input.now, watch.classStartAt, input.quietHours)
     ? 'quiet_hours'
-    : s.sent + reserve >= MAX_PER_COMMUTE || input.sentToday >= MAX_PER_DAY
+    : capped && (s.sent + reserve >= MAX_PER_COMMUTE || input.sentToday >= MAX_PER_DAY)
       ? 'cap'
       : null;
   const message: Message = {
@@ -390,14 +468,26 @@ function emit(
     trip,
     backup,
     held,
-    previous,
+    previous: replaced?.previous ?? null,
+    previousAt: replaced?.previousAt ?? null,
+    leaveSent: s.phase === 'LEAVE_SENT',
   };
+  const tripId = trip === null ? '' : firstTrip(trip.option);
   const state: MonitorState = {
     phase,
-    sent: s.sent + (held === null ? 1 : 0),
+    sent: s.sent + (held === null && capped ? 1 : 0),
     counts: { ...s.counts, [kind]: s.counts[kind] + 1 },
-    // Held messages count as told, so the next tick does not retry them every 30 s.
-    told: trip === null ? s.told : { leaveAt: trip.leaveAt, tripId: firstTrip(trip.option) },
+    // Held messages count as told, so the next tick does not retry them every 30 s; but only a
+    // delivered departure is one the student has heard.
+    told:
+      trip === null
+        ? s.told
+        : {
+            leaveAt: trip.leaveAt,
+            tripId,
+            departAt:
+              held === null ? trip.departAt : s.told?.tripId === tripId ? s.told.departAt : null,
+          },
     confirming: s.confirming,
   };
   return { state, watch, message };

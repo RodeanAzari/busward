@@ -119,18 +119,20 @@ describe('replay of matched real snapshots, 2026-12-02: skipped stop and missed 
     // DUNDADE2 and every later stop on the trip SKIPPED (seqs 26–59, through NATSCI; the bus is
     // turned back early), and the 15:03:22 snapshot still does.
     //   14:59:12  bus 15:08:01 (+32:01), leave_at 15:04:01, 4:49 away: heads-up. NATSCI
-    //             15:29:55 → door 15:32:55, after class start, but the backup 2314217 is not
+    //             15:29:55 → door 15:32:55, 2:55 after class start, which the heads-up says
+    //             ("(3 min late)", rounded up; founder answer to Q33), but the backup 2314217 is not
     //             catchable (the bus has passed DUNDADE2: the trip lists only seq 35 and on), so
     //             no switch to it.
     //   to 15:02:12  leave_at 15:04:06 … 15:05:21: never 3 min from what was said, never reached.
     //   15:02:42  home stop skipped, first seen: wait one poll (DECISIONS 2026-12-02).
-    //   15:03:12  same feed, still skipped: re-plan (§5.3). The stored backup has gone; the
-    //             timetable's earliest-arriving option among those timetabled to leave from 30
-    //             min before 15:03:12 on, and catchable on live data, is 2314253 (leaves
-    //             15:06 − 3 = 15:03:00, NATSCI 15:33). Live: DUNDADE2 15:10:06 (+4:06), leave_at
-    //             15:06:06; NATSCI 15:31:46 → door 15:34:46, 4.8 min after class start: "5 min
-    //             late". One update. The old bus is named by its timetabled 2:36, not the 3:08
-    //             the heads-up gave (a skipped stop has no live time; OPEN_QUESTIONS Q36).
+    //   15:03:12  same feed, still skipped: re-plan (§5.3). The stored backup has gone. Every
+    //             option timetabled to leave from 30 min before 15:03:12 on is checked on live
+    //             data and the one reaching the door soonest is taken (none is in time; founder
+    //             answer to Q38): 2314253, DUNDADE2 15:10:06 (+4:06), leave_at 15:06:06; NATSCI
+    //             15:31:46 → door 15:34:46, 4.8 min after class start: "5 min late". The next,
+    //             2314218 (DUNDADE2 15:21:00, NATSCI 15:45:07) and 2314254 (15:36:00, 16:00:13),
+    //             arrive later. One update. A skipped stop has no live time, so the old bus is
+    //             named by the 3:08 the heads-up gave, not its timetabled 2:36 (Q36).
     //   15:03:42  (feed 15:03:22) 2314253 at DUNDADE2 15:10:29, leave_at 15:06:29: nothing more.
     // Polls run to 15:03:42 so the last snapshot (header 15:03:22) is read.
     const r = await run(
@@ -155,8 +157,8 @@ describe('replay of matched real snapshots, 2026-12-02: skipped stop and missed 
     expect(r.primary).toEqual(['02:2314252 DUNDADE2 14:36:00 → NATSCI']);
     expect(r.backup).toEqual(['02:2314217 DUNDADE2 14:51:00 → NATSCI']);
     expect(r.messages).toEqual([
-      '19:59:12Z heads_up#0 sent | Leave in 5 min | Route 2 at 3:08 from Dundas at Adelaide WB · 32 min late · arrive NS 3:32',
-      "20:03:12Z update#0 sent | Route 2 at 2:36 won't stop where you need it · Leave at 3:06 | Take Route 2 at 3:10 from Dundas at Adelaide WB instead · 4 min late · arrive NS 3:34 (5 min late)",
+      '19:59:12Z heads_up#0 sent | Leave in 5 min | Route 2 at 3:08 from Dundas at Adelaide WB · 32 min late · arrive NS 3:32 (3 min late)',
+      "20:03:12Z update#0 sent | Route 2 at 3:08 won't stop where you need it · Leave at 3:06 | Take Route 2 at 3:10 from Dundas at Adelaide WB instead · 4 min late · arrive NS 3:34 (5 min late)",
     ]);
     expect(legs(r.watch?.primary)).toEqual(['02:2314253 DUNDADE2 15:06:00 → NATSCI']);
     expect(r.phase).toBe('REPLANNED');
