@@ -1348,3 +1348,20 @@ numeral now stays on one line and shrinks to fit, here and on the trip screen.
 - **Today screen reason not added.** `GET /v1/today` has no field for why there is no commute;
   adding one changes the API, so it is a follow-up. The app already bundles the calendar and can
   compute the same answer with `calendarDay` on the phone.
+
+## 2026-12-04 (Timetable import reads the saved Draft My Schedule page first)
+
+A founder saved the "My Current Schedule" page from Draft My Schedule and confirmed students can
+save it the same way. Unlike the PDF, its class list gives each meeting's days, times with am/pm,
+and location as `CODE-ROOM` (`WSC-55`, `BGSB-0165`), plus the delivery type. So the saved page
+becomes the main import and the PDF the fallback. Both files are committed as fixtures with the
+founder's permission. The page copy has the student's name and draft ID removed; the PDF is
+unchanged and holds neither. The reader (`apps/mobile/src/timetable`) runs on the phone with no
+new dependency. It does no DOM work: a small table reader that skips scripts, styles and comments
+and executes nothing (§10.5). It finds the class list by its column headers. The Fall and Winter
+grids are read only to tell which session each section meets in. Online sections, and in-person
+sections with no meeting, are listed as skipped with a reason. A meeting whose days or times
+cannot be read is skipped and reported, never guessed. A missing location stays empty for the
+student to fill in in the preview. In the sample, two labs have no room, and every building code
+matches `buildings.json` (BGSB as an alias of B&GS). Typed times already have am/pm chips and a
+"guessed" marker (Q29), so the founder's request for an am/pm switch needed no change.

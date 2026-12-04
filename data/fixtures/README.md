@@ -31,3 +31,15 @@ pnpm fixtures:trim --routes 02,13 \
 ```
 
 The trim is deterministic: the same inputs give identical bytes.
+
+## `timetables/`
+
+A founder's own Western timetable (founder permission 2026-12-04), for the schedule import
+(CLAUDE.md §6). Unlike the LTC sets, these are whole files, not trimmed.
+
+| File | What it is |
+|---|---|
+| `draft-my-schedule-2026.pdf` | Draft My Schedule "Printer Friendly" PDF, Fall/Winter 2026, saved 2026-07-22. Byte-for-byte as downloaded. No name or student number. |
+| `draft-my-schedule-current-2026.htm` | The "My Current Schedule" page saved from a browser on 2026-12-03 (page only; its `timetable_files/` stylesheets were not kept). **Two edits:** the student's name in "Class List for …" is replaced with "Student  Example", and the draft's `version_id` (twice) with `000000`. Nothing else changed. |
+
+The two were saved months apart, so they differ slightly; both list the same sections.

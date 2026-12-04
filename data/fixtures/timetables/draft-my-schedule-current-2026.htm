@@ -1,0 +1,4242 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"><head><script type="text/javascript" src="timetable_files/cfform_m-ta.js"></script>
+<script type="text/javascript" src="timetable_files/masks_m-ta.js"></script>
+
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<title>The University of Western Ontario</title>
+
+
+
+
+
+    <!-- Bootstrap -->
+	<link href="timetable_files/bootstrap_m-ta.css" rel="stylesheet">
+
+    <link href="timetable_files/bootstrap.min_m-ta.css" rel="stylesheet">
+
+	<link href="timetable_files/glyphicons_m-ta.css" rel="stylesheet">
+
+	<!-- CSS file for use with Bootstrap -->
+	<link href="timetable_files/glyphicons-bootstrap_m-ta.css" rel="stylesheet">
+
+	<!-- CSS file for GLYPHICONS halflings set -->
+	<link href="timetable_files/glyphicons-halflings_m-ta.css" rel="stylesheet">
+
+	<!-- CSS file for GLYPHICONS social set -->
+	<link href="timetable_files/glyphicons-social_m-ta.css" rel="stylesheet">
+
+	<!-- CSS file for GLYPHICONS file types set -->
+	<link href="timetable_files/glyphicons-filetypes_m-ta.css" rel="stylesheet">
+
+	<link href="timetable_files/fontstylesheet_m-ta.css" rel="stylesheet">
+	
+	
+
+
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+      <script src="https://oss.maxcdn.com/html5shiv/3.7.2/html5shiv.min.js"></script>
+      <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+
+	
+	<link rel="stylesheet" href="timetable_files/jquery-ui_m-ta.css">
+
+
+	 
+
+		
+			<script src="timetable_files/jquery370_m-ta.js"></script>
+
+	
+
+
+	
+	
+
+
+	<link href="timetable_files/nav_m-ta.css" rel="stylesheet">
+	<link href="timetable_files/custom_30px_m-ta.css" rel="stylesheet">
+
+
+	<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+   
+
+	 <!-- Include all compiled plugins (below), or include individual files as needed -->
+    <script src="timetable_files/bootstrap.min_m-ta.js"></script>
+
+	<link rel="stylesheet" href="timetable_files/sweetalert2_m-ta.css">
+	<script src="timetable_files/sweetalert2_m-ta.js"></script>
+	<link href="timetable_files/app_m-ta.css" rel="stylesheet">
+	<script src="timetable_files/app_m-ta.js" type="module"></script>
+
+
+<script type="text/javascript">
+<!--
+    _CF_checkform1 = function(_CF_this)
+    {
+        //reset on submit
+        _CF_error_exists = false;
+        _CF_error_messages = new Array();
+        _CF_error_fields = new Object();
+        _CF_FirstErrorField = null;
+
+
+        //display error messages and return success
+        if( _CF_error_exists )
+        {
+            if( _CF_error_messages.length > 0 )
+            {
+                // show alert() message
+                _CF_onErrorAlert(_CF_error_messages);
+                // set focus to first form error, if the field supports js focus().
+                if( _CF_this[_CF_FirstErrorField].type == "text" )
+                { _CF_this[_CF_FirstErrorField].focus(); }
+
+            }
+            return false;
+        }else {
+            return true;
+        }
+    }
+//-->
+</script>
+</head>
+
+<body>
+
+	
+	
+
+ 		
+		<header>
+
+			<a href="#"><img alt="DraftMySchedule Logo" src="timetable_files/DraftMySchedule_logo_large_m-ta.png" class="dmsLogo"></a>
+
+			<ul class="nav-header">
+				
+					<li></li>
+					<li><a class="western_purple" href="https://draftmyschedule.uwo.ca/logout.cfm" target="_parent">Sign Out</a></li>
+			 
+				<a href="#"><img alt="Western Logo" src="timetable_files/Western_Logo_RGB_m-ta.png" class="westernLogo img-responsive"></a>
+			</ul>
+
+		</header>
+
+
+
+
+
+
+<nav class="header-navigation">
+	
+		<ul class="navigation"> 
+			<li><a href="https://draftmyschedule.uwo.ca/secure/index.cfm">Home</a></li>|
+			
+			<li><a href="https://draftmyschedule.uwo.ca/secure/course_selection.cfm">Degree Requirements</a></li>|
+
+
+
+
+			<li>	<a href="https://draftmyschedule.uwo.ca/secure/course_listing.cfm">Course List</a></li>|
+			<li>
+								<a href="https://draftmyschedule.uwo.ca/secure/builder.cfm">Build Draft</a>
+			
+			</li>|
+
+			
+			<li><a href="https://draftmyschedule.uwo.ca/secure/view_saved_worksheet.cfm">Access Saved Drafts</a></li>
+			|<li><a href="https://draftmyschedule.uwo.ca/secure/view_shared_worksheets.cfm">My Shared Drafts</a></li>
+			|<li class="active"><a href="https://draftmyschedule.uwo.ca/secure/current_timetable.cfm">My Current Schedule</a></li>
+			
+			|<li><a href="https://draftmyschedule.uwo.ca/secure/enrollment_appointment.cfm">Enrollment Appointment</a></li>
+			
+
+			|<li><a href="https://draftmyschedule.uwo.ca/secure/feedback.cfm">Feedback</a></li>
+
+
+			
+
+		</ul>
+	
+</nav>
+
+
+
+
+<div class="container-fluid col-md-12">
+
+<noscript class="alert alert-warning">
+	<span class="glyphicon glyphicon-warning-sign" aria-hidden="true"></span> <b>Warning:</b> Javascript is disabled on your browser. Some pages may not work properly.
+
+</noscript>
+
+
+
+
+
+
+
+
+
+
+<h4><span class="glyphicons glyphicons-calendar blue"></span> Personal Schedule <span class="glyphicons glyphicons-file-plus"></span></h4>
+
+
+
+
+<div class="col-md-4 pull-right pull_up_md ">
+
+Term: 1269 
+
+
+	<span class="hidden-print">
+
+	<form name="form1" id="form1" action="?" method="post" class="form-horizontal pull-right" onsubmit="return _CF_checkform1(this)">
+			 <strong>Term:</strong>&nbsp;<select name="SelectedSTRM" id="CurrentTimeTableDisplay">
+				
+					<option value="1269" selected="selected">Fall/Winter 2026 </option>
+				
+					<option value="1259">Fall/Winter 2025 </option>
+				
+			</select>&nbsp;&nbsp;
+	</form>
+
+	
+	</span>
+
+
+</div>
+
+
+
+<div class="col-md-12">
+
+
+
+<div class="clearfix"></div>
+
+
+<div class="clearfix"></div><br>
+
+
+
+
+
+
+	<div class="container  pull-right  hidden-print">
+
+		<form name="crs_pdf2" action="?" method="post">
+		<input type="hidden" name="version_id" value="000000">
+		<input type="hidden" name="command" value="save_one_page_PDF">
+		<button type="submit" class="btn btn-default pull-right right_button_size_xxl"><span class="glyphicons glyphicons-file blue"></span> Printer Friendly - Year PDF</button>
+		</form>
+
+		<form name="crs_pdf" action="?" method="post">
+		<input type="hidden" name="version_id" value="000000">
+		<input type="hidden" name="command" value="save_PDF">
+		<button type="submit" class="btn btn-default pull-right right_button_size_xxl"><span class="glyphicons glyphicons-duplicate large_font blue"></span> Printer Friendly - Session PDF</button>
+		</form>
+
+	</div>
+
+
+		
+
+
+
+		<div class="col-md-6 ">
+
+			
+			
+
+			
+
+			<!-- Term 1 of 2 -->
+
+			<table class="table table-bordered table-condensed2">
+			
+			<tbody><tr><th colspan="6"><strong>Fall Session</strong></th></tr>
+			<tr><th width="10%">Time</th>
+				<th width="18%">Mon</th>
+				<th width="18%">Tues</th>
+				<th width="18%">Wed</th>
+				<th width="18%">Thurs</th>
+				<th width="18%">Fri</th>
+				
+			</tr>
+
+			
+			
+			
+			<tr><td>
+				<div class="full_time_col">
+
+
+					
+						<div class="single_time_col">
+
+					7:00&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					7:30&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					8:00&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					8:30&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					9:00&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					9:30&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					10:00&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					10:30&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					11:00&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					11:30&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					12:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					12:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					1:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					1:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					2:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					2:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					3:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					3:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					4:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					4:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					5:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					5:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					6:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					6:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					7:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					7:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					8:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					8:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					9:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					9:30&nbsp;PM	
+
+						</div>
+
+					
+
+				</div>
+			</td>
+
+
+			
+
+
+					<td>
+						<div class="full_size_column">
+
+						
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_2 cl_offset_3 border_colour_2 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;NMM 2270A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Macisaac&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;08:30 AM - 09:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Mon&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;NCB-101&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">NMM 2270A</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											08:30 - 09:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_2 cl_offset_3 border_colour_2 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_2 cl_offset_7 border_colour_2 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;NMM 2270A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;TUT&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 009&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;10:30 AM - 11:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Mon&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;HSB-35&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-blackboard larger_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="T u t o r i a l"></span> 
+													<span class="h_class_text">NMM 2270A</span><br>
+													TUT 009 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											10:30 - 11:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_2 cl_offset_7 border_colour_2 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_6 class_colour_6 cl_offset_11 border_colour_6 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2240A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LAB&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 005&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Primak&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;12:30 PM - 03:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Mon&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;SEB-3107&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-lab large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="L a b"></span>
+
+											
+													<span class="h_class_text">ECE 2240A</span><br>
+													LAB 005 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											12:30 - 03:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_6 class_colour_6 cl_offset_11 border_colour_6 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_4 class_colour_4 cl_offset_17 border_colour_4 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;COMPSCI 1027A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Sarlo&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;03:30 PM - 05:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Mon&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;WSC-55&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">COMPSCI 1027A</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											03:30 - 05:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_4 class_colour_4 cl_offset_17 border_colour_4 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+						</div>
+
+					</td>
+
+			
+
+
+					<td>
+						<div class="full_size_column">
+
+						
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_6 cl_offset_5 border_colour_6 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2240A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;TUT&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 002&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Primak&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;09:30 AM - 10:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Tues&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;B&amp;GS-0165&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-blackboard larger_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="T u t o r i a l"></span> 
+													<span class="h_class_text">ECE 2240A</span><br>
+													TUT 002 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											09:30 - 10:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_6 cl_offset_5 border_colour_6 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_10 cl_offset_27 border_colour_10 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2277A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;TUT&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 006&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Reyhani-Masoleh&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;08:30 PM - 09:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Tues&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;SEB-2200&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-blackboard larger_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="T u t o r i a l"></span> 
+													<span class="h_class_text">ECE 2277A</span><br>
+													TUT 006 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											08:30 - 09:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_10 cl_offset_27 border_colour_10 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+						</div>
+
+					</td>
+
+			
+
+
+					<td>
+						<div class="full_size_column">
+
+						
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_2 cl_offset_3 border_colour_2 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;NMM 2270A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Macisaac&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;08:30 AM - 09:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Wed&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;NCB-101&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">NMM 2270A</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											08:30 - 09:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_2 cl_offset_3 border_colour_2 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_4 class_colour_8 cl_offset_5 border_colour_8 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2205A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;TUT&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 003&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;McLeod&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;09:30 AM - 11:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Wed&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;HSB-236&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-blackboard larger_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="T u t o r i a l"></span> 
+													<span class="h_class_text">ECE 2205A</span><br>
+													TUT 003 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											09:30 - 11:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_4 class_colour_8 cl_offset_5 border_colour_8 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_4 class_colour_10 cl_offset_13 border_colour_10 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2277A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 002&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Reyhani-Masoleh&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;01:30 PM - 03:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Wed&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;WSC-55&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">ECE 2277A</span><br>
+													LEC 002 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											01:30 - 03:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_4 class_colour_10 cl_offset_13 border_colour_10 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_4 cl_offset_17 border_colour_4 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;COMPSCI 1027A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Sarlo&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;03:30 PM - 04:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Wed&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;WSC-55&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">COMPSCI 1027A</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											03:30 - 04:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_4 cl_offset_17 border_colour_4 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+						</div>
+
+					</td>
+
+			
+
+
+					<td>
+						<div class="full_size_column">
+
+						
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_6 cl_offset_3 border_colour_6 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2240A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Primak&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;08:30 AM - 09:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Thurs&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;SEB-1059&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">ECE 2240A</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											08:30 - 09:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_6 cl_offset_3 border_colour_6 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_6 class_colour_10 cl_offset_5 border_colour_10 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2277A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LAB&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 010&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Rao&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;09:30 AM - 12:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Thurs&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt; &lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-lab large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="L a b"></span>
+
+											
+													<span class="h_class_text">ECE 2277A</span><br>
+													LAB 010 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											09:30 - 12:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_6 class_colour_10 cl_offset_5 border_colour_10 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_8 cl_offset_13 border_colour_8 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2205A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;McLeod&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;01:30 PM - 02:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Thurs&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;SSC-2024&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">ECE 2205A</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											01:30 - 02:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_8 cl_offset_13 border_colour_8 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_4 class_colour_8 cl_offset_23 border_colour_8 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2205A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;McLeod&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;06:30 PM - 08:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Thurs&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;SEB-2100&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">ECE 2205A</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											06:30 - 08:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_4 class_colour_8 cl_offset_23 border_colour_8 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+						</div>
+
+					</td>
+
+			
+
+
+					<td>
+						<div class="full_size_column">
+
+						
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_2 cl_offset_3 border_colour_2 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;NMM 2270A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Macisaac&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;08:30 AM - 09:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Fri&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;NCB-101&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">NMM 2270A</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											08:30 - 09:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_2 cl_offset_3 border_colour_2 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_4 cl_offset_5 border_colour_4 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;COMPSCI 1027A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LAB&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 005&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;09:30 AM - 10:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Fri&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;MC-235&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-lab large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="L a b"></span>
+
+											
+													<span class="h_class_text">COMPSCI 1027A</span><br>
+													LAB 005 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											09:30 - 10:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_4 cl_offset_5 border_colour_4 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_10 cl_offset_15 border_colour_10 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2277A&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 002&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Reyhani-Masoleh&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;02:30 PM - 03:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Fri&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;SEB-2200&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">ECE 2277A</span><br>
+													LEC 002 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											02:30 - 03:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_10 cl_offset_15 border_colour_10 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+						</div>
+
+					</td>
+
+			
+			</tr>
+
+			</tbody></table>
+
+
+
+			</div>
+
+		
+
+		
+
+
+
+		<div class="col-md-6 ">
+
+			
+			
+
+			
+
+			<!-- Term 1 of 2 -->
+
+			<table class="table table-bordered table-condensed2">
+			
+			<tbody><tr><th colspan="6"><strong>Winter Session</strong></th></tr>
+			<tr><th width="10%">Time</th>
+				<th width="18%">Mon</th>
+				<th width="18%">Tues</th>
+				<th width="18%">Wed</th>
+				<th width="18%">Thurs</th>
+				<th width="18%">Fri</th>
+				
+			</tr>
+
+			
+			
+			
+			<tr><td>
+				<div class="full_time_col">
+
+
+					
+						<div class="single_time_col">
+
+					7:00&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					7:30&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					8:00&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					8:30&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					9:00&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					9:30&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					10:00&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					10:30&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					11:00&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					11:30&nbsp;AM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					12:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					12:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					1:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					1:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					2:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					2:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					3:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					3:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					4:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					4:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					5:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					5:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					6:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					6:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					7:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					7:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					8:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					8:30&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					9:00&nbsp;PM	
+
+						</div>
+
+					
+						<div class="single_time_col">
+
+					9:30&nbsp;PM	
+
+						</div>
+
+					
+
+				</div>
+			</td>
+
+
+			
+
+
+					<td>
+						<div class="full_size_column">
+
+						
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_3 cl_offset_3 border_colour_3 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;NMM 2276B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Chronik&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;08:30 AM - 09:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Mon&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;NCB-101&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">NMM 2276B</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											08:30 - 09:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_3 cl_offset_3 border_colour_3 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_6 class_colour_9 cl_offset_5 border_colour_9 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2233B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LAB&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 004&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Rao&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;09:30 AM - 12:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Mon&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;SEB-3107&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-lab large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="L a b"></span>
+
+											
+													<span class="h_class_text">ECE 2233B</span><br>
+													LAB 004 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											09:30 - 12:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_6 class_colour_9 cl_offset_5 border_colour_9 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_5 cl_offset_11 border_colour_5 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2236B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;TUT&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 002&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Varma&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;12:30 PM - 01:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Mon&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;3M-3250&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-blackboard larger_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="T u t o r i a l"></span> 
+													<span class="h_class_text">ECE 2236B</span><br>
+													TUT 002 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											12:30 - 01:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_5 cl_offset_11 border_colour_5 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_4 class_colour_5 cl_offset_15 border_colour_5 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2236B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Varma&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;02:30 PM - 04:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Mon&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;B&amp;GS-0165&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">ECE 2236B</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											02:30 - 04:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_4 class_colour_5 cl_offset_15 border_colour_5 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_4 class_colour_1 cl_offset_19 border_colour_1 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2231B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;McLeod&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;04:30 PM - 06:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Mon&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;HSB-236&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">ECE 2231B</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											04:30 - 06:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_4 class_colour_1 cl_offset_19 border_colour_1 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+						</div>
+
+					</td>
+
+			
+
+
+					<td>
+						<div class="full_size_column">
+
+						
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_9 cl_offset_5 border_colour_9 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2233B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;TUT&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 002&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Rao&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;09:30 AM - 10:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Tues&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;TC-141&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-blackboard larger_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="T u t o r i a l"></span> 
+													<span class="h_class_text">ECE 2233B</span><br>
+													TUT 002 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											09:30 - 10:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_9 cl_offset_5 border_colour_9 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_3 cl_offset_7 border_colour_3 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;NMM 2276B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;TUT&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 006&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;10:30 AM - 11:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Tues&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;NCB-113&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-blackboard larger_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="T u t o r i a l"></span> 
+													<span class="h_class_text">NMM 2276B</span><br>
+													TUT 006 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											10:30 - 11:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_3 cl_offset_7 border_colour_3 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_9 cl_offset_9 border_colour_9 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2233B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Rao&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;11:30 AM - 12:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Tues&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;UCC-56&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">ECE 2233B</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											11:30 - 12:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_9 cl_offset_9 border_colour_9 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_6 class_colour_5 cl_offset_11 border_colour_5 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2236B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LAB&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 004&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Varma&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;12:30 PM - 03:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Tues&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt; &lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-lab large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="L a b"></span>
+
+											
+													<span class="h_class_text">ECE 2236B</span><br>
+													LAB 004 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											12:30 - 03:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_6 class_colour_5 cl_offset_11 border_colour_5 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_6 class_colour_7 cl_offset_17 border_colour_7 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2242B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LAB&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 004&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Sabarinathan&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;03:30 PM - 06:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Tues&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;SEB-3107&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-lab large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="L a b"></span>
+
+											
+													<span class="h_class_text">ECE 2242B</span><br>
+													LAB 004 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											03:30 - 06:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_6 class_colour_7 cl_offset_17 border_colour_7 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+						</div>
+
+					</td>
+
+			
+
+
+					<td>
+						<div class="full_size_column">
+
+						
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_3 cl_offset_3 border_colour_3 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;NMM 2276B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Chronik&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;08:30 AM - 09:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Wed&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;NCB-101&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">NMM 2276B</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											08:30 - 09:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_3 cl_offset_3 border_colour_3 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_4 class_colour_1 cl_offset_11 border_colour_1 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2231B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;TUT&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 002&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;McLeod&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;12:30 PM - 02:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Wed&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;WSC-55&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-blackboard larger_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="T u t o r i a l"></span> 
+													<span class="h_class_text">ECE 2231B</span><br>
+													TUT 002 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											12:30 - 02:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_4 class_colour_1 cl_offset_11 border_colour_1 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_9 cl_offset_15 border_colour_9 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2233B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Rao&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;02:30 PM - 03:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Wed&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;HSB-236&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">ECE 2233B</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											02:30 - 03:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_9 cl_offset_15 border_colour_9 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+						</div>
+
+					</td>
+
+			
+
+
+					<td>
+						<div class="full_size_column">
+
+						
+
+
+
+								
+
+								<div class="class_box_o_4 class_colour_7 cl_offset_3 border_colour_7 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2242B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Sabarinathan&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;08:30 AM - 10:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Thurs&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;HSB-35&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">ECE 2242B</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											08:30 - 10:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_4 class_colour_7 cl_offset_3 border_colour_7 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_9 cl_offset_7 border_colour_9 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2233B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Rao&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;10:30 AM - 11:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Thurs&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;HSB-236&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">ECE 2233B</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											10:30 - 11:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_9 cl_offset_7 border_colour_9 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_5 cl_offset_13 border_colour_5 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2236B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Varma&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;01:30 PM - 02:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Thurs&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;3M-3250&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">ECE 2236B</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											01:30 - 02:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_5 cl_offset_13 border_colour_5 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+						</div>
+
+					</td>
+
+			
+
+
+					<td>
+						<div class="full_size_column">
+
+						
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_3 cl_offset_3 border_colour_3 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;NMM 2276B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;Chronik&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;08:30 AM - 09:30 AM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Fri&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;NCB-101&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">NMM 2276B</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											08:30 - 09:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_3 cl_offset_3 border_colour_3 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_6 class_colour_1 cl_offset_5 border_colour_1 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2231B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LAB&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 005&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;McLeod&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;09:30 AM - 12:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Fri&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;SEB-3107&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											<span class="glyphicons glyphicons-lab large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="L a b"></span>
+
+											
+													<span class="h_class_text">ECE 2231B</span><br>
+													LAB 005 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											09:30 - 12:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_6 class_colour_1 cl_offset_5 border_colour_1 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+
+
+								
+
+								<div class="class_box_o_2 class_colour_1 cl_offset_13 border_colour_1 class_box_border" data-html="true" data-container="body" data-toggle="popover" data-placement="auto" data-content="&lt;h5&gt;ECE 2231B&lt;/h5&gt;
+									&lt;hr&gt;
+										 	&lt;b&gt;Component:&lt;/b&gt; 		&lt;span class='pull-right'&gt;LEC&lt;/span&gt; &lt;br&gt;
+										 	&lt;b&gt;Section:&lt;/b&gt; 		&lt;span class='pull-right'&gt; 001&lt;/span&gt;&lt;Br&gt;
+											&lt;b&gt;Instructor:&lt;/b&gt;		&lt;span class='pull-right'&gt;McLeod&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Time:&lt;/b&gt; &nbsp; 	&lt;span class='pull-right'&gt;01:30 PM - 02:30 PM&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Day:&lt;/b&gt; &nbsp; 		&lt;span class='pull-right'&gt;Fri&lt;/span&gt; &lt;br&gt;
+											&lt;b&gt;Location:&lt;/b&gt; 		&lt;span class='pull-right'&gt;SEB-2200&lt;/span&gt;
+
+												" data-original-title="" title="">
+										
+
+										
+
+
+										<div class="class_text_font  class_text_position  ">
+
+											
+													<span class="h_class_text">ECE 2231B</span><br>
+													LEC 001 
+														<span class="glyphicons glyphicons-pin-flag large_font" data-toggle="tooltip" data-placement="top" title="" data-original-title="Enrolled"></span>
+													<br>
+											01:30 - 02:30 
+											
+										</div>
+
+								</div>
+
+								<div class="class_box_2 class_colour_1 cl_offset_13 border_colour_1 class_box_border2">
+
+									
+
+								</div>
+
+							
+
+						</div>
+
+					</td>
+
+			
+			</tr>
+
+			</tbody></table>
+
+
+
+			</div>
+
+		
+
+
+	<div class="clearfix">
+
+
+	
+	<br><br>
+<div class="add_pagebreak_before">
+	<font face="Arial, Helvetica, sans-serif" size="3"><strong>&nbsp;Class List for Student  Example - 
+	  Fall/Winter 2026</strong></font>
+	</div>
+	
+		
+		<table class="table table-hover table-condensed">
+		<tbody><tr class="active">
+			<th class="hidden-print"></th>
+			<th>Subject</th>
+			<th>Status</th>
+			<th>Course Number</th>
+			<th>Component</th>
+			<th>Section</th>
+			<th>Description</th>
+			<th>Class Nbr</th>
+			<th>Instructor</th>
+			<th width="26%">Days/Times/Location</th>
+			<th>Credit Units</th>
+			<th>Delivery Type</th>
+			
+			
+			<th></th>
+		</tr>
+
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_4"></span></td>
+			<td>COMPSCI</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>1027A</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LEC</div>
+					</div></td>
+			<td>001</td>
+			<td>COMP SCI FUNDAMENTALS II</td>
+			<td>11549</td>
+			<td>Sarlo</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   M &nbsp; &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>3:30 PM -  5:30 PM</td>
+				            	<td width="20%">WSC-55</td>
+				            </tr>
+				        
+					        <tr>
+					        	<td width="40%">   &nbsp; &nbsp; W &nbsp; &nbsp;	</td>
+
+								<td>3:30 PM -  4:30 PM</td>
+				            	<td width="20%">WSC-55</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td>0.50</td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_4"></span></td>
+			<td>COMPSCI</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>1027A</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-lab large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="L a b"></span>
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LAB</div>
+					</div></td>
+			<td>005</td>
+			<td>COMP SCI FUNDAMENTALS II</td>
+			<td>11210</td>
+			<td></td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; &nbsp; &nbsp; &nbsp; F	</td>
+
+								<td>9:30 AM -  10:30 AM</td>
+				            	<td width="20%">MC-235</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_8"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2205A</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LEC</div>
+					</div></td>
+			<td>001</td>
+			<td>ELECTRIC CIRCUITS</td>
+			<td>9152</td>
+			<td>McLeod</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; &nbsp; &nbsp; Th &nbsp;	</td>
+
+								<td>1:30 PM -  2:30 PM</td>
+				            	<td width="20%">SSC-2024</td>
+				            </tr>
+				        
+					        <tr>
+					        	<td width="40%">   &nbsp; &nbsp; &nbsp; Th &nbsp;	</td>
+
+								<td>6:30 PM -  8:30 PM</td>
+				            	<td width="20%">SEB-2100</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td>0.50</td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_8"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2205A</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-blackboard large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="T u t o r i a l"></span>
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	TUT</div>
+					</div></td>
+			<td>003</td>
+			<td>ELECTRIC CIRCUITS</td>
+			<td>9153</td>
+			<td>McLeod</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; &nbsp; W &nbsp; &nbsp;	</td>
+
+								<td>9:30 AM -  11:30 AM</td>
+				            	<td width="20%">HSB-236</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_1"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2231B</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LEC</div>
+					</div></td>
+			<td>001</td>
+			<td>INTRO TO ELECTRONICS</td>
+			<td>9730</td>
+			<td>McLeod</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   M &nbsp; &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>4:30 PM -  6:30 PM</td>
+				            	<td width="20%">HSB-236</td>
+				            </tr>
+				        
+					        <tr>
+					        	<td width="40%">   &nbsp; &nbsp; &nbsp; &nbsp; F	</td>
+
+								<td>1:30 PM -  2:30 PM</td>
+				            	<td width="20%">SEB-2200</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td>0.50</td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_1"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2231B</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-blackboard large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="T u t o r i a l"></span>
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	TUT</div>
+					</div></td>
+			<td>002</td>
+			<td>INTRO TO ELECTRONICS</td>
+			<td>9731</td>
+			<td>McLeod</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; &nbsp; W &nbsp; &nbsp;	</td>
+
+								<td>12:30 PM -  2:30 PM</td>
+				            	<td width="20%">WSC-55</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_1"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2231B</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-lab large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="L a b"></span>
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LAB</div>
+					</div></td>
+			<td>005</td>
+			<td>INTRO TO ELECTRONICS</td>
+			<td>11316</td>
+			<td>McLeod</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; &nbsp; &nbsp; &nbsp; F	</td>
+
+								<td>9:30 AM -  12:30 PM</td>
+				            	<td width="20%">SEB-3107</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_9"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2233B</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LEC</div>
+					</div></td>
+			<td>001</td>
+			<td>CIRCUITS AND SYSTEMS</td>
+			<td>9159</td>
+			<td>Rao</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; Tu &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>11:30 AM -  12:30 PM</td>
+				            	<td width="20%">UCC-56</td>
+				            </tr>
+				        
+					        <tr>
+					        	<td width="40%">   &nbsp; &nbsp; W &nbsp; &nbsp;	</td>
+
+								<td>2:30 PM -  3:30 PM</td>
+				            	<td width="20%">HSB-236</td>
+				            </tr>
+				        
+					        <tr>
+					        	<td width="40%">   &nbsp; &nbsp; &nbsp; Th &nbsp;	</td>
+
+								<td>10:30 AM -  11:30 AM</td>
+				            	<td width="20%">HSB-236</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td>0.50</td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_9"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2233B</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-blackboard large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="T u t o r i a l"></span>
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	TUT</div>
+					</div></td>
+			<td>002</td>
+			<td>CIRCUITS AND SYSTEMS</td>
+			<td>9160</td>
+			<td>Rao</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; Tu &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>9:30 AM -  10:30 AM</td>
+				            	<td width="20%">TC-141</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_9"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2233B</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-lab large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="L a b"></span>
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LAB</div>
+					</div></td>
+			<td>004</td>
+			<td>CIRCUITS AND SYSTEMS</td>
+			<td>11313</td>
+			<td>Rao</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   M &nbsp; &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>9:30 AM -  12:30 PM</td>
+				            	<td width="20%">SEB-3107</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_5"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2236B</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LEC</div>
+					</div></td>
+			<td>001</td>
+			<td>MAGNTC CRCTS &amp; TRANSMSSN LINES</td>
+			<td>9163</td>
+			<td>Varma</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   M &nbsp; &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>2:30 PM -  4:30 PM</td>
+				            	<td width="20%">BGSB-0165</td>
+				            </tr>
+				        
+					        <tr>
+					        	<td width="40%">   &nbsp; &nbsp; &nbsp; Th &nbsp;	</td>
+
+								<td>1:30 PM -  2:30 PM</td>
+				            	<td width="20%">3M-3250</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td>0.50</td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_5"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2236B</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-blackboard large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="T u t o r i a l"></span>
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	TUT</div>
+					</div></td>
+			<td>002</td>
+			<td>MAGNTC CRCTS &amp; TRANSMSSN LINES</td>
+			<td>9164</td>
+			<td>Varma</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   M &nbsp; &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>12:30 PM -  1:30 PM</td>
+				            	<td width="20%">3M-3250</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_5"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2236B</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-lab large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="L a b"></span>
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LAB</div>
+					</div></td>
+			<td>004</td>
+			<td>MAGNTC CRCTS &amp; TRANSMSSN LINES</td>
+			<td>11318</td>
+			<td>Varma</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; Tu &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>12:30 PM -  3:30 PM</td>
+				            	<td width="20%"></td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_6"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2240A</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LEC</div>
+					</div></td>
+			<td>001</td>
+			<td>ELECTRICAL LABORATORY I</td>
+			<td>9346</td>
+			<td>Primak</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; &nbsp; &nbsp; Th &nbsp;	</td>
+
+								<td>8:30 AM -  9:30 AM</td>
+				            	<td width="20%">SEB-1059</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td>0.50</td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_6"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2240A</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-blackboard large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="T u t o r i a l"></span>
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	TUT</div>
+					</div></td>
+			<td>002</td>
+			<td>ELECTRICAL LABORATORY I</td>
+			<td>9350</td>
+			<td>Primak</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; Tu &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>9:30 AM -  10:30 AM</td>
+				            	<td width="20%">BGSB-0165</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_6"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2240A</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-lab large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="L a b"></span>
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LAB</div>
+					</div></td>
+			<td>005</td>
+			<td>ELECTRICAL LABORATORY I</td>
+			<td>9347</td>
+			<td>Primak</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   M &nbsp; &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>12:30 PM -  3:30 PM</td>
+				            	<td width="20%">SEB-3107</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_7"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2242B</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LEC</div>
+					</div></td>
+			<td>001</td>
+			<td>PRINCIPLES OF DESIGN</td>
+			<td>11370</td>
+			<td>Sabarinathan</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; &nbsp; &nbsp; Th &nbsp;	</td>
+
+								<td>8:30 AM -  10:30 AM</td>
+				            	<td width="20%">HSB-35</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td>0.50</td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_7"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2242B</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-lab large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="L a b"></span>
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LAB</div>
+					</div></td>
+			<td>004</td>
+			<td>PRINCIPLES OF DESIGN</td>
+			<td>11372</td>
+			<td>Sabarinathan</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; Tu &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>3:30 PM -  6:30 PM</td>
+				            	<td width="20%">SEB-3107</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_10"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2277A</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LEC</div>
+					</div></td>
+			<td>002</td>
+			<td>DIGITAL LOGIC SYSTEMS</td>
+			<td>10434</td>
+			<td>Reyhani-Masoleh</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; &nbsp; W &nbsp; &nbsp;	</td>
+
+								<td>1:30 PM -  3:30 PM</td>
+				            	<td width="20%">WSC-55</td>
+				            </tr>
+				        
+					        <tr>
+					        	<td width="40%">   &nbsp; &nbsp; &nbsp; &nbsp; F	</td>
+
+								<td>2:30 PM -  3:30 PM</td>
+				            	<td width="20%">SEB-2200</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td>0.50</td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_10"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2277A</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-blackboard large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="T u t o r i a l"></span>
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	TUT</div>
+					</div></td>
+			<td>006</td>
+			<td>DIGITAL LOGIC SYSTEMS</td>
+			<td>9854</td>
+			<td>Reyhani-Masoleh</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; Tu &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>8:30 PM -  9:30 PM</td>
+				            	<td width="20%">SEB-2200</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_10"></span></td>
+			<td>ECE</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2277A</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-lab large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="L a b"></span>
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LAB</div>
+					</div></td>
+			<td>010</td>
+			<td>DIGITAL LOGIC SYSTEMS</td>
+			<td>10405</td>
+			<td>Rao</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; &nbsp; &nbsp; Th &nbsp;	</td>
+
+								<td>9:30 AM -  12:30 PM</td>
+				            	<td width="20%"></td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_2"></span></td>
+			<td>NMM</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2270A</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LEC</div>
+					</div></td>
+			<td>001</td>
+			<td>APPLIED MATH FOR ENGINEER II</td>
+			<td>10881</td>
+			<td>Macisaac</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   M &nbsp; W &nbsp; F	</td>
+
+								<td>8:30 AM -  9:30 AM</td>
+				            	<td width="20%">NCB-101</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td>0.50</td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_2"></span></td>
+			<td>NMM</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2270A</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-blackboard large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="T u t o r i a l"></span>
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	TUT</div>
+					</div></td>
+			<td>009</td>
+			<td>APPLIED MATH FOR ENGINEER II</td>
+			<td>10887</td>
+			<td></td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   M &nbsp; &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>10:30 AM -  11:30 AM</td>
+				            	<td width="20%">HSB-35</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_3"></span></td>
+			<td>NMM</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2276B</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LEC</div>
+					</div></td>
+			<td>001</td>
+			<td>APP MATH ELEC &amp; MEC ENG III</td>
+			<td>10888</td>
+			<td>Chronik</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   M &nbsp; W &nbsp; F	</td>
+
+								<td>8:30 AM -  9:30 AM</td>
+				            	<td width="20%">NCB-101</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td>0.50</td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_3"></span></td>
+			<td>NMM</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2276B</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-blackboard large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="T u t o r i a l"></span>
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	TUT</div>
+					</div></td>
+			<td>006</td>
+			<td>APP MATH ELEC &amp; MEC ENG III</td>
+			<td>10889</td>
+			<td></td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; Tu &nbsp; &nbsp; &nbsp;	</td>
+
+								<td>10:30 AM -  11:30 AM</td>
+				            	<td width="20%">NCB-113</td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					In Person
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_11"></span></td>
+			<td>WRITING</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2130F</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					<span class="glyphicons glyphicons-blackboard large_font " data-toggle="tooltip" data-placement="right" title="" data-original-title="T u t o r i a l"></span>
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	TUT</div>
+					</div></td>
+			<td>005</td>
+			<td>BETTER COMMUNICATION BRIDGES</td>
+			<td>11545</td>
+			<td>Davies</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;	</td>
+
+								<td> -  </td>
+				            	<td width="20%"></td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td></td>
+
+			<td>
+				
+					Distance Studies/Online
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+			
+			<tr>
+			<td class="hidden-print"><span class="glyphicons glyphicons-tag  larger_font font_colour_11"></span></td>
+			<td>WRITING</td>
+			<td>
+				 ENROLLED <span class="glyphicons glyphicons-pin-flag larger_font"></span>
+				
+			</td>
+			<td>2130F</td>
+
+			<td><div class="row">
+					<div class="col-sm-6 col-md-4 no_padding text-center">
+					
+					</div>
+					<div class="col-sm-6 col-md-5 no_padding pull-left ">	LEC</div>
+					</div></td>
+			<td>650</td>
+			<td>BETTER COMMUNICATION BRIDGES</td>
+			<td>11225</td>
+			<td>Johnston</td>
+
+			<td>
+
+				
+
+				
+
+				
+
+
+
+				 <table class="table table-bordered table-condensed">
+
+						
+					        <tbody><tr>
+					        	<td width="40%">   &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;	</td>
+
+								<td> -  </td>
+				            	<td width="20%"></td>
+				            </tr>
+				        
+
+					</tbody></table>
+
+
+				
+
+				</td>
+
+			<td>0.50</td>
+
+			<td>
+				
+					Distance Studies/Online
+				
+			</td>
+
+			
+			
+			<td>
+			
+
+			</td>
+			</tr>
+		
+
+		</tbody></table>
+
+		
+
+
+<hr><div class="clearfix">
+
+<div class="hidden-print">
+	<a class="hidden-print" href="https://draftmyschedule.uwo.ca/secure/full_course_list.cfm">All my Courses</a>
+	<br>
+</div>
+
+
+</div>
+
+
+
+
+<div class="clearfix"></div><br>
+
+</div>
+
+
+
+
+<script type="text/javascript" src="timetable_files/connect_m-ta.js"></script>
+
+
+
+
+
+
+
+ </div></div><div style="position: fixed; bottom: 5px; right: 5px; z-index: 999; max-width: 130px;" id="chat_div"><a href="https://westernchat.uwo.ca/" id="chat_link" target="_blank"><img style="width: 100%; height: auto;" src="timetable_files/chatwithus_m-ta.png"></a></div></body></html>
