@@ -4,8 +4,13 @@ export function createPool(databaseUrl: string): pg.Pool {
   return new pg.Pool({
     connectionString: databaseUrl,
     max: 10,
-    connectionTimeoutMillis: 2_000,
-    query_timeout: 2_000,
+    // Hosted Postgres (Fly Managed Postgres through fly-proxy, DECISIONS 2026-12-04) sometimes
+    // takes over 2 s to open a connection, so keep connections open and allow longer to connect.
+    // Queries keep a short limit so a slow database cannot stall the alert loop for long.
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 5 * 60_000,
+    keepAlive: true,
+    query_timeout: 5_000,
   });
 }
 
