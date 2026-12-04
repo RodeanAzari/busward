@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { LONDON_BOUNDS, loadBuildings, parseBuildings } from './buildings.ts';
+import { LONDON_BOUNDS, parseBuildings } from './buildings.ts';
+import { loadBuildings } from './load-buildings.ts';
 
 type RawFile = { buildings: Record<string, unknown>[] };
 const raw = () =>

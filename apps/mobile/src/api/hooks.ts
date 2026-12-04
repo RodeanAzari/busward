@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import type { z } from 'zod';
 import { api, deleteMyData, queryClient } from './instance';
 import { queryKeys } from './query-client';
+import { saveRows } from '../timetable/save';
+import type { PreviewRow } from '../timetable/to-items';
 import { buildStopIndex, type StopIndex } from './stop-search';
 
 // Server state for setup screens (CLAUDE.md §3). Writes put the server's answer in the cache.
@@ -89,6 +91,19 @@ export function useDeleteScheduleItem() {
   return useMutation({
     mutationFn: (id: string) => api.deleteScheduleItem(id),
     onSuccess: refetchSchedule,
+  });
+}
+
+/**
+ * Save the rows the student confirmed in the timetable import, one request each (src/timetable/
+ * save.ts). Resolves with what was saved, also after a failure part way; the list is refetched
+ * either way.
+ */
+export function useSaveImportedRows() {
+  return useMutation({
+    mutationFn: (rows: readonly PreviewRow[]) =>
+      saveRows(rows, (item) => api.createScheduleItem(item)),
+    onSettled: refetchSchedule,
   });
 }
 

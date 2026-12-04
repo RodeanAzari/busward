@@ -1,0 +1,31 @@
+import { File } from 'expo-file-system';
+import { Platform } from 'react-native';
+import type { PickedFile } from './read';
+
+// The system file picker, through expo-file-system (already in the app; no new dependency).
+// Only saved web pages are offered. On iOS the picker hands back a temporary copy inside the
+// app, which is deleted once read; on Android it is a content URI for the student's own file,
+// which is left alone. Either way nothing is kept (CLAUDE.md §6, §10.5).
+
+const HTML_TYPES = ['text/html', 'application/xhtml+xml'];
+
+/** The picked page, or null when the student cancels. */
+export async function pickTimetableFile(): Promise<PickedFile | null> {
+  const picked = await File.pickFileAsync({ mimeTypes: HTML_TYPES });
+  if (picked.canceled) return null;
+  const file = picked.result;
+  return {
+    size: file.size,
+    text: () => file.text(),
+    // A copy that cannot be deleted stays in the app's temporary folder, which iOS clears; the
+    // import goes on, and development builds say so.
+    discard: () => {
+      if (Platform.OS !== 'ios') return;
+      try {
+        if (file.exists) file.delete();
+      } catch (e) {
+        if (__DEV__) console.warn('Timetable copy not deleted', e instanceof Error ? e.name : e);
+      }
+    },
+  };
+}

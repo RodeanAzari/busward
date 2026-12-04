@@ -1391,3 +1391,34 @@ stand-in said "western-main"; nothing stored used it). `GET /v1/campus/:id` serv
 behind device auth, with an ETag and `max-age` one day, and 404 for any other id. `/today` keeps
 `campus_data: "stand_in"` because the buildings are still unverified (H5). Not done here: the
 walk-instead hint (§5.2 step 6) can now get building positions but is still not passed them.
+
+## 2026-12-04 (Timetable import screens, M8)
+
+Setup step 2 ("Add your timetable", 03) now leads with "Upload your timetable": the student picks
+the saved My Current Schedule page with the system picker from the already-installed
+`expo-file-system` (`File.pickFileAsync`, web pages only), so no new dependency or rebuild. The
+file is size-checked (15 MB, §10.5) before it is read as text, parsed on the phone, and dropped;
+on iOS the picker's temporary copy is deleted, on Android the student's own file is left alone.
+The preview (`/import/preview`, after 04) lists every class grouped by term, each with an include
+switch, and nothing reaches the server before Save; Schedule has "Import timetable" for the same
+flow. Choices made where the brief was silent (default; founders confirm):
+- **Labels** are "SUBJECT NUMBER COMPONENT" ("ECE 2240A LAB"), cut to 40 characters; a section
+  meeting at two different times becomes two classes with the same label.
+- **Dates** are the term's first to last day of classes from the bundled calendar (the year
+  whose fall term starts in the page's "Fall/Winter" year), even if the term has started; a
+  class in both grids runs fall start to winter end. A class whose term cannot be found is
+  flagged, shown with the dates a typed class would get, and left out unless the student turns
+  it on. A class whose term has ended is shown, marked, and left out by default.
+- **Buildings** resolve by code or alias without case (BGSB → B&GS). A missing or unknown code
+  blocks Save until the student picks a building or turns the class off; the planner's stand-in
+  for unknown codes is not used for imported classes.
+- **Already saved** classes (same label, days, times and building, without case; a class with
+  no building on the page matches on the rest) are left out and counted, so re-importing does
+  not double them.
+- **Saving** is one request per class, in order, stopping at the first failure; the screen says
+  how many were saved and why the rest were not, and Save retries only the rest. Save is also
+  disabled when the classes would pass the 60-class limit (§10.3).
+`packages/campus` now has a pure `./buildings` export (the file reader moved to
+`load-buildings.ts`, as the calendar's did), and the app bundles `data/campus/buildings.json`
+for the import and the new building picker. The manual class form still takes a typed code;
+moving it onto the picker is left for a separate change.

@@ -6,7 +6,8 @@
     ".": "./src/index.ts",
     "./stand-in": "./src/stand-in.ts",
     "./building-stops": "./src/building-stops.ts",
-    "./calendar": "./src/calendar.ts"
+    "./calendar": "./src/calendar.ts",
+    "./buildings": "./src/buildings.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."
