@@ -1292,3 +1292,15 @@ falling back to the local git-ignored copy. The founder approved `expo-dev-clien
 from the bundler during testing). `apps/mobile/eas.json` has one `development` profile: internal
 distribution, Android APK.
 
+## 2026-12-04 (Hosting: Fly.io in Toronto, H1)
+
+A founder chose Fly.io and created the account. One always-on `shared-cpu-1x` 1 GB machine in
+Toronto (`yyz`, about US$7.50/month) runs the API, poller and engine (§7.1); auto-stop is off so
+the 30 s poll never pauses. Managed Postgres runs in `yyz` with backups in AWS `ca-central-1`
+(Canada). It starts on the Developer plan (US$4/month: 5 GB cap, daily backup without
+point-in-time restore) for testing and moves to Basic (US$38/month plus US$0.28/GB storage,
+point-in-time restore) before public launch, for the tested-restore rule (§10.4). Render was ruled
+out (no Canadian region); DigitalOcean Toronto was the alternative. Prices from
+fly.io/pricing on 2026-12-04, USD before tax. The image runs the TypeScript sources with Node as
+in development, as a non-root user; migrations run as the Fly release command.
+

@@ -17,6 +17,7 @@ _Last updated: 2026-11-27_
 | Expo / EAS | Builds the app; Expo Push Service sends alerts (wraps APNs and FCM) | Expo organisation `bustle` (founder is owner); project `@bustle/bustle`, ID in `apps/mobile/app.config.ts` | Login on the dev machine (`eas login`); FCM key to be stored in EAS credentials | Project created 2026-11-27 |
 | LTC open data | GTFS static zip (HTTPS) and live feeds (HTTP only) | No account, no key | None | Active (fetched by the server only) |
 | Firebase (Google) | Android push channel (FCM) for Expo Push | Project `bustle-e4223` ("Bustle"), Android app `dev.rodeanazari.bustle`, Google Analytics off | `google-services.json`: git-ignored, in `apps/mobile/` locally, EAS file variable `GOOGLE_SERVICES_JSON` (sensitive, all environments); FCM V1 service account key in EAS credentials only (local copy deleted) | Set up 2026-12-03 |
+| Fly.io | Hosting: one always-on machine (`shared-cpu-1x`, 1 GB) in Toronto (`yyz`) running API, poller and engine; Managed Postgres in `yyz` (backups in AWS `ca-central-1`) | Founder's Fly account, Pay As You Go, 2FA on | `DATABASE_URL`, `POLLER_CONTACT`, `EXPO_ACCESS_TOKEN` as Fly secrets only | Account created 2026-12-04; deploy config in `fly.toml` + `Dockerfile`. Postgres starts on the Developer plan (US$4, 5 GB cap, daily backup only); move to Basic (US$38, point-in-time restore) before public launch |
 | Docker + PostgreSQL (local) | Development database | Founder's machine | `.env` (git-ignored) | Active |
 
 ## Being set up
@@ -29,7 +30,6 @@ _Last updated: 2026-11-27_
 
 | Service | What for | Decision | Needed by |
 |---|---|---|---|
-| Hosting (one always-on container, Canadian region preferred) | API, poller, engine, Postgres | H1 | Phone testing against a real server; launch |
 | Domain | API URL, privacy policy, support page, data deletion page, `security.txt` | H1 | Store submission |
 | Uptime monitor | Alert when the server is down (§5.5) | H1 | Launch |
 | Error tracking (Sentry or equivalent, PII scrubbing on) | Crash and error reports (§3) | Founders | Launch |
