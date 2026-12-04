@@ -13,7 +13,7 @@ Things a Claude session cannot settle alone. Move an item to `DECISIONS.md` when
 | Q6 | Who writes and reviews the privacy policy and terms? | M9 | Not legal advice in this repo; have it reviewed |
 | Q7 | Confirm the launch defaults in `DECISIONS.md` (four tabs, light theme only, no accounts) | M6 | |
 | Q8 | Welcome screen says "no tracking". Change it when location features ship? | Phase 2 | Suggested: drop "no tracking", keep "No account, no email" |
-| Q9 | Map, address-search and walking-directions providers, and the monthly budget | P2-8, P2-9 | Usually paid or rate-limited |
+| Q9 | Map, address-search and walking-directions providers, and the monthly budget | P2-8, P2-9 | Usually paid or rate-limited. **Founder request 2026-12-04:** before P2-8 or P2-9 starts, Claude writes a comparison (Google Maps, Mapbox, OpenStreetMap-based options and any other serious candidate) with current prices at our expected usage, free tiers, data and display terms, privacy, app size and native-code impact, and 16 KB page support, so the founders can pick. Do not choose a provider without it |
 | Q10 | Source of off-campus café and restaurant data | P2-10 | OpenStreetMap with attribution, or a paid places service |
 | Q11 | Ad categories allowed; partner contract terms; who sells | P2-11 | Default excludes alcohol, cannabis, vaping, gambling |
 | Q12 | Comfortable asking for "Always" location, knowing a store may refuse it? | Phase 3 | The app must work without it either way |

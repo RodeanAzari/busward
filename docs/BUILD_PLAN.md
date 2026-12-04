@@ -263,6 +263,11 @@ answers change (§12.4). Items marked with a gate do not start until the gate is
 | P2-10 | Coffee and food stops | F15, F5 | `13`, `14`, `17`, `18`, cards on `06` and `16` | H10 |
 | P2-11 | Partners, deals and banner ads | §2.6 | `15-partner-deal`, sponsored rows, banner on `06` | H11; "contains ads" declared; ratings redone |
 
+**Before P2-8 (map) or P2-9 (planner) starts:** write the provider comparison with current
+prices that the founders asked for on 2026-12-04 (OPEN_QUESTIONS Q9) and wait for their pick.
+The founders know both features are planned for this phase; a co-founder asked about them after
+the first phone demo.
+
 Done-when for every Phase 2 item: tests for the new logic; the authorisation matrix extended;
 the §9 table, privacy policy and store answers updated in the same change if any data is new;
 §12.0 run before the store update; nothing from the launch build is slower or less reliable.
