@@ -97,10 +97,10 @@ _Last updated: 2026-12-03_
 | # | Need | Blocks |
 |---|---|---|
 | — | Add the Node PATH line to `~/.bashrc` | Convenience only |
-| — | A project contact email for the poller's `User-Agent` (§4.1) | Poller and retention job in production |
-| H1 | Hosting provider, region (Canadian preferred), domain | M0 deploy + uptime monitor |
+| — | A project contact email for the poller's `User-Agent` (§4.1); a founder's Gmail is in use temporarily (SERVICES checklist) | Public launch |
+| H1 | Domain (hosting chosen: Fly.io Toronto, deployed at `https://bustle-api.fly.dev` 2026-12-04, poller and static feed live); uptime monitor; Postgres Developer → Basic before launch | Uptime monitor, store URLs |
 | H2 | Who enrols with Apple and Google, as an individual or an organisation | Store accounts, Play 14-day closed test |
-| H3 | Name stays "Bustle" (display name can change before launch). Interim bundle ID `dev.rodeanazari.bustle`: **ask the founder before any Apple/Google registration or store upload**, they may switch it first. EAS project `@bustle/bustle` exists (2026-11-27). Still needed: Firebase for Android push, approval to add `expo-dev-client` (native code), a server the phone can reach (H1 or a tunnel), Apple enrolment (H2) for iOS. See `SERVICES.md` | Device builds, push tokens, M6 sign-off |
+| H3 | Interim bundle ID `dev.rodeanazari.bustle`: **ask the founder before any Apple/Google store registration or upload**. Firebase and `expo-dev-client` done (2026-12-03/04); EAS variables `GOOGLE_SERVICES_JSON` and `BUSTLE_API_URL` set. Next: founder runs the first `eas build --profile development --platform android` (keystore prompt). iOS needs Apple enrolment (H2) | Device builds, Maestro, M6 sign-off |
 | H5 | Check every row of `data/campus/buildings.json` (41, unverified; judgement calls: AH, STVH, WL, CSB, Huron/King's rows) and confirm the codes match what timetables show | M2 (building picker, walk hint) |
 | H4 / Q40 | More timetable PDFs; is there an export that shows building and room? Permission to commit the founder's sample as a fixture | M8 |
 | — | Typed times: am/pm toggle for 6–11 (Western has 6:30 and 8:30 pm classes; the Q29 rule reads "8:30" as morning) | Class entry |
