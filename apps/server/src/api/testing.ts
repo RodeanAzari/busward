@@ -3,8 +3,10 @@
 import { readFileSync } from 'node:fs';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
+import { loadStandInStops } from '@bustle/campus/stand-in';
 import { CreateDeviceResponse, type ScheduleItemInput } from '@bustle/shared';
 import { buildApp, type AppDeps } from '../app.ts';
+import { createCampusStops } from '../engine/campus-stops.ts';
 import { createTimetables } from '../engine/timetables.ts';
 import { loadStaticFeed } from '../feeds/static-loader.ts';
 
@@ -15,6 +17,15 @@ export const FIXTURE_ZIP = new Uint8Array(
 /** Real stops from that feed. */
 export const STOP_A = 'ADELOSG1';
 export const STOP_B = 'ADMIBON2';
+
+/**
+ * The stand-in campus stops for every building code, as before building data existed. For
+ * suites about planning and monitoring mechanics whose expected buses were worked out with the
+ * stand-in walks; per-building stops are tested in plan-device.test.ts.
+ */
+export function standInCampusStops() {
+  return createCampusStops({ buildings: [], overrides: [], fallback: loadStandInStops() });
+}
 
 /** A clock tests can move. Starts on a weekday before the fixture feed is in force. */
 export function testClock(iso = '2026-11-25T14:00:00Z') {

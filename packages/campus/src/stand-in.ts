@@ -1,5 +1,5 @@
-// Stand-in campus stops (founder decision 2026-11-26) until building data exists (H5, M2).
-// Every building code maps to the same list of real stops near Western's main campus.
+// Stand-in campus stops (founder decision 2026-11-26): real stops near the main campus centre.
+// Since 2026-12-04 only for a building code not in buildings.json (building-stops.ts).
 
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';

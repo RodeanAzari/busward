@@ -8,7 +8,6 @@
 // and no contradictory alert from re-judging the bus with the old state), and a crash before
 // sending steps again from the state in force (the alert is not lost). DECISIONS 2026-11-25.
 
-import type { CampusStop } from '@bustle/campus/stand-in';
 import type { LiveIndex } from '@bustle/gtfs/live';
 import { missed as missedStep, step, type StepInput, type StepResult } from '@bustle/gtfs/monitor';
 import { alternativeFinder } from '@bustle/gtfs/plan';
@@ -18,6 +17,7 @@ import { transitDate, type Clock } from '@bustle/shared';
 import type pg from 'pg';
 import type { Notifier } from '../notify/notifier.ts';
 import { alertText, type Names } from './alert-text.ts';
+import type { CampusStops } from './campus-stops.ts';
 import {
   loadDue,
   loadDueReturns,
@@ -39,8 +39,8 @@ export interface MonitorLog {
 export interface MonitorDeps {
   pool: pg.Pool;
   timetables: Timetables;
-  /** Stand-in until building data exists (H5), as for the planner. */
-  campusStops: readonly CampusStop[];
+  /** Each building's candidate stops, as for the planner. */
+  campusStops: CampusStops;
   notifier: Pick<Notifier, 'send' | 'pushesSentToday'>;
   clock: Clock;
   /** The latest Trip Updates as a LiveIndex, or NO_LIVE when there is none or it is stale. */
@@ -104,14 +104,21 @@ export function createMonitor(deps: MonitorDeps): Monitor {
       deps.timetables.forDate(c.serviceDate),
       homesOf(c.deviceId),
     ]);
-    const campus = deps.campusStops.map((s) => ({ stopId: s.stopId, walkMin: s.walkMin }));
     const input: StepInput = {
       now,
       live,
       headsUpMin: c.headsUpMin,
       quietHours: c.quietHours,
       sentToday,
-      ...(day === null ? {} : { findAlternative: alternativeFinder(day.timetable, homes, campus) }),
+      ...(day === null
+        ? {}
+        : {
+            findAlternative: alternativeFinder(
+              day.timetable,
+              homes,
+              deps.campusStops.forIndex(day.timetable.index)(c.buildingCode),
+            ),
+          }),
     };
     return { input, names: namesFrom(day?.timetable.index) };
   }

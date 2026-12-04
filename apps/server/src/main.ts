@@ -11,7 +11,6 @@ import { currentFeedVersion } from './feeds/static-loader.ts';
 import { dbArchive, refreshStaticFeed } from './feeds/static-refresh.ts';
 import { runDaily } from './jobs/daily.ts';
 import { enforceRetention } from './jobs/retention.ts';
-import { loadStandInStops } from '@bustle/campus/stand-in';
 import { createPlanner } from './engine/planner.ts';
 import { createTimetables } from './engine/timetables.ts';
 import { transitDate } from '@bustle/shared';
@@ -21,6 +20,7 @@ import { createNotifier } from './notify/notifier.ts';
 import { createMonitor } from './engine/monitor-loop.ts';
 import { indexLive, NO_LIVE, type LiveIndex } from '@bustle/gtfs/live';
 import { isStale } from './feeds/poller.ts';
+import { createCampusStops } from './engine/campus-stops.ts';
 
 const config = loadConfig(process.env);
 const pool = createPool(config.DATABASE_URL);
@@ -31,7 +31,12 @@ const alertsState = initialPollerState<AlertsFeed>();
 const plannerDeps = {
   pool,
   timetables: createTimetables(pool),
-  campusStops: loadStandInStops(),
+  // Data a person must fix (H5); planning goes on without it (DECISIONS 2026-12-04).
+  campusStops: createCampusStops(undefined, (r) => {
+    if (r.unmatchedOverrides.length > 0 || r.buildingsWithoutStops.length > 0) {
+      app.log.warn({ worker: 'planner', ...r }, 'campus stop data needs checking');
+    }
+  }),
   clock: systemClock,
 };
 const planner = createPlanner(plannerDeps, {

@@ -1,7 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { loadStandInStops } from '@bustle/campus/stand-in';
 import { TodayResponse } from '@bustle/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { sha256 } from '../feeds/capture.ts';
@@ -12,6 +11,7 @@ import {
   FIXTURE_ZIP,
   loadFixtureFeed,
   SAMPLE_ITEM,
+  standInCampusStops,
   testClock,
   type TestDevice,
 } from '../api/testing.ts';
@@ -57,7 +57,7 @@ describe.skipIf(testDatabaseUrl === undefined)('planning (Postgres)', { timeout:
       {
         pool,
         timetables: createTimetables(pool),
-        campusStops: loadStandInStops(),
+        campusStops: standInCampusStops(),
         clock: clock.clock,
       },
       log,
@@ -260,7 +260,12 @@ describe.skipIf(testDatabaseUrl === undefined)('planning (Postgres)', { timeout:
   it('planAll logs once when the academic calendar does not cover the date', async () => {
     const errors: string[] = [];
     const logging = createPlanner(
-      { pool, timetables: createTimetables(pool), campusStops: [], clock: clock.clock },
+      {
+        pool,
+        timetables: createTimetables(pool),
+        campusStops: standInCampusStops(),
+        clock: clock.clock,
+      },
       { info: () => undefined, error: (_o, msg) => errors.push(msg) },
     );
     await setUp();

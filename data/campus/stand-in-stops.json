@@ -1,6 +1,6 @@
 {
-  "note": "STAND-IN, NOT VERIFIED. Used for every building until the founders' building list and building_stops (H5, M2) exist. Real LTC boarding stops within 500 m of Western's main campus centre (43.0089, -81.2737), from the 2026-11-29 static feed; walk_minutes = ceil(distance x 1.3 / 80) to the campus centre (CLAUDE.md 4.5). Founder decision 2026-11-26.",
-  "campus_id": "western-main",
+  "note": "STAND-IN, NOT VERIFIED. Used only for a building code not in buildings.json (DECISIONS 2026-12-04). Real LTC boarding stops within 500 m of Western's main campus centre (43.0089, -81.2737), from the 2026-11-29 static feed; walk_minutes = ceil(distance x 1.3 / 80) to the campus centre (CLAUDE.md 4.5). Founder decision 2026-11-26.",
+  "campus_id": "western",
   "verified": false,
   "stops": [
     { "stop_id": "NATSCI", "name": "Natural Science", "distance_m": 148, "walk_minutes": 3 },

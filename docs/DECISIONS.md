@@ -1365,3 +1365,29 @@ cannot be read is skipped and reported, never guessed. A missing location stays 
 student to fill in in the preview. In the sample, two labs have no room, and every building code
 matches `buildings.json` (BGSB as an alias of B&GS). Typed times already have am/pm chips and a
 "guessed" marker (Q29), so the founder's request for an am/pm switch needed no change.
+
+## 2026-12-04 (Campus stops per building, and GET /v1/campus/:id)
+
+The planner and monitor now take each class's campus stops from its building (§4.5) instead of
+one stand-in list for every code. For each row of `data/campus/buildings.json`, the candidates
+are the boarding stops (location_type 0) of the static feed version in force within 600 m of
+the building's coordinates, walk = ceil(straight-line m × 1.3 ÷ 80), each direction's stop ID
+kept separate. They are computed from that version's stops when the planner first needs them
+and cached per version, so a new zip re-derives them; no table is stored. Hand corrections go in
+`data/campus/building-stop-overrides.json` (walk minutes replace the estimate or add a stop past
+600 m; null removes a stop; each row needs a reason and who checked it); it is empty, since
+nobody has walked any of these yet. On the full 2026-11-29 feed every one of the 41 buildings has
+at least one stop (7 to 19 each; the farthest nearest stop is Ursuline Hall's, 480 m). **Unknown codes:**
+a class whose code (or alias, any case) is not in the buildings file falls back to the stand-in
+campus stops, as every code did before. The app's building field is free text until the M2
+picker, so existing classes such as "NS" (the file says NSC) keep working rather than turning
+into NO_ROUTE. **A known building with no stop in range** (none today; possible after a feed
+change or an override) gets no stops, so NO_ROUTE and the in-app "no route" message: the
+stand-in stops are on the main campus and could be over a kilometre from, say, King's, which
+would make the alert wrong. The server logs a warning naming such buildings and any override
+whose stop or building no longer exists. `campus_id` is "western" in every campus file (the
+stand-in said "western-main"; nothing stored used it). `GET /v1/campus/:id` serves the buildings
+(code, name, lat, lon, aliases) and the academic calendar; like `/v1/stops` it is shared data
+behind device auth, with an ETag and `max-age` one day, and 404 for any other id. `/today` keeps
+`campus_data: "stand_in"` because the buildings are still unverified (H5). Not done here: the
+walk-instead hint (§5.2 step 6) can now get building positions but is still not passed them.

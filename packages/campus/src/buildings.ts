@@ -1,5 +1,5 @@
-// Teaching buildings (CLAUDE.md §4.5) from data/campus/buildings.json. Not wired into the
-// planner yet; building_stops is a separate change.
+// Teaching buildings (CLAUDE.md §4.5) from data/campus/buildings.json. Their candidate stops
+// are in building-stops.ts.
 
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
