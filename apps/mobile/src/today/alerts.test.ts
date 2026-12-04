@@ -1,6 +1,6 @@
 import { AlertsResponse } from '@bustle/shared';
 import { describe, expect, it } from 'vitest';
-import { alertsForTrips, MAX_ALERT_ROUTES, routesToWatch, stopsToWatch } from './alerts';
+import { alertsForTrips, MAX_ALERT_ROUTES, pageAt, routesToWatch, stopsToWatch } from './alerts';
 import { at, CAMPUS, HOME, item, outbound, returnTrip, transfer, TRANSFER } from './fixtures';
 import { viewCommute } from './view-model';
 
@@ -97,5 +97,21 @@ describe('alertsForTrips', () => {
 
   it('nothing when there is no answer', () => {
     expect(alertsForTrips(undefined, new Map([['02', new Set([HOME])]]))).toEqual([]);
+  });
+});
+
+describe('pageAt', () => {
+  it('the page nearest the swipe position', () => {
+    expect(pageAt(0, 300, 3)).toBe(0);
+    expect(pageAt(149, 300, 3)).toBe(0);
+    expect(pageAt(151, 300, 3)).toBe(1);
+    expect(pageAt(600, 300, 3)).toBe(2);
+  });
+
+  it('stays on a real page when overscrolled or before layout', () => {
+    expect(pageAt(-40, 300, 3)).toBe(0);
+    expect(pageAt(2000, 300, 3)).toBe(2);
+    expect(pageAt(500, 0, 3)).toBe(0);
+    expect(pageAt(0, 300, 0)).toBe(0);
   });
 });

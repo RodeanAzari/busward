@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useStops } from '../api/hooks';
 import { useSkipPlan } from '../api/today';
 import { Card } from '../components/Card';
@@ -9,7 +9,7 @@ import { useAnnounceChange } from '../components/useA11y';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import { lightTheme as theme } from '../theme/tokens';
-import type { ServiceAlert } from './alerts';
+import { pageAt, type ServiceAlert } from './alerts';
 import { departureStatus, type LiveInfo } from './live';
 import { skipErrorMessage } from './messages';
 import { liveWords, type StopName } from './trip';
@@ -42,13 +42,58 @@ export function useStopName(): StopName {
   }, [data]);
 }
 
+/**
+ * The student's LTC service alerts as one card that swipes sideways (founder 2026-12-04: a list
+ * of cards took pages). "1 of 3" says there are more, in text, not only by the swipe.
+ */
+export function ServiceAlerts({ alerts }: { alerts: readonly ServiceAlert[] }) {
+  const [width, setWidth] = useState(0);
+  const [page, setPage] = useState(0);
+  const first = alerts[0];
+  if (first === undefined) return null;
+  if (alerts.length === 1) return <ServiceAlertCard alert={first} />;
+  const total = alerts.length;
+  const shown = Math.min(page, total - 1);
+  return (
+    <View
+      onLayout={(e) => {
+        setWidth(e.nativeEvent.layout.width);
+      }}
+    >
+      <ScrollView
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        accessibilityHint={s.alert.swipeHint}
+        onMomentumScrollEnd={(e) => {
+          setPage(pageAt(e.nativeEvent.contentOffset.x, width, total));
+        }}
+      >
+        {alerts.map((a, i) => (
+          <View key={a.id} style={{ width }}>
+            <ServiceAlertCard
+              alert={a}
+              count={fill(s.alert.count, { n: String(i + 1), total: String(total) })}
+            />
+          </View>
+        ))}
+      </ScrollView>
+      <Text style={styles.alertCount} importantForAccessibility="no" accessibilityElementsHidden>
+        {fill(s.alert.count, { n: String(shown + 1), total: String(total) })}
+      </Text>
+    </View>
+  );
+}
+
 /** One LTC service alert on one of the student's routes. Not designed; founders review. */
-export function ServiceAlertCard({ alert }: { alert: ServiceAlert }) {
+function ServiceAlertCard({ alert, count }: { alert: ServiceAlert; count?: string }) {
   const routes = alert.route_ids.map(routeName).join(', ');
   return (
     <Card tone="prompt">
       <View accessible accessibilityRole="alert" style={styles.alert}>
-        <Text style={styles.alertLabel}>{s.alert.heading}</Text>
+        <Text style={styles.alertLabel}>
+          {count === undefined ? s.alert.heading : `${s.alert.heading} · ${count}`}
+        </Text>
         <Text style={styles.alertTitle}>{alert.header}</Text>
         {alert.description !== '' && <Text style={styles.alertBody}>{alert.description}</Text>}
         <Text style={styles.alertLabel}>{fill(s.alert.from, { routes })}</Text>
@@ -106,6 +151,7 @@ const styles = StyleSheet.create({
   alertLabel: { ...theme.type.label, color: c.promptInk },
   alertTitle: { ...theme.type.rowTitle, color: c.promptInk },
   alertBody: { ...theme.type.secondary, color: c.promptInk },
+  alertCount: { ...theme.type.secondary, color: c.muted, textAlign: 'center', marginTop: 4 },
   note: { ...theme.type.secondary, color: c.muted },
   error: { ...theme.type.bodyMedium, color: c.warn },
 });

@@ -59,3 +59,9 @@ export function alertsForTrips(
     }),
   );
 }
+
+/** Which alert page is showing after a horizontal swipe, clamped to the pages there are. */
+export function pageAt(offsetX: number, pageWidth: number, total: number): number {
+  if (pageWidth <= 0 || total <= 0) return 0;
+  return Math.min(total - 1, Math.max(0, Math.round(offsetX / pageWidth)));
+}
