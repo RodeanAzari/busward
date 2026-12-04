@@ -10,7 +10,8 @@ import {
   stopsNear,
   type StopOverride,
 } from './building-stops.ts';
-import { loadBuildings, type Building } from './buildings.ts';
+import type { Building } from './buildings.ts';
+import { loadBuildings } from './load-buildings.ts';
 import { loadStandInStops } from './stand-in.ts';
 
 // Real stops from the trimmed LTC feed (routes 02 and 13, in force from 2026-11-29) and the real

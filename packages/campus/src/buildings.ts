@@ -1,7 +1,7 @@
 // Teaching buildings (CLAUDE.md §4.5) from data/campus/buildings.json. Their candidate stops
-// are in building-stops.ts.
+// are in building-stops.ts. Pure, so the phone can import it ('@bustle/campus/buildings');
+// load-buildings.ts reads the file from disk for the server and tests.
 
-import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
 /** Generous box around the City of London, Ontario. A building outside it is a data error. */
@@ -61,10 +61,4 @@ export function parseBuildings(json: unknown): Building[] {
     aliases: b.aliases,
     verified: b.verified,
   }));
-}
-
-export function loadBuildings(
-  url = new URL('../../../data/campus/buildings.json', import.meta.url),
-): Building[] {
-  return parseBuildings(JSON.parse(readFileSync(url, 'utf8')));
 }
