@@ -1313,3 +1313,11 @@ any route the student might ride meant pages of stop closures they would never p
 foot. Today now shows an alert only when it names one of the student's routes and either names no
 stops (a whole-route detour or notice) or names a stop where the student gets on or off that
 route (home, transfer or campus stop). Stops the bus merely passes do not count.
+
+## 2026-12-04 (Alerts as one swipeable card; leave time on one line)
+
+After the stop filter, a founder still found several alert cards too many and asked for one card
+at the top that swipes sideways to the others. Today shows a single alert card with "1 of N" in
+its label and under it (text, so the count does not rely on the gesture); a lone alert shows
+as a plain card. The hero leave time ("4:45") broke across two lines in the 128-wide block; the
+numeral now stays on one line and shrinks to fit, here and on the trip screen.

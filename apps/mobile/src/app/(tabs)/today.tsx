@@ -21,7 +21,7 @@ import {
   BusStatus,
   ErrorText,
   Note,
-  ServiceAlertCard,
+  ServiceAlerts,
   useConfirmSkip,
   useStopName,
 } from '../../today/parts';
@@ -147,9 +147,7 @@ function TodayContent(props: {
         </Card>
       )}
 
-      {alerts.map((a) => (
-        <ServiceAlertCard key={a.id} alert={a} />
-      ))}
+      <ServiceAlerts alerts={alerts} />
 
       {next === null && later.length === 0 && <Empty items={items} settings={settings} />}
 

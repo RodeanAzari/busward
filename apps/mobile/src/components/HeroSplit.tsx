@@ -37,7 +37,14 @@ export function HeroSplit({ label, value, unit, tag, headline, detail, note }: P
     >
       <View style={[styles.block, !stacked && styles.blockBeside]}>
         <Text style={styles.blockLabel}>{label}</Text>
-        <Text style={styles.numeral} maxFontSizeMultiplier={heroNumeralMaxFontScale}>
+        {/* One line always: "4:45" must not break between the 4 and the 45 (founder 2026-12-04). */}
+        <Text
+          style={styles.numeral}
+          maxFontSizeMultiplier={heroNumeralMaxFontScale}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
+        >
           {value}
         </Text>
         <Text style={styles.unit}>{unit}</Text>

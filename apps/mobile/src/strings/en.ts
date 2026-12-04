@@ -382,6 +382,8 @@ const enStrings = {
     alert: {
       heading: 'Service alert',
       from: 'From LTC · {routes}',
+      count: '{n} of {total}',
+      swipeHint: 'Swipe left or right for the other alerts',
     },
     trip: {
       back: 'Back',

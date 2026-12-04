@@ -122,7 +122,13 @@ export default function Trip() {
             style={styles.leaveRow}
           >
             <Text style={styles.leaveLabel}>{s.trip.leaveAt}</Text>
-            <Text style={styles.leaveTime} maxFontSizeMultiplier={heroNumeralMaxFontScale}>
+            <Text
+              style={styles.leaveTime}
+              maxFontSizeMultiplier={heroNumeralMaxFontScale}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
+            >
               {formatClock(bus.leaveAt)}
             </Text>
           </View>
