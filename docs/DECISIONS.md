@@ -1321,3 +1321,30 @@ at the top that swipes sideways to the others. Today shows a single alert card w
 its label and under it (text, so the count does not rely on the gesture); a lone alert shows
 as a plain card. The hero leave time ("4:45") broke across two lines in the 128-wide block; the
 numeral now stays on one line and shrinks to fit, here and on the trip screen.
+
+## 2026-12-04 (Academic calendar in daily planning)
+
+- **Term rules in planning (default; founders confirm).** Daily planning now reads
+  `data/campus/academic-calendar.json` (CLAUDE.md §5.2 step 1, checklist item 9) through
+  `calendarDay` and `keptOn` in `packages/campus/src/class-days.ts`. For each service date, the
+  first rule that applies wins: a listed no-class day (statutory holidays, Thanksgiving weekend,
+  study days) drops every item; a reading week drops every item; a day inside a term's class
+  dates keeps every item; a day in an exam period drops `class` items and keeps `exam` and
+  `custom` items (classes do not run in exams, exams do); any other day inside the calendar's
+  span (for example Dec 23 to Jan 3, May 1 to 2) is between terms and drops every item. The
+  class-dates check comes before exam periods because summer exam days (Intersession, Summer
+  Evening) fall while other summer sessions still hold classes. Christmas and New Year's Day are
+  not listed by the Registrar and fall between terms anyway.
+- **A date the calendar does not cover is planned normally (default).** Before its first listed
+  date (2026-09-07) or after its last (2027-08-17), items are planned on their own dates and the
+  nightly run logs `academic calendar does not cover this date` once at error level. Reason: if
+  nobody updates the file for a new year, silently sending no alerts at all is worse than sending
+  some on a holiday. The file needs the 2027-28 dates before September 2027.
+- **Why the gtfs calendar was not used.** `AcademicCalendar` in `packages/gtfs/src/day.ts`
+  (terms and closures, whole days) cannot keep exams while dropping classes, so the server
+  filters items by kind before planning and passes the gtfs planner only the items' own span
+  (`standInCalendar`). Its closures are now unused on the server; the mobile week view still
+  uses that type. Clean it up (or make it kind-aware) when either is next changed.
+- **Today screen reason not added.** `GET /v1/today` has no field for why there is no commute;
+  adding one changes the API, so it is a follow-up. The app already bundles the calendar and can
+  compute the same answer with `calendarDay` on the phone.

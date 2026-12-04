@@ -238,6 +238,38 @@ describe.skipIf(testDatabaseUrl === undefined)('planning (Postgres)', { timeout:
     expect((await today()).commutes).toHaveLength(2);
   });
 
+  // Academic calendar (§5.2 step 1, Western 2026-27): Thu 2026-12-10 is the Study Day after
+  // the last fall class; Tue 2026-12-15 is in the mid-year exam period.
+  it('a class on a no-class day is not planned, and its plans are removed', async () => {
+    clock.set('2026-12-10T12:00:00Z');
+    await setUp({ ...CLASS, weekdays: [4] });
+    expect(await planner.replan(dev.id)).toEqual({ status: 'nothing_to_plan' });
+    expect((await today()).commutes).toEqual([]);
+  });
+
+  it('in the exam period a class is not planned but an exam is', async () => {
+    clock.set('2026-12-15T12:00:00Z');
+    const classId = await setUp(CLASS);
+    expect(await planner.replan(dev.id)).toEqual({ status: 'nothing_to_plan' });
+    const exam = { ...CLASS, kind: 'exam', first_date: '2026-12-15', last_date: '2026-12-15' };
+    expect((await call('POST', '/v1/schedule-items', exam)).statusCode).toBe(201);
+    expect(await planner.replan(dev.id)).toEqual({ status: 'planned', commutes: 2, noRoute: 0 });
+    expect((await today()).commutes.every((c) => c.item_id !== classId)).toBe(true);
+  });
+
+  it('planAll logs once when the academic calendar does not cover the date', async () => {
+    const errors: string[] = [];
+    const logging = createPlanner(
+      { pool, timetables: createTimetables(pool), campusStops: [], clock: clock.clock },
+      { info: () => undefined, error: (_o, msg) => errors.push(msg) },
+    );
+    await setUp();
+    await logging.planAll(Temporal.PlainDate.from('2026-12-01'));
+    expect(errors).toEqual([]);
+    await logging.planAll(Temporal.PlainDate.from('2027-09-08'));
+    expect(errors).toEqual(['academic calendar does not cover this date']);
+  });
+
   it('writes to plan inputs trigger a re-plan; reads and rejected writes do not', async () => {
     const hooked = apiApp(
       pool,

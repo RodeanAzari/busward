@@ -2,8 +2,9 @@
 // schedule, places or settings change. Runs for one device are serialised so two quick edits
 // cannot race each other's writes.
 
+import { calendarDay } from '@bustle/campus';
 import { transitDate } from '@bustle/shared';
-import { planDevice, type PlanDeps, type PlanOutcome } from './plan-device.ts';
+import { academicCalendar, planDevice, type PlanDeps, type PlanOutcome } from './plan-device.ts';
 
 export interface PlannerLog {
   info(obj: object, msg: string): void;
@@ -38,6 +39,10 @@ export function createPlanner(deps: PlanDeps, log: PlannerLog): Planner {
     },
     async planAll(date) {
       const started = performance.now();
+      if (calendarDay(academicCalendar, date).status === 'not_covered') {
+        // Once per nightly run: items are planned on their own dates until the file is updated.
+        log.error({ date: date.toString() }, 'academic calendar does not cover this date');
+      }
       const res = await deps.pool.query<{ device_id: string }>(
         'select distinct device_id from schedule_items',
       );
