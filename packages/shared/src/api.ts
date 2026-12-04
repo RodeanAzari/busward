@@ -460,3 +460,47 @@ export const DeviceExport = z.object({
   ),
 });
 export type DeviceExport = z.infer<typeof DeviceExport>;
+
+const DateRange = z.object({ start: IsoDate, end: IsoDate });
+const NamedDateRange = DateRange.extend({ name: z.string() });
+
+/**
+ * GET /v1/campus/:id (CLAUDE.md §7.2, §4.5): the campus's buildings and academic calendar, as
+ * in data/campus (unverified until a founder checks them, H5). Dates are inclusive.
+ */
+export const CampusResponse = z.object({
+  campus_id: z.string(),
+  buildings: z.array(
+    z.object({
+      code: z.string(),
+      name: z.string(),
+      lat: z.number(),
+      lon: z.number(),
+      aliases: z.array(z.string()),
+    }),
+  ),
+  calendar: z.object({
+    source_url: z.url(),
+    checked_on: IsoDate,
+    academic_years: z.array(
+      z.object({
+        id: z.string(),
+        terms: z.array(
+          z.object({
+            id: z.string(),
+            kind: z.enum(['fall', 'winter', 'summer']),
+            name: z.string(),
+            classes: DateRange,
+            reading_week: DateRange.nullable(),
+          }),
+        ),
+        summer_sessions: z.array(
+          z.object({ id: z.string(), name: z.string(), classes: DateRange }),
+        ),
+        no_class_days: z.array(NamedDateRange),
+        exam_periods: z.array(NamedDateRange),
+      }),
+    ),
+  }),
+});
+export type CampusResponse = z.infer<typeof CampusResponse>;

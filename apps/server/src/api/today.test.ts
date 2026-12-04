@@ -1,7 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { loadStandInStops } from '@bustle/campus/stand-in';
 import { indexLive, NO_LIVE } from '@bustle/gtfs/live';
 import type { RtStopUpdate, TripUpdatesFeed } from '@bustle/gtfs/rt';
 import { TodayResponse } from '@bustle/shared';
@@ -19,6 +18,7 @@ import {
   FIXTURE_ZIP,
   loadFixtureFeed,
   SAMPLE_ITEM,
+  standInCampusStops,
   testClock,
 } from './testing.ts';
 import type { TestDevice } from './testing.ts';
@@ -148,7 +148,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
       });
       const timetables = createTimetables(pool);
       planner = createPlanner(
-        { pool, timetables, campusStops: loadStandInStops(), clock: clock.clock },
+        { pool, timetables, campusStops: standInCampusStops(), clock: clock.clock },
         silent,
       );
       app = apiApp(pool, clock.clock, undefined, undefined, undefined, () => feed);
@@ -164,7 +164,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
       createMonitor({
         pool,
         timetables: createTimetables(pool),
-        campusStops: loadStandInStops(),
+        campusStops: standInCampusStops(),
         notifier: createNotifier({
           pool,
           push: fakePush().client,

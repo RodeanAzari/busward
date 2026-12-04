@@ -5,12 +5,14 @@
   "exports": {
     ".": "./src/index.ts",
     "./stand-in": "./src/stand-in.ts",
+    "./building-stops": "./src/building-stops.ts",
     "./calendar": "./src/calendar.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@bustle/gtfs": "workspace:*",
     "zod": "4.6.7"
   }
 }

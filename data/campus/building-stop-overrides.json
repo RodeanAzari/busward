@@ -1,0 +1,5 @@
+{
+  "note": "Hand corrections to the building-to-stop list (CLAUDE.md 4.5). The list itself is computed from the static feed in force: every boarding stop within 600 m of the building's coordinates in buildings.json, walk_minutes = ceil(distance x 1.3 / 80). Add a row only where someone has walked it and the estimate is wrong (a river, fence or hill): walk_minutes replaces the estimate (and can add a stop beyond 600 m); null removes the stop for that building. Each direction of travel is its own stop_id; correct each separately. No corrections yet.",
+  "campus_id": "western",
+  "overrides": []
+}

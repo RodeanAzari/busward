@@ -5,7 +5,6 @@
 
 import { randomUUID } from 'node:crypto';
 import { calendarDay, keptOn, loadAcademicCalendar } from '@bustle/campus';
-import type { CampusStop } from '@bustle/campus/stand-in';
 import {
   campusBlocks,
   itemsOn,
@@ -17,13 +16,14 @@ import { planDay, type Commute } from '@bustle/gtfs/plan';
 import type { Clock } from '@bustle/shared';
 import type pg from 'pg';
 import { inTransaction } from '../api/deps.ts';
+import type { CampusStops } from './campus-stops.ts';
 import type { Timetables } from './timetables.ts';
 
 export interface PlanDeps {
   pool: pg.Pool;
   timetables: Timetables;
-  /** Stand-in until building data exists (H5): the same stops for every building. */
-  campusStops: readonly CampusStop[];
+  /** Each building's candidate stops for the feed version in force (§4.5). */
+  campusStops: CampusStops;
   clock: Clock;
 }
 
@@ -187,13 +187,13 @@ export async function planDevice(
   const day = await deps.timetables.forDate(date);
   if (day === null) return { status: 'no_static_feed' };
 
-  const campus = deps.campusStops.map((c) => ({ stopId: c.stopId, walkMin: c.walkMin }));
+  const stopsFor = deps.campusStops.forIndex(day.timetable.index);
   const result = planDay(day.timetable, {
     items: scheduleItems,
     calendar: standInCalendar(scheduleItems),
     overrides,
     homes: places.map((p) => ({ stopId: p.stop_id, walkMin: p.walk_minutes })),
-    campusStops: new Map(scheduleItems.map((i) => [i.buildingCode, campus])),
+    campusStops: new Map(scheduleItems.map((i) => [i.buildingCode, stopsFor(i.buildingCode)])),
     buildings: new Map(),
     settings: { arriveBufferMin: s.arrive_buffer_min, homeGapMin: s.home_gap_min },
   });

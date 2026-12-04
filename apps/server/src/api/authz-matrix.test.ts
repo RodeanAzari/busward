@@ -6,6 +6,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+  CampusResponse,
   DeviceExport,
   Places,
   ScheduleItem,
@@ -259,6 +260,14 @@ const MATRIX: Record<string, Row> = {
     attempt: async ({ app, a }) => {
       const res = await app.inject({ url: '/v1/stops', headers: a.headers });
       expect(StopsResponse.parse(res.json()).stops.length).toBeGreaterThan(0);
+    },
+  },
+  'GET /v1/campus/:id': {
+    // Shared campus data, not device data; it still requires a device.
+    url: () => '/v1/campus/western',
+    attempt: async ({ app, a }) => {
+      const res = await app.inject({ url: '/v1/campus/western', headers: a.headers });
+      expect(CampusResponse.parse(res.json()).buildings.length).toBeGreaterThan(0);
     },
   },
   'GET /v1/today': {

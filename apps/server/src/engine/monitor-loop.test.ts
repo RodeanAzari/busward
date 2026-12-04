@@ -1,7 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { loadStandInStops } from '@bustle/campus/stand-in';
 import { NO_LIVE, type LiveIndex } from '@bustle/gtfs/live';
 import { MissedResponse, TodayResponse } from '@bustle/shared';
 import { buildApp } from '../app.ts';
@@ -15,9 +14,11 @@ import {
   FIXTURE_ZIP,
   loadFixtureFeed,
   SAMPLE_ITEM,
+  standInCampusStops,
   testClock,
   type TestDevice,
 } from '../api/testing.ts';
+import type { CampusStops } from './campus-stops.ts';
 import { createMonitor, type Monitor } from './monitor-loop.ts';
 import { loadDue, save } from './monitor-store.ts';
 import { createPlanner, type Planner } from './planner.ts';
@@ -54,11 +55,14 @@ describe.skipIf(testDatabaseUrl === undefined)(
 
     const newNotifier = () =>
       createNotifier({ pool, push: push.client, clock: clock.clock, log: silent });
-    const newMonitor = (notifier: Pick<Notifier, 'send' | 'pushesSentToday'> = newNotifier()) =>
+    const newMonitor = (
+      notifier: Pick<Notifier, 'send' | 'pushesSentToday'> = newNotifier(),
+      campusStops: CampusStops = standInCampusStops(),
+    ) =>
       createMonitor({
         pool,
         timetables: createTimetables(pool),
-        campusStops: loadStandInStops(),
+        campusStops,
         notifier,
         clock: clock.clock,
         live: () => live,
@@ -74,7 +78,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
       });
       const timetables = createTimetables(pool);
       planner = createPlanner(
-        { pool, timetables, campusStops: loadStandInStops(), clock: clock.clock },
+        { pool, timetables, campusStops: standInCampusStops(), clock: clock.clock },
         silent,
       );
       app = buildApp({
@@ -326,6 +330,26 @@ describe.skipIf(testDatabaseUrl === undefined)(
         'update#0',
         'leave_now#1',
       ]);
+    });
+
+    it("re-plans with the campus stops of the class's own building", async () => {
+      const asked: string[] = [];
+      const inner = standInCampusStops();
+      const recording: CampusStops = {
+        forIndex: (index) => {
+          const stopsFor = inner.forIndex(index);
+          return (code) => {
+            asked.push(code);
+            return stopsFor(code);
+          };
+        },
+      };
+      // Through to DONE, so later tests' loadDue does not pick up this commute.
+      await ticks('13:00:00', '14:00:00', newMonitor(undefined, recording));
+      expect((await outbound())?.state).toBe('DONE');
+      // Earlier tests' devices may be due too; every one of them has a class at MC.
+      expect(asked.length).toBeGreaterThan(0);
+      expect(new Set(asked)).toEqual(new Set([SAMPLE_ITEM.building_code]));
     });
 
     it('a skip landing between load and save is never overwritten', async () => {

@@ -9,7 +9,6 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { loadStandInStops } from '@bustle/campus/stand-in';
 import { indexLive, type LiveIndex } from '@bustle/gtfs/live';
 import { decodeAlerts, type AlertsFeed } from '@bustle/gtfs/rt-alerts';
 import {
@@ -38,6 +37,7 @@ import { loadStaticFeed } from '../feeds/static-loader.ts';
 import { dbArchive } from '../feeds/static-refresh.ts';
 import type { ExpoPushClient } from '../notify/expo-push.ts';
 import { createNotifier } from '../notify/notifier.ts';
+import { createCampusStops } from '../engine/campus-stops.ts';
 
 /** The fixture set, relative to data/fixtures. */
 export const DEMO_FIXTURE = 'ltc/2026-11-30';
@@ -110,7 +110,7 @@ export async function generateDemo(input: GenerateInput): Promise<GenerateResult
 
   await loadStatic(pool, new Uint8Array(await readFile(join(dir, 'static.zip'))), first.now);
   const timetables = createTimetables(pool);
-  const campusStops = loadStandInStops();
+  const campusStops = createCampusStops();
   const pushed: DemoMessage[] = [];
   const notifier = createNotifier({ pool, push: recordingPush(clock, pushed), clock, log: silent });
   const monitor = createMonitor({
