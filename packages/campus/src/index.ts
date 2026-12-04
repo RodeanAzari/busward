@@ -2,3 +2,4 @@
 export * from './buildings.ts';
 export * from './calendar.ts';
 export * from './load-calendar.ts';
+export * from './class-days.ts';

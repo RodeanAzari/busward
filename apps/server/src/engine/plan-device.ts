@@ -4,6 +4,7 @@
 // it is deleted once the planner no longer produces its slot (its classes are skipped).
 
 import { randomUUID } from 'node:crypto';
+import { calendarDay, keptOn, loadAcademicCalendar } from '@bustle/campus';
 import type { CampusStop } from '@bustle/campus/stand-in';
 import {
   campusBlocks,
@@ -50,6 +51,9 @@ interface ItemRow {
 
 const pd = (s: string) => Temporal.PlainDate.from(s);
 
+/** Western's term dates (data/campus/academic-calendar.json), read once at startup. */
+export const academicCalendar = loadAcademicCalendar();
+
 function toItem(r: ItemRow): ScheduleItem {
   return {
     id: r.id,
@@ -66,9 +70,9 @@ function toItem(r: ItemRow): ScheduleItem {
 }
 
 /**
- * Stand-in term until the academic calendar exists (H6, founder decision 2026-11-26): from the
- * earliest item start to the latest item end, with no closures. So reading week and holidays
- * are not skipped yet unless the student pauses or adds exception dates.
+ * The gtfs planner's whole-day calendar: from the earliest item start to the latest item end,
+ * with no closures. Term, holiday, reading-week and exam-period rules depend on the item's kind,
+ * so they are applied before this, when the items are loaded (`calendarDay`, `keptOn`).
  */
 export function standInCalendar(items: readonly ScheduleItem[]): AcademicCalendar {
   if (items.length === 0) return { terms: [], closures: [] };
@@ -128,7 +132,10 @@ async function loadInputs(
   return {
     settings: s,
     places: places.rows,
-    items: items.rows.map(toItem),
+    // §5.2 step 1: drop what the academic calendar rules out on this date.
+    items: items.rows
+      .map(toItem)
+      .filter((i) => keptOn(calendarDay(academicCalendar, date), i.kind)),
     overrides: {
       skips: skips.rows.map((k) => ({ date, itemId: k.item_id })),
       pausedUntil: s?.paused_until == null ? null : pd(s.paused_until),
