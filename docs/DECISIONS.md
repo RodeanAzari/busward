@@ -1304,3 +1304,12 @@ out (no Canadian region); DigitalOcean Toronto was the alternative. Prices from
 fly.io/pricing on 2026-12-04, USD before tax. The image runs the TypeScript sources with Node as
 in development, as a non-root user; migrations run as the Fly release command.
 
+
+## 2026-12-04 (Today shows only alerts at the student's stops)
+
+On the first phone test a founder found the Today screen filled with service alerts. LTC was
+publishing 76 alerts, 74 of them tied to single stops (closures, detours). Showing every alert on
+any route the student might ride meant pages of stop closures they would never pass through on
+foot. Today now shows an alert only when it names one of the student's routes and either names no
+stops (a whole-route detour or notice) or names a stop where the student gets on or off that
+route (home, transfer or campus stop). Stops the bus merely passes do not count.

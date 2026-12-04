@@ -1,10 +1,11 @@
 import { AlertsResponse } from '@bustle/shared';
 import { describe, expect, it } from 'vitest';
-import { alertsForRoutes, MAX_ALERT_ROUTES, routesToWatch } from './alerts';
-import { at, item, outbound, returnTrip, transfer } from './fixtures';
+import { alertsForTrips, MAX_ALERT_ROUTES, routesToWatch, stopsToWatch } from './alerts';
+import { at, CAMPUS, HOME, item, outbound, returnTrip, transfer, TRANSFER } from './fixtures';
 import { viewCommute } from './view-model';
 
-// §2.4 item 7: LTC alerts filtered to the user's routes only.
+// §2.4 item 7: LTC alerts filtered to the user's routes only, and (founder 2026-12-04) to the
+// stops where they get on or off.
 
 const view = (c: Parameters<typeof viewCommute>[0], now = at('13:00')) =>
   viewCommute(c, [item], now);
@@ -12,16 +13,22 @@ const view = (c: Parameters<typeof viewCommute>[0], now = at('13:00')) =>
 describe('routesToWatch', () => {
   it('every leg of the planned bus, including after a transfer, and the backup', () => {
     const v = view(outbound({ primary: transfer }));
-    expect(routesToWatch([v])).toEqual(['02', '06', '13']);
+    expect(routesToWatch(stopsToWatch([v]))).toEqual(['02', '06', '13']);
   });
 
   it('the buses home and the last bus', () => {
-    expect(routesToWatch([view(returnTrip())])).toEqual(['02']);
+    expect(routesToWatch(stopsToWatch([view(returnTrip())]))).toEqual(['02']);
   });
 
   it('leaves out skipped and finished commutes', () => {
-    expect(routesToWatch([view(outbound({ state: 'SKIPPED', primary: transfer }))])).toEqual([]);
-    expect(routesToWatch([view(outbound({ primary: transfer }), at('15:00'))])).toEqual([]);
+    expect(stopsToWatch([view(outbound({ state: 'SKIPPED', primary: transfer }))]).size).toBe(0);
+    expect(stopsToWatch([view(outbound({ primary: transfer }), at('15:00'))]).size).toBe(0);
+  });
+
+  it('the stops where the student gets on or off each route, not the ones in between', () => {
+    const trips = stopsToWatch([view(outbound({ primary: transfer, backup: null }))]);
+    expect(trips.get('13')).toEqual(new Set([HOME, TRANSFER]));
+    expect(trips.get('06')).toEqual(new Set([TRANSFER, CAMPUS]));
   });
 
   it('each route once, sorted, at most the API limit', () => {
@@ -36,50 +43,59 @@ describe('routesToWatch', () => {
         }),
       ),
     );
-    const routes = routesToWatch(many);
+    const routes = routesToWatch(stopsToWatch(many));
     expect(routes).toHaveLength(MAX_ALERT_ROUTES);
     expect(routes).toEqual([...routes].sort());
     expect(new Set(routes).size).toBe(routes.length);
   });
 });
 
-describe('alertsForRoutes', () => {
+describe('alertsForTrips', () => {
+  const alert = (id: string, route_ids: string[], stop_ids: string[]) => ({
+    id,
+    header: 'STOP CLOSURE',
+    description: '',
+    cause: 'CONSTRUCTION',
+    effect: 'NO_SERVICE',
+    severity: 'INFO',
+    starts_at: null,
+    ends_at: null,
+    route_ids,
+    stop_ids,
+  });
   const alerts = AlertsResponse.parse({
     as_of: '2026-11-26T13:29:45Z',
     alerts: [
-      {
-        id: 'a1',
-        header: 'Detour on Richmond',
-        description: 'Buses use Wellington.',
-        cause: 'CONSTRUCTION',
-        effect: 'DETOUR',
-        severity: 'WARNING',
-        starts_at: null,
-        ends_at: null,
-        route_ids: ['02', '13'],
-        stop_ids: [],
-      },
-      {
-        id: 'a2',
-        header: 'Stop closed',
-        description: '',
-        cause: 'UNKNOWN_CAUSE',
-        effect: 'NO_SERVICE',
-        severity: 'INFO',
-        starts_at: null,
-        ends_at: null,
-        route_ids: ['90'],
-        stop_ids: ['ADELOSG1'],
-      },
+      alert('route-wide', ['02', '13'], []),
+      alert('my-home-stop', ['02'], [HOME]),
+      alert('my-transfer', ['06'], [TRANSFER]),
+      alert('elsewhere-on-my-route', ['02'], ['BASEWEL3', 'OXFOWHA2']),
+      alert('my-stop-other-route', ['90'], [HOME]),
+      alert('other-route', ['90'], []),
     ],
   });
+  const ids = (trips: Parameters<typeof alertsForTrips>[1]) =>
+    alertsForTrips(alerts, trips).map((a) => a.id);
 
-  it('shows only alerts on a route the student rides', () => {
-    expect(alertsForRoutes(alerts, ['02']).map((a) => a.id)).toEqual(['a1']);
-    expect(alertsForRoutes(alerts, ['06'])).toEqual([]);
+  it('a whole-route alert, or one at a stop where the student gets on or off that route', () => {
+    const trips = new Map([
+      ['02', new Set([HOME, CAMPUS])],
+      ['06', new Set([TRANSFER, CAMPUS])],
+    ]);
+    expect(ids(trips)).toEqual(['route-wide', 'my-home-stop', 'my-transfer']);
+  });
+
+  it('nothing for stops elsewhere on the route, or for routes the student does not ride', () => {
+    expect(ids(new Map([['02', new Set(['NOWHERE'])]]))).toEqual(['route-wide']);
+    expect(ids(new Map([['17', new Set([HOME])]]))).toEqual([]);
+  });
+
+  it('from the Today screen data: a transfer trip sees its transfer stop alert', () => {
+    const trips = stopsToWatch([view(outbound({ primary: transfer, backup: null }))]);
+    expect(ids(trips)).toEqual(['route-wide', 'my-transfer']);
   });
 
   it('nothing when there is no answer', () => {
-    expect(alertsForRoutes(undefined, ['02'])).toEqual([]);
+    expect(alertsForTrips(undefined, new Map([['02', new Set([HOME])]]))).toEqual([]);
   });
 });
