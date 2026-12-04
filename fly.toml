@@ -1,0 +1,37 @@
+# Fly.io: one always-on machine in Toronto running the API, poller and engine (CLAUDE.md §3, §7.1).
+# The app name is set at `fly launch`/`fly apps create`; secrets (DATABASE_URL, POLLER_CONTACT,
+# EXPO_ACCESS_TOKEN) are set with `fly secrets set`, never here.
+app = "bustle-api"
+primary_region = "yyz"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  # Migrations run once per deploy, before the new machine starts.
+  release_command = "node src/db/migrate.ts"
+
+[env]
+  PORT = "3000"
+  LOG_LEVEL = "info"
+  # The only polling process in the system (§4.1). Needs the POLLER_CONTACT secret to start.
+  POLLER_ENABLED = "true"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  # The poller and monitor must run every 30 s (§4.1, §5.3): never stop the machine.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/v1/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "20s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"

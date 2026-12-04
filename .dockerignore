@@ -1,0 +1,12 @@
+**/node_modules
+.git
+.env*
+**/*.test.ts
+data/captures
+data/fixtures
+apps/mobile
+design
+docs
+*.pdf
+*.htm
+google-services.json
