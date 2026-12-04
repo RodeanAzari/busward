@@ -17,7 +17,7 @@ _Last updated: 2026-11-27_
 | Expo / EAS | Builds the app; Expo Push Service sends alerts (wraps APNs and FCM) | Expo organisation `bustle` (founder is owner); project `@bustle/bustle`, ID in `apps/mobile/app.config.ts` | Login on the dev machine (`eas login`); FCM key to be stored in EAS credentials | Project created 2026-11-27 |
 | LTC open data | GTFS static zip (HTTPS) and live feeds (HTTP only) | No account, no key | None | Active (fetched by the server only) |
 | Firebase (Google) | Android push channel (FCM) for Expo Push | Project `bustle-e4223` ("Bustle"), Android app `dev.rodeanazari.bustle`, Google Analytics off | `google-services.json`: git-ignored, in `apps/mobile/` locally, EAS file variable `GOOGLE_SERVICES_JSON` (sensitive, all environments); FCM V1 service account key in EAS credentials only (local copy deleted) | Set up 2026-12-03 |
-| Fly.io | Hosting: one always-on machine (`shared-cpu-1x`, 1 GB) in Toronto (`yyz`) running API, poller and engine; Managed Postgres in `yyz` (backups in AWS `ca-central-1`) | Founder's Fly account, Pay As You Go, 2FA on | `DATABASE_URL`, `POLLER_CONTACT`, `EXPO_ACCESS_TOKEN` as Fly secrets only | Account created 2026-12-04; deploy config in `fly.toml` + `Dockerfile`. Postgres starts on the Developer plan (US$4, 5 GB cap, daily backup only); move to Basic (US$38, point-in-time restore) before public launch |
+| Fly.io | Hosting: one always-on machine (`shared-cpu-1x`, 1 GB) in Toronto (`yyz`) running API, poller and engine; Managed Postgres in `yyz` (backups in AWS `ca-central-1`) | Founder's Fly account, Pay As You Go, 2FA on | `DATABASE_URL`, `POLLER_CONTACT`, `EXPO_ACCESS_TOKEN` as Fly secrets only | Deployed 2026-12-04 as app `bustle-api` (`https://bustle-api.fly.dev`), Postgres cluster `bustle-db`; deploy with `fly deploy --app bustle-api --ha=false`; config in `fly.toml` + `Dockerfile`. Postgres starts on the Developer plan (US$4, 5 GB cap, daily backup only); move to Basic (US$38, point-in-time restore) before public launch |
 | Docker + PostgreSQL (local) | Development database | Founder's machine | `.env` (git-ignored) | Active |
 
 ## Being set up
@@ -57,6 +57,9 @@ Ask the founder before doing any of these registrations (bundle ID becomes perma
 - [ ] **Temporary tunnel** (if one is used for testing): shut down and removed from any build.
 - [ ] **Expo enhanced push security** on, and `EXPO_ACCESS_TOKEN` set on the production server.
 - [ ] **Contact email** in the poller `User-Agent`, store listings, support URL and `security.txt`.
+      **Temporary (2026-12-04):** the Fly secret `POLLER_CONTACT` is a founder's personal Gmail, so
+      the poller could start. Replace it with a project address before public launch
+      (`fly secrets set POLLER_CONTACT=… --app bustle-api`).
 - [ ] **Privacy policy, support and data-deletion pages** live on the domain (§11, §12).
 - [ ] **2FA** on GitHub, Expo, Firebase/Google, Apple, Play Console, hosting and the domain
       registrar (§10.4).
