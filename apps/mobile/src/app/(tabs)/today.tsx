@@ -16,7 +16,7 @@ import { AlertsOffCard } from '../../notifications/AlertsOff';
 import { strings } from '../../strings';
 import { fill } from '../../strings/format';
 import { lightTheme as theme } from '../../theme/tokens';
-import { alertsForRoutes, routesToWatch } from '../../today/alerts';
+import { alertsForTrips, routesToWatch, stopsToWatch } from '../../today/alerts';
 import {
   BusStatus,
   ErrorText,
@@ -117,8 +117,8 @@ function TodayContent(props: {
   }, setSkipError);
 
   const { next, later } = splitToday(today, items, now);
-  const routes = routesToWatch(next === null ? later : [next, ...later]);
-  const alerts = alertsForRoutes(useAlerts(routes, active).data, routes);
+  const trips = stopsToWatch(next === null ? later : [next, ...later]);
+  const alerts = alertsForTrips(useAlerts(routesToWatch(trips), active).data, trips);
   // Only once the monitor has started; before that no claim is made either way (§5.5).
   const feed = next?.feed ?? null;
 
