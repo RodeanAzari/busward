@@ -49,6 +49,10 @@ export default function config(): ExpoConfig {
     android: {
       package: APP_ID,
       allowBackup: false,
+      // Firebase config for Android push (FCM), from the Firebase project "Bustle". Not in git:
+      // EAS builds get it from the file variable GOOGLE_SERVICES_JSON (a path); local builds
+      // read ./google-services.json. The FCM V1 key is separate and lives in EAS credentials only.
+      googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
     },
     plugins: [
       'expo-router',
