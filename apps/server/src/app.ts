@@ -7,6 +7,7 @@ import Fastify, {
 import { HealthResponse, StatusResponse, type ErrorResponse } from '@bustle/shared';
 import { alertRoutes, type AlertsDeps } from './api/alerts.ts';
 import { authenticate, deviceIdOf } from './api/auth.ts';
+import { campusRoutes } from './api/campus.ts';
 import type { ApiDeps } from './api/deps.ts';
 import { departureRoutes, type DeparturesDeps } from './api/departures.ts';
 import { createDeviceRoute, deviceRoutes } from './api/devices.ts';
@@ -126,6 +127,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       scheduleItemRoutes(authed, deps);
       skipRoutes(authed, deps);
       stopRoutes(authed, deps);
+      campusRoutes(authed);
       alertRoutes(authed, deps);
       departureRoutes(authed, deps);
       todayRoutes(authed, deps);
