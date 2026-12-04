@@ -13,6 +13,10 @@ export const routes = {
   today: '/today',
   // Built on another branch (manual class entry, M6). Typed routes are off, so plain strings.
   newClass: '/class/new',
+  // Timetable import (M8): the upload screen reached from Schedule, and the preview.
+  importTimetable: '/import',
+  importPreview: '/import/preview',
+  importPreviewFromOnboarding: '/import/preview?from=onboarding',
 } as const;
 
 export function editClassRoute(id: string): string {
@@ -55,7 +59,10 @@ export function launchRoute(state: LaunchState): string {
   return routes.today;
 }
 
-/** Step 2 offers "Continue" only once at least one class exists; until then, entry by hand. */
+/**
+ * Step 2's buttons under the upload panel: "Continue" only once at least one class exists;
+ * until then, typing classes in by hand.
+ */
 export function addClassesActions(itemCount: number | undefined): {
   primary: 'enterByHand' | 'continue';
   secondary: 'addAnother' | null;

@@ -48,8 +48,9 @@ const DEFAULT_HOME_GAP_MIN = 180;
 /**
  * 16-schedule (Phase 1 parts): classes by weekday in campus blocks, each opening the edit
  * screen; skip a class or a day, with undo; pause and resume. Left out: "Fall term" (no
- * academic calendar yet, H6), "leave about" (planned only for today, on the Today tab),
- * "New timetable" (M8) and the food card (Phase 2).
+ * academic calendar yet, H6), "leave about" (planned only for today, on the Today tab) and
+ * the food card (Phase 2). "Import timetable" (the design's "New timetable", M8) opens the
+ * timetable import.
  */
 export default function Schedule() {
   const items = useScheduleItems();
@@ -220,6 +221,14 @@ export default function Schedule() {
           style={styles.action}
           onPress={() => {
             router.push(routes.newClass);
+          }}
+        />
+        <Button
+          label={s.importTimetable}
+          variant="secondary"
+          style={styles.action}
+          onPress={() => {
+            router.push(routes.importTimetable);
           }}
         />
         {current.length > 0 && (

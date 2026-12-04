@@ -607,9 +607,12 @@ touch), saves it as a PDF, and uploads it during onboarding. Screenshots are not
 ends in the same **preview screen** where the user confirms or edits each item before anything
 is saved.
 
-1. **Upload PDF (primary).** Pick from Files. Read it **on the device** with PDF text
-   extraction. Extract course, component (lecture/lab/tutorial), term, days, start and end
-   times, and building code and room where the PDF has them.
+1. **Upload the saved timetable page (primary; founder decision 2026-12-04).** The student
+   saves Draft My Schedule's "My Current Schedule" page (.htm/.html) and picks it from Files.
+   It is read **on the device** (`apps/mobile/src/timetable`): course, component, section,
+   days, start and end times with am/pm, building code and room, and term (Fall, Winter or
+   both). Sample: `data/fixtures/timetables/draft-my-schedule-current-2026.htm`.
+   **The PDF is the fallback (not built yet).** Read it on the device with PDF text extraction.
    Build against real samples stored as fixtures; do not guess the layout. First sample
    (2026-12-03, a founder's own): a two-page Draft My Schedule PDF, a course list (subject,
    number with term suffix, section, component, description, class number, instructor) and a

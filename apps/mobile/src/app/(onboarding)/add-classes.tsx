@@ -7,13 +7,16 @@ import { addClassesActions, routes } from '../../onboarding/steps';
 import { strings } from '../../strings';
 import { fill } from '../../strings/format';
 import { lightTheme as theme } from '../../theme/tokens';
+import { importStore } from '../../timetable/import-store';
+import { UploadPanel } from '../../timetable/UploadPanel';
 
 const s = strings.onboarding.addClasses;
 
 /**
- * 03-upload-timetable, step 2 of 4. Reading a PDF or screenshot (M8) waits on real samples from
- * the founders (H4), so the upload button is left out rather than shown dead (§12.0): this step
- * goes to manual entry. Entry returns here, and Continue appears once a class exists.
+ * 03-upload-timetable, step 2 of 4. The student uploads the "My Current Schedule" page they
+ * saved from Draft My Schedule (founder decision 2026-12-04); it is read on the phone and the
+ * classes open in the import preview. Typing classes in stays available. Both return here, and
+ * Continue appears once a class exists.
  */
 export default function AddClasses() {
   const items = useScheduleItems();
@@ -27,7 +30,6 @@ export default function AddClasses() {
     <OnboardingScreen
       step={2}
       title={s.title}
-      subtitle={s.subtitle}
       footer={
         actions.primary === 'continue' ? (
           <>
@@ -40,14 +42,19 @@ export default function AddClasses() {
             <Button label={s.addAnother} variant="secondary" onPress={openEntry} />
           </>
         ) : (
-          <Button label={s.enterByHand} onPress={openEntry} />
+          <Button label={s.enterByHand} variant="secondary" onPress={openEntry} />
         )
       }
     >
       {count !== undefined && count > 0 && (
         <Text style={styles.count}>{fill(s.added, { count })}</Text>
       )}
-      <Text style={styles.privacy}>{s.privacy}</Text>
+      <UploadPanel
+        onRead={(page) => {
+          importStore.getState().setPage(page);
+          router.push(routes.importPreviewFromOnboarding);
+        }}
+      />
     </OnboardingScreen>
   );
 }
@@ -55,5 +62,4 @@ export default function AddClasses() {
 const c = theme.colours;
 const styles = StyleSheet.create({
   count: { ...theme.type.rowTitle, color: c.ink },
-  privacy: { ...theme.type.secondary, color: c.muted },
 });

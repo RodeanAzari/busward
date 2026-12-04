@@ -47,11 +47,8 @@ const enStrings = {
       retry: 'Try again',
     },
     addClasses: {
-      title: 'Add your classes',
-      subtitle:
-        'Type in each class once: the building, the days and the times. It takes about two minutes.',
-      privacy: 'We never ask for your Western login.',
-      enterByHand: 'Enter classes by hand',
+      title: 'Add your timetable',
+      enterByHand: 'Type my classes in instead',
       addAnother: 'Add another class',
       continue: 'Continue',
       added: 'Classes added: {count}',
@@ -259,6 +256,87 @@ const enStrings = {
     },
   },
   // ---- End of class entry.
+  // ---- M8 timetable import (src/timetable, src/app/import/): 03-upload-timetable and the
+  // preview, which follows 04-check-classes. The saved page replaces the design's PDF or
+  // screenshot (DECISIONS 2026-12-04), so founders review the new wording.
+  timetableImport: {
+    title: 'Import your timetable',
+    step1: 'Open Draft My Schedule and go to My Current Schedule.',
+    step2: 'Save the page as a web page (.htm or .html).',
+    step3: 'Upload it here. We read the classes for you.',
+    upload: 'Upload your timetable',
+    uploadHint: 'Opens Files to pick the saved page',
+    reading: 'Reading your timetable…',
+    typeInstead: 'Type my classes in instead',
+    privacy:
+      'Your file is read on this phone and is not stored. We never ask for your Western login.',
+    cancel: 'Cancel',
+    cancelHint: 'Goes back without saving',
+    errors: {
+      notTimetable:
+        "This doesn't look like a saved My Current Schedule page from Draft My Schedule. Save that page and try again, or type your classes in.",
+      tooBig:
+        'This file is too big to be a timetable page (the limit is 15 MB). Pick the saved My Current Schedule page.',
+      readFailed: "Couldn't open this file. Try again, or type your classes in.",
+    },
+    preview: {
+      titleOne: 'We found 1 class',
+      titleOther: 'We found {count} classes',
+      titleNone: 'No new classes',
+      subtitle: 'Check each one. Turn off any you do not want alerts for.',
+      alreadySavedOne: '1 class is already in your schedule, so it is not listed.',
+      alreadySavedOther: '{count} classes are already in your schedule, so they are not listed.',
+      nothingNew: 'Everything on this timetable is already in your schedule.',
+      groups: {
+        fall: '{term}',
+        winter: '{term}',
+        both: '{fall} and {winter}',
+        unknown: 'Term not found',
+        fallTerm: 'Fall term',
+        winterTerm: 'Winter term',
+      },
+      detail: '{days} · {times}',
+      place: '{building}, room {room}',
+      include: 'Include {label}',
+      flags: {
+        building_missing: 'No building on your timetable.',
+        building_unknown: 'We do not know the building "{code}".',
+        term_unknown:
+          'We could not tell which term this is in. If you include it, it runs {first} to {last}.',
+        ended: 'This term has ended.',
+      },
+      pickBuilding: 'Pick building',
+      changeBuilding: 'Change building',
+      pickHint: 'Opens the building list for {label}',
+      needBuildingOne: 'Pick a building for 1 class, or turn it off.',
+      needBuildingOther: 'Pick a building for {count} classes, or turn them off.',
+      overLimit: 'Bustle holds at most {max} classes. Turn off {count} to save the rest.',
+      skippedTitle: 'Not added',
+      skipped: {
+        online: 'Online, no commute needed',
+        no_meeting_time: 'No meeting time on your timetable',
+        unreadable: "Couldn't read this one. Add it by hand.",
+      },
+      saveOne: 'Save 1 class',
+      saveOther: 'Save {count} classes',
+      saveNone: 'Turn on a class to save',
+      saving: 'Saving…',
+      partial: 'Saved {saved} of {total} classes. Not saved yet: {left}. {reason}',
+      loadFailed: 'Could not load your saved classes. Check your connection and try again.',
+      retry: 'Try again',
+      done: 'Done',
+      missing: 'Nothing to show. Upload your timetable again.',
+      back: 'Back',
+    },
+    picker: {
+      title: 'Pick a building',
+      search: 'Search by code or name',
+      noMatch: 'No building matches "{query}".',
+      close: 'Cancel',
+      pickHint: 'Uses this building for the class',
+    },
+  },
+  // ---- End of timetable import.
   // ---- M7 Today, trip detail and missed-bus re-plan (src/app/(tabs)/today.tsx, src/app/trip/,
   // src/app/missed/, src/today/). Partly designed (06, 07, 09); the empty, error, offline,
   // no-route and service alert states are not designed, so founders review that wording.
@@ -449,6 +527,7 @@ const enStrings = {
     loadFailed: 'Could not load your classes. Check your connection and try again.',
     retry: 'Try again',
     addClass: 'Add a class',
+    importTimetable: 'Import timetable',
     skipOrPause: 'Skip or pause',
     daySkipped: 'No alerts on {date}. You skipped the whole day.',
     undoDay: 'Undo: alerts on {date}',
