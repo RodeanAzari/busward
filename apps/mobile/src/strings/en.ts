@@ -257,15 +257,17 @@ const enStrings = {
   },
   // ---- End of class entry.
   // ---- M8 timetable import (src/timetable, src/app/import/): 03-upload-timetable and the
-  // preview, which follows 04-check-classes. The saved page replaces the design's PDF or
-  // screenshot (DECISIONS 2026-12-04), so founders review the new wording.
+  // preview, which follows 04-check-classes. My Current Schedule saved as a PDF (phones) or as
+  // a web page (computers) replaces the design's PDF or screenshot (DECISIONS 2026-12-04), so
+  // founders review the new wording.
   timetableImport: {
     title: 'Import your timetable',
     step1: 'Open Draft My Schedule and go to My Current Schedule.',
-    step2: 'Save the page as a web page (.htm or .html).',
+    step2:
+      'On your phone, print or share the page and save it as a PDF. On a computer, save the page.',
     step3: 'Upload it here. We read the classes for you.',
     upload: 'Upload your timetable',
-    uploadHint: 'Opens Files to pick the saved page',
+    uploadHint: 'Opens Files to pick the saved PDF or page',
     reading: 'Reading your timetable…',
     typeInstead: 'Type my classes in instead',
     privacy:
@@ -274,9 +276,9 @@ const enStrings = {
     cancelHint: 'Goes back without saving',
     errors: {
       notTimetable:
-        "This doesn't look like a saved My Current Schedule page from Draft My Schedule. Save that page and try again, or type your classes in.",
+        "This doesn't look like My Current Schedule from Draft My Schedule. Save that page itself as a PDF (not the Printer Friendly version) and try again, or type your classes in.",
       tooBig:
-        'This file is too big to be a timetable page (the limit is 15 MB). Pick the saved My Current Schedule page.',
+        'This file is too big to be a timetable (the limit is 15 MB). Pick the saved My Current Schedule.',
       readFailed: "Couldn't open this file. Try again, or type your classes in.",
     },
     preview: {

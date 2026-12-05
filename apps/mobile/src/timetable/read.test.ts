@@ -2,25 +2,29 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MAX_TIMETABLE_BYTES, readTimetable, type PickedFile } from './read';
 
-const SAMPLE = readFileSync(
-  new URL(
-    '../../../../data/fixtures/timetables/draft-my-schedule-current-2026.htm',
-    import.meta.url,
-  ),
-  'utf8',
-);
+const fixture = (name: string) =>
+  readFileSync(new URL(`../../../../data/fixtures/timetables/${name}`, import.meta.url));
+const SAMPLE = fixture('draft-my-schedule-current-2026.htm').toString('utf8');
+const PDF = fixture('draft-my-schedule-firefox-android-2026.pdf');
+const PRINTER_FRIENDLY = fixture('draft-my-schedule-2026.pdf');
 
+/** A picked file holding `content` (text is stored as UTF-8). */
 function file(
-  text: string,
-  size = Buffer.byteLength(text),
+  content: string | Uint8Array,
+  size = typeof content === 'string' ? Buffer.byteLength(content) : content.length,
 ): PickedFile & { reads: number; discards: number } {
+  const bytes = typeof content === 'string' ? new Uint8Array(Buffer.from(content)) : content;
   const f = {
     size,
     reads: 0,
     discards: 0,
+    bytes: () => {
+      f.reads += 1;
+      return Promise.resolve(bytes);
+    },
     text: () => {
       f.reads += 1;
-      return Promise.resolve(text);
+      return Promise.resolve(Buffer.from(bytes).toString('utf8'));
     },
     discard: () => {
       f.discards += 1;
@@ -71,6 +75,7 @@ describe('readTimetable', () => {
     let discarded = false;
     const broken: PickedFile = {
       size: 10,
+      bytes: () => Promise.reject(io),
       text: () => Promise.reject(io),
       discard: () => {
         discarded = true;
@@ -83,12 +88,8 @@ describe('readTimetable', () => {
     expect(discarded).toBe(true);
   });
 
-  it('another web page, an empty file or a PDF read as text is not a timetable', async () => {
-    for (const text of [
-      '<html><body><table><tr><td>Hello</td></tr></table></body></html>',
-      '',
-      '%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj',
-    ]) {
+  it('another web page or an empty file is not a timetable', async () => {
+    for (const text of ['<html><body><table><tr><td>Hello</td></tr></table></body></html>', '']) {
       expect(await readTimetable(() => Promise.resolve(file(text)))).toEqual({
         kind: 'not_a_timetable',
       });
@@ -109,5 +110,44 @@ describe('readTimetable', () => {
     expect(await readTimetable(() => Promise.resolve(file(html)))).toEqual({
       kind: 'not_a_timetable',
     });
+  });
+
+  it('reads the printed PDF of the same page to the same classes', async () => {
+    const f = file(new Uint8Array(PDF));
+    const r = await readTimetable(() => Promise.resolve(f));
+    const web = await readTimetable(() => Promise.resolve(file(SAMPLE)));
+    expect(r.kind).toBe('read');
+    expect(r).toEqual(web);
+    expect(f.discards).toBe(1);
+  });
+
+  it('goes by what the file holds, not what it claims to be', async () => {
+    // A PDF whose bytes start with junk before %PDF- (allowed by the spec) is still a PDF; a web
+    // page is read as text however it was picked.
+    const junk = new Uint8Array([...Buffer.from('\r\n'), ...PDF]);
+    expect((await readTimetable(() => Promise.resolve(file(junk)))).kind).toBe('read');
+    expect((await readTimetable(() => Promise.resolve(file(SAMPLE)))).kind).toBe('read');
+  });
+
+  it('refuses the Printer Friendly PDF, which has no rooms, as not a timetable', async () => {
+    const r = await readTimetable(() => Promise.resolve(file(new Uint8Array(PRINTER_FRIENDLY))));
+    expect(r).toEqual({ kind: 'not_a_timetable' });
+  });
+
+  it('says a broken PDF could not be read, without throwing', async () => {
+    for (const bytes of [
+      Buffer.from('%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj'),
+      PDF.subarray(0, 1000),
+      PDF.subarray(0, PDF.length / 2),
+    ]) {
+      const r = await readTimetable(() => Promise.resolve(file(new Uint8Array(bytes))));
+      expect(r.kind).toBe('read_failed');
+    }
+  });
+
+  it('refuses a PDF over 15 MB by what was read when the size was unknown', async () => {
+    const big = new Uint8Array(MAX_TIMETABLE_BYTES + 1);
+    big.set(Buffer.from('%PDF-1.4'));
+    expect(await readTimetable(() => Promise.resolve(file(big, 0)))).toEqual({ kind: 'too_big' });
   });
 });

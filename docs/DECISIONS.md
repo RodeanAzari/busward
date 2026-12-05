@@ -1422,3 +1422,33 @@ flow. Choices made where the brief was silent (default; founders confirm):
 `load-buildings.ts`, as the calendar's did), and the app bundles `data/campus/buildings.json`
 for the import and the new building picker. The manual class form still takes a typed code;
 moving it onto the picker is left for a separate change.
+
+## 2026-12-04 (Timetable import also reads My Current Schedule saved as a PDF)
+
+A founder found that a phone can only keep the My Current Schedule page as a PDF (the browser's
+Print → Save as PDF), so the import now takes that PDF as well as the saved web page. The picker
+offers PDFs and web pages, and what the file holds decides the reader (`%PDF-` in the first
+kilobyte), not its name. The founder approved **fflate 0.8.3** today: pure JavaScript, no native
+code; the app imports only its streaming `Inflate`, which turns the PDF's compressed (FlateDecode)
+streams back into bytes on the phone and sends nothing anywhere. The rest is our own code in
+`apps/mobile/src/timetable/pdf/`: objects are found by scanning the file (a damaged xref does
+not matter), object streams are read, encrypted files are refused, and only text is interpreted
+(ToUnicode CMaps, simple and Type3 fonts, form XObjects). Limits (§10.5): 15 MB file, 10 pages,
+50 MB decompressed in all (fed to the inflater in 16 kB pieces so a bomb stops at the limit),
+100 000 objects, 400 000 operators and 100 000 glyphs per page, 5 000 words per page, forms six
+deep. A file it cannot read says "Couldn't open this file"; nothing from it is kept. The class
+list is rebuilt from glyph positions: columns from the header cells (an edge that cuts through
+body words moves left to where they start, because Firefox indents "Component" past its
+column), text printed at the same place on every page dropped (address, page numbers, Western's
+chat link), rows started by a subject code beside a course number and carried across page
+breaks, and each meeting rebuilt from the wrapped time in Days/Times/Location with the days and
+room beside it. The weekly grids in the PDF are real text, so the session comes from them as it
+does for the web page; the term suffix is not used. On the Firefox for Android sample the result
+is identical to the web page's (32 classes, two online sections skipped, two labs with no room).
+**The site's Printer Friendly PDF is refused** with a message to save My Current Schedule itself
+as a PDF: it has no rooms and its times have no am/pm, so reading it would mean taking am/pm from
+each block's position on the grid, a second reader for a worse file the student can replace in
+one step. The fixture copy has the name replaced with "First Last" (`data/fixtures/README.md`).
+The upload steps now say to print or share the page as a PDF on a phone, or save the page on a
+computer; founders review the wording. Not yet checked: PDFs from Chrome or Safari (a Chrome
+sample is coming), the iOS picker with PDFs, and speed on a phone (about 60 ms a file in Node).

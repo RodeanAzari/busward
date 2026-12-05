@@ -13,6 +13,9 @@ import { allTables, pageText, readTables, type HtmlCell, type HtmlTable } from '
 //
 // Nothing is guessed: a meeting whose days or times cannot be read is reported as skipped, and
 // a missing or unreadable location is left null for the student to pick in the preview.
+//
+// The same page printed to PDF is read by pdf/timetable-pdf.ts, which rebuilds the class list
+// as SectionRow values and shares everything from classesOfRows on.
 
 export type Session = 'fall' | 'winter' | 'both';
 
@@ -135,8 +138,11 @@ const sectionKey = (subject: string, number: string, component: string, section:
 
 const SECTION = /\b([A-Z]{2,10}) (\d{4}[A-Z]?) ([A-Z]{3}) (\d{3})\b/g;
 
-/** Which session grid lists each section, from the page text between the session headings. */
-function sessionsByGrid(text: string): Map<string, Session> {
+/**
+ * Which session grid lists each section, from the page text between the session headings (in
+ * reading order, ending at the class list).
+ */
+export function sessionsByGrid(text: string): Map<string, Session> {
   const out = new Map<string, Session>();
   const fall = text.indexOf('Fall Session');
   const winter = text.indexOf('Winter Session');
@@ -155,48 +161,68 @@ function sessionsByGrid(text: string): Map<string, Session> {
   return out;
 }
 
-/** Read a saved Draft My Schedule timetable page. */
-export function parseDraftMySchedule(html: string): TimetableResult {
-  const found = findClassList(readTables(html));
-  if (found === null) return { ok: false, reason: 'not_a_timetable' };
-  const { table, columns } = found;
-  const text = pageText(html);
-  const sessions = sessionsByGrid(text);
+/** The year the Fall/Winter session starts, from "Class List for … Fall/Winter 2026". */
+export function academicYearOf(text: string): number | null {
   const year = /Class List for\b.*?\bFall\/Winter (\d{4})\b/.exec(text);
+  return year === null ? null : Number(year[1]);
+}
 
+/** One row of the class list as text: what both the web page and the PDF readers produce. */
+export interface SectionRow {
+  readonly subject: string;
+  readonly number: string;
+  readonly component: string;
+  readonly section: string;
+  readonly status: string;
+  readonly delivery: string;
+  /** One entry per meeting line: "M W F", "8:30 AM - 9:30 AM", "NCB-101". */
+  readonly meetings: readonly SectionMeeting[];
+}
+
+export interface SectionMeeting {
+  readonly days: string;
+  readonly time: string;
+  readonly place: string;
+}
+
+/**
+ * Turn class-list rows into classes and skipped sections. `sessions` comes from
+ * sessionsByGrid. A row without a subject and course number is not a class row and is ignored.
+ */
+export function classesOfRows(
+  rows: readonly SectionRow[],
+  sessions: ReadonlyMap<string, Session>,
+): { classes: ImportedClass[]; skipped: SkippedClass[] } {
   const classes: ImportedClass[] = [];
   const skipped: SkippedClass[] = [];
-  for (const row of table.rows.slice(1)) {
-    const cell = (c: Column) => row[columns[c]];
-    const at = (c: Column) => cell(c)?.text ?? '';
+  for (const row of rows) {
     const id = {
-      subject: at('subject').toUpperCase(),
-      number: at('number').toUpperCase(),
-      component: at('component').toUpperCase(),
-      section: at('section'),
+      subject: row.subject.toUpperCase(),
+      number: row.number.toUpperCase(),
+      component: row.component.toUpperCase(),
+      section: row.section,
     };
     if (id.subject === '' || id.number === '') continue; // not a class row
-    if (/online|distance/i.test(at('delivery'))) {
+    if (/online|distance/i.test(row.delivery)) {
       skipped.push({ ...id, reason: 'online' });
       continue;
     }
-    const meetings = (cell('meetings')?.tables ?? []).flatMap((t) => t.rows);
-    if (meetings.length === 0) {
+    if (row.meetings.length === 0) {
       skipped.push({ ...id, reason: 'no_meeting_time' });
       continue;
     }
     const session = sessions.get(sectionKey(id.subject, id.number, id.component, id.section));
-    const status = at('status').split(' ')[0]?.toUpperCase() ?? '';
+    const status = row.status.split(' ')[0]?.toUpperCase() ?? '';
     const mine: ImportedClass[] = [];
     let unreadable = false;
-    for (const meeting of meetings) {
-      const days = parseDays(meeting[0]?.text ?? '');
-      const times = parseTimeRange(meeting[1]?.text ?? '');
+    for (const meeting of row.meetings) {
+      const days = parseDays(meeting.days);
+      const times = parseTimeRange(meeting.time);
       if (days === null || times === null) {
         unreadable = true;
         continue;
       }
-      const place = parseLocation(meeting[2]?.text ?? '');
+      const place = parseLocation(meeting.place);
       const same = mine.find(
         (c) =>
           c.startSecs === times[0] &&
@@ -226,10 +252,32 @@ export function parseDraftMySchedule(html: string): TimetableResult {
     classes.push(...mine);
     if (unreadable) skipped.push({ ...id, reason: 'unreadable' });
   }
+  return { classes, skipped };
+}
+
+/** Read a saved Draft My Schedule timetable page. */
+export function parseDraftMySchedule(html: string): TimetableResult {
+  const found = findClassList(readTables(html));
+  if (found === null) return { ok: false, reason: 'not_a_timetable' };
+  const { table, columns } = found;
+  const text = pageText(html);
+  const rows = table.rows.slice(1).map((row): SectionRow => {
+    const at = (c: Column) => row[columns[c]]?.text ?? '';
+    return {
+      subject: at('subject'),
+      number: at('number'),
+      component: at('component'),
+      section: at('section'),
+      status: at('status'),
+      delivery: at('delivery'),
+      meetings: (row[columns.meetings]?.tables ?? [])
+        .flatMap((t) => t.rows)
+        .map((m) => ({ days: m[0]?.text ?? '', time: m[1]?.text ?? '', place: m[2]?.text ?? '' })),
+    };
+  });
   return {
     ok: true,
-    academicYear: year === null ? null : Number(year[1]),
-    classes,
-    skipped,
+    academicYear: academicYearOf(text),
+    ...classesOfRows(rows, sessionsByGrid(text)),
   };
 }
