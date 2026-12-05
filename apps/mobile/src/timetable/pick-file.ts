@@ -3,11 +3,19 @@ import { Platform } from 'react-native';
 import type { PickedFile } from './read';
 
 // The system file picker, through expo-file-system (already in the app; no new dependency).
-// Only PDFs and saved web pages are offered. On iOS the picker hands back a temporary copy
+// Only PDFs and saved web pages are offered: .htm/.html from a computer, and the single-file
+// .mhtml/.mht that Chrome for Android saves (Android names that type either way). On iOS the picker hands back a temporary copy
 // inside the app, which is deleted once read; on Android it is a content URI for the student's
 // own file, which is left alone. Either way nothing is kept (CLAUDE.md §6, §10.5).
 
-const TIMETABLE_TYPES = ['application/pdf', 'text/html', 'application/xhtml+xml'];
+const TIMETABLE_TYPES = [
+  'application/pdf',
+  'text/html',
+  'application/xhtml+xml',
+  'multipart/related',
+  'application/x-mimearchive',
+  'message/rfc822',
+];
 
 /** The picked file, or null when the student cancels. */
 export async function pickTimetableFile(): Promise<PickedFile | null> {

@@ -5,9 +5,10 @@ import { looksLikePdf, parseTimetablePdf, type PdfTimetableResult } from './pdf/
 // before it is read, read as data only (never rendered or executed), parsed on the phone, and
 // never uploaded. Only the parsed classes leave this module; the file and its contents do not.
 //
-// Two kinds of file are accepted: My Current Schedule saved as a PDF (phones can only print the
-// page to PDF) and the same page saved as a web page (computers). What the file holds decides
-// which reader runs, not its name: a PDF starts with "%PDF-".
+// Two kinds of file are accepted: My Current Schedule printed to PDF (any phone browser) and the
+// same page saved as a web page (.htm from a computer, or Chrome for Android's .mhtml, whose
+// first part is the page's HTML as is). What the file holds decides which reader runs, not its
+// name: a PDF starts with "%PDF-"; anything else goes to the HTML reader.
 
 /** §10.5 size cap. A saved timetable page is about 100 kB, the printed PDF about 650 kB. */
 export const MAX_TIMETABLE_BYTES = 15 * 1024 * 1024;
