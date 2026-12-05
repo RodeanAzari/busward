@@ -1463,3 +1463,14 @@ types Android uses for that file (`multipart/related`, `application/x-mimearchiv
 handled: an MHTML whose HTML part is quoted-printable encoded (desktop Chrome can write these);
 no real sample yet, and desktop users can save `.htm` instead. Not yet checked on a phone: that
 the Android picker shows the `.mhtml` file.
+
+**2026-12-05: Preview build profile and blocked Android permissions.** The phone has so far run
+a development build that loads its JavaScript from Metro on this PC over a tunnel, which dropped
+once on 2026-12-05 and came back at a new address. A `preview` EAS profile builds a standalone
+APK with the JavaScript bundled in and the deployed API (`https://bustle-api.fly.dev`, a public
+URL) set in the profile, for founders and other testers away from this PC. It has the same
+package as the development build, so a phone has one or the other. Android permissions
+`SYSTEM_ALERT_WINDOW`, `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` (from Expo's template
+and `expo-file-system`) are now blocked (`tools:node="remove"`, checked in the generated
+manifest): the timetable picker is the system picker and needs none of them (§12.0). `VIBRATE`
+stays until a device build shows leave alerts still vibrate without it.
