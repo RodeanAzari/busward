@@ -1452,3 +1452,14 @@ one step. The fixture copy has the name replaced with "First Last" (`data/fixtur
 The upload steps now say to print or share the page as a PDF on a phone, or save the page on a
 computer; founders review the wording. Not yet checked: PDFs from Chrome or Safari (a Chrome
 sample is coming), the iOS picker with PDFs, and speed on a phone (about 60 ms a file in Node).
+
+**2026-12-05: Chrome for Android's saved page is accepted.** A founder saved My Current Schedule
+in Chrome for Android two ways: a screenshot (not supported, per the 2026-12-03 decision) and a
+saved web page, an MHTML archive (`.mhtml`/`.mht`). Its first part is the page's HTML unencoded,
+followed by stylesheets and images, and the existing HTML reader already reads it to exactly the
+classes the `.htm` gives, so no new reader was written. The file picker now also offers the
+types Android uses for that file (`multipart/related`, `application/x-mimearchive`,
+`message/rfc822`). Fixture: `draft-my-schedule-chrome-android-2026.mht`, name replaced. Not
+handled: an MHTML whose HTML part is quoted-printable encoded (desktop Chrome can write these);
+no real sample yet, and desktop users can save `.htm` instead. Not yet checked on a phone: that
+the Android picker shows the `.mhtml` file.

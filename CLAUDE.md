@@ -608,7 +608,8 @@ ends in the same **preview screen** where the user confirms or edits each item b
 is saved.
 
 1. **Upload the saved timetable page (primary; founder decision 2026-12-04).** The student
-   saves Draft My Schedule's "My Current Schedule" page (.htm/.html) and picks it from Files.
+   saves Draft My Schedule's "My Current Schedule" page (.htm/.html, or the .mhtml Chrome for
+   Android saves) and picks it from Files.
    It is read **on the device** (`apps/mobile/src/timetable`): course, component, section,
    days, start and end times with am/pm, building code and room, and term (Fall, Winter or
    both). Sample: `data/fixtures/timetables/draft-my-schedule-current-2026.htm`.

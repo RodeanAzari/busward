@@ -7,6 +7,7 @@ const fixture = (name: string) =>
 const SAMPLE = fixture('draft-my-schedule-current-2026.htm').toString('utf8');
 const PDF = fixture('draft-my-schedule-firefox-android-2026.pdf');
 const PRINTER_FRIENDLY = fixture('draft-my-schedule-2026.pdf');
+const CHROME_PAGE = fixture('draft-my-schedule-chrome-android-2026.mht');
 
 /** A picked file holding `content` (text is stored as UTF-8). */
 function file(
@@ -114,6 +115,17 @@ describe('readTimetable', () => {
 
   it('reads the printed PDF of the same page to the same classes', async () => {
     const f = file(new Uint8Array(PDF));
+    const r = await readTimetable(() => Promise.resolve(f));
+    const web = await readTimetable(() => Promise.resolve(file(SAMPLE)));
+    expect(r.kind).toBe('read');
+    expect(r).toEqual(web);
+    expect(f.discards).toBe(1);
+  });
+
+  it('reads the page Chrome for Android saves (MHTML, with images) to the same classes', async () => {
+    // The archive's first part is the page's HTML as is; the stylesheets and binary images after
+    // it must not disturb the reader.
+    const f = file(new Uint8Array(CHROME_PAGE));
     const r = await readTimetable(() => Promise.resolve(f));
     const web = await readTimetable(() => Promise.resolve(file(SAMPLE)));
     expect(r.kind).toBe('read');
