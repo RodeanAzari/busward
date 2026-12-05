@@ -143,9 +143,9 @@ _Last updated: 2026-12-04_
 - Q37 side effect: uncapped switches still count toward the 12/day total (no reason column in
   `notification_log`), leaving fewer pushes for later commutes that day.
 - `monitor.ts` is about 520 lines (guideline ~300); split it when next changed.
-- Mobile: Expo's template declares Android `SYSTEM_ALERT_WINDOW`, `VIBRATE`,
-  `READ/WRITE_EXTERNAL_STORAGE`, unused by the app; §12.0 forbids unused permissions. Block
-  them (`android.blockedPermissions`) after checking a device build still works.
+- Mobile: `SYSTEM_ALERT_WINDOW` and `READ/WRITE_EXTERNAL_STORAGE` are blocked (2026-12-05) but
+  no device build has them blocked yet; `VIBRATE` is still declared until a build shows leave
+  alerts vibrate without it (§12.0).
 - Trips with a bus named but not yet started are labelled live. Rechecked on 13:22–16:06 of
   2026-12-02 (about 600 such trips): as accurate as trips under way (5 min ahead: median error
   44 s, 83% within 2 min; timetable 53%). Trips with no bus named never differed from the
@@ -176,8 +176,9 @@ _Last updated: 2026-12-04_
 2. **Founders:** H1 (domain, uptime monitor), H2, H5 building check, H7; confirm whether the
    onboarding test push arrived; sign off the M5 defaults, the `skips` table and the
    intent-send-save ordering; run the on-device accessibility checks (`docs/ACCESSIBILITY.md`).
-3. **Before other testers:** a `preview` EAS build profile (JavaScript bundled in, no dev server);
-   block the unused Android permissions (Known issues).
+3. **Before other testers:** run the `preview` EAS build (profile added 2026-12-05; ask the
+   founder first) and check on the phone: import, push, and nothing broken by the blocked
+   permissions.
 4. **§5.6 cases still `it.todo` in `replay.test.ts`:** a holiday (record Dec 25 if the machine
    is on), DST days (2027-03-14, 2027-11-07) and a static feed swap mid-day.
 5. **Later:** Today could say why there is no commute (holiday, reading week) from the bundled

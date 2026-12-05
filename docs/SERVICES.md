@@ -25,6 +25,7 @@ _Last updated: 2026-11-27_
 | Service | What for | Account / where | Secrets | Next step |
 |---|---|---|---|---|
 | Expo development build (Android) | Run the app on a real phone, receive push | EAS, profile `development` in `apps/mobile/eas.json` (`expo-dev-client`, approved 2026-12-03) | As above | First build: `eas build --profile development --platform android` (lets EAS create the Android keystore); then a server the phone can reach (H1 or a temporary tunnel) |
+| Expo preview build (Android) | Let testers run the app without a dev server or this PC | EAS, profile `preview` in `apps/mobile/eas.json`: JavaScript bundled in, API `https://bustle-api.fly.dev` set in the profile (public URL, not a secret), internal distribution (an APK link) | As above | `eas build --profile preview --platform android`. Same package as the development build, so installing one replaces the other on a phone. Not yet built |
 
 ## Needed later (not yet chosen or not yet opened)
 

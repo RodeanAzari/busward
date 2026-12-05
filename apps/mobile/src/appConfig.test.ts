@@ -34,6 +34,25 @@ describe('app.config.ts', () => {
     ]);
   });
 
+  it('blocks the Android permissions the app does not use (§12.0)', () => {
+    expect(c.android?.blockedPermissions).toEqual([
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+    ]);
+  });
+
+  it('bakes the deployed HTTPS API into preview builds, which run without a dev server', () => {
+    const eas = JSON.parse(readFileSync(new URL('../eas.json', import.meta.url), 'utf8')) as {
+      build: Record<string, { developmentClient?: boolean; env?: Record<string, string> }>;
+    };
+    const preview = eas.build.preview;
+    expect(preview?.developmentClient).toBeUndefined();
+    expect(extraFrom(preview?.env?.BUSTLE_API_URL)).toEqual({
+      apiBaseUrl: 'https://bustle-api.fly.dev',
+    });
+  });
+
   it('adds expo-notifications without options: no background remote notifications (§12.0)', () => {
     expect(c.plugins).toContain('expo-notifications');
   });

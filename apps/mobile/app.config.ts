@@ -53,6 +53,14 @@ export default function config(): ExpoConfig {
       // EAS builds get it from the file variable GOOGLE_SERVICES_JSON (a path); local builds
       // read ./google-services.json. The FCM V1 key is separate and lives in EAS credentials only.
       googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
+      // Declared by Expo's template or expo-file-system but unused: the timetable picker uses the
+      // system file picker, which needs no storage permission (§12.0: no unused permissions).
+      // VIBRATE stays until a device build shows leave alerts still vibrate without it.
+      blockedPermissions: [
+        'android.permission.SYSTEM_ALERT_WINDOW',
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
+      ],
     },
     plugins: [
       'expo-router',
