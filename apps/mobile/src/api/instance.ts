@@ -6,6 +6,7 @@ import { easProjectId, expoPushToken, getPermission } from '../notifications/nat
 import { createPushTokenSync } from '../notifications/push-token';
 import { createDemoMode, createSwitchingClient } from '../demo/demo-mode';
 import { onboardingStore } from '../state/onboarding';
+import { feedbackMemory } from '../today/feedback-storage';
 import { createApiClient } from './client';
 import { createQueryClient, deleteMyData as deleteAll } from './query-client';
 import { fileInstallMarker } from './file-install-marker';
@@ -66,6 +67,8 @@ export function deleteMyData(): Promise<void> {
     queryClient,
     resetLocalState: () => {
       onboardingStore.getState().reset();
+      // The plans "Was this alert right?" was answered for (src/today/feedback.ts).
+      return feedbackMemory.clear();
     },
   });
 }

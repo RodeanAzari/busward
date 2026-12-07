@@ -1,6 +1,7 @@
 import {
   AlertsResponse,
   DeparturesResponse,
+  FeedbackRequest,
   PauseRequest,
   Places,
   ScheduleItem,
@@ -24,7 +25,7 @@ import { applyOverlay, missedAnswer } from './today-overlay';
 // anywhere and no device is registered. Reads come from the frame on screen now (shift.ts).
 // Writes are kept in memory for this demo only: home stops, classes, settings, pause and skips
 // show on their screens; a skip and "I missed it" also change Today (today-overlay.ts). Leaving
-// the demo drops them all.
+// the demo drops them all. A "Was this alert right?" answer is checked and dropped.
 
 export interface DemoClientDeps {
   data: DemoData;
@@ -168,6 +169,10 @@ export function createDemoClient(deps: DemoClientDeps): ApiClient {
         settings = { ...settingsNow(), paused_until: until };
         return ok(settings);
       }
+      case 'POST /v1/feedback':
+        // Checked as the server would, then dropped: a demo answer is not real feedback.
+        parseBody(FeedbackRequest, r.body);
+        return noContent();
       default:
         // Export and anything else: there is nothing on a server to answer with.
         return notInDemo();

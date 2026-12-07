@@ -1,4 +1,6 @@
+import type { FeedbackRequest } from '@bustle/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { sendFeedback } from './feedback';
 import { api, queryClient } from './instance';
 import { getAlerts } from './stops';
 
@@ -52,4 +54,9 @@ export function useSkipPlan() {
     mutationFn: (planId: string) => api.skipPlan(planId),
     onSuccess: refetchToday,
   });
+}
+
+/** "Was this alert right?" Nothing on Today changes, so nothing is refetched. */
+export function useSendFeedback() {
+  return useMutation({ mutationFn: (body: FeedbackRequest) => sendFeedback(api, body) });
 }

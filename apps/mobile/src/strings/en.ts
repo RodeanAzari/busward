@@ -705,6 +705,23 @@ const enStrings = {
     settingsRow: 'Alerts are off on this phone',
     settingsRowDetail: 'Turn them on in your phone’s settings',
   },
+  // "Was this alert right?" on Today (§2.4 item 12). Not designed; founders review the wording.
+  feedback: {
+    title: 'Was this alert right?',
+    detail: 'Your trip to {label}: you were told to leave at {time}.',
+    answers: {
+      right: 'Yes, it was right',
+      bus_late: 'The bus was late',
+      bus_full: 'The bus was full',
+      bus_never_came: 'The bus never came',
+    },
+    dismiss: 'Not now',
+    dismissHint: 'Bustle won’t ask about this trip again',
+    sending: 'Sending your answer…',
+    failed: 'Your answer wasn’t sent. Check your connection and try again.',
+    retry: 'Try again',
+    thanks: 'Thanks. Your answer helps make alerts more accurate.',
+  },
   // ---- End of M7 Schedule, Stops and Settings.
   // Demo mode (src/demo, CLAUDE.md §12.1). Not designed; founders review the wording.
   demo: {

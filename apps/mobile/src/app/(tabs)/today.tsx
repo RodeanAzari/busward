@@ -17,6 +17,7 @@ import { AlertsOffCard } from '../../notifications/AlertsOff';
 import { strings } from '../../strings';
 import { fill } from '../../strings/format';
 import { lightTheme as theme } from '../../theme/tokens';
+import { FeedbackPrompt } from '../../today/FeedbackPrompt';
 import { alertsForTrips, routesToWatch, stopsToWatch } from '../../today/alerts';
 import {
   BusStatus,
@@ -169,6 +170,8 @@ function TodayContent(props: {
       {skipError !== undefined && <ErrorText>{skipError}</ErrorText>}
 
       <AlertsOffCard />
+
+      <FeedbackPrompt today={today} items={items} now={now} active={active} />
 
       {later.length > 0 && (
         <View style={styles.section}>

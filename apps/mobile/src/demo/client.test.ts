@@ -1,6 +1,7 @@
 import { MissedResponse, SkipPlanResponse } from '@bustle/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiClientError } from '../api/errors';
+import { sendFeedback } from '../api/feedback';
 import { addSkip, getSkips, removeSkip } from '../api/schedule';
 import { exportMyData, pause } from '../api/settings-api';
 import { getAlerts, getDepartures } from '../api/stops';
@@ -199,6 +200,18 @@ describe('demo client: writes stay in memory', () => {
     expect(settings.arrive_buffer_min).toBe(15);
     expect((await pause(api, '2026-12-10')).paused_until).toBe('2026-12-10');
     expect((await api.getSettings()).arrive_buffer_min).toBe(15);
+  });
+
+  it('takes a "Was this alert right?" answer, and checks it as the server would', async () => {
+    const { api } = setup();
+    await expect(sendFeedback(api, { plan_id: PLAN_ID, verdict: 'bus_full' })).resolves.toBe(
+      undefined,
+    );
+    // Straight to the demo's own route, past the client's check in sendFeedback.
+    const bad = { plan_id: PLAN_ID, verdict: 'maybe' };
+    await expect(
+      api.request({ method: 'POST', path: '/v1/feedback', body: bad }),
+    ).rejects.toMatchObject({ kind: 'invalid_request' });
   });
 
   it('rejects an invalid write as the real client does, without sending anything', async () => {

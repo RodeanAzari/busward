@@ -28,10 +28,11 @@ export const queryKeys = {
 export async function deleteMyData(deps: {
   api: Pick<ApiClient, 'deleteDevice'>;
   queryClient: QueryClient;
-  resetLocalState: () => void;
+  /** Awaited: a local wipe that fails is thrown, so the student sees it and can retry. */
+  resetLocalState: () => void | Promise<void>;
 }): Promise<void> {
   await deps.queryClient.cancelQueries();
   await deps.api.deleteDevice();
   deps.queryClient.clear();
-  deps.resetLocalState();
+  await deps.resetLocalState();
 }
