@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { distanceM, worthSending, type Fix } from './throttle';
+import { distanceM } from '@bustle/gtfs/geo';
+import { worthSending, type Fix } from './throttle';
 
 // Founder decision 2026-12-07: at most one point per 15 s, and only after moving ≥ 25 m or
 // after 60 s. Positions near Western's campus.

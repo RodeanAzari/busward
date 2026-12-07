@@ -1651,8 +1651,17 @@ Picking one pre-fills the walk with the §4.5 estimate (× 1.3 ÷ 80 m/min, roun
 editable; without location the walk stays at 4. The position is used for that one calculation
 and dropped: never sent, logged, stored or kept in state (only the ranked stops are). Refused,
 or the phone will not ask again: a quiet line says search still works; no settings link, no
-repeat prompt. Open question for founders: a permission granted here also satisfies the trip
-feature's "on by default once location is granted" rule (consent.ts `sendingAllowed` with the
-choice still unset), so the trip explanation screen is never shown and positions are sent around
-trips. `apps/mobile/src/location/throttle.ts` keeps its own haversine (radius 6,371,000 m);
-it should move to `@bustle/gtfs/geo` in a cleanup.
+repeat prompt.
+
+Fixed in the same change, to keep §9 principle 3 (every location level explained before it is
+used): a location grant made for "Stops near me" (or in the phone's settings) no longer starts
+trip sending. `sendingAllowed` now needs the stored choice "on", which only the trip explanation's
+"Allow" (or the Settings switch after the explanation was answered) sets; "on by default once
+granted" (§2.4, 2026-12-07 app-side entry) now means Allow needs no second step. With location
+already granted but the explanation never answered, Today still offers the explanation once per
+session in a trip window (never at launch); Allow there turns sending on without a system
+prompt, and the screen drops its "your phone asks next" line. The Settings switch shows off until
+then, and turning it on opens the explanation first. "Delete my data" still resets the choice to
+never asked, so sending stops even if the phone still allows location. The app's duplicate
+haversine in `location/throttle.ts` was replaced by `distanceM` from `@bustle/gtfs/geo` (radius
+6,371,008.8 m instead of 6,371,000 m; no test value changed).

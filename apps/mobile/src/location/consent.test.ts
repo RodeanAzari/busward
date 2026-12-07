@@ -35,11 +35,11 @@ describe('permissionFrom', () => {
 });
 
 describe('sendingAllowed', () => {
-  it('only with permission granted, a known choice that is not off, and outside the demo', () => {
+  it('only with permission granted, the student having said yes, and outside the demo', () => {
     for (const permission of PERMISSIONS) {
       for (const pref of PREFS) {
         for (const demo of [false, true]) {
-          const expected = !demo && permission === 'granted' && (pref === 'unset' || pref === 'on');
+          const expected = !demo && permission === 'granted' && pref === 'on';
           expect(
             sendingAllowed({ pref, permission, demo }),
             JSON.stringify({ pref, permission, demo }),
@@ -49,8 +49,14 @@ describe('sendingAllowed', () => {
     }
   });
 
-  it('is on by default once the phone grants location (never answered the screen)', () => {
-    expect(sendingAllowed({ pref: 'unset', permission: 'granted', demo: false })).toBe(true);
+  // §9 principle 3: "Stops near me" told the student their location stays on the phone, so a
+  // grant made there must not start sending positions on trips.
+  it('a grant made for "Stops near me" (never saw the trip explanation) sends nothing', () => {
+    expect(sendingAllowed({ pref: 'unset', permission: 'granted', demo: false })).toBe(false);
+  });
+
+  it('is on at once after Allow on the trip explanation (on by default, §2.4)', () => {
+    expect(sendingAllowed({ pref: 'on', permission: 'granted', demo: false })).toBe(true);
   });
 
   it('stops at once when the switch is off, even with permission', () => {
@@ -79,8 +85,16 @@ describe('shouldOfferExplainer', () => {
     expect(shouldOfferExplainer({ ...base, pref: 'on' })).toBe(false);
   });
 
-  it('not when the phone already decided, or before anything is known, or in the demo', () => {
-    for (const permission of ['granted', 'denied', 'blocked', null] as const) {
+  it('still offered once after location was granted for "Stops near me"', () => {
+    expect(shouldOfferExplainer({ ...base, permission: 'granted' })).toBe(true);
+    // Answered there: never again.
+    expect(shouldOfferExplainer({ ...base, permission: 'granted', pref: 'on' })).toBe(false);
+    expect(shouldOfferExplainer({ ...base, permission: 'granted', pref: 'off' })).toBe(false);
+    expect(shouldOfferExplainer({ ...base, permission: 'granted', windowOpen: false })).toBe(false);
+  });
+
+  it('not when the phone refused, or before anything is known, or in the demo', () => {
+    for (const permission of ['denied', 'blocked', null] as const) {
       expect(shouldOfferExplainer({ ...base, permission })).toBe(false);
     }
     expect(shouldOfferExplainer({ ...base, pref: null })).toBe(false);
@@ -90,7 +104,8 @@ describe('shouldOfferExplainer', () => {
 
 describe('the Settings switch', () => {
   it('shows on only while sending would be allowed', () => {
-    expect(switchValue({ pref: 'unset', permission: 'granted' })).toBe(true);
+    // Granted for "Stops near me" only: off until the student says yes on the explanation.
+    expect(switchValue({ pref: 'unset', permission: 'granted' })).toBe(false);
     expect(switchValue({ pref: 'on', permission: 'granted' })).toBe(true);
     expect(switchValue({ pref: 'off', permission: 'granted' })).toBe(false);
     expect(switchValue({ pref: 'on', permission: 'blocked' })).toBe(false);
@@ -99,15 +114,25 @@ describe('the Settings switch', () => {
   });
 
   it('turning off never asks anything', () => {
-    for (const p of PERMISSIONS) expect(onSwitch(false, p)).toBe('turn_off');
+    for (const p of PERMISSIONS)
+      for (const pref of PREFS) expect(onSwitch(false, p, pref)).toBe('turn_off');
   });
 
-  it('turning on explains first unless the phone already allows it or will not ask', () => {
-    expect(onSwitch(true, 'granted')).toBe('turn_on');
-    expect(onSwitch(true, 'undetermined')).toBe('explain');
-    expect(onSwitch(true, 'denied')).toBe('explain');
-    expect(onSwitch(true, null)).toBe('explain');
-    expect(onSwitch(true, 'blocked')).toBe('open_settings');
+  it('turning on after the explanation was answered: explains only if the phone has not allowed it', () => {
+    for (const pref of ['on', 'off'] as const) {
+      expect(onSwitch(true, 'granted', pref)).toBe('turn_on');
+      expect(onSwitch(true, 'undetermined', pref)).toBe('explain');
+      expect(onSwitch(true, 'denied', pref)).toBe('explain');
+      expect(onSwitch(true, null, pref)).toBe('explain');
+      expect(onSwitch(true, 'blocked', pref)).toBe('open_settings');
+    }
+  });
+
+  it('turning on before the explanation was ever seen always explains first (§9.3)', () => {
+    for (const p of PERMISSIONS) {
+      expect(onSwitch(true, p, 'unset')).toBe('explain');
+      expect(onSwitch(true, p, null)).toBe('explain');
+    }
   });
 });
 
@@ -169,5 +194,9 @@ describe('createLocationPref', () => {
     await pref.reset();
     expect(storage.saved).toBe('unset');
     expect(pref.store.getState().pref).toBe('unset');
+    // The phone may still allow location; sending stays off until asked again.
+    const after = { pref: pref.store.getState().pref, permission: 'granted' as const };
+    expect(sendingAllowed({ ...after, demo: false })).toBe(false);
+    expect(shouldOfferExplainer({ ...after, demo: false, windowOpen: true })).toBe(true);
   });
 });
