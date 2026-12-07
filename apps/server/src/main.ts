@@ -2,6 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { createPool, pingDatabase } from './db/client.ts';
+import { loggerOptions } from './log.ts';
 import { decodeTripUpdates, type TripUpdatesFeed } from '@bustle/gtfs/rt';
 import { decodeAlerts, type AlertsFeed } from '@bustle/gtfs/rt-alerts';
 import { createFeedLogger } from './feeds/feed-logger.ts';
@@ -65,10 +66,8 @@ const app = buildApp({
   timetables: plannerDeps.timetables,
   monitor: { missed: (deviceId, planId) => monitor.missed(deviceId, planId) },
   trustFlyClientIp: config.TRUST_FLY_CLIENT_IP,
-  logger: {
-    level: config.LOG_LEVEL,
-    redact: ['req.headers.authorization'],
-  },
+  // Workers log through app.log too, so these options cover them (§10.4).
+  logger: loggerOptions(config.LOG_LEVEL),
 });
 
 // The monitor (M5) sends through this; receipts are checked in the polling process below.

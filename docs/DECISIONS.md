@@ -1518,3 +1518,19 @@ trips, skipped and no-route commutes are never asked about. Answered or dismisse
 most 20, nothing else) are kept in the keystore so the card does not ask twice; "Delete my data"
 clears them, and now reports success only after the local wipe finishes. The screen was not
 designed; founders review the wording and look (#75).
+
+**2026-12-07: Client address behind Fly, and error fields in logs (security review F1, F2).**
+On Fly every request reaches the app from fly-proxy, so the per-IP rate limits keyed on one
+address for everyone. With `TRUST_FLY_CLIENT_IP=true` (set in `fly.toml`, off by default) they
+now key on the `Fly-Client-IP` header; anything but a single valid IP falls back to the peer
+address. We chose this over Fastify `trustProxy`: that reads `X-Forwarded-For`, and a request to
+debug.fly.dev on 2026-12-07 showed Fly keeps client-supplied `X-Forwarded-For` entries but
+overwrites `Fly-Client-IP` with the real address (Fly's docs do not state the overwrite; checked
+by experiment). The flag must never be set on a server not behind Fly's proxy. Separately, the
+logger's error serializer now keeps only type, message, stack, code, status code and Postgres's
+severity, routine, schema, table, column, constraint and data type, because pino copied every
+field, including Postgres's `detail` ("Failing row contains (…)"), `where` and `internalQuery`,
+which can hold a label or room (§10.4). The API and every worker share that logger. Postgres
+constraint messages name columns and constraints, not values; "invalid input syntax" messages do
+quote the input, which zod validation should keep from happening with user data. Needs a Fly
+deploy.
