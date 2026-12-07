@@ -15,7 +15,7 @@ describe('loadDemoData', () => {
   it('refuses the placeholder file and anything else that does not parse', () => {
     expect(loadDemoData({ placeholder: 'Replaced by the generated demo data' })).toBeNull();
     expect(loadDemoData(null)).toBeNull();
-    expect(loadDemoData({ ...demoRecording(), version: 2 })).toBeNull();
+    expect(loadDemoData({ ...demoRecording(), version: 1 })).toBeNull();
   });
 
   it('refuses a recording with no leave alert or heads-up (the demo could not send one)', () => {

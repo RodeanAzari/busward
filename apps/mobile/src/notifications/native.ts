@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform as RNPlatform } from 'react-native';
 import { strings } from '../strings';
-import { LEAVE_NOW_CATEGORY, MISSED_ACTION } from './missed-action';
+import { LEAVE_NOW_CATEGORY, MISSED_ACTION, missedButtonContent } from './missed-action';
 import {
   channels,
   LEAVE_ALERTS_CHANNEL,
@@ -49,7 +49,8 @@ export async function ensureChannels(): Promise<void> {
 
 /**
  * The leave-now category with its "I missed it" button (§5.3). The server names it on leave-now
- * pushes only. The button opens the app, so the response always reaches JS (with the app
+ * pushes and on updates sent after them (apps/server/src/engine/alert-text.ts offersMissed);
+ * demo mode's test alert names it too. The button opens the app, so the response always reaches JS (with the app
  * killed, an action that stays in the background never does) and the student sees the re-plan.
  */
 export async function ensureCategories(): Promise<void> {
@@ -101,11 +102,21 @@ export async function expoPushToken(projectId: string): Promise<string> {
   return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
 }
 
-/** A local notification, shown at once, on the Leave alerts channel so it looks like one. */
-export async function sendLocalAlert(text: { title: string; body: string }): Promise<void> {
+/**
+ * A local notification, shown at once, on the Leave alerts channel so it looks like one. With
+ * `missed`, it carries the "I missed it" button for that plan, as the server's push would.
+ */
+export async function sendLocalAlert(
+  text: { title: string; body: string },
+  missed: { planId: string } | null = null,
+): Promise<void> {
   await ensureChannels();
   await Notifications.scheduleNotificationAsync({
-    content: { title: text.title, body: text.body },
+    content: {
+      title: text.title,
+      body: text.body,
+      ...(missed === null ? {} : missedButtonContent(missed.planId)),
+    },
     trigger: RNPlatform.OS === 'android' ? { channelId: LEAVE_ALERTS_CHANNEL } : null,
   });
 }

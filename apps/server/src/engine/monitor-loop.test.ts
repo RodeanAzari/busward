@@ -169,7 +169,11 @@ describe.skipIf(testDatabaseUrl === undefined)(
         channelId: 'leave-alerts',
         ttl: 120,
         interruptionLevel: 'time-sensitive',
+        categoryId: 'leave_now',
+        data: { plan_id: planId, kind: 'leave_now' },
       });
+      // "I missed it" only once the student has been told to leave (§5.3).
+      expect(headsUp).not.toHaveProperty('categoryId');
       expect(await logRows()).toEqual([
         { kind: 'heads_up', sequence: 0, status: 'sent' },
         { kind: 'leave_now', sequence: 0, status: 'sent' },
@@ -307,6 +311,8 @@ describe.skipIf(testDatabaseUrl === undefined)(
         '13:36:30 Route 13 at 8:48 is cancelled · Leave at 8:58',
         '13:58:00 Leave now',
       ]);
+      // The switch names a bus not yet to leave for: its own leave-now carries the button.
+      expect(push.sent.map((m) => m.categoryId ?? null)).toEqual([null, null, 'leave_now']);
       const out = await outbound();
       expect(out?.primary?.legs[0]?.trip_id).toBe('2317794');
       expect(out?.leave_at).toBe('2026-12-01T13:59:00Z');
@@ -323,13 +329,45 @@ describe.skipIf(testDatabaseUrl === undefined)(
         leave_at: '2026-12-01T13:59:00Z',
       });
       expect(push.sent.at(-1)?.title).toBe('Next bus · Leave at 8:58');
+      // Not yet time to leave for the next bus: no button until its own leave-now (§5.3).
+      expect(push.sent.at(-1)).not.toHaveProperty('categoryId');
       expect(await ticks('13:45:30', '14:00:00')).toEqual(['13:58:00 Leave now']);
+      expect(push.sent.at(-1)?.categoryId).toBe('leave_now');
       expect((await logRows()).map((r) => `${r.kind}#${String(r.sequence)}`)).toEqual([
         'heads_up#0',
         'leave_now#0',
         'update#0',
         'leave_now#1',
       ]);
+    });
+
+    it('the bus moves after "leave now": the update that replaces it keeps "I missed it", which works', async () => {
+      expect(await ticks('13:00:00', '13:43:00')).toEqual([
+        '13:33:00 Leave in 10 min',
+        '13:43:00 Leave now',
+      ]);
+      // 2317793 now 5 min late: leave_at moves 5 min (≥ 3), so one update (§5.4).
+      const departAt = Temporal.Instant.from('2026-12-01T13:53:00Z');
+      const arriveAt = Temporal.Instant.from('2026-12-01T14:12:00Z');
+      live = {
+        at: (trip) =>
+          trip === '2317793'
+            ? { kind: 'predicted', departAt, departScheduledAt: null, arriveAt }
+            : { kind: 'none' },
+      };
+      expect(await ticks('13:43:30', '13:43:30')).toEqual([
+        '13:43:30 Route 13 now at 8:53 · 5 min late',
+      ]);
+      const [, leave, update] = push.sent;
+      // Same slot as the leave-now it replaces, and the same button (DECISIONS 2026-12-07).
+      expect(update).toMatchObject({
+        categoryId: 'leave_now',
+        collapseId: leave?.collapseId,
+        data: { plan_id: planId, kind: 'update' },
+      });
+      // The route the button calls takes this plan.
+      clock.set('2026-12-01T13:50:00Z');
+      expect((await call('POST', `/v1/plans/${planId}/missed`)).statusCode).toBe(200);
     });
 
     it("re-plans with the campus stops of the class's own building", async () => {
@@ -372,6 +410,8 @@ describe.skipIf(testDatabaseUrl === undefined)(
       expect(pushed).toEqual(['15:10:00 Buses home after class']);
       const digest = push.sent.find((m) => m.title === 'Buses home after class');
       expect(digest).toMatchObject({ channelId: 'digests', to: TOKEN });
+      // A trip home is not outbound: the missed route would refuse it, so no button.
+      expect(digest).not.toHaveProperty('categoryId');
       expect(digest?.body).toMatch(/^Route \d+ at \d{1,2}:\d{2} from /);
       expect(digest?.body).toContain('last bus');
       const back = (await today()).commutes.find((c) => c.kind === 'return');

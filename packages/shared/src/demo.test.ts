@@ -3,7 +3,7 @@ import { DemoData } from './demo.ts';
 
 // The demo bundle is checked once, when the app loads it; a bad file must fail loudly there.
 const base = {
-  version: 1,
+  version: 2,
   source: {
     fixture: 'ltc/2026-11-30',
     captured_at: '2026-11-30T23:47:14Z',
@@ -30,7 +30,7 @@ describe('DemoData', () => {
   });
 
   it('rejects another version, so an old app never misreads new data', () => {
-    expect(rejected({ ...base, version: 2 })).toContain('version');
+    expect(rejected({ ...base, version: 1 })).toContain('version');
     expect(rejected(base)).not.toContain('version');
   });
 
