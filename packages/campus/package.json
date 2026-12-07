@@ -6,6 +6,7 @@
     ".": "./src/index.ts",
     "./stand-in": "./src/stand-in.ts",
     "./building-stops": "./src/building-stops.ts",
+    "./stop-walks": "./src/stop-walks.ts",
     "./calendar": "./src/calendar.ts",
     "./class-days": "./src/class-days.ts",
     "./buildings": "./src/buildings.ts"

@@ -14,8 +14,11 @@ _Last updated: 2026-12-07_
   staleness ops alert; M3 done; M4 done; M9 export, retention, demo mode, About and the
   notifications-denied state built, accessibility pass done (on-device checks still to run).
 - **M2 wired into the engine (2026-12-04):** each building in `data/campus/buildings.json` gets
-  the feed's boarding stops within 600 m with walk = ceil(m × 1.3 ÷ 80), per feed version, plus
-  hand corrections in `data/campus/building-stop-overrides.json` (empty) (#64). A code not in the
+  the feed's boarding stops within 600 m, per feed version (#64). Walk minutes come from
+  `data/campus/building-stop-walks.json` (Valhalla on OpenStreetMap paths, generated offline by
+  `pnpm campus:walks`, DECISIONS 2026-12-07), else ceil(m × 1.3 ÷ 80); hand corrections in
+  `data/campus/building-stop-overrides.json` (empty) win over both. Regenerate the walks file
+  when buildings.json changes (H5) or the server logs `staleWalks`. A code not in the
   file falls back to the stand-in stops; a known building with no stop in range is NO_ROUTE.
   `campus_id` is "western" everywhere. `GET /v1/campus/:id` (buildings + calendar, device auth,
   ETag) exists; the app still bundles both files. Daily planning drops items on no-class days, in
@@ -149,7 +152,8 @@ _Last updated: 2026-12-07_
 | H2 | Who enrols with Apple and Google, as an individual or an organisation | Store accounts, Play 14-day closed test |
 | H3 | Interim bundle ID `dev.rodeanazari.bustle`: **ask the founder before any Apple/Google store registration or upload**. Android development build done and installed (2026-12-04). iOS: founders chose to wait; needs Apple enrolment (US$99/yr; individual recommended) and a confirmed bundle ID before the first App Store Connect record | iOS builds, TestFlight |
 | — | Live re-planning sends the student's position to our server (DECISIONS 2026-12-07). Before any store submission: update the privacy policy and both store privacy forms (precise location, linked to the device, app functionality) and sign them off (§2.4, §9) | Any store submission with position sending |
-| H5 | Check every row of `data/campus/buildings.json` (41, unverified; judgement calls: AH, STVH, WL, CSB, Huron/King's rows) and confirm the codes match what timetables show | M2 (building picker, walk hint) |
+| H5 | Check every row of `data/campus/buildings.json` (41, unverified; judgement calls: AH, STVH, WL, CSB, Huron/King's rows) and confirm the codes match what timetables show; then rerun `pnpm campus:walks`. Walk the biggest path-vs-estimate gaps (DECISIONS 2026-12-07: Richmond St stops from NCB/VAC/MC, DSB→UNIVHOS2, SJB→Sarnia Rd, UCC→WESTELG2) and add overrides where the path is wrong | M2 (building picker, walk hint) |
+| — | Show "Walking times use OpenStreetMap data © OpenStreetMap contributors" in About (ODbL attribution for the walks file, DECISIONS 2026-12-07) | Next store build |
 | H4 | A phone PDF of the timetable page saved from Chrome (founder is adding one); later, samples from other students and from Safari on iPhone | M8 robustness |
 | Q31, Q34, Q1–Q14 | Remaining open questions (OPEN_QUESTIONS.md) | Various |
 

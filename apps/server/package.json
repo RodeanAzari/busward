@@ -10,6 +10,7 @@
     "db:migrate": "node --env-file-if-exists=../../.env src/db/migrate.ts",
     "rt:capture": "node src/tools/rt-capture.ts",
     "rt:replay": "node src/tools/rt-replay.ts",
+    "campus:walks": "node src/tools/campus-walks.ts",
     "demo:generate": "node --env-file-if-exists=../../.env src/tools/demo-generate.ts",
     "fixtures:trim": "node src/tools/fixtures-trim.ts",
     "gtfs:load": "node --env-file-if-exists=../../.env src/tools/gtfs-load.ts",
