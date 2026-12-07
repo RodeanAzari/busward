@@ -24,15 +24,15 @@ describe('strings', () => {
 });
 
 describe('tabs', () => {
-  // Phase 1 has exactly four tabs (CLAUDE.md §16). Map joins in Phase 2; a Map screen here at
-  // launch would ship a later-phase feature.
-  it('the tab routes are exactly Today, Schedule, Stops and Settings, each with strings', () => {
+  // Phase 1 has exactly four tabs (CLAUDE.md §16). Map is Phase 2 and exists only as a
+  // development-build tab (devOnlyTab in _layout.tsx, checked in tab-icons.test.ts).
+  it('the tab routes are Today, Schedule, Stops, Settings and the dev-only Map, with strings', () => {
     const dir = new URL('../app/(tabs)/', import.meta.url);
     const screens = readdirSync(dir)
       .filter((f) => f.endsWith('.tsx') && !f.startsWith('_'))
       .map((f) => f.replace(/\.tsx$/, ''))
       .sort();
-    expect(screens).toEqual(['schedule', 'settings', 'stops', 'today']);
+    expect(screens).toEqual(['map', 'schedule', 'settings', 'stops', 'today']);
     expect(Object.keys(en.tabs).sort()).toEqual(screens);
   });
 });

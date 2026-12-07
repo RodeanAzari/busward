@@ -40,6 +40,10 @@ _Last updated: 2026-12-07_
   returns `position_walk_min`. App: explainer then system prompt, Settings "Use my location on
   trips", sender in `apps/mobile/src/location/`. Installed on the founder's phone 2026-12-07; not
   yet tried on a real trip. Rules and limits: DECISIONS 2026-12-07.
+- **Map tab (2026-12-07, dev builds only):** `@maplibre/maplibre-react-native` 11.5.2, tiles
+  and fonts from `pnpm map:tiles` (git-ignored `data/map/`, 12.7 MB + 5.4 MB) served by
+  `GET /v1/map/...` (public, Range requests). Needs a new development build before main serves
+  it (native module). Not deployed.
 - **Security review (2026-12-07):** first draft of `docs/SECURITY_REVIEW.md` (#77). Fixed and
   deployed the same day: per-IP rate limits now key on `Fly-Client-IP` behind Fly
   (`TRUST_FLY_CLIENT_IP` in `fly.toml`; never set it on a server not behind Fly's proxy) and
@@ -212,5 +216,7 @@ _Last updated: 2026-12-07_
    is on), DST days (2027-03-14, 2027-11-07) and a static feed swap mid-day.
 5. **Later:** Maestro flows; staleness ops alert; About links (H7); after a building is picked in
    the manual form, focus could move to Room (left out: unreliable while the sheet closes on iOS).
-6. **Phase 2 map and planner:** write the provider comparison with prices first (Q9, founder
-   request 2026-12-04).
+6. **Phase 2 map (P2-8):** first slice built (MapLibre + self-hosted OSM tiles, dev-only Map
+   tab; DECISIONS 2026-12-07 "Map stack"). Next: a development build with MapLibre to see it
+   render on the phone; put the tile file on Fly (plan in the PR) and set `MAP_DATA_DIR`; then
+   the planned bus and route on the map. Planner providers still open (Q9).

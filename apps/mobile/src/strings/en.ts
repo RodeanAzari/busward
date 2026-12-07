@@ -135,6 +135,8 @@ const enStrings = {
   tabs: {
     today: { title: 'Today', accessibilityLabel: 'Today, your commutes for today' },
     schedule: { title: 'Schedule', accessibilityLabel: 'Schedule, your classes' },
+    // Phase 2 (P2-8); the tab shows only in development builds (__DEV__) for now.
+    map: { title: 'Map', accessibilityLabel: 'Map, your stops and campus' },
     stops: { title: 'Stops', accessibilityLabel: 'Stops, departures from your stops' },
     settings: { title: 'Settings', accessibilityLabel: 'Settings' },
   },
@@ -797,6 +799,18 @@ const enStrings = {
       'Around each trip, while Bustle is open, your position helps re-plan your leave time',
     settingsOffDetail: 'Off: leave times use the walk time you set',
     settingsBlocked: 'Location is off for Bustle in your phone’s settings. Tap to open them.',
+  },
+  // ---- P2-8 Map tab (19-map, first slice; development builds only for now) ----
+  map: {
+    title: 'Map',
+    mapLabel: 'Map of London around campus',
+    mapLabelStops: 'Map of London around campus, showing {count} of your stops: {names}',
+    homeStop: 'Your stop',
+    campusStop: 'Campus stop',
+    legendHome: 'Your stops',
+    legendCampus: "Today's campus stops",
+    attribution: '© OpenStreetMap contributors',
+    unavailable: 'The map is not available right now.',
   },
   dev: {
     // Shown only in development builds (__DEV__), on the Settings tab.

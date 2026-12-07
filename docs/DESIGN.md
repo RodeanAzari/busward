@@ -67,6 +67,20 @@ Status is never shown by colour alone: every status also has words ("Live · on 
 Bundle both fonts with the app (both are open-licensed Google Fonts). Never go below 11 pt.
 Sizes are at default text scale; layouts must still work at the largest accessibility size.
 
+## Map colours
+
+The map's fills, taken from the map drawn on `19-map` (`mapColours` in the app's tokens). Map
+text uses `ink` and `muted` with a white halo; the route line is `accent`; markers use the
+colours above (home stop: white with an `accent` ring; campus stop: `tagBg` with a `tagInk` ring).
+
+| Token | Value | Use |
+|---|---|---|
+| `land` | `#ECE6F8` | Map background |
+| `park` | `#D9EFDD` | Parks, grass, woods |
+| `campus` | `#E0D4FA` | University and school grounds |
+| `water` | `#CFE3F7` | River and ponds |
+| `road` | `#FFFFFF` | Streets and paths |
+
 ## Shape and spacing
 
 - Screen padding 20; gaps between blocks 10–16; inside cards 12–16.

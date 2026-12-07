@@ -49,6 +49,13 @@ export const LOCATION_PLUGIN = {
   isAndroidForegroundServiceEnabled: false,
 } as const;
 
+/**
+ * MapLibre (Map tab, P2-8; DECISIONS 2026-12-07 "Map"). Native versions are the library's
+ * defaults (Android 13.6.1, 16 KB pages since 11.5.0; iOS 6.31.0). Android uses the platform's
+ * own location engine, not Google Play services. MapLibre Native has no telemetry.
+ */
+export const MAPLIBRE_PLUGIN = { android: { locationEngine: 'default' } } as const;
+
 export default function config(): ExpoConfig {
   return {
     name: 'Bustle',
@@ -93,6 +100,7 @@ export default function config(): ExpoConfig {
       'expo-notifications',
       ['expo-build-properties', { android: { usesCleartextTraffic: false } }],
       ['expo-location', LOCATION_PLUGIN],
+      ['@maplibre/maplibre-react-native', MAPLIBRE_PLUGIN],
     ],
     extra: { ...extraFrom(process.env.BUSTLE_API_URL), eas: { projectId: EAS_PROJECT_ID } },
   };
