@@ -3,7 +3,7 @@
   "source": {
     "fixture": "ltc/2026-11-30",
     "captured_at": "2026-11-30T23:47:14Z",
-    "generated_at": "2026-12-07T06:58:20.521968994Z"
+    "generated_at": "2026-12-07T17:09:18.168856934Z"
   },
   "anchor": "2026-11-30T23:47:14Z",
   "places": {
@@ -194,7 +194,8 @@
                   "scheduled_reason": null
                 }
               }
-            }
+            },
+            "position_walk_min": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -282,7 +283,8 @@
                 }
               ]
             },
-            "monitor": null
+            "monitor": null,
+            "position_walk_min": null
           }
         ]
       },
@@ -665,7 +667,8 @@
                   "scheduled_reason": null
                 }
               }
-            }
+            },
+            "position_walk_min": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -753,7 +756,8 @@
                 }
               ]
             },
-            "monitor": null
+            "monitor": null,
+            "position_walk_min": null
           }
         ]
       },
@@ -1136,7 +1140,8 @@
                   "scheduled_reason": null
                 }
               }
-            }
+            },
+            "position_walk_min": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -1224,7 +1229,8 @@
                 }
               ]
             },
-            "monitor": null
+            "monitor": null,
+            "position_walk_min": null
           }
         ]
       },
@@ -1607,7 +1613,8 @@
                   "scheduled_reason": null
                 }
               }
-            }
+            },
+            "position_walk_min": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -1695,7 +1702,8 @@
                 }
               ]
             },
-            "monitor": null
+            "monitor": null,
+            "position_walk_min": null
           }
         ]
       },
@@ -2078,7 +2086,8 @@
                   "scheduled_reason": null
                 }
               }
-            }
+            },
+            "position_walk_min": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -2166,7 +2175,8 @@
                 }
               ]
             },
-            "monitor": null
+            "monitor": null,
+            "position_walk_min": null
           }
         ]
       },
@@ -2549,7 +2559,8 @@
                   "scheduled_reason": null
                 }
               }
-            }
+            },
+            "position_walk_min": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -2637,7 +2648,8 @@
                 }
               ]
             },
-            "monitor": null
+            "monitor": null,
+            "position_walk_min": null
           }
         ]
       },
@@ -3020,7 +3032,8 @@
                   "scheduled_reason": null
                 }
               }
-            }
+            },
+            "position_walk_min": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -3108,7 +3121,8 @@
                 }
               ]
             },
-            "monitor": null
+            "monitor": null,
+            "position_walk_min": null
           }
         ]
       },
@@ -3503,7 +3517,8 @@
                   "scheduled_reason": null
                 }
               }
-            }
+            },
+            "position_walk_min": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -3591,7 +3606,8 @@
                 }
               ]
             },
-            "monitor": null
+            "monitor": null,
+            "position_walk_min": null
           }
         ]
       },
@@ -3986,7 +4002,8 @@
                   "scheduled_reason": null
                 }
               }
-            }
+            },
+            "position_walk_min": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -4074,7 +4091,8 @@
                 }
               ]
             },
-            "monitor": null
+            "monitor": null,
+            "position_walk_min": null
           }
         ]
       },
@@ -4469,7 +4487,8 @@
                   "scheduled_reason": null
                 }
               }
-            }
+            },
+            "position_walk_min": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -4557,7 +4576,8 @@
                 }
               ]
             },
-            "monitor": null
+            "monitor": null,
+            "position_walk_min": null
           }
         ]
       },
@@ -4928,7 +4948,8 @@
                   "scheduled_reason": null
                 }
               }
-            }
+            },
+            "position_walk_min": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -5016,7 +5037,8 @@
                 }
               ]
             },
-            "monitor": null
+            "monitor": null,
+            "position_walk_min": null
           }
         ]
       },

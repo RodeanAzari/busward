@@ -91,6 +91,18 @@ export function exportRoutes(app: FastifyInstance, deps: ApiDeps): void {
           order by created_at, id`,
       );
 
+      const positions = await q<{
+        plan_id: string;
+        lat: number;
+        lon: number;
+        accuracy_m: number;
+        recorded_at: Date;
+        received_at: Date;
+      }>(
+        `select plan_id, lat, lon, accuracy_m, recorded_at, received_at from trip_positions
+          where device_id = $1 order by recorded_at, plan_id`,
+      );
+
       return DeviceExport.parse({
         exported_at: exportedAt,
         device: {
@@ -114,6 +126,11 @@ export function exportRoutes(app: FastifyInstance, deps: ApiDeps): void {
           sent_at: isoOrNull(n.sent_at),
         })),
         feedback: feedback.map((f) => ({ ...f, created_at: iso(f.created_at) })),
+        trip_positions: positions.map((t) => ({
+          ...t,
+          recorded_at: iso(t.recorded_at),
+          received_at: iso(t.received_at),
+        })),
       });
     });
   });

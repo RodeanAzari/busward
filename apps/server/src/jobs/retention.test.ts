@@ -213,6 +213,32 @@ describe.skipIf(testDatabaseUrl === undefined)(
       expect(await feedbackRow(boundary)).toEqual({ device_id: null, plan_id: null });
     });
 
+    it('trip positions: deleted once received more than 24 h ago (hours, not calendar days)', async () => {
+      const d = await device();
+      const i = await item(d);
+      const position = async (receivedAt: string, serviceDate: string) => {
+        const plan = await insertPlan(pool, d, i, serviceDate);
+        await pool.query(
+          `insert into trip_positions (plan_id, device_id, lat, lon, accuracy_m, recorded_at,
+                                       received_at)
+           values ($1, $2, 43, -81.3, 10, $3, $3)`,
+          [plan, d, receivedAt],
+        );
+        return plan;
+      };
+      // 24 h before 2026-11-25T14:00Z, with no clock change in between.
+      const old = await position('2026-11-24T13:59:59.999Z', '2026-11-23');
+      const boundary = await position('2026-11-24T14:00:00Z', '2026-11-24');
+
+      const result = await enforceRetention(pool, clock);
+      expect(result.tripPositionsDeleted).toBe(1);
+      const left = await pool.query<{ plan_id: string }>(
+        'select plan_id from trip_positions where plan_id = any($1)',
+        [[old, boundary]],
+      );
+      expect(left.rows).toEqual([{ plan_id: boundary }]);
+    });
+
     it('is idempotent: a second run the same night changes nothing', async () => {
       await enforceRetention(pool, clock);
       expect(await enforceRetention(pool, clock)).toEqual({
@@ -222,6 +248,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
         notificationsDeleted: 0,
         feedbackUnlinked: 0,
         feedbackDeleted: 0,
+        tripPositionsDeleted: 0,
       });
     });
 
@@ -229,7 +256,6 @@ describe.skipIf(testDatabaseUrl === undefined)(
     it.todo('crowd reports: unlinked from the device after 24 h (Phase 2; no table yet)');
     it.todo('trip history: deleted after 12 months (Phase 2, F12)');
     it.todo('in-app choices: kept as long as the device (Phase 2, F6)');
-    it.todo('ride mode location: raw points deleted within 24 h (Phase 3)');
     it.todo('shared arrival links: expire when the trip ends (Phase 2, F14)');
     it.todo(
       'skips: no §9 row yet; proposed "past skips purged" awaits founders (DECISIONS 2026-11-25)',

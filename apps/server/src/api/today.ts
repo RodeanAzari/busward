@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { indexLive, NO_LIVE, type LiveIndex } from '@bustle/gtfs/live';
 import { forecast, type WatchOption } from '@bustle/gtfs/monitor';
+import { effectiveWatch, positionWalkMin, type PositionContext } from '@bustle/gtfs/position';
 import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
 import {
   TodayResponse,
@@ -17,6 +18,7 @@ import {
   PENDING_SENT_SQL,
   type StoredOption,
 } from '../engine/monitor-store.ts';
+import type { Timetables } from '../engine/timetables.ts';
 import { STALE_AFTER_SECONDS } from '../feeds/poller.ts';
 import { deviceIdOf } from './auth.ts';
 import type { ApiDeps } from './deps.ts';
@@ -24,6 +26,8 @@ import type { ApiDeps } from './deps.ts';
 export interface TodayDeps extends ApiDeps {
   /** Latest Trip Updates feed from the poller; null if none received (or not polling). */
   currentTripUpdates: () => TripUpdatesFeed | null;
+  /** For stop positions, to turn a trip position into a walk (gtfs/position.ts). */
+  timetables: Timetables;
 }
 
 /** The planner's option as stored in commute_plans.plan (Temporal values serialised). */
@@ -127,31 +131,75 @@ interface Row {
   plan: StoredPlan;
   monitor: unknown;
   pending_sent: boolean;
+  pos_lat: number | null;
+  pos_lon: number | null;
+  pos_accuracy_m: number | null;
+  pos_recorded_at: Date | null;
 }
 
-/** The monitor's view of an outbound commute it has started on; null otherwise. */
-function monitorView(r: Row, live: () => LiveNow, now: Temporal.Instant): TodayMonitor | null {
-  if (r.kind !== 'outbound' || !REPORTED_ROW_STATES.includes(r.state)) return null;
+/** The commute's stored trip position, if any. */
+function positionOf(r: Row): PositionContext['position'] {
+  if (
+    r.pos_lat === null ||
+    r.pos_lon === null ||
+    r.pos_accuracy_m === null ||
+    r.pos_recorded_at === null
+  ) {
+    return null;
+  }
+  return {
+    lat: r.pos_lat,
+    lon: r.pos_lon,
+    accuracyM: r.pos_accuracy_m,
+    recordedAt: Temporal.Instant.fromEpochMilliseconds(r.pos_recorded_at.getTime()),
+  };
+}
+
+type StopAt = PositionContext['stopAt'];
+
+/**
+ * The monitor's view of an outbound commute it has started on, null otherwise; and the walk
+ * from the student's fresh position to the boarding stop, null without one.
+ */
+function monitorView(
+  r: Row,
+  live: () => LiveNow,
+  now: Temporal.Instant,
+  stopAt: StopAt | null,
+): { view: TodayMonitor | null; positionWalkMin: number | null } {
+  if (r.kind !== 'outbound' || !REPORTED_ROW_STATES.includes(r.state)) {
+    return { view: null, positionWalkMin: null };
+  }
   // The state in force, resolving a pending intent exactly as the monitor's loader does.
   const { state, plan } = inForce(r);
-  if (state.phase === 'PLANNED') return null;
   const l = live();
+  const position = positionOf(r);
+  const ctx: PositionContext | null =
+    position === null || stopAt === null ? null : { position, stopAt };
+  const watch = { primary: plan.primary, backup: plan.backup?.option ?? null };
+  const positionWalk = ctx === null ? null : positionWalkMin(ctx, watch, now, l.index);
+  if (state.phase === 'PLANNED') return { view: null, positionWalkMin: positionWalk };
+  // The walks the monitor's next tick uses: from the position where one applies.
+  const used = ctx === null ? watch : effectiveWatch(state, watch, ctx, now, l.index);
   return {
-    phase: state.phase,
-    told:
-      state.told === null
-        ? null
-        : { leave_at: state.told.leaveAt.toString(), trip_id: state.told.tripId },
-    primary: parsedOption(plan.primary),
-    backup:
-      plan.backup === null
-        ? null
-        : { option: parsedOption(plan.backup.option), minutes_late: plan.backup.minutesLate },
-    forecast: {
-      as_of: now.toString(),
-      realtime_as_of: l.asOf,
-      primary: forecastOf(plan.primary, l),
-      backup: plan.backup === null ? null : forecastOf(plan.backup.option, l),
+    positionWalkMin: positionWalk,
+    view: {
+      phase: state.phase,
+      told:
+        state.told === null
+          ? null
+          : { leave_at: state.told.leaveAt.toString(), trip_id: state.told.tripId },
+      primary: parsedOption(plan.primary),
+      backup:
+        plan.backup === null
+          ? null
+          : { option: parsedOption(plan.backup.option), minutes_late: plan.backup.minutesLate },
+      forecast: {
+        as_of: now.toString(),
+        realtime_as_of: l.asOf,
+        primary: forecastOf(used.primary, l),
+        backup: used.backup === null ? null : forecastOf(used.backup, l),
+      },
     },
   };
 }
@@ -173,8 +221,11 @@ export function todayRoutes(app: FastifyInstance, deps: TodayDeps): void {
     const date = transitDate(now).toString();
     const res = await deps.pool.query<Row>(
       `select p.id, p.item_id, p.kind, p.state, p.target_at, p.leave_at, p.plan, p.monitor,
-              ${PENDING_SENT_SQL} as pending_sent
+              ${PENDING_SENT_SQL} as pending_sent,
+              tp.lat as pos_lat, tp.lon as pos_lon, tp.accuracy_m as pos_accuracy_m,
+              tp.recorded_at as pos_recorded_at
          from commute_plans p
+         left join trip_positions tp on tp.plan_id = p.id
         where p.device_id = $1 and p.service_date = $2 order by p.target_at, p.kind`,
       [deviceIdOf(request), date],
     );
@@ -182,28 +233,38 @@ export function todayRoutes(app: FastifyInstance, deps: TodayDeps): void {
     let live: LiveNow | null = null;
     const liveOnce = () => (live ??= liveNow(now));
     const iso = (d: Date) => Temporal.Instant.fromEpochMilliseconds(d.getTime()).toString();
+    // Stop positions only when some commute has a trip position (the index is cached).
+    let stopAt: StopAt | null = null;
+    if (res.rows.some((r) => r.pos_lat !== null)) {
+      const stops = (await deps.timetables.forDate(transitDate(now)))?.timetable.index.stops;
+      if (stops !== undefined) stopAt = (id) => stops.get(id);
+    }
     return TodayResponse.parse({
       date,
       times: 'scheduled',
       campus_data: 'stand_in',
-      commutes: res.rows.map((r) => ({
-        id: r.id,
-        item_id: r.item_id,
-        kind: r.kind,
-        state: r.state,
-        target_at: iso(r.target_at),
-        leave_at: r.leave_at === null ? null : iso(r.leave_at),
-        primary: r.plan.primary === undefined ? null : option(r.plan.primary),
-        backup:
-          r.plan.backup == null
-            ? null
-            : { option: option(r.plan.backup.option), minutes_late: r.plan.backup.minutesLate },
-        safe: r.plan.safe == null ? null : option(r.plan.safe),
-        walk_instead_minutes: r.plan.walkInstead?.minutes ?? null,
-        next: (r.plan.next ?? []).map(option),
-        last_bus: r.plan.lastBus === undefined ? null : option(r.plan.lastBus),
-        monitor: monitorView(r, liveOnce, now),
-      })),
+      commutes: res.rows.map((r) => {
+        const m = monitorView(r, liveOnce, now, stopAt);
+        return {
+          id: r.id,
+          item_id: r.item_id,
+          kind: r.kind,
+          state: r.state,
+          target_at: iso(r.target_at),
+          leave_at: r.leave_at === null ? null : iso(r.leave_at),
+          primary: r.plan.primary === undefined ? null : option(r.plan.primary),
+          backup:
+            r.plan.backup == null
+              ? null
+              : { option: option(r.plan.backup.option), minutes_late: r.plan.backup.minutesLate },
+          safe: r.plan.safe == null ? null : option(r.plan.safe),
+          walk_instead_minutes: r.plan.walkInstead?.minutes ?? null,
+          next: (r.plan.next ?? []).map(option),
+          last_bus: r.plan.lastBus === undefined ? null : option(r.plan.lastBus),
+          monitor: m.view,
+          position_walk_min: m.positionWalkMin,
+        };
+      }),
     });
   });
 }

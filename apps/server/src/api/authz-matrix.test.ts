@@ -86,6 +86,7 @@ const MATRIX: Record<string, Row> = {
       expect(body.commute_plans).toEqual([]);
       expect(body.notification_log).toEqual([]);
       expect(body.feedback).toEqual([]);
+      expect(body.trip_positions).toEqual([]);
       expect(body.skips.some((s) => s.item_id === bItemId)).toBe(false);
       for (const s of [b.id, bItemId, bPlanId, 'ExponentPushToken[victim]']) {
         expect(res.body).not.toContain(s);
@@ -255,6 +256,22 @@ const MATRIX: Record<string, Row> = {
       expect(res.statusCode).toBe(404);
     },
   },
+  'POST /v1/plans/:id/position': {
+    // A cannot place B's student anywhere: B's plan looks like one that does not exist, and
+    // nothing is stored for either device.
+    url: ({ bPlanId }) => `/v1/plans/${bPlanId}/position`,
+    attempt: async ({ app, pool, a, bPlanId }) => {
+      const res = await app.inject({
+        method: 'POST',
+        url: `/v1/plans/${bPlanId}/position`,
+        headers: a.headers,
+        payload: { lat: 43, lon: -81.3, accuracy_m: 5, recorded_at: '2026-11-25T14:00:00Z' },
+      });
+      expect(res.statusCode).toBe(404);
+      const rows = await pool.query('select 1 from trip_positions where device_id = $1', [a.id]);
+      expect(rows.rows).toHaveLength(0);
+    },
+  },
   'GET /v1/stops': {
     // Shared transit data, not device data; it still requires a device.
     attempt: async ({ app, a }) => {
@@ -346,6 +363,13 @@ describe.skipIf(testDatabaseUrl === undefined)(
          values ($1, 'heads_up', 0, $2, '2026-11-25T13:00:00Z', 'sent')`,
         [bPlanId, b.id],
       );
+      // Straight in: B's plan is not in a trip window, so the API would refuse it.
+      await pool.query(
+        `insert into trip_positions (plan_id, device_id, lat, lon, accuracy_m, recorded_at,
+                                     received_at)
+         values ($1, $2, 42.98876, -81.23217, 8, '2026-11-25T13:59:00Z', '2026-11-25T13:59:01Z')`,
+        [bPlanId, b.id],
+      );
 
       const snapshotB = async (): Promise<Record<string, unknown[]>> => {
         const out: Record<string, unknown[]> = {};
@@ -358,6 +382,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
           ['commute_plans', 'device_id'],
           ['skips', 'device_id'],
           ['notification_log', 'device_id'],
+          ['trip_positions', 'device_id'],
         ] as const) {
           const res = await pool.query(`select * from ${table} where ${column} = $1 order by 1`, [
             b.id,
