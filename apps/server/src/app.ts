@@ -7,6 +7,7 @@ import Fastify, {
 import { HealthResponse, StatusResponse, type ErrorResponse } from '@bustle/shared';
 import { alertRoutes, type AlertsDeps } from './api/alerts.ts';
 import { authenticate, deviceIdOf } from './api/auth.ts';
+import { clientIp } from './api/client-ip.ts';
 import { campusRoutes } from './api/campus.ts';
 import type { ApiDeps } from './api/deps.ts';
 import { departureRoutes, type DeparturesDeps } from './api/departures.ts';
@@ -38,6 +39,8 @@ export interface AppDeps extends ApiDeps, MissedDeps {
   timetables: DeparturesDeps['timetables'];
   /** Called after a successful change to a device's schedule, places or settings (re-plan). */
   onUserDataChanged?: (deviceId: string) => void;
+  /** Key per-IP limits on Fly's `Fly-Client-IP` header; only behind Fly's proxy (config). */
+  trustFlyClientIp?: boolean;
   logger?: FastifyServerOptions['logger'];
 }
 
@@ -62,11 +65,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   });
 
   const limiter = createRateLimiter(deps.clock);
+  const trustFlyClientIp = deps.trustFlyClientIp ?? false;
   /** onRequest hook enforcing one rate limit, keyed by the client IP or the device. */
   const rateLimit =
     (name: LimitName, by: 'ip' | 'device') =>
     async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
-      const key = by === 'ip' ? request.ip : deviceIdOf(request);
+      const key = by === 'ip' ? clientIp(request, trustFlyClientIp) : deviceIdOf(request);
       const retryAfter = limiter.hit(name, key);
       if (retryAfter === null) return;
       request.log.warn({ limit: name }, 'rate limited');
