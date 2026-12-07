@@ -75,9 +75,9 @@ describe.skipIf(testDatabaseUrl === undefined)(
     const call = (method: 'GET' | 'PUT' | 'POST', url: string, payload?: object) =>
       app.inject({ method, url, headers: dev.headers, ...(payload ? { payload } : {}) });
     const today = async () => TodayResponse.parse((await call('GET', '/v1/today')).json());
-    async function setUp(buildingCode: string): Promise<void> {
+    async function setUp(buildingCode: string, homeStop = 'RICHQUEE'): Promise<void> {
       expect(
-        (await call('PUT', '/v1/places', { places: [{ stop_id: 'RICHQUEE' }] })).statusCode,
+        (await call('PUT', '/v1/places', { places: [{ stop_id: homeStop }] })).statusCode,
       ).toBe(200);
       const res = await call('POST', '/v1/schedule-items', {
         ...CLASS,
@@ -111,6 +111,42 @@ describe.skipIf(testDatabaseUrl === undefined)(
       const [out] = (await today()).commutes;
       expect(out?.primary?.legs[0]?.trip_id).toBe('2317793');
       expect(out?.primary?.door_arrival_at).toBe('2026-12-01T14:07:00Z'); // 09:01 + 6
+    });
+
+    // §5.2 step 6, walk-instead. From the raw feed (separate script): home UNIVSUN2 (43.007963,
+    // -81.265357) is 436.7 m from MC, so walk 4 + ceil(436.7 × 1.3 / 80 = 7.10) = 12 min = 720 s.
+    // Route 13 trip 2317794 leaves UNIVSUN2 09:15:10, reaches DELAHALL 09:17:00, + 2 min walk:
+    // leave 09:11:10, door 09:19:00, 470 s. 720 ≤ 470 + 300 (within 5 min), so "or walk: 12".
+    it('suggests walking when it is within 5 min of the bus, from the building position', async () => {
+      await setUp('MC', 'UNIVSUN2');
+      expect(await plannerWith(createCampusStops()).replan(dev.id)).toEqual({
+        status: 'planned',
+        commutes: 2,
+        noRoute: 0,
+      });
+      const [out] = (await today()).commutes;
+      expect(out?.primary?.legs.map((l) => [l.trip_id, l.to_stop_id])).toEqual([
+        ['2317794', 'DELAHALL'],
+      ]);
+      expect(out?.primary?.door_arrival_at).toBe('2026-12-01T14:19:00Z'); // 09:19 EST
+      expect(out?.walk_instead_minutes).toBe(12);
+    });
+
+    it('no walk hint when walking is far slower than the bus', async () => {
+      // RICHQUEE is 3147.7 m from MC: 4 + ceil(51.15) = 56 min against a 16 min bus trip.
+      await setUp('MC');
+      await plannerWith(createCampusStops()).replan(dev.id);
+      const [out] = (await today()).commutes;
+      expect(out?.primary?.legs[0]?.trip_id).toBe('2317794');
+      expect(out?.walk_instead_minutes).toBeNull();
+    });
+
+    it('no walk hint for a code not in the buildings file (no position to walk to)', async () => {
+      await setUp('NS', 'UNIVSUN2');
+      await plannerWith(createCampusStops()).replan(dev.id);
+      const [out] = (await today()).commutes;
+      expect(out?.primary).not.toBeNull();
+      expect(out?.walk_instead_minutes).toBeNull();
     });
 
     it('a building with no usable stop is NO_ROUTE both ways, and is reported', async () => {

@@ -336,6 +336,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
       const asked: string[] = [];
       const inner = standInCampusStops();
       const recording: CampusStops = {
+        ...inner,
         forIndex: (index) => {
           const stopsFor = inner.forIndex(index);
           return (code) => {
