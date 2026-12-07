@@ -16,6 +16,9 @@ primary_region = "yyz"
   LOG_LEVEL = "info"
   # The only polling process in the system (§4.1). Needs the POLLER_CONTACT secret to start.
   POLLER_ENABLED = "true"
+  # Requests arrive from fly-proxy; per-IP rate limits key on the Fly-Client-IP header it sets
+  # (and overwrites if a client sends one). Never set this on a server not behind Fly's proxy.
+  TRUST_FLY_CLIENT_IP = "true"
 
 [http_service]
   internal_port = 3000

@@ -11,7 +11,17 @@ describe('loadConfig', () => {
       HOST: '0.0.0.0',
       LOG_LEVEL: 'info',
       POLLER_ENABLED: false,
+      TRUST_FLY_CLIENT_IP: false,
     });
+  });
+
+  it('only the exact string "true" trusts the Fly-Client-IP header', () => {
+    expect(loadConfig({ DATABASE_URL: url, TRUST_FLY_CLIENT_IP: 'true' }).TRUST_FLY_CLIENT_IP).toBe(
+      true,
+    );
+    expect(() => loadConfig({ DATABASE_URL: url, TRUST_FLY_CLIENT_IP: 'yes' })).toThrow(
+      /TRUST_FLY_CLIENT_IP/,
+    );
   });
 
   it('polling needs a contact email for the User-Agent (§4.1)', () => {

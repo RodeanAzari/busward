@@ -64,6 +64,7 @@ const app = buildApp({
   currentTripUpdates: () => tripUpdatesState.latest,
   timetables: plannerDeps.timetables,
   monitor: { missed: (deviceId, planId) => monitor.missed(deviceId, planId) },
+  trustFlyClientIp: config.TRUST_FLY_CLIENT_IP,
   logger: {
     level: config.LOG_LEVEL,
     redact: ['req.headers.authorization'],
