@@ -43,6 +43,14 @@ _Last updated: 2026-12-07_
   returns `position_walk_min`. App: explainer then system prompt, Settings "Use my location on
   trips", sender in `apps/mobile/src/location/`. Installed on the founder's phone 2026-12-07; not
   yet tried on a real trip. Rules and limits: DECISIONS 2026-12-07.
+- **Stops near me (#85, 2026-12-07):** the home-stop screen and the Stops tab's add flow read
+  one position on the device and list the 8 nearest stops within 1 km with walking minutes; the
+  position never leaves the phone. A location grant made here does not turn on trip sending
+  (only the trip explanation's Allow does). Live on the phone through Metro; not yet tried.
+- **Maps (founder decision 2026-12-07):** the open-source stack from `docs/MAPS_PROVIDERS.md`
+  (#86): MapLibre, self-hosted OpenStreetMap tiles, Valhalla, an OSM geocoder. Paid pieces
+  (Stadia, an extra Fly machine, Cloudflare R2) need a founder yes first. In progress: a dev-only
+  Map tab with tiles served by our server, and campus walking times from Valhalla.
 - **Security review (2026-12-07):** first draft of `docs/SECURITY_REVIEW.md` (#77). Fixed and
   deployed the same day: per-IP rate limits now key on `Fly-Client-IP` behind Fly
   (`TRUST_FLY_CLIENT_IP` in `fly.toml`; never set it on a server not behind Fly's proxy) and
@@ -216,5 +224,6 @@ _Last updated: 2026-12-07_
    is on), DST days (2027-03-14, 2027-11-07) and a static feed swap mid-day.
 5. **Later:** Maestro flows; staleness ops alert; About links (H7); after a building is picked in
    the manual form, focus could move to Room (left out: unreliable while the sheet closes on iOS).
-6. **Phase 2 map and planner:** write the provider comparison with prices first (Q9, founder
-   request 2026-12-04).
+6. **Phase 2 map and planner (provider chosen 2026-12-07):** land the dev-only Map tab and the
+   Valhalla campus walks; then ask the founders about hosting, the budget and the 30-address
+   test before the planner (P2-9) needs paid geocoding.

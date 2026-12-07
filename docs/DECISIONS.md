@@ -1666,8 +1666,24 @@ never asked, so sending stops even if the phone still allows location. The app's
 haversine in `location/throttle.ts` was replaced by `distanceM` from `@bustle/gtfs/geo` (radius
 6,371,008.8 m instead of 6,371,000 m; no test value changed).
 
-**2026-12-07: Campus walking minutes along real paths (OpenStreetMap + Valhalla, founder
-decision).** The founder chose the open-source maps stack today: OpenStreetMap data and Valhalla
+- **Maps stack: the open-source option (founder decision).** After reading
+  `docs/MAPS_PROVIDERS.md`, a founder chose the OpenStreetMap-based stack over Google Maps
+  Platform and Mapbox: MapLibre (`@maplibre/maplibre-react-native`) showing OpenStreetMap vector
+  tiles we host ourselves, Valhalla for walking routes, an OSM-based geocoder for address search,
+  and an OSM extract as the starting point for coffee and food places. Reasons given in the
+  comparison: about US$90 a month, flat from 500 to 10,000 students (all-Google about $289 /
+  $1,620 / $8,811); results may be stored (precomputed stop-to-building walks, cached geocodes),
+  which Google and Mapbox forbid; routing stays on our server; no SDK that phones home; low
+  lock-in. This answers decision 1 of the comparison and rules out Mapbox (decision 4). MapLibre
+  is approved as the native map library. Still open: hosted or self-hosted (Stadia's US$80 a
+  month for geocoding, a Fly machine for Valhalla about $7-10, Cloudflare R2 for tiles each need
+  a founder yes before sign-up), the monthly budget and kill-switch quota, OSM attribution and
+  each provider in the privacy policy and store answers, and the 30-address quality test. Until
+  then, work uses only free, self-run pieces: tiles served by our own server and walking times
+  computed offline.
+
+**2026-12-07: Campus walking minutes along real paths (OpenStreetMap + Valhalla).** Follows
+the founder's pick of the open-source maps stack today (entry above): OpenStreetMap data and Valhalla
 for walking routes, with no paid services and no new third parties yet. First use: the walk from
 each campus stop to each building (§4.5) now comes from paths, not the straight line. `pnpm
 campus:walks` (`apps/server/src/tools/campus-walks.ts`) asks a Valhalla server running locally in

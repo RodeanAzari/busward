@@ -331,7 +331,7 @@ Chosen for two developers plus Claude Code moving fast. Change only with founder
 | Language | TypeScript, `strict: true`, everywhere |
 | Repo | pnpm workspaces monorepo |
 | Mobile | Expo (latest stable SDK; SDK 58 / React Native 0.88 at time of writing), Expo Router, EAS Build + Submit |
-| Mobile libs | `expo-notifications`, `expo-secure-store`, `expo-document-picker`, `expo-location` (while-in-use, plus optional background for Ride mode; see §2.4), a maps SDK and a geocoding provider (**VERIFY**: founders choose), an on-device text-recognition module (**VERIFY** choice), TanStack Query, Zustand, zod |
+| Mobile libs | `expo-notifications`, `expo-secure-store`, `expo-document-picker`, `expo-location` (while-in-use, plus optional background for Ride mode; see §2.4), MapLibre (`@maplibre/maplibre-react-native`) with OpenStreetMap tiles and an OSM-based geocoder via our server (founder decision 2026-12-07; `docs/MAPS_PROVIDERS.md`), an on-device text-recognition module (**VERIFY** choice), TanStack Query, Zustand, zod |
 | Server | Node (current LTS), Fastify, zod, pino |
 | Database | PostgreSQL, Drizzle ORM + drizzle-kit migrations |
 | Jobs | pg-boss (Postgres-backed queue; no Redis) |
@@ -480,8 +480,9 @@ Key statistics on route + direction + stop + scheduled time-of-day + weekday typ
   memory: NS, SSC, UCC, MC, TC, SEB, TEB, ACEB, HSB, NCB, WSC, PAB, SH, UC, AHB, FNB, MSB, DSB,
   KB, ChB, B&GS, TH, StvH, LwH, AH, 3M, EC, VAC, MB, WL, IVEY, LAW.
 - `building_stops`: for each building, the candidate stops within 600 m with walking minutes
-  (straight-line distance × 1.3 ÷ 80 m/min, then hand-corrected where a river, fence or
-  hill makes that wrong). Store per direction of travel.
+  (walked along OpenStreetMap paths by Valhalla offline, `pnpm campus:walks`, else
+  straight-line distance × 1.3 ÷ 80 m/min; hand-corrected where a river, fence or hill makes
+  either wrong; DECISIONS 2026-12-07). Store per direction of travel.
 - `academic-calendar.json`: term start/end, reading weeks, statutory holidays, exam periods,
   per academic year, from the Registrar's published dates. A founder updates it each term.
 - All campus specifics live in data files keyed by `campus_id` so a second campus is a data
