@@ -7,7 +7,12 @@ import { useEffect } from 'react';
 import { pushToken, queryClient } from '../api/instance';
 import { stackAnimation } from '../components/a11y';
 import { useReduceMotion } from '../components/useA11y';
-import { ensureChannels, showNotificationsInForeground } from '../notifications/native';
+import {
+  ensureCategories,
+  ensureChannels,
+  showNotificationsInForeground,
+} from '../notifications/native';
+import { useMissedAction } from '../notifications/useMissedAction';
 import { fontAssets } from '../theme/fonts';
 import { lightTheme as theme } from '../theme/tokens';
 
@@ -30,6 +35,16 @@ export default function RootLayout() {
         console.warn('Notification channels failed', e instanceof Error ? e.name : typeof e);
     });
   }, []);
+
+  // The leave-now "I missed it" button (§5.3), registered before any push can need it.
+  useEffect(() => {
+    ensureCategories().catch((e: unknown) => {
+      if (__DEV__)
+        console.warn('Notification categories failed', e instanceof Error ? e.name : typeof e);
+    });
+  }, []);
+  // Only once the Stack below is mounted, so a cold start from the action can navigate.
+  useMissedAction(loaded || error !== null);
 
   // Send the push token again when alerts are already allowed and this install has a device
   // (the token can change, and a device replaced after a 401 has none). Never prompts and never

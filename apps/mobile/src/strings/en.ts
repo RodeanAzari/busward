@@ -122,6 +122,10 @@ const enStrings = {
         description: 'The trip home and service alerts for your routes',
       },
     },
+    actions: {
+      // The button on the leave-now notification (CLAUDE.md §5.3).
+      missed: 'I missed it',
+    },
     test: {
       title: 'Bustle test alert',
       body: 'This is how leave alerts reach you. Nothing to do.',

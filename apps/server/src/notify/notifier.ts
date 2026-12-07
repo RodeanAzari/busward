@@ -35,6 +35,11 @@ export const DIGEST_CHANNEL = 'digests';
 export const LEAVE_NOW_TTL_SECS = 120;
 /** Other alerts are about one commute; delivering one later than this would mislead. */
 export const DEFAULT_TTL_SECS = 15 * 60;
+/**
+ * §5.3: the leave-now push carries the app's "I missed it" button. Must match the category the
+ * app registers (apps/mobile/src/notifications/missed-action.ts).
+ */
+export const LEAVE_NOW_CATEGORY = 'leave_now';
 /** Expo: check receipts about 15 minutes after sending; they are kept for 24 hours. */
 export const RECEIPT_DELAY_MINUTES = 15;
 export const RECEIPT_RETENTION_HOURS = 24;
@@ -85,6 +90,7 @@ export function toExpoMessage(n: Notification, token: string): ExpoMessage {
     // §5.4 "replace, don't stack": one slot per plan on both platforms.
     collapseId: collapse,
     tag: collapse,
+    ...(n.kind === 'leave_now' ? { categoryId: LEAVE_NOW_CATEGORY } : {}),
   };
 }
 

@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform as RNPlatform } from 'react-native';
 import { strings } from '../strings';
+import { LEAVE_NOW_CATEGORY, MISSED_ACTION } from './missed-action';
 import {
   channels,
   LEAVE_ALERTS_CHANNEL,
@@ -44,6 +45,35 @@ export async function ensureChannels(): Promise<void> {
       importance: importance[c.importance],
     });
   }
+}
+
+/**
+ * The leave-now category with its "I missed it" button (§5.3). The server names it on leave-now
+ * pushes only. The button opens the app, so the response always reaches JS (with the app
+ * killed, an action that stays in the background never does) and the student sees the re-plan.
+ */
+export async function ensureCategories(): Promise<void> {
+  await Notifications.setNotificationCategoryAsync(LEAVE_NOW_CATEGORY, [
+    {
+      identifier: MISSED_ACTION,
+      buttonTitle: strings.notifications.actions.missed,
+      options: { opensAppToForeground: true },
+    },
+  ]);
+}
+
+/**
+ * Hands every notification response to `handle`: the one that launched the app (cold start)
+ * and each one received while it runs. The launching response is cleared once read, so a later
+ * remount does not see it again; `handle` still dedupes, as both paths can carry one response.
+ */
+export function listenForResponses(handle: (r: Notifications.NotificationResponse) => void) {
+  const last = Notifications.getLastNotificationResponse();
+  if (last !== null) {
+    Notifications.clearLastNotificationResponse();
+    handle(last);
+  }
+  return Notifications.addNotificationResponseReceivedListener(handle);
 }
 
 export async function getPermission(): Promise<Permission> {

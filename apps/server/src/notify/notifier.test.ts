@@ -3,11 +3,40 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { testClock } from '../api/testing.ts';
 import { createExpoPush } from './expo-push.ts';
-import { createNotifier, type Notification } from './notifier.ts';
+import { NOTIFICATION_KINDS } from '../db/schema.ts';
+import { createNotifier, toExpoMessage, type Notification } from './notifier.ts';
 import { fakePush, leaveNow, notifyDb, silent } from './testing.ts';
 
 // Rules from CLAUDE.md §5.4 (idempotent, suppressed not sent, leave-now TTL and channels,
 // replace-not-stack, lock-screen text) and §10.3 (a plan's alerts go only to its device).
+
+// §5.3: "I missed it" is a button on the leave-now notification only. On any other kind it
+// would re-plan a commute from an alert that never told the student to leave.
+describe('toExpoMessage: the "I missed it" category', () => {
+  const ids = { id: 'device-1', planId: '7f1c2a9e-4b3d-4c5e-8f6a-1b2c3d4e5f60' };
+
+  it('names the leave-now category on leave-now pushes, keeping the plan id in data', () => {
+    const m = toExpoMessage(leaveNow(ids), 'ExponentPushToken[x]');
+    expect(m.categoryId).toBe('leave_now');
+    expect(m.data).toEqual({ plan_id: ids.planId });
+  });
+
+  it.each(NOTIFICATION_KINDS.filter((k) => k !== 'leave_now'))(
+    'names no category on %s',
+    (kind) => {
+      // Time-sensitive too, so the category cannot be riding on the urgency flag.
+      for (const timeSensitive of [true, false]) {
+        const m = toExpoMessage(leaveNow(ids, { kind, timeSensitive }), 'ExponentPushToken[x]');
+        expect(m).not.toHaveProperty('categoryId');
+      }
+    },
+  );
+
+  it('leave-now keeps its 120 s TTL and per-plan collapse slot', () => {
+    const m = toExpoMessage(leaveNow(ids), 'ExponentPushToken[x]');
+    expect([m.ttl, m.collapseId, m.tag]).toEqual([120, `plan-${ids.planId}`, `plan-${ids.planId}`]);
+  });
+});
 
 describe.skipIf(testDatabaseUrl === undefined)(
   'notifier send (Postgres)',
@@ -53,6 +82,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
             interruptionLevel: 'time-sensitive',
             collapseId: `plan-${d.planId}`,
             tag: `plan-${d.planId}`,
+            categoryId: 'leave_now',
           },
         ]);
         expect(await logRow(d.planId)).toEqual({
