@@ -18,6 +18,8 @@ COPY packages/shared/src packages/shared/src
 COPY packages/gtfs/src packages/gtfs/src
 COPY packages/campus/src packages/campus/src
 COPY data/campus data/campus
+# Map tiles and fonts (git-ignored; make them with `pnpm map:tiles` before deploying).
+COPY data/map data/map
 COPY apps/server/src apps/server/src
 COPY apps/server/drizzle apps/server/drizzle
 # §10.4: run as non-root.

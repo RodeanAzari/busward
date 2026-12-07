@@ -14,8 +14,11 @@ _Last updated: 2026-12-07_
   staleness ops alert; M3 done; M4 done; M9 export, retention, demo mode, About and the
   notifications-denied state built, accessibility pass done (on-device checks still to run).
 - **M2 wired into the engine (2026-12-04):** each building in `data/campus/buildings.json` gets
-  the feed's boarding stops within 600 m with walk = ceil(m × 1.3 ÷ 80), per feed version, plus
-  hand corrections in `data/campus/building-stop-overrides.json` (empty) (#64). A code not in the
+  the feed's boarding stops within 600 m, per feed version (#64). Walk minutes come from
+  `data/campus/building-stop-walks.json` (Valhalla on OpenStreetMap paths, generated offline by
+  `pnpm campus:walks`, DECISIONS 2026-12-07), else ceil(m × 1.3 ÷ 80); hand corrections in
+  `data/campus/building-stop-overrides.json` (empty) win over both. Regenerate the walks file
+  when buildings.json changes (H5) or the server logs `staleWalks`. A code not in the
   file falls back to the stand-in stops; a known building with no stop in range is NO_ROUTE.
   `campus_id` is "western" everywhere. `GET /v1/campus/:id` (buildings + calendar, device auth,
   ETag) exists; the app still bundles both files. Daily planning drops items on no-class days, in
@@ -40,10 +43,19 @@ _Last updated: 2026-12-07_
   returns `position_walk_min`. App: explainer then system prompt, Settings "Use my location on
   trips", sender in `apps/mobile/src/location/`. Installed on the founder's phone 2026-12-07; not
   yet tried on a real trip. Rules and limits: DECISIONS 2026-12-07.
+- **Stops near me (#85, 2026-12-07):** the home-stop screen and the Stops tab's add flow read
+  one position on the device and list the 8 nearest stops within 1 km with walking minutes; the
+  position never leaves the phone. A location grant made here does not turn on trip sending
+  (only the trip explanation's Allow does). Live on the phone through Metro; not yet tried.
+- **Maps (founder decision 2026-12-07):** the open-source stack from `docs/MAPS_PROVIDERS.md`
+  (#86): MapLibre, self-hosted OpenStreetMap tiles, Valhalla, an OSM geocoder. Paid pieces
+  (Stadia, an extra Fly machine, Cloudflare R2) need a founder yes first. Campus walking times come from
+  Valhalla (#88).
 - **Map tab (2026-12-07, dev builds only):** `@maplibre/maplibre-react-native` 11.5.2, tiles
-  and fonts from `pnpm map:tiles` (git-ignored `data/map/`, 12.7 MB + 5.4 MB) served by
-  `GET /v1/map/...` (public, Range requests). Needs a new development build before main serves
-  it (native module). Not deployed.
+  and fonts from `pnpm map:tiles` (git-ignored `data/map/`, 12.7 MB + 5.4 MB) copied into the
+  server image and served by `GET /v1/map/...` (public, Range requests). **Run `pnpm map:tiles`
+  in the checkout you deploy from**, or the Docker build fails. Needs a development build with
+  MapLibre (native module).
 - **Security review (2026-12-07):** first draft of `docs/SECURITY_REVIEW.md` (#77). Fixed and
   deployed the same day: per-IP rate limits now key on `Fly-Client-IP` behind Fly
   (`TRUST_FLY_CLIENT_IP` in `fly.toml`; never set it on a server not behind Fly's proxy) and
@@ -153,7 +165,8 @@ _Last updated: 2026-12-07_
 | H2 | Who enrols with Apple and Google, as an individual or an organisation | Store accounts, Play 14-day closed test |
 | H3 | Interim bundle ID `dev.rodeanazari.bustle`: **ask the founder before any Apple/Google store registration or upload**. Android development build done and installed (2026-12-04). iOS: founders chose to wait; needs Apple enrolment (US$99/yr; individual recommended) and a confirmed bundle ID before the first App Store Connect record | iOS builds, TestFlight |
 | — | Live re-planning sends the student's position to our server (DECISIONS 2026-12-07). Before any store submission: update the privacy policy and both store privacy forms (precise location, linked to the device, app functionality) and sign them off (§2.4, §9) | Any store submission with position sending |
-| H5 | Check every row of `data/campus/buildings.json` (41, unverified; judgement calls: AH, STVH, WL, CSB, Huron/King's rows) and confirm the codes match what timetables show | M2 (building picker, walk hint) |
+| H5 | Check every row of `data/campus/buildings.json` (41, unverified; judgement calls: AH, STVH, WL, CSB, Huron/King's rows) and confirm the codes match what timetables show; then rerun `pnpm campus:walks`. Walk the biggest path-vs-estimate gaps (DECISIONS 2026-12-07: Richmond St stops from NCB/VAC/MC, DSB→UNIVHOS2, SJB→Sarnia Rd, UCC→WESTELG2) and add overrides where the path is wrong | M2 (building picker, walk hint) |
+| — | Show "Walking times use OpenStreetMap data © OpenStreetMap contributors" in About (ODbL attribution for the walks file, DECISIONS 2026-12-07) | Next store build |
 | H4 | A phone PDF of the timetable page saved from Chrome (founder is adding one); later, samples from other students and from Safari on iPhone | M8 robustness |
 | Q31, Q34, Q1–Q14 | Remaining open questions (OPEN_QUESTIONS.md) | Various |
 
@@ -216,7 +229,7 @@ _Last updated: 2026-12-07_
    is on), DST days (2027-03-14, 2027-11-07) and a static feed swap mid-day.
 5. **Later:** Maestro flows; staleness ops alert; About links (H7); after a building is picked in
    the manual form, focus could move to Room (left out: unreliable while the sheet closes on iOS).
-6. **Phase 2 map (P2-8):** first slice built (MapLibre + self-hosted OSM tiles, dev-only Map
-   tab; DECISIONS 2026-12-07 "Map stack"). Next: a development build with MapLibre to see it
-   render on the phone; put the tile file on Fly (plan in the PR) and set `MAP_DATA_DIR`; then
-   the planned bus and route on the map. Planner providers still open (Q9).
+6. **Phase 2 map (P2-8):** first slice built (dev-only Map tab, tiles on our server). Next:
+   the planned bus and route on the map; per-IP limits for tile requests on shared campus
+   Wi-Fi (a map session is 50–150 requests against 600/min per IP). Before the planner (P2-9):
+   ask the founders about hosting, the budget and the 30-address test.

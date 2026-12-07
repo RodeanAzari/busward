@@ -41,7 +41,7 @@ Ask for these at the start. Each one blocks the milestone shown.
 | H6 | Term dates, reading weeks, holidays and exam periods for 2026–27 | M2 | From the Registrar's published dates |
 | H7 | Privacy policy and terms, support email, public deletion page | M9, M10 | §9 lists what the policy must say |
 | H8 | Two founders willing to ride real buses with the app for two mornings | M10 | The only real test of alert timing |
-| H9 | Choice and budget for map, address-search and walking-directions providers | P2-8, P2-9 | §2.7, §14 |
+| H9 | Choice and budget for map, address-search and walking-directions providers (provider chosen 2026-12-07: OpenStreetMap stack with MapLibre; budget, hosting and paid sign-ups still open) | P2-8, P2-9 | §2.7, §14 |
 | H10 | Café and restaurant list with opening hours, checked by a person | P2-10 | §2.5 |
 | H11 | Partner agreements, ad categories, updated privacy policy and store declarations | P2-11 | §2.6, §12.4 |
 | H12 | Sign-off on the location privacy design and store submissions | Phase 3 | §2.4, §10.7 |

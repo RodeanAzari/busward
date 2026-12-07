@@ -1,7 +1,8 @@
 // building_stops (CLAUDE.md §4.5): for each building, the bus stops within 600 m with walking
-// minutes from the straight line (× 1.3 ÷ 80 m/min, rounded up), computed from the static feed
-// in force, plus hand corrections from data/campus/building-stop-overrides.json where a river,
-// fence or hill makes the estimate wrong. Stop IDs are never merged (§4.2): each direction of
+// minutes along real paths where data/campus/building-stop-walks.json has them (stop-walks.ts),
+// else from the straight line (× 1.3 ÷ 80 m/min, rounded up), computed from the static feed in
+// force, plus hand corrections from data/campus/building-stop-overrides.json where someone has
+// walked it and the minutes are wrong. Stop IDs are never merged (§4.2): each direction of
 // travel is its own candidate, and the trip search picks whichever the bus actually serves.
 
 import { readFileSync } from 'node:fs';
@@ -9,8 +10,12 @@ import { distanceM, walkMinutes, type LatLon } from '@bustle/gtfs/geo';
 import { z } from 'zod';
 import type { Building } from './buildings.ts';
 import type { CampusStop } from './stand-in.ts';
+import type { StopWalk } from './stop-walks.ts';
 
 export const BUILDING_STOP_RADIUS_M = 600;
+
+/** A generated walk counts only while both ends are within this of where it was computed. */
+export const WALK_POSITION_TOLERANCE_M = 10;
 
 /** The fields of a GTFS stop this needs (structurally a `Stop` from @bustle/gtfs/static). */
 export interface FeedStop extends LatLon {
@@ -27,13 +32,18 @@ const byWalkThenDistance = (a: Ranked, b: Ranked) =>
   a.distanceM - b.distanceM ||
   (a.stopId < b.stopId ? -1 : a.stopId > b.stopId ? 1 : 0);
 
-function ranked(at: LatLon, stops: Iterable<FeedStop>, radiusM: number): Ranked[] {
+function ranked(
+  at: LatLon,
+  stops: Iterable<FeedStop>,
+  radiusM: number,
+  walkOf: (s: FeedStop, straightLineM: number) => number = (_, d) => walkMinutes(d),
+): Ranked[] {
   const out: Ranked[] = [];
   for (const s of stops) {
     // Boarding points only: stations and entrances (location_type ≠ 0) have no buses.
     if (s.locationType !== 0) continue;
     const d = distanceM(at, s);
-    if (d <= radiusM) out.push({ stopId: s.stopId, walkMin: walkMinutes(d), distanceM: d });
+    if (d <= radiusM) out.push({ stopId: s.stopId, walkMin: walkOf(s, d), distanceM: d });
   }
   return out.sort(byWalkThenDistance);
 }
@@ -59,23 +69,43 @@ export interface BuildingStops {
   byCode: Map<string, CampusStop[]>;
   /** Overrides naming a building or stop that the data does not have (skipped; log them). */
   unmatched: StopOverride[];
+  /** Generated walks not used because the building or stop has moved (regenerate the file). */
+  staleWalks: StopWalk[];
 }
 
-/** Candidate stops for every building from one feed's stops, with the overrides applied. */
+/**
+ * Candidate stops for every building from one feed's stops: generated walking minutes where
+ * the walks file has the pair, the straight-line estimate otherwise, then the overrides.
+ */
 export function buildingStops(
   buildings: readonly Building[],
   stops: readonly FeedStop[],
   overrides: readonly StopOverride[],
+  walks: readonly StopWalk[] = [],
 ): BuildingStops {
   const feed = new Map(stops.map((s) => [s.stopId, s]));
   const byCode = new Map<string, CampusStop[]>();
   const unmatched: StopOverride[] = [];
+  const staleWalks: StopWalk[] = [];
   const known = new Set(buildings.map((b) => b.code));
   for (const o of overrides) {
     if (!known.has(o.buildingCode) || !feed.has(o.stopId)) unmatched.push(o);
   }
+  const walkByPair = new Map(walks.map((w) => [`${w.buildingCode}|${w.stopId}`, w]));
   for (const b of buildings) {
-    const list = new Map(ranked(b, stops, BUILDING_STOP_RADIUS_M).map((r) => [r.stopId, r]));
+    const walkOf = (s: FeedStop, d: number) => {
+      const w = walkByPair.get(`${b.code}|${s.stopId}`);
+      if (w === undefined) return walkMinutes(d);
+      const moved =
+        distanceM(w.buildingAt, b) > WALK_POSITION_TOLERANCE_M ||
+        distanceM(w.stopAt, s) > WALK_POSITION_TOLERANCE_M;
+      if (!moved) return w.walkMinutes;
+      staleWalks.push(w);
+      return walkMinutes(d);
+    };
+    const list = new Map(
+      ranked(b, stops, BUILDING_STOP_RADIUS_M, walkOf).map((r) => [r.stopId, r]),
+    );
     for (const o of overrides) {
       const s = o.buildingCode === b.code ? feed.get(o.stopId) : undefined;
       if (s === undefined) continue;
@@ -94,7 +124,7 @@ export function buildingStops(
         .map(({ stopId, walkMin }) => ({ stopId, walkMin })),
     );
   }
-  return { byCode, unmatched };
+  return { byCode, unmatched, staleWalks };
 }
 
 /**

@@ -8,11 +8,13 @@ import {
   loadStopOverrides,
   parseStopOverrides,
   stopsNear,
+  WALK_POSITION_TOLERANCE_M,
   type StopOverride,
 } from './building-stops.ts';
 import type { Building } from './buildings.ts';
 import { loadBuildings } from './load-buildings.ts';
 import { loadStandInStops } from './stand-in.ts';
+import type { StopWalk } from './stop-walks.ts';
 
 // Real stops from the trimmed LTC feed (routes 02 and 13, in force from 2026-11-29) and the real
 // buildings file. Expected stops, distances and walk minutes were computed independently (Python
@@ -141,6 +143,97 @@ describe('buildingStops', () => {
     const { byCode, unmatched } = buildingStops(BUILDINGS, STOPS, [gone, noBuilding]);
     expect(unmatched).toEqual([gone, noBuilding]);
     expect(byCode.get('NSC')).toEqual(stopsNear(building('NSC'), STOPS));
+  });
+});
+
+describe('buildingStops with generated walks (path minutes beat the estimate, overrides win)', () => {
+  // NSC's straight-line list starts NATSCI 1, UNIVHOS2 4, MIDDPERT 6, DELAHALL 6 (above).
+  const metresPerDegLat = (6_371_008.8 * Math.PI) / 180;
+  const north = (at: { lat: number; lon: number }, m: number) => ({
+    lat: at.lat + m / metresPerDegLat,
+    lon: at.lon,
+  });
+  const walk = (o: Partial<StopWalk> = {}): StopWalk => ({
+    buildingCode: 'NSC',
+    stopId: 'NATSCI',
+    walkMinutes: 7,
+    buildingAt: { lat: building('NSC').lat, lon: building('NSC').lon },
+    stopAt: { lat: stop('NATSCI').lat, lon: stop('NATSCI').lon },
+    ...o,
+  });
+
+  it('uses the generated minutes for that pair and re-sorts by them; others keep the estimate', () => {
+    const { byCode, staleWalks } = buildingStops(BUILDINGS, STOPS, NO_OVERRIDES, [walk()]);
+    const nsc = byCode.get('NSC') ?? [];
+    expect(nsc[0]).toEqual({ stopId: 'UNIVHOS2', walkMin: 4 });
+    expect(nsc).toContainEqual({ stopId: 'NATSCI', walkMin: 7 });
+    const minutes = nsc.map((s) => s.walkMin);
+    expect(minutes).toEqual([...minutes].sort((x, y) => x - y));
+    expect(nsc).toHaveLength(10);
+    expect(staleWalks).toEqual([]);
+  });
+
+  it('applies a walk only to its own building', () => {
+    const { byCode } = buildingStops(BUILDINGS, STOPS, NO_OVERRIDES, [walk()]);
+    const kb = buildingStops(BUILDINGS, STOPS, NO_OVERRIDES).byCode.get('KB');
+    expect(byCode.get('KB')).toEqual(kb);
+  });
+
+  it('can make a stop quicker than its straight-line estimate', () => {
+    const { byCode } = buildingStops(BUILDINGS, STOPS, NO_OVERRIDES, [
+      walk({ stopId: 'MIDDPERT', stopAt: stop('MIDDPERT'), walkMinutes: 2 }),
+    ]);
+    expect(byCode.get('NSC')?.slice(0, 3)).toEqual([
+      { stopId: 'NATSCI', walkMin: 1 },
+      { stopId: 'MIDDPERT', walkMin: 2 },
+      { stopId: 'UNIVHOS2', walkMin: 4 },
+    ]);
+  });
+
+  it('does not add a stop beyond 600 m: which stops count is still the straight line', () => {
+    const { byCode } = buildingStops(BUILDINGS, STOPS, NO_OVERRIDES, [
+      walk({ buildingCode: 'KUC', buildingAt: building('KUC'), walkMinutes: 3 }),
+    ]);
+    expect(ids(byCode.get('KUC') ?? [])).not.toContain('NATSCI');
+  });
+
+  it('an override replaces generated minutes, and a null override still removes the stop', () => {
+    const minutes = buildingStops(
+      BUILDINGS,
+      STOPS,
+      [{ buildingCode: 'NSC', stopId: 'NATSCI', walkMinutes: 3 }],
+      [walk()],
+    );
+    expect(minutes.byCode.get('NSC')).toContainEqual({ stopId: 'NATSCI', walkMin: 3 });
+    expect(minutes.byCode.get('NSC')).not.toContainEqual({ stopId: 'NATSCI', walkMin: 7 });
+    const removed = buildingStops(
+      BUILDINGS,
+      STOPS,
+      [{ buildingCode: 'NSC', stopId: 'NATSCI', walkMinutes: null }],
+      [walk()],
+    );
+    expect(ids(removed.byCode.get('NSC') ?? [])).not.toContain('NATSCI');
+  });
+
+  it('ignores and reports a walk whose building or stop has moved more than 10 m', () => {
+    expect(WALK_POSITION_TOLERANCE_M).toBe(10);
+    const buildingMoved = walk({ buildingAt: north(building('NSC'), 10.5) });
+    const stopMoved = walk({ stopId: 'MIDDPERT', stopAt: north(stop('MIDDPERT'), -10.5) });
+    const { byCode, staleWalks } = buildingStops(BUILDINGS, STOPS, NO_OVERRIDES, [
+      buildingMoved,
+      stopMoved,
+    ]);
+    expect(byCode.get('NSC')).toEqual(stopsNear(building('NSC'), STOPS));
+    expect(staleWalks).toHaveLength(2);
+    expect(staleWalks).toEqual(expect.arrayContaining([buildingMoved, stopMoved]));
+  });
+
+  it('keeps using a walk whose ends moved less than 10 m', () => {
+    const { byCode, staleWalks } = buildingStops(BUILDINGS, STOPS, NO_OVERRIDES, [
+      walk({ buildingAt: north(building('NSC'), 9.5), stopAt: north(stop('NATSCI'), -9.5) }),
+    ]);
+    expect(byCode.get('NSC')).toContainEqual({ stopId: 'NATSCI', walkMin: 7 });
+    expect(staleWalks).toEqual([]);
   });
 });
 

@@ -19,6 +19,7 @@
     "rt:capture": "pnpm --filter @bustle/server rt:capture",
     "rt:replay": "pnpm --filter @bustle/server rt:replay",
     "demo:generate": "pnpm --filter @bustle/server demo:generate",
+    "campus:walks": "pnpm --filter @bustle/server campus:walks",
     "fixtures:trim": "pnpm --filter @bustle/server fixtures:trim",
     "gtfs:load": "pnpm --filter @bustle/server gtfs:load",
     "gtfs:refresh": "pnpm --filter @bustle/server gtfs:refresh",

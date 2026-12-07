@@ -1666,6 +1666,60 @@ never asked, so sending stops even if the phone still allows location. The app's
 haversine in `location/throttle.ts` was replaced by `distanceM` from `@bustle/gtfs/geo` (radius
 6,371,008.8 m instead of 6,371,000 m; no test value changed).
 
+- **Maps stack: the open-source option (founder decision).** After reading
+  `docs/MAPS_PROVIDERS.md`, a founder chose the OpenStreetMap-based stack over Google Maps
+  Platform and Mapbox: MapLibre (`@maplibre/maplibre-react-native`) showing OpenStreetMap vector
+  tiles we host ourselves, Valhalla for walking routes, an OSM-based geocoder for address search,
+  and an OSM extract as the starting point for coffee and food places. Reasons given in the
+  comparison: about US$90 a month, flat from 500 to 10,000 students (all-Google about $289 /
+  $1,620 / $8,811); results may be stored (precomputed stop-to-building walks, cached geocodes),
+  which Google and Mapbox forbid; routing stays on our server; no SDK that phones home; low
+  lock-in. This answers decision 1 of the comparison and rules out Mapbox (decision 4). MapLibre
+  is approved as the native map library. Still open: hosted or self-hosted (Stadia's US$80 a
+  month for geocoding, a Fly machine for Valhalla about $7-10, Cloudflare R2 for tiles each need
+  a founder yes before sign-up), the monthly budget and kill-switch quota, OSM attribution and
+  each provider in the privacy policy and store answers, and the 30-address quality test. Until
+  then, work uses only free, self-run pieces: tiles served by our own server and walking times
+  computed offline.
+
+**2026-12-07: Campus walking minutes along real paths (OpenStreetMap + Valhalla).** Follows
+the founder's pick of the open-source maps stack today (entry above): OpenStreetMap data and Valhalla
+for walking routes, with no paid services and no new third parties yet. First use: the walk from
+each campus stop to each building (§4.5) now comes from paths, not the straight line. `pnpm
+campus:walks` (`apps/server/src/tools/campus-walks.ts`) asks a Valhalla server running locally in
+Docker (`ghcr.io/valhalla/valhalla-scripted`, 3.9.3) for the walk from each building in
+`buildings.json` to every boarding stop within 600 m in the static feed, and writes
+`data/campus/building-stop-walks.json` (563 pairs, all 41 buildings, every pair routed). Costing
+is `pedestrian` at 4.8 km/h (the §4.5 80 m/min; Valhalla's default is 5.1), no elevation (hills
+are not counted); minutes = Valhalla's time rounded up. OSM data: Geofabrik's Ontario extract
+(replication timestamp 2026-12-06T21:21:20Z), clipped with osmium to
+-81.36,42.96,-81.18,43.06; feed: the 2026-11-29 zip. Downloads and tiles stay outside the repo;
+the commands are in the tool's header. Nothing runs at runtime: the server reads the committed
+file (no new dependency, service or data flow; no user data involved). **Precedence:** hand
+override > generated walk > straight-line estimate. Which stops are candidates is unchanged
+(straight line ≤ 600 m). A generated walk is used only while its building and stop are within
+10 m of the positions recorded in the file; otherwise the pair falls back to the estimate and the
+server logs it as `staleWalks` (in the existing "campus stop data needs checking" warning).
+Pairs missing from the file (a new stop) also get the estimate. **H5:** the building positions
+are still unverified map markers, not entrances, so the file must be regenerated when a founder
+verifies them (a test fails while any building in the file is more than 1 m from
+buildings.json). **Licence (ODbL 1.0):** the file is a derivative database of OpenStreetMap. It
+carries the attribution ("© OpenStreetMap contributors", link to
+openstreetmap.org/copyright) and says it is licensed under the ODbL 1.0; the parser refuses a
+file without them. Walking minutes shown in the app are a produced work, which needs the
+attribution where users can see it: add "Walking times use OpenStreetMap data © OpenStreetMap
+contributors" to About before a store build (not done here; About and store text is a founder
+call). If the derived file itself is ever published (a public repo, an API that serves it), it
+must be offered under the ODbL. Not legal advice. **Result on today's data:** the path walk is
+longer than the estimate for 279 pairs, equal for 202, shorter for 82 (median path is 1.40 × the
+straight line; the estimate assumes 1.3). For 12 of 41 buildings the quickest stop changes. The
+biggest gaps: stops across the Thames (Richmond Street stops from NCB, VAC and MC: 8–10 min
+estimated, 14–16 by path over the Thames Valley Parkway bridge), Dental Sciences to University
+Hospital UNIVHOS2 (3 → 13 min), Brescia (SJB) to the Sarnia Road stops (6 → 11–13) and UCC to
+Western Road at Elgin WESTELG2 (2 → 6). These need a person to walk them: some are real (river,
+fences, no crossing), others may be the map marker sitting on the far side of a building or a
+missing OSM footpath; fix with an override (or an OSM edit, then regenerate).
+
 **2026-12-07: Map stack and the first Map tab slice (founder decision; P2-8, Q9).** The founders
 chose the open-source option from `docs/MAPS_PROVIDERS.md`: MapLibre with OpenStreetMap vector
 tiles for London that we host ourselves. No Google, no Mapbox. Paid services (Stadia, Cloudflare

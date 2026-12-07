@@ -10,6 +10,7 @@ import {
   type StopOverride,
 } from '@bustle/campus/building-stops';
 import { loadStandInStops, type CampusStop } from '@bustle/campus/stand-in';
+import { loadStopWalks, type StopWalk } from '@bustle/campus/stop-walks';
 import type { LatLon } from '@bustle/gtfs/geo';
 import type { FeedIndex } from '@bustle/gtfs/timetable';
 
@@ -25,20 +26,27 @@ export interface CampusStops {
 export interface CampusSource {
   buildings: readonly Building[];
   overrides: readonly StopOverride[];
+  /** Walking minutes along real paths (building-stop-walks.json); [] means estimates only. */
+  walks: readonly StopWalk[];
   /** For a building code not in the buildings file. */
   fallback: readonly CampusStop[];
 }
 
-/** Told once per feed version about data that needs a person: lost overrides, empty buildings. */
+/**
+ * Told once per feed version about data that needs a person: lost overrides, empty buildings,
+ * and generated walks whose building or stop has moved (as "CODE|stop_id").
+ */
 export type CampusStopsReport = (r: {
   unmatchedOverrides: StopOverride[];
   buildingsWithoutStops: string[];
+  staleWalks: string[];
 }) => void;
 
 export function loadCampusSource(): CampusSource {
   return {
     buildings: loadBuildings(),
     overrides: loadStopOverrides().overrides,
+    walks: loadStopWalks().walks,
     fallback: loadStandInStops(),
   };
 }
@@ -57,14 +65,16 @@ export function createCampusStops(
     forIndex(index) {
       let lookup = cache.get(index);
       if (lookup === undefined) {
-        const { byCode, unmatched } = buildingStops(
+        const { byCode, unmatched, staleWalks } = buildingStops(
           source.buildings,
           [...index.stops.values()],
           source.overrides,
+          source.walks,
         );
         report?.({
           unmatchedOverrides: unmatched,
           buildingsWithoutStops: [...byCode].filter(([, s]) => s.length === 0).map(([c]) => c),
+          staleWalks: staleWalks.map((w) => `${w.buildingCode}|${w.stopId}`),
         });
         lookup = campusStopLookup(source.buildings, byCode, source.fallback);
         cache.set(index, lookup);

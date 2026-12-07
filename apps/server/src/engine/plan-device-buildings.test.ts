@@ -27,7 +27,9 @@ import { createTimetables } from './timetables.ts';
 //     2317794 dep 09:03 arr 09:17 -> door 09:19 (walk 2)   <- primary (stand-in walk 6: 09:23)
 //     2317795 dep 09:13 arr 09:27 -> door 09:29            <- backup, before the 9:30 start
 // With the stand-in stops (DELAHALL walk 6) the primary was 2317793 (plan-device.test.ts), so
-// the building's own walk is what moves the student one bus later.
+// the building's own walk is what moves the student one bus later. These walks are the
+// straight-line estimates, so most tests leave out the generated walks (estimatesOnly); the
+// last test uses them.
 const CLASS = {
   ...SAMPLE_ITEM,
   weekdays: [2],
@@ -48,6 +50,8 @@ describe.skipIf(testDatabaseUrl === undefined)(
     const log = { info: () => undefined, error: () => undefined };
     const reports: Parameters<CampusStopsReport>[0][] = [];
 
+    const estimatesOnly = (report?: CampusStopsReport) =>
+      createCampusStops({ ...loadCampusSource(), walks: [] }, report);
     const plannerWith = (campusStops: ReturnType<typeof createCampusStops>) =>
       createPlanner(
         { pool, timetables: createTimetables(pool), campusStops, clock: clock.clock },
@@ -88,7 +92,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
 
     it("plans to the building's own nearest stop with its own walk", async () => {
       await setUp('MC');
-      const planner = plannerWith(createCampusStops(undefined, (r) => reports.push(r)));
+      const planner = plannerWith(estimatesOnly((r) => reports.push(r)));
       expect(await planner.replan(dev.id)).toEqual({ status: 'planned', commutes: 2, noRoute: 0 });
       const [out, back] = (await today()).commutes;
       expect(out?.primary?.legs.map((l) => [l.trip_id, l.to_stop_id])).toEqual([
@@ -100,7 +104,29 @@ describe.skipIf(testDatabaseUrl === undefined)(
       expect(out?.safe?.legs[0]?.trip_id).toBe('2317793');
       expect(back?.state).toBe('PLANNED');
       // Every building has a stop in this feed and there are no overrides: nothing to report.
-      expect(reports).toEqual([{ unmatchedOverrides: [], buildingsWithoutStops: [] }]);
+      expect(reports).toEqual([
+        { unmatchedOverrides: [], buildingsWithoutStops: [], staleWalks: [] },
+      ]);
+    });
+
+    it('uses the generated path walk (building-stop-walks.json) over the estimate', async () => {
+      // The committed file walks MC -> DELAHALL in 4 min along paths (estimate: 2). 2317794 then
+      // reaches the door at 09:17 + 4 = 09:21, after the 09:20 target, so the planner takes
+      // 2317793 (09:01 + 4 = 09:05) and keeps 2317794 as the backup, still before 9:30.
+      await setUp('MC');
+      const planner = plannerWith(createCampusStops(undefined, (r) => reports.push(r)));
+      expect(await planner.replan(dev.id)).toEqual({ status: 'planned', commutes: 2, noRoute: 0 });
+      const [out] = (await today()).commutes;
+      expect(out?.primary?.legs.map((l) => [l.trip_id, l.to_stop_id])).toEqual([
+        ['2317793', 'DELAHALL'],
+      ]);
+      expect(out?.primary?.door_arrival_at).toBe('2026-12-01T14:05:00Z'); // 09:05 EST
+      expect(out?.backup?.option.legs[0]?.trip_id).toBe('2317794');
+      expect(out?.backup?.minutes_late).toBe(0);
+      // Every walk in the file still matches the buildings and this feed's stops.
+      expect(reports).toEqual([
+        { unmatchedOverrides: [], buildingsWithoutStops: [], staleWalks: [] },
+      ]);
     });
 
     it('a code not in the buildings file falls back to the stand-in campus stops', async () => {
@@ -119,7 +145,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
     // leave 09:11:10, door 09:19:00, 470 s. 720 ≤ 470 + 300 (within 5 min), so "or walk: 12".
     it('suggests walking when it is within 5 min of the bus, from the building position', async () => {
       await setUp('MC', 'UNIVSUN2');
-      expect(await plannerWith(createCampusStops()).replan(dev.id)).toEqual({
+      expect(await plannerWith(estimatesOnly()).replan(dev.id)).toEqual({
         status: 'planned',
         commutes: 2,
         noRoute: 0,
@@ -135,7 +161,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
     it('no walk hint when walking is far slower than the bus', async () => {
       // RICHQUEE is 3147.7 m from MC: 4 + ceil(51.15) = 56 min against a 16 min bus trip.
       await setUp('MC');
-      await plannerWith(createCampusStops()).replan(dev.id);
+      await plannerWith(estimatesOnly()).replan(dev.id);
       const [out] = (await today()).commutes;
       expect(out?.primary?.legs[0]?.trip_id).toBe('2317794');
       expect(out?.walk_instead_minutes).toBeNull();
@@ -173,7 +199,9 @@ describe.skipIf(testDatabaseUrl === undefined)(
         ['outbound', 'NO_ROUTE'],
         ['return', 'NO_ROUTE'],
       ]);
-      expect(reports).toEqual([{ unmatchedOverrides: [], buildingsWithoutStops: ['MC'] }]);
+      expect(reports).toEqual([
+        { unmatchedOverrides: [], buildingsWithoutStops: ['MC'], staleWalks: [] },
+      ]);
     });
   },
 );

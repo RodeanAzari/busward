@@ -34,7 +34,11 @@ const plannerDeps = {
   timetables: createTimetables(pool),
   // Data a person must fix (H5); planning goes on without it (DECISIONS 2026-12-04).
   campusStops: createCampusStops(undefined, (r) => {
-    if (r.unmatchedOverrides.length > 0 || r.buildingsWithoutStops.length > 0) {
+    if (
+      r.unmatchedOverrides.length > 0 ||
+      r.buildingsWithoutStops.length > 0 ||
+      r.staleWalks.length > 0
+    ) {
       app.log.warn({ worker: 'planner', ...r }, 'campus stop data needs checking');
     }
   }),
