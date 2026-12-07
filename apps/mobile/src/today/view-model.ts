@@ -1,4 +1,7 @@
+import type { AcademicCalendar } from '@bustle/campus/calendar';
+import { calendarDay, keptOn } from '@bustle/campus/class-days';
 import type { ScheduleItem, TodayForecast, TodayOption, TodayResponse } from '@bustle/shared';
+import { occursOn } from '../schedule/week';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import { forecastBus, scheduledBus, type ShownBus } from './live';
@@ -170,6 +173,34 @@ export function splitToday(
     next: views[nextIndex] ?? null,
     later: views.filter((_, i) => i !== nextIndex),
   };
+}
+
+/**
+ * Why Today has no trips when the academic calendar is the cause (§2.4 item 9): "No classes
+ * today: reading week". `date` is the plan's service date (GET /v1/today `date`, already in
+ * America/Toronto). Null unless a class meets on that date by its own dates and weekdays and
+ * the calendar drops it, with the same rules the planner uses (packages/campus class-days.ts),
+ * so a day with no classes anyway keeps the usual empty state.
+ */
+export function calendarReason(
+  calendar: AcademicCalendar,
+  date: string,
+  items: readonly ScheduleItem[] | undefined,
+): string | null {
+  const day = calendarDay(calendar, Temporal.PlainDate.from(date));
+  if (day.status !== 'no_classes' || items === undefined) return null;
+  if (!items.some((i) => occursOn(i, date) && !keptOn(day, i.kind))) return null;
+  const t = strings.today.empty.calendar;
+  switch (day.reason) {
+    case 'no_class_day':
+      return fill(t.noClassDay, { name: day.name });
+    case 'reading_week':
+      return t.readingWeek;
+    case 'exam_period':
+      return fill(t.examPeriod, { name: day.name });
+    case 'between_terms':
+      return t.betweenTerms;
+  }
 }
 
 // ---- Wording

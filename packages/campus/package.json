@@ -7,6 +7,7 @@
     "./stand-in": "./src/stand-in.ts",
     "./building-stops": "./src/building-stops.ts",
     "./calendar": "./src/calendar.ts",
+    "./class-days": "./src/class-days.ts",
     "./buildings": "./src/buildings.ts"
   },
   "scripts": {
