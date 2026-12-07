@@ -11,6 +11,8 @@ import { TextField } from '../../components/TextField';
 import { canContinueHomeStop, stopRows } from '../../onboarding/home-stop';
 import { OnboardingScreen } from '../../onboarding/OnboardingScreen';
 import { routes } from '../../onboarding/steps';
+import { prefillWalk } from '../../stops/near';
+import { NearMeStops, useNearMe } from '../../stops/NearMeStops';
 import { useOnboarding } from '../../state/onboarding';
 import { strings } from '../../strings';
 import { lightTheme as theme } from '../../theme/tokens';
@@ -19,8 +21,8 @@ const s = strings.onboarding.homeStop;
 
 /**
  * 02-home-stop, step 1 of 4: search the stop list on the phone, pick a stop, set the walk to it,
- * save with PUT /v1/places. "Stops near me" is not built (it needs expo-location; see
- * DECISIONS.md 2026-11-25, M6 onboarding).
+ * save with PUT /v1/places. "Stops near me" ranks the same list by straight-line distance on the
+ * phone and pre-fills the walk from the picked stop's estimate (DECISIONS.md 2026-12-07).
  */
 export default function HomeStop() {
   const stops = useStops();
@@ -34,14 +36,29 @@ export default function HomeStop() {
   // The walk can be set before a stop is picked; it applies to whichever stop is chosen.
   const [walk, setWalk] = useState<number>(draft?.walk_minutes ?? walkMinutes.initial);
 
+  const near = useNearMe(stops.data?.stops);
+  const typing = query.trim() !== '';
+  // With the nearby list on screen and the chosen stop in it, that list already marks it.
+  const shownNearby =
+    !typing &&
+    near.state.kind === 'found' &&
+    near.state.near.some((n) => n.stop.stop_id === selectedId);
+
   const rows = useMemo(
-    () => (index === undefined ? [] : stopRows(index, query, selectedId)),
-    [index, query, selectedId],
+    () => (index === undefined || shownNearby ? [] : stopRows(index, query, selectedId)),
+    [index, query, selectedId, shownNearby],
   );
 
   const pick = (stop_id: string) => {
     save.reset();
     setDraft({ stop_id, walk_minutes: walk });
+  };
+
+  const pickNear = (stop_id: string, walkMin: number) => {
+    const walk_minutes = prefillWalk(walkMin);
+    save.reset();
+    setWalk(walk_minutes);
+    setDraft({ stop_id, walk_minutes });
   };
 
   const onContinue = () => {
@@ -84,6 +101,14 @@ export default function HomeStop() {
         value={query}
         onChangeText={setQuery}
       />
+      <NearMeStops
+        state={near.state}
+        onFind={near.find}
+        ready={stops.data !== undefined}
+        selectedId={selectedId}
+        hideList={typing}
+        onPick={pickNear}
+      />
 
       {stops.isPending && <Text style={styles.note}>{s.loadingStops}</Text>}
       {stops.isError && (
@@ -100,7 +125,7 @@ export default function HomeStop() {
           />
         </View>
       )}
-      {index !== undefined && query.trim() !== '' && rows.every((r) => r.selected) && (
+      {index !== undefined && typing && rows.every((r) => r.selected) && (
         <Text style={styles.note} accessibilityLiveRegion="polite">
           {s.noMatches}
         </Text>

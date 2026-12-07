@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@bustle/campus": "workspace:*",
+    "@bustle/gtfs": "workspace:*",
     "@bustle/shared": "workspace:*",
     "@expo-google-fonts/inter": "0.4.2",
     "@expo-google-fonts/sora": "0.4.2",

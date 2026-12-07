@@ -88,7 +88,8 @@ export default function TripLocationScreen() {
     <>
       <Button
         label={asking ? s.asking : s.allow}
-        accessibilityHint={s.allowHint}
+        // Already allowed (for "Stops near me"): Allow just turns sending on, no prompt.
+        {...(permission !== 'granted' && { accessibilityHint: s.allowHint })}
         disabled={asking}
         busy={asking}
         onPress={allow}
@@ -119,7 +120,7 @@ export default function TripLocationScreen() {
           {s.refused}
         </Text>
       ) : (
-        <Text style={styles.note}>{s.phoneAsks}</Text>
+        permission !== 'granted' && <Text style={styles.note}>{s.phoneAsks}</Text>
       )}
       {openFailed && (
         <Text style={styles.error} accessibilityLiveRegion="polite">

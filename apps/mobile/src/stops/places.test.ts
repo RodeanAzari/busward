@@ -18,6 +18,12 @@ describe('home stop list edits (CLAUDE.md §5.1: up to 3)', () => {
     expect(Places.safeParse({ places: next }).success).toBe(true);
   });
 
+  it('adds a stop at a given walk ("Stops near me" estimate)', () => {
+    const next = withStopAdded([p('a', 7)], 'b', 12);
+    expect(next).toEqual([p('a', 7), p('b', 12)]);
+    expect(Places.safeParse({ places: next }).success).toBe(true);
+  });
+
   it('refuses a fourth stop or a repeat', () => {
     const three = [p('a'), p('b'), p('c')];
     expect(canAddStop(three)).toBe(false);

@@ -204,7 +204,7 @@ export function TripLocationRow() {
 
   const onValueChange = (next: boolean) => {
     setOpenFailed(false);
-    switch (onSwitch(next, permission)) {
+    switch (onSwitch(next, permission, pref)) {
       case 'turn_off':
       case 'turn_on':
         locationPref.set(next ? 'on' : 'off').catch((error: unknown) => {
