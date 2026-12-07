@@ -62,11 +62,10 @@ export function ClassForm({
   actions,
   footer,
 }: Props) {
-  const building = useRef<TextInputInstance>(null);
-  const room = useRef<TextInputInstance>(null);
   const start = useRef<TextInputInstance>(null);
   const end = useRef<TextInputInstance>(null);
   const [editDates, setEditDates] = useState(false);
+  const [pickingBuilding, setPickingBuilding] = useState(false);
 
   const set = (patch: Partial<ClassFormValues>) => {
     onChange({ ...values, ...patch });
@@ -123,20 +122,22 @@ export function ClassForm({
             autoComplete="off"
             maxLength={limits.label}
             returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => building.current?.focus()}
+            submitBehavior="blurAndSubmit"
+            onSubmitEditing={() => {
+              setPickingBuilding(true);
+            }}
           />
           <BuildingField
-            ref={building}
             value={values.building}
             onChange={(code) => {
               set({ building: code });
             }}
             error={err('building')}
-            onSubmitEditing={() => room.current?.focus()}
+            forLabel={values.label}
+            picking={pickingBuilding}
+            onPickingChange={setPickingBuilding}
           />
           <TextField
-            ref={room}
             label={s.room}
             error={err('room')}
             value={values.room}

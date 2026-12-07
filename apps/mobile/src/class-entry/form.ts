@@ -1,7 +1,9 @@
 import { ScheduleItem, ScheduleItemInput } from '@bustle/shared';
+import { buildings } from '../campus/buildings';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import { formatClock, parseEndTime, parseStartTime } from './clock';
+import { resolveBuilding } from '../timetable/to-items';
 import { defaultDateRange, isIsoDate } from './dates';
 
 // The manual class form (CLAUDE.md §6 item 2, §5.1 schedule item): what the student typed,
@@ -11,7 +13,7 @@ import { defaultDateRange, isIsoDate } from './dates';
 /** What the form holds: text as typed, except days. */
 export type ClassFormValues = {
   readonly label: string;
-  /** A building code. M2 swaps the text field for a searchable list; the value stays a code. */
+  /** A building code, picked from data/campus/buildings.json (an older class may hold an alias). */
   readonly building: string;
   readonly room: string;
   /** ISO weekdays, 1 = Monday. */
@@ -29,6 +31,7 @@ export type FormErrorCode =
   | 'label_too_long'
   | 'building_required'
   | 'building_invalid'
+  | 'building_unknown'
   | 'room_too_long'
   | 'days_required'
   | 'time_required'
@@ -113,6 +116,10 @@ export function validateClassForm(
   const building = normalizeBuildingCode(v.building);
   if (building === '') errors.building = 'building_required';
   else if (!fields.building_code.safeParse(building).success) errors.building = 'building_invalid';
+  // Only a building the app knows: the server finds the campus stops from the code, so an
+  // unknown one would leave the class without a commute. The picker offers only known codes;
+  // this catches an older class saved with a typed code.
+  else if (resolveBuilding(building, buildings) === undefined) errors.building = 'building_unknown';
 
   const room = v.room.trim();
   if (room !== '' && !fields.room.safeParse(room).success) errors.room = 'room_too_long';
@@ -165,4 +172,16 @@ export function errorMessage(code: FormErrorCode): string {
         ? limits.room
         : limits.building;
   return fill(strings.classEntry.errors[code], { max });
+}
+
+/**
+ * What the building row says: "Pick a building" when empty, else the building's name with its
+ * code, or the code as saved, marked as not in the list (never swapped for a near match).
+ */
+export function buildingRow(code: string): { title: string; detail?: string } {
+  const s = strings.classEntry;
+  if (code === '') return { title: s.buildingPick };
+  const known = resolveBuilding(code, buildings);
+  if (known === undefined) return { title: code, detail: s.buildingUnknown };
+  return { title: known.name, detail: known.code };
 }

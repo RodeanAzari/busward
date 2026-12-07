@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ScheduleItem, ScheduleItemInput } from '../../../../packages/shared/src/api';
+import { buildings } from '../campus/buildings';
 import {
+  buildingRow,
   emptyClassForm,
   errorMessage,
   formFromItem,
@@ -84,19 +86,42 @@ describe('validateClassForm: field rules match the server schema', () => {
   it('building: required, letters, digits and & only, at most 8', () => {
     expect(errorsOf({ building: '' }).building).toBe('building_required');
     expect(errorsOf({ building: 'ACEB' }).building).toBeUndefined();
-    expect(errorsOf({ building: 'a1b2c3d4' }).building).toBeUndefined();
     expect(errorsOf({ building: 'A1B2C3D4E' }).building).toBe('building_invalid');
     expect(errorsOf({ building: 'N-S' }).building).toBe('building_invalid');
     expect(errorsOf({ building: 'É' }).building).toBe('building_invalid');
   });
 
-  it('every building code the form accepts, the server accepts (and the reverse)', () => {
-    for (const code of ['A', 'B&GS', 'x9', 'ABCDEFGH', 'ABCDEFGHI', 'a b', 'N.S', '&']) {
+  // The server finds a class's campus stops from its building code, so a code the app does not
+  // know would leave the class without a commute. It is flagged, never sent or guessed.
+  it('building: a well-formed code that is not in the building list is refused', () => {
+    expect(errorsOf({ building: 'a1b2c3d4' }).building).toBe('building_unknown');
+    expect(errorsOf({ building: 'ZZZ' }).building).toBe('building_unknown');
+    // Close to a real code (MC, SEB) is still not that code.
+    expect(errorsOf({ building: 'MCC' }).building).toBe('building_unknown');
+    expect(errorsOf({ building: 'SE' }).building).toBe('building_unknown');
+  });
+
+  it('every bundled building code is accepted, and saved as that code', () => {
+    for (const b of buildings) {
+      const r = validateClassForm({ ...good, building: b.code });
+      expect(r.ok && r.request.building_code, b.code).toBe(b.code);
+    }
+  });
+
+  it('an alias the server also knows is accepted as stored (an older class)', () => {
+    // BGSB is an alias of B&GS in data/campus/buildings.json; the server maps it the same way.
+    expect(buildings.find((b) => b.code === 'B&GS')?.aliases).toContain('BGSB');
+    const r = validateClassForm({ ...good, building: 'bgsb' });
+    expect(r.ok && r.request.building_code).toBe('BGSB');
+  });
+
+  it('every building code the form accepts, the server accepts', () => {
+    for (const code of ['A', 'B&GS', 'x9', 'ABCDEFGH', 'ABCDEFGHI', 'a b', 'N.S', '&', 'mc']) {
       const formOk = errorsOf({ building: code }).building === undefined;
       const serverOk = ScheduleItem.shape.building_code.safeParse(
         normalizeBuildingCode(code),
       ).success;
-      expect(formOk, code).toBe(serverOk);
+      if (formOk) expect(serverOk, code).toBe(true);
     }
   });
 
@@ -213,10 +238,45 @@ describe('form setup', () => {
     expect(normalizeBuildingCode(' b & gs ')).toBe('B&GS');
   });
 
+  it('the building row: a prompt when empty, the name and code when known', () => {
+    expect(buildingRow('')).toEqual({ title: 'Pick a building' });
+    const mc = buildings.find((b) => b.code === 'MC');
+    expect(buildingRow('MC')).toEqual({ title: mc?.name, detail: 'MC' });
+    // An older class saved with an alias shows the building it names, with its real code.
+    expect(buildingRow('BGSB')).toEqual({
+      title: buildings.find((b) => b.code === 'B&GS')?.name,
+      detail: 'B&GS',
+    });
+  });
+
+  it('editing a class with an unknown code shows that code, marked, not a near match', () => {
+    expect(buildingRow('MCC')).toEqual({ title: 'MCC', detail: 'Not in our building list' });
+    const form = formFromItem(
+      ScheduleItem.parse({
+        id: '0b8f0a52-6f0e-4a51-9c39-0a0c1f3e2b11',
+        label: 'MATH 1600',
+        building_code: 'MCC',
+        room: null,
+        weekdays: [2],
+        start_secs: 9 * 3600,
+        end_secs: 10 * 3600,
+        first_date: '2026-09-08',
+        last_date: '2026-12-08',
+        interval_weeks: 1,
+        exdates: [],
+        kind: 'class',
+      }),
+    );
+    expect(form.building).toBe('MCC');
+    const r = validateClassForm(form);
+    expect(r.ok ? undefined : r.errors.building).toBe('building_unknown');
+  });
+
   it('error messages fill in the limits', () => {
     expect(errorMessage('label_too_long')).toContain('40');
     expect(errorMessage('room_too_long')).toContain('20');
     expect(errorMessage('building_invalid')).toContain('8');
+    expect(errorMessage('building_unknown')).not.toContain('{');
     expect(errorMessage('days_required')).not.toContain('{');
   });
 });

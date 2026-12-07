@@ -1,11 +1,13 @@
 import type { Ref } from 'react';
 import { StyleSheet, Text, View, type SubmitBehavior, type TextInputInstance } from 'react-native';
+import { BuildingPicker } from '../campus/BuildingPicker';
 import { Chip } from '../components/Chip';
+import { ListGroup, ListRow } from '../components/ListRow';
 import { fieldStyles, TextField } from '../components/TextField';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import { formatClock, meridiemOf, withMeridiem, type ClockResult } from './clock';
-import { limits, normalizeBuildingCode } from './form';
+import { buildingRow } from './form';
 
 const s = strings.classEntry;
 
@@ -16,33 +18,57 @@ type FocusChain = {
 };
 
 /**
- * The building, as a code typed from the timetable. There is no checked building list yet
- * (H5); M2 replaces the inside of this component with a searchable list of buildings by code
- * or name. The form only sees `value` (a code) and `onChange`, so the form does not change.
+ * The building, picked from the bundled list by code or name (CLAUDE.md §6 item 2) with the
+ * picker the timetable import uses. The row shows the building's name and code, or the code
+ * alone, marked, when an older class holds one the list does not know (the form then asks for
+ * a new pick rather than guessing). The form owns whether the picker is open, so Return on the
+ * course code can open it.
  */
 export function BuildingField({
   value,
   onChange,
   error,
-  ...focus
-}: { value: string; onChange: (code: string) => void; error: string | undefined } & FocusChain) {
+  forLabel,
+  picking,
+  onPickingChange,
+}: {
+  value: string;
+  onChange: (code: string) => void;
+  error: string | undefined;
+  /** The class's course code, shown in the picker. */
+  forLabel: string;
+  picking: boolean;
+  onPickingChange: (picking: boolean) => void;
+}) {
+  const { title, detail } = buildingRow(value);
   return (
-    <TextField
-      label={s.building}
-      hint={s.buildingHint}
-      error={error}
-      value={value}
-      onChangeText={(text) => {
-        onChange(normalizeBuildingCode(text));
-      }}
-      autoCapitalize="characters"
-      autoCorrect={false}
-      autoComplete="off"
-      maxLength={limits.building}
-      returnKeyType="next"
-      submitBehavior="submit"
-      {...focus}
-    />
+    <View style={styles.field}>
+      <Text style={fieldStyles.label} accessibilityRole="header">
+        {s.building}
+      </Text>
+      <ListGroup>
+        <ListRow
+          title={title}
+          {...(detail !== undefined && { detail })}
+          accessibilityHint={s.buildingPickHint}
+          onPress={() => {
+            onPickingChange(true);
+          }}
+        />
+      </ListGroup>
+      {error !== undefined && <Text style={fieldStyles.error}>{error}</Text>}
+      <BuildingPicker
+        visible={picking}
+        forLabel={forLabel.trim() === '' ? s.buildingForUnnamed : forLabel.trim()}
+        onPick={(code) => {
+          onPickingChange(false);
+          onChange(code);
+        }}
+        onClose={() => {
+          onPickingChange(false);
+        }}
+      />
+    </View>
   );
 }
 
