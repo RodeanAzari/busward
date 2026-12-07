@@ -331,7 +331,7 @@ Chosen for two developers plus Claude Code moving fast. Change only with founder
 | Language | TypeScript, `strict: true`, everywhere |
 | Repo | pnpm workspaces monorepo |
 | Mobile | Expo (latest stable SDK; SDK 58 / React Native 0.88 at time of writing), Expo Router, EAS Build + Submit |
-| Mobile libs | `expo-notifications`, `expo-secure-store`, `expo-document-picker`, `expo-location` (while-in-use, plus optional background for Ride mode; see §2.4), a maps SDK and a geocoding provider (**VERIFY**: founders choose), an on-device text-recognition module (**VERIFY** choice), TanStack Query, Zustand, zod |
+| Mobile libs | `expo-notifications`, `expo-secure-store`, `expo-document-picker`, `expo-location` (while-in-use, plus optional background for Ride mode; see §2.4), MapLibre (`@maplibre/maplibre-react-native`) with OpenStreetMap tiles and an OSM-based geocoder via our server (founder decision 2026-12-07; `docs/MAPS_PROVIDERS.md`), an on-device text-recognition module (**VERIFY** choice), TanStack Query, Zustand, zod |
 | Server | Node (current LTS), Fastify, zod, pino |
 | Database | PostgreSQL, Drizzle ORM + drizzle-kit migrations |
 | Jobs | pg-boss (Postgres-backed queue; no Redis) |
