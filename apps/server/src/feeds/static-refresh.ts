@@ -9,6 +9,7 @@ import { FeedValidationError } from '@bustle/gtfs/static';
 import type { Clock } from '@bustle/shared';
 import type { Db } from '../db/insert-rows.ts';
 import { sha256, type Fetcher } from './capture.ts';
+import { readBodyCapped } from './read-capped.ts';
 import { LTC_FEEDS } from './sources.ts';
 import { currentFeedVersion, loadStaticFeed } from './static-loader.ts';
 
@@ -49,12 +50,8 @@ export async function refreshStaticFeed(deps: RefreshDeps): Promise<RefreshResul
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`static feed download failed: HTTP ${String(res.status)}`);
-  const declared = Number(res.headers.get('content-length') ?? '0');
-  if (declared > MAX_BYTES) throw new Error(`static feed too large: ${String(declared)} bytes`);
-  const zip = new Uint8Array(await res.arrayBuffer());
+  const zip = await readBodyCapped(res, MAX_BYTES);
   if (zip.byteLength === 0) throw new Error('static feed download was empty');
-  if (zip.byteLength > MAX_BYTES)
-    throw new Error(`static feed too large: ${String(zip.byteLength)} bytes`);
 
   const hash = sha256(zip);
   if (!(await deps.archive.has(hash))) {

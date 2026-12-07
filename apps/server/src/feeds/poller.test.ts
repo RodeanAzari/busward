@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { decodeTripUpdates, type TripUpdatesFeed } from '@bustle/gtfs/rt';
 import { decodeAlerts, type AlertsFeed } from '@bustle/gtfs/rt-alerts';
 import type { Fetcher } from './capture.ts';
+import { BodyTooLargeError } from './read-capped.ts';
 import { LTC_FEEDS } from './sources.ts';
 import {
   feedAgeSeconds,
   initialPollerState,
   isStale,
+  MAX_RT_BODY_BYTES,
   nextDelayMs,
   pollOnce,
   runPoller,
@@ -152,6 +154,33 @@ describe('pollOnce', () => {
     expect(await pollOnce(state, d)).toBe(30_000);
     // A fresh failure starts the backoff over, not where it left off.
     expect(await pollOnce(state, d)).toBe(60_000);
+  });
+
+  it('an oversized body is a failed poll: not decoded, backed off, last good feed kept', async () => {
+    const over = new Uint8Array(MAX_RT_BODY_BYTES + 1);
+    const { fetcher } = scripted([
+      ok(snap(0)),
+      ok(over), // no content-length header
+      ok(over, { 'content-length': '1000' }), // header understates the body
+      ok(snap(1)),
+    ]);
+    const errors: unknown[] = [];
+    let decoded = 0;
+    const { d, feeds } = deps(fetcher, {
+      decode: (b) => (decoded++, decodeTripUpdates(b)),
+      log: { info: () => undefined, warn: (o) => errors.push((o as { err?: unknown }).err) },
+    });
+    const state = initialPollerState<TripUpdatesFeed>();
+    await pollOnce(state, d);
+    expect(await pollOnce(state, d)).toBe(60_000);
+    expect(await pollOnce(state, d)).toBe(120_000);
+    expect(decoded).toBe(1);
+    expect(errors).toHaveLength(2);
+    expect(errors.every((e) => e instanceof BodyTooLargeError)).toBe(true);
+    expect(state.latest?.timestamp.toString()).toBe('2026-11-25T00:53:52Z');
+    // The next good feed is taken as usual.
+    expect(await pollOnce(state, d)).toBe(30_000);
+    expect(feeds).toHaveLength(2);
   });
 
   it('a failing handler is logged; the feed is still kept and polling continues at 30 s', async () => {
