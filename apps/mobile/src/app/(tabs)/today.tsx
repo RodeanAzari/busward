@@ -5,6 +5,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useScheduleItems, useSettings } from '../../api/hooks';
 import { useAlerts, useToday } from '../../api/today';
+import { academicCalendar } from '../../campus/calendar';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { HeroSplit } from '../../components/HeroSplit';
@@ -32,6 +33,7 @@ import type { StopName } from '../../today/trip';
 import { useNow, useRefetchOnActive, useScreenActive } from '../../today/useActive';
 import {
   backupText,
+  calendarReason,
   leaveCountdown,
   routeName,
   splitToday,
@@ -149,7 +151,9 @@ function TodayContent(props: {
 
       <ServiceAlerts alerts={alerts} />
 
-      {next === null && later.length === 0 && <Empty items={items} settings={settings} />}
+      {next === null && later.length === 0 && (
+        <Empty date={today.date} items={items} settings={settings} />
+      )}
 
       {next !== null && (
         <NextCommute
@@ -341,9 +345,11 @@ function LaterRow({ view }: { view: CommuteView }) {
 }
 
 function Empty({
+  date,
   items,
   settings,
 }: {
+  date: string;
   items: readonly ScheduleItem[] | undefined;
   settings: SettingsResponse | undefined;
 }) {
@@ -353,7 +359,7 @@ function Empty({
       ? fill(s.empty.paused, { date: formatDate(paused) })
       : items !== undefined && items.length === 0
         ? s.empty.noClasses
-        : s.empty.body;
+        : (calendarReason(academicCalendar, date, items) ?? s.empty.body);
   return (
     <Card>
       <View accessible>

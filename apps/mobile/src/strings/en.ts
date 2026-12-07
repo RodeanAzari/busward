@@ -450,6 +450,14 @@ const enStrings = {
       body: 'No classes need a bus today, or you skipped them. Holidays and reading week have no alerts.',
       paused: 'Alerts are paused until {date}.',
       noClasses: 'Add your classes on the Schedule tab and your trips will show here.',
+      // Why the academic calendar has no classes today; {name} is the calendar's own name for
+      // the day or period (data/campus/academic-calendar.json).
+      calendar: {
+        noClassDay: 'No classes today: {name}.',
+        readingWeek: 'No classes today: reading week.',
+        examPeriod: 'No classes today: {name}.',
+        betweenTerms: 'No classes today: between terms.',
+      },
     },
     campusStandIn:
       'Campus stops and walking times are estimates for now. We are still checking them.',

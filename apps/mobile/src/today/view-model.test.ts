@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { parseAcademicCalendar } from '@bustle/campus/calendar';
+import { ScheduleItem } from '@bustle/shared';
 import { describe, expect, it } from 'vitest';
 import {
   at,
@@ -15,6 +18,7 @@ import {
 import { scheduledBus } from './live';
 import {
   backupText,
+  calendarReason,
   classStartAt,
   classTimingText,
   leaveCountdown,
@@ -209,5 +213,83 @@ describe('routeName', () => {
     expect(routeName('13')).toBe('Route 13');
     expect(routeName('0')).toBe('Route 0');
     expect(routeName('90X')).toBe('Route 90X');
+  });
+});
+
+describe('calendarReason', () => {
+  // The bundled file itself: the expected dates and names below are read off
+  // data/campus/academic-calendar.json (2026-27), not from the code.
+  const calendar = parseAcademicCalendar(
+    JSON.parse(
+      readFileSync(
+        new URL('../../../../data/campus/academic-calendar.json', import.meta.url),
+        'utf8',
+      ),
+    ),
+  );
+  const schedule = (over: Partial<ScheduleItem>) =>
+    ScheduleItem.parse({
+      id: '00000000-0000-4000-8000-0000000000c1',
+      label: 'CALC 1000',
+      building_code: 'NS',
+      room: '145',
+      weekdays: [1, 2, 3, 4, 5],
+      start_secs: 9.5 * 3600,
+      end_secs: 10.5 * 3600,
+      first_date: '2026-09-01',
+      last_date: '2027-12-31',
+      ...over,
+    });
+  const weekdays = [schedule({})];
+  const reason = (date: string, items: readonly ScheduleItem[] | undefined = weekdays) =>
+    calendarReason(calendar, date, items);
+
+  it('names the no-class day from the calendar (statutory holidays, study days)', () => {
+    expect(reason('2026-09-07')).toBe('No classes today: Labour Day.'); // Monday
+    expect(reason('2027-02-15')).toBe('No classes today: Family Day.'); // Monday
+    expect(reason('2026-12-10')).toBe('No classes today: Study Day.'); // Thursday
+  });
+
+  it('reading week', () => {
+    // Fall 2026 reading week is Oct 10–18; Oct 10–12 is Thanksgiving Weekend, which wins.
+    expect(reason('2026-10-12')).toBe('No classes today: Thanksgiving Weekend.');
+    expect(reason('2026-10-13')).toBe('No classes today: reading week.'); // Tuesday
+    expect(reason('2026-10-16')).toBe('No classes today: reading week.'); // Friday
+    expect(reason('2027-02-16')).toBe('No classes today: reading week.'); // Winter, Tuesday
+  });
+
+  it('exam period, for classes only: an exam that day still plans', () => {
+    expect(reason('2026-12-15')).toBe('No classes today: Mid-year examination period.');
+    expect(reason('2027-04-12')).toBe('No classes today: Final examination period.');
+    expect(reason('2026-12-15', [schedule({ kind: 'exam' })])).toBeNull();
+  });
+
+  it('between terms', () => {
+    expect(reason('2026-12-28')).toBe('No classes today: between terms.'); // Monday
+    expect(reason('2027-05-03')).toBeNull(); // Summer 2027 classes start
+    expect(reason('2027-04-30')).toBe('No classes today: Final examination period.');
+  });
+
+  it('a class day says nothing, up to the first and last days of classes', () => {
+    expect(reason('2026-09-09')).toBeNull(); // Fall classes start (Wednesday)
+    expect(reason('2026-10-19')).toBeNull(); // Monday after reading week
+    expect(reason('2026-12-09')).toBeNull(); // last day of Fall classes
+    expect(reason('2026-11-26')).toBeNull();
+  });
+
+  it('says nothing when no class meets that day anyway', () => {
+    const thursdays = [schedule({ weekdays: [4] })];
+    expect(reason('2026-10-13', thursdays)).toBeNull(); // reading week, but a Tuesday
+    expect(reason('2026-10-15', thursdays)).toBe('No classes today: reading week.');
+    // The class's own dates: it has ended before the exams.
+    expect(reason('2026-12-15', [schedule({ last_date: '2026-12-09' })])).toBeNull();
+    expect(reason('2026-10-13', [schedule({ exdates: ['2026-10-13'] })])).toBeNull();
+    expect(calendarReason(calendar, '2026-10-13', undefined)).toBeNull(); // not loaded yet
+  });
+
+  it('says nothing on a date the calendar does not cover (the planner plans normally)', () => {
+    expect(reason('2026-08-31')).toBeNull(); // before Labour Day 2026
+    expect(reason('2027-08-18')).toBeNull(); // after the last summer exam
+    expect(reason('2027-08-17')).toBe('No classes today: Summer Day: Examinations.');
   });
 });
