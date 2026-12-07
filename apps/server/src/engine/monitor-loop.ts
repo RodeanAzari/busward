@@ -16,7 +16,7 @@ import type { FeedIndex } from '@bustle/gtfs/timetable';
 import { transitDate, type Clock } from '@bustle/shared';
 import type pg from 'pg';
 import type { Notifier } from '../notify/notifier.ts';
-import { alertText, type Names } from './alert-text.ts';
+import { alertText, offersMissed, type Names } from './alert-text.ts';
 import type { CampusStops } from './campus-stops.ts';
 import {
   loadDue,
@@ -149,9 +149,10 @@ export function createMonitor(deps: MonitorDeps): Monitor {
         sequence: m.sequence,
         title: text.title,
         body: text.body,
-        // For the app: open this commute; offer "I missed it" on leave-now (§5.3).
+        // For the app: open this commute, or report it missed from the button (§5.3).
         data: { plan_id: c.id, kind: m.kind },
         timeSensitive: m.urgent,
+        missedAction: offersMissed(m, r.state.phase),
         ...(m.held === null ? {} : { suppressed: m.held }),
       });
     }
