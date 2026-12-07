@@ -480,8 +480,9 @@ Key statistics on route + direction + stop + scheduled time-of-day + weekday typ
   memory: NS, SSC, UCC, MC, TC, SEB, TEB, ACEB, HSB, NCB, WSC, PAB, SH, UC, AHB, FNB, MSB, DSB,
   KB, ChB, B&GS, TH, StvH, LwH, AH, 3M, EC, VAC, MB, WL, IVEY, LAW.
 - `building_stops`: for each building, the candidate stops within 600 m with walking minutes
-  (straight-line distance × 1.3 ÷ 80 m/min, then hand-corrected where a river, fence or
-  hill makes that wrong). Store per direction of travel.
+  (walked along OpenStreetMap paths by Valhalla offline, `pnpm campus:walks`, else
+  straight-line distance × 1.3 ÷ 80 m/min; hand-corrected where a river, fence or hill makes
+  either wrong; DECISIONS 2026-12-07). Store per direction of travel.
 - `academic-calendar.json`: term start/end, reading weeks, statutory holidays, exam periods,
   per academic year, from the Registrar's published dates. A founder updates it each term.
 - All campus specifics live in data files keyed by `campus_id` so a second campus is a data

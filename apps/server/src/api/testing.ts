@@ -24,7 +24,12 @@ export const STOP_B = 'ADMIBON2';
  * stand-in walks; per-building stops are tested in plan-device.test.ts.
  */
 export function standInCampusStops() {
-  return createCampusStops({ buildings: [], overrides: [], fallback: loadStandInStops() });
+  return createCampusStops({
+    buildings: [],
+    overrides: [],
+    walks: [],
+    fallback: loadStandInStops(),
+  });
 }
 
 /** A clock tests can move. Starts on a weekday before the fixture feed is in force. */
