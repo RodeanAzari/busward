@@ -1,9 +1,9 @@
 {
-  "version": 1,
+  "version": 2,
   "source": {
     "fixture": "ltc/2026-11-30",
     "captured_at": "2026-11-30T23:47:14Z",
-    "generated_at": "2026-12-02T18:37:57.599434082Z"
+    "generated_at": "2026-12-07T06:58:20.521968994Z"
   },
   "anchor": "2026-11-30T23:47:14Z",
   "places": {
@@ -5262,13 +5262,17 @@
       "at": "2026-11-30T23:47:14Z",
       "kind": "heads_up",
       "title": "Leave in 5 min",
-      "body": "Route 2 at 7:03 from Dundas at Adelaide WB · on time · arrive NS 7:29"
+      "body": "Route 2 at 7:03 from Dundas at Adelaide WB · on time · arrive NS 7:29",
+      "plan_id": "00000000-0000-4000-8000-000000000002",
+      "missed_action": false
     },
     {
       "at": "2026-11-30T23:52:14Z",
       "kind": "leave_now",
       "title": "Leave now",
-      "body": "Route 2 in 11 min from Dundas at Adelaide WB · backup 7:26 (17 min late)"
+      "body": "Route 2 in 11 min from Dundas at Adelaide WB · backup 7:26 (17 min late)",
+      "plan_id": "00000000-0000-4000-8000-000000000002",
+      "missed_action": true
     }
   ]
 }

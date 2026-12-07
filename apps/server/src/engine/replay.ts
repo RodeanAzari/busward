@@ -25,7 +25,7 @@ import { decodeTripUpdates, type TripUpdatesFeed } from '@bustle/gtfs/rt';
 import { transitDate } from '@bustle/shared';
 import { initialPollerState, isStale } from '../feeds/poller.ts';
 import { MIN_POLL_INTERVAL_MS } from '../feeds/sources.ts';
-import { alertText, type Names } from './alert-text.ts';
+import { alertText, offersMissed, type Names } from './alert-text.ts';
 import { parseMonitorState, parseStoredOption } from './monitor-store.ts';
 
 /** One captured Trip Updates feed; `name` is its folder (the capture's UTC stamp). */
@@ -217,6 +217,8 @@ export interface ReplayMessage {
   /** Why it was held back, when suppressed. */
   readonly held: 'quiet_hours' | 'cap' | null;
   readonly urgent: boolean;
+  /** Carries the "I missed it" button (alert-text.ts offersMissed). */
+  readonly missedAction: boolean;
   readonly title: string;
   readonly body: string;
 }
@@ -322,6 +324,7 @@ export function replay(input: ReplayInput): ReplayResult {
           status,
           held: m.held,
           urgent: m.urgent,
+          missedAction: offersMissed(m, r.state.phase),
           ...text,
         });
       }

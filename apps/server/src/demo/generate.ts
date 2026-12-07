@@ -36,7 +36,7 @@ import { sha256 } from '../feeds/capture.ts';
 import { loadStaticFeed } from '../feeds/static-loader.ts';
 import { dbArchive } from '../feeds/static-refresh.ts';
 import type { ExpoPushClient } from '../notify/expo-push.ts';
-import { createNotifier } from '../notify/notifier.ts';
+import { createNotifier, LEAVE_NOW_CATEGORY } from '../notify/notifier.ts';
 import { createCampusStops } from '../engine/campus-stops.ts';
 
 /** The fixture set, relative to data/fixtures. */
@@ -199,7 +199,7 @@ export async function generateDemo(input: GenerateInput): Promise<GenerateResult
 
     const allStops = StopsResponse.parse(await api.get('/v1/stops'));
     const data = DemoData.parse({
-      version: 1,
+      version: 2,
       source: {
         fixture,
         captured_at: (snapshots[0]?.feed.timestamp ?? first.now).toString(),
@@ -238,7 +238,14 @@ function recordingPush(clock: () => Temporal.Instant, out: DemoMessage[]): ExpoP
         messages.map((m, i) => {
           // Throws on a kind the demo does not model (a trip-home digest, say).
           const kind = DemoMessage.shape.kind.parse(m.data?.kind);
-          out.push({ at: clock().toString(), kind, title: m.title, body: m.body });
+          out.push({
+            at: clock().toString(),
+            kind,
+            title: m.title,
+            body: m.body,
+            plan_id: DemoMessage.shape.plan_id.parse(m.data?.plan_id),
+            missed_action: m.categoryId === LEAVE_NOW_CATEGORY,
+          });
           return { status: 'ok' as const, id: `demo-${String(out.length)}-${String(i)}` };
         }),
       );

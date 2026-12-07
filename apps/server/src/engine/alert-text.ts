@@ -2,7 +2,7 @@
 // lock screen and never names the course (§5.4): only routes, stops, times and the building
 // code. All wording lives in STRINGS so it can be translated later (§8).
 
-import type { Forecast, Message, UpdateReason } from '@bustle/gtfs/monitor';
+import type { Forecast, Message, Phase, UpdateReason } from '@bustle/gtfs/monitor';
 
 export interface Names {
   /** Route short name as riders know it, e.g. "2" for route_id "02". */
@@ -62,6 +62,21 @@ export interface AlertContext {
 export interface AlertText {
   title: string;
   body: string;
+}
+
+/**
+ * Does this push carry the "I missed it" button (§5.3)? A leave-now does, and so does an update
+ * that leaves the commute at the leave-now stage (`after`, the phase once it is sent): one that
+ * replaces a sent leave-now for the bus the student is heading to, or a switch to a bus they must
+ * leave for at once. Both take the leave-now's place on the lock screen (same collapse key), so
+ * without the button it would vanish exactly when the bus changed. Not on a heads-up, an update
+ * before leave-now, or a re-plan to a bus still to come (REPLANNED): the student has not been
+ * told to leave for that bus, and its own leave-now will carry the button. Never on no-route (it
+ * names no bus to have missed) or the trip-home digest (POST /plans/:id/missed takes outbound
+ * plans only).
+ */
+export function offersMissed(m: Pick<Message, 'kind'>, after: Phase): boolean {
+  return m.kind === 'leave_now' || (m.kind === 'update' && after === 'LEAVE_SENT');
 }
 
 /** "8:49": local 12-hour time; alerts are always within the hour, so no a.m./p.m. */

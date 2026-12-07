@@ -1509,7 +1509,7 @@ existing missed screen. The response is untrusted (§10.2): only the `missed` ac
 `plan_id` is acted on, once per notification. A failed report opens the trip screen, whose own
 button can retry. Categories are registered at run time, so no native rebuild. Gaps: an update
 that replaces the leave-now notification has no button; demo mode's local alerts carry no
-category (#74; server deployed 2026-12-06).
+category (#74; server deployed 2026-12-06). Both closed 2026-12-07 (below).
 
 **2026-12-06: "Was this alert right?" in the app.** A dismissible card on Today asks about
 today's trips to class that sent at least one alert and are over (arrival passed, or the class
@@ -1518,3 +1518,19 @@ trips, skipped and no-route commutes are never asked about. Answered or dismisse
 most 20, nothing else) are kept in the keystore so the card does not ask twice; "Delete my data"
 clears them, and now reports success only after the local wipe finishes. The screen was not
 designed; founders review the wording and look (#75).
+
+**2026-12-07: "I missed it" on updates after leave-now, and in demo mode.** Closes the two gaps in
+the 2026-12-06 entry. The monitor now decides which pushes carry the button
+(`offersMissed` in `apps/server/src/engine/alert-text.ts`) and the notifier adds the category only
+when asked. The button goes on a leave-now, and on an update that leaves the commute at the
+leave-now stage: the bus the student is walking to moved ("Route 13 now at 4:19"), or a switch to a
+bus they must leave for at once. Those updates take the leave-now's slot on the lock screen (same
+collapse key), so without the button it vanished exactly when the bus changed. No button on
+heads-ups, on updates before leave-now, on a re-plan to a bus still to come (REPLANNED, including
+the update after "I missed it" itself: that bus gets its own leave-now with the button), on
+no-route, or on the trip-home digest (the missed route takes outbound plans only). Checked on
+real snapshots (replays of 2026-12-02) and end to end through `POST /plans/:id/missed`. Demo mode:
+each recorded message now keeps its `plan_id` and whether the push had the button (bundle version
+2); "Send test alert now" sends the local alert with the same category and plan id, so "I missed
+it" goes through the app's one handler to the demo client, which promotes the backup on Today and
+opens the missed screen. Not yet tried on a phone (server deploy needed for the update part).

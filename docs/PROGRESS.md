@@ -3,7 +3,7 @@
 Where the build stands and what to do next. Keep it short: only what the next session needs.
 Update it at the end of every session (CLAUDE.md §1). History lives in git and `DECISIONS.md`.
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-07_
 
 ## Current state
 
@@ -29,7 +29,10 @@ _Last updated: 2026-12-06_
   the device from the bundled calendar (#71); founders review the wording.
 - **Phase 1 items 3 and 12 (2026-12-06):** leave-now notifications have an "I missed it" action
   (#74, deployed) and Today asks "Was this alert right?" after a trip (#75). Neither has been
-  tried on the phone yet; founders review the card's wording.
+  tried on the phone yet; founders review the card's wording. 2026-12-07 (`feat/missed-on-updates`,
+  not merged or deployed): updates that replace a leave-now keep the button, and demo mode's test
+  alert has it (DECISIONS 2026-12-07). After merging, deploy the server; once tried on a phone,
+  add the button to the demo steps in `docs/REVIEW_NOTES.md`.
 - **M8 (timetable import):** three file kinds of the "My Current Schedule" page are read on the
   device, chosen by content: the page saved on a computer (`.htm`, #62), the page printed to PDF
   on a phone (Firefox for Android sample, #67; fflate approved), and Chrome for Android's saved

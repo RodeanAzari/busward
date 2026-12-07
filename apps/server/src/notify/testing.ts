@@ -58,6 +58,7 @@ export const leaveNow = (
   body: 'Route 2 in 5 min · backup 8:58 (4 min late)',
   data: { plan_id: d.planId },
   timeSensitive: true,
+  missedAction: true,
   ...over,
 });
 

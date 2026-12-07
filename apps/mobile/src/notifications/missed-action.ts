@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-// "I missed it" on the leave-now notification (CLAUDE.md §2.4 #3, §5.3). The category and action
-// are registered in native.ts; this file decides what a tap on the action does. A notification
-// response is untrusted input (§10.2): anything but a known action on a well-formed plan id is
-// ignored, and one response is acted on at most once.
+// "I missed it" on the leave-now notification and on an update that replaces it (CLAUDE.md §2.4
+// #3, §5.3). The category and action are registered in native.ts; this file decides what a tap
+// on the action does. A notification response is untrusted input (§10.2): anything but a known
+// action on a well-formed plan id is ignored, and one response is acted on at most once.
 
 /**
  * Must match the server's LEAVE_NOW_CATEGORY (apps/server/src/notify/notifier.ts). No `:` or
@@ -19,6 +19,14 @@ export interface ResponseLike {
 }
 
 const Data = z.looseObject({ plan_id: z.uuid() });
+
+/**
+ * What a local notification needs for the button to work like the server's push: the category,
+ * and the plan id in data where `missedPlanFrom` reads it (demo mode's test alert).
+ */
+export function missedButtonContent(planId: string) {
+  return { categoryIdentifier: LEAVE_NOW_CATEGORY, data: { plan_id: planId } };
+}
 
 /** The plan to report as missed, or null when the response is not a valid "I missed it". */
 export function missedPlanFrom(response: ResponseLike): string | null {
