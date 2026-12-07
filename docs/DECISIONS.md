@@ -1566,3 +1566,42 @@ each recorded message now keeps its `plan_id` and whether the push had the butto
 2); "Send test alert now" sends the local alert with the same category and plan id, so "I missed
 it" goes through the app's one handler to the demo client, which promotes the backup on Today and
 opens the missed screen. Not yet tried on a phone (server deploy needed for the update part).
+
+**2026-12-07: Live re-planning from the student's position (founder decision).** The founder
+asked for location so the app re-plans the bus and the leave time from where the student
+actually is, "like Google Maps". Of three options offered, the founder chose live re-planning
+on trips: around each trip the phone sends its position to our server, which re-plans from it.
+This brings the first slice of Phase 3 Ride mode forward, at the "While using" level only: the
+app sends while it is open, with no background location and no boarding detection. It is for
+the development build. **Before any store submission the privacy policy and both store privacy
+forms must be updated and signed off by a founder (CLAUDE.md §2.4, §9).** How it works:
+`POST /v1/plans/:id/position` takes `{lat, lon, accuracy_m, recorded_at}` for an outbound
+commute the device owns, only inside its trip window (20 min before the plan's leave time until
+its planned arrival, while the commute is still being monitored), with `recorded_at` at most
+2 min old (30 s of clock skew ahead allowed), at most 6 a minute per device. Only the latest
+position per commute is kept (`trip_positions`, one row per plan); the monitor deletes it when
+the commute ends (done, expired, skipped, no route) or its planned arrival passes, and the
+nightly retention job deletes any received more than 24 h ago. It is in the data export and
+goes with the device on delete. Coordinates are never logged and never put in a push. Engine
+(`packages/gtfs/src/position.ts`): while a position is fresh (≤ 2 min, accuracy ≤ 100 m) and the
+bus has not left, the walk to the boarding stop is the §4.5 estimate from it (straight line ×
+1.3 ÷ 80 m/min, rounded up) instead of the set walk minutes; the stored plan keeps the set walk.
+Three rules added while building it, because a moving phone otherwise misleads the monitor:
+(1) for the bus the student was last told about, a position can lengthen the walk but not
+shorten it, and the walk stays as told when positions stop; otherwise walking to the stop would
+move the leave time later every poll and send an update every 3 min, and closing the app would
+snap it back to the set walk; (2) positions are ignored once the bus has left the boarding stop,
+because a student on the bus moves away from the stop and would look as if they missed it;
+(3) "can't make it" (leave_at by the position walk more than a minute before the fix was taken)
+switches to the backup with one uncapped "Too late for …" update, as "I missed it" does, but only
+on two different fixes on two polls in a row, judged at the fix's time so a student who keeps
+walking after the app closes is not switched. Known limits: GPS jitter wider than about ±60 m
+around one place can make a "moved" update (a 3 min walk difference after rounding up; the
+§5.4 caps still hold); a student
+who stays put after being told to leave is switched once per bus missed; "I missed it" itself
+does not use the position. `GET /v1/today` gains `position_walk_min` per commute (optional in
+the schema so older servers still parse) and its forecast uses the same walks as the monitor.
+The monitor reads positions from the database on each tick (a join in the query it already
+runs), not from an in-process message, so the API and the monitor need not share a process and
+a restart loses nothing. Replaces, for this slice, the indicative Phase 3 `/rides` paths in
+CLAUDE.md §7.2. Needs a Fly deploy and the migration `0007_trip_positions`.

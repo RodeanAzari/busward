@@ -17,6 +17,7 @@ import { exportRoutes } from './api/export.ts';
 import { feedbackRoutes } from './api/feedback.ts';
 import { missedRoutes, type MissedDeps } from './api/missed.ts';
 import { placeRoutes } from './api/places.ts';
+import { positionRoutes } from './api/position.ts';
 import { createRateLimiter, type LimitName } from './api/rate-limit.ts';
 import { scheduleItemRoutes } from './api/schedule-items.ts';
 import { settingsRoutes } from './api/settings.ts';
@@ -139,6 +140,11 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       await authed.register((strict, _opts, done) => {
         strict.addHook('onRequest', rateLimit('feedback', 'device'));
         feedbackRoutes(strict, deps);
+        done();
+      });
+      await authed.register((strict, _opts, done) => {
+        strict.addHook('onRequest', rateLimit('position', 'device'));
+        positionRoutes(strict, deps);
         done();
       });
     });

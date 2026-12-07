@@ -656,6 +656,7 @@ All durable state is in Postgres so a restart loses nothing.
 | GET | `/today` | Today's plans with live state |
 | POST | `/plans/:id/skip` | Skip one commute |
 | POST | `/plans/:id/missed` | "I missed it": promote the backup or re-plan from now |
+| POST | `/plans/:id/position` | Latest position inside the commute's trip window; the monitor re-plans from it (first Ride mode slice, "While using" only; DECISIONS 2026-12-07) |
 | POST | `/pause` | Pause until date |
 | POST | `/feedback` | "Was this alert right?" |
 | POST | `/reports/full-bus` | Crowd report (Phase 2) |
@@ -682,7 +683,7 @@ Later phases add (design each when its milestone starts; names are indicative):
 | 2 | `GET /insights` | Personal commute summary (F12) |
 | 2 | `POST /share`, `GET /s/:token` | Create and view an arrival link (F14) |
 | after F15 | `GET /campaigns?placement=`, `POST /campaigns/:id/event` | Partner placements, deals, banners; aggregate counting only (§2.6) |
-| 3 | `POST /rides`, `POST /rides/:id/points`, `POST /rides/:id/end` | Ride mode sessions and location inside a trip window |
+| 3 | `POST /rides`, `POST /rides/:id/points`, `POST /rides/:id/end` | Ride mode sessions and location inside a trip window (for the first slice, replaced by `POST /plans/:id/position`; DECISIONS 2026-12-07) |
 
 ### 7.3 Tables (user side)
 

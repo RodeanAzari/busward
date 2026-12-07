@@ -24,6 +24,7 @@ const EXPORT_KEY: Record<string, keyof DeviceExport> = {
   commute_plans: 'commute_plans',
   notification_log: 'notification_log',
   feedback: 'feedback',
+  trip_positions: 'trip_positions',
 };
 
 describe.skipIf(testDatabaseUrl === undefined)(
@@ -70,6 +71,14 @@ describe.skipIf(testDatabaseUrl === undefined)(
                                        status, ticket_id)
          values ($1, 'heads_up', 0, $2, '2026-11-25T13:00:00Z', '2026-11-25T13:00:01Z', 'sent',
                  'ticket-1')`,
+        [planId, d.id],
+      );
+      // Straight in: the API takes positions only inside a real commute's trip window.
+      await pool.query(
+        `insert into trip_positions (plan_id, device_id, lat, lon, accuracy_m, recorded_at,
+                                     received_at)
+         values ($1, $2, 42.98876, -81.23217, 12.5, '2026-11-25T13:59:30Z',
+                 '2026-11-25T13:59:31Z')`,
         [planId, d.id],
       );
       return { item, planId };
@@ -159,6 +168,16 @@ describe.skipIf(testDatabaseUrl === undefined)(
           created_at: '2026-11-25T14:00:00Z',
         },
       ]);
+      expect(body.trip_positions).toEqual([
+        {
+          plan_id: mine.planId,
+          lat: 42.98876,
+          lon: -81.23217,
+          accuracy_m: 12.5,
+          recorded_at: '2026-11-25T13:59:30Z',
+          received_at: '2026-11-25T13:59:31Z',
+        },
+      ]);
     });
 
     it('never includes the secret or its hash', async () => {
@@ -224,6 +243,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
         'commute_plans',
         'notification_log',
         'feedback',
+        'trip_positions',
       ] as const) {
         expect(body[key], key).toEqual([]);
       }

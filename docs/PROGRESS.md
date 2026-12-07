@@ -32,6 +32,13 @@ _Last updated: 2026-12-07_
   tried on the phone yet; founders review the card's wording. Since 2026-12-07 (#78, deployed)
   updates that replace a leave-now keep the button, and demo mode's test alert has it; once
   tried on a phone, add the button to the demo steps in `docs/REVIEW_NOTES.md`.
+- **Live re-planning from position (founder decision 2026-12-07; branch `feat/trip-position`,
+  not merged or deployed):** server side of the first Ride mode slice ("While using" only):
+  `POST /v1/plans/:id/position`, `trip_positions` (latest per commute, deleted when the trip
+  ends and after 24 h), the monitor's walk from a fresh position (`packages/gtfs/src/position.ts`),
+  `position_walk_min` on `/today`. The phone side is being built by a separate agent against
+  the same contract. Needs a Fly deploy and migration 0007. Rules and limits: DECISIONS
+  2026-12-07.
 - **Security review (2026-12-07):** first draft of `docs/SECURITY_REVIEW.md` (#77). Fixed and
   deployed the same day: per-IP rate limits now key on `Fly-Client-IP` behind Fly
   (`TRUST_FLY_CLIENT_IP` in `fly.toml`; never set it on a server not behind Fly's proxy) and
@@ -139,6 +146,7 @@ _Last updated: 2026-12-07_
 | H1 | Domain (hosting chosen: Fly.io Toronto, deployed at `https://bustle-api.fly.dev` 2026-12-04, poller and static feed live); uptime monitor; Postgres Developer → Basic before launch | Uptime monitor, store URLs |
 | H2 | Who enrols with Apple and Google, as an individual or an organisation | Store accounts, Play 14-day closed test |
 | H3 | Interim bundle ID `dev.rodeanazari.bustle`: **ask the founder before any Apple/Google store registration or upload**. Android development build done and installed (2026-12-04). iOS: founders chose to wait; needs Apple enrolment (US$99/yr; individual recommended) and a confirmed bundle ID before the first App Store Connect record | iOS builds, TestFlight |
+| — | Live re-planning sends the student's position to our server (DECISIONS 2026-12-07). Before any store submission: update the privacy policy and both store privacy forms (precise location, linked to the device, app functionality) and sign them off (§2.4, §9) | Any store submission with position sending |
 | H5 | Check every row of `data/campus/buildings.json` (41, unverified; judgement calls: AH, STVH, WL, CSB, Huron/King's rows) and confirm the codes match what timetables show | M2 (building picker, walk hint) |
 | H4 | A phone PDF of the timetable page saved from Chrome (founder is adding one); later, samples from other students and from Safari on iPhone | M8 robustness |
 | Q31, Q34, Q1–Q14 | Remaining open questions (OPEN_QUESTIONS.md) | Various |

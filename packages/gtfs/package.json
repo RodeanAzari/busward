@@ -19,6 +19,7 @@
     "./plan": "./src/plan.ts",
     "./live": "./src/live.ts",
     "./monitor": "./src/monitor.ts",
+    "./position": "./src/position.ts",
     "./return-alert": "./src/return-alert.ts"
   },
   "scripts": {

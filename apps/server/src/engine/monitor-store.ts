@@ -15,6 +15,7 @@ import {
   type WatchOption,
 } from '@bustle/gtfs/monitor';
 import { localTimeToPlanSecs } from '@bustle/gtfs/plan';
+import type { TripPosition } from '@bustle/gtfs/position';
 import type { ReturnWatch } from '@bustle/gtfs/return-alert';
 import { serviceTimeToInstant } from '@bustle/shared';
 import type pg from 'pg';
@@ -78,6 +79,8 @@ const StoredState = z.object({
       tripId: z.string(),
       // Absent in states saved before the told departure was kept (Q36, 2026-12-03).
       departAt: instant.nullable().default(null),
+      // Absent in states saved before positions existed (2026-12-07), and when not from one.
+      positionWalkMin: z.number().nullable().default(null),
     })
     .nullable(),
   // Absent in states saved before the two-poll confirmation existed.
@@ -115,6 +118,8 @@ export interface MonitoredCommute {
   buildingCode: string;
   headsUpMin: number;
   quietHours: { startSecs: number; endSecs: number } | null;
+  /** The latest position the phone sent for this commute (trip_positions), if any. */
+  position: TripPosition | null;
 }
 
 interface Row {
@@ -131,6 +136,10 @@ interface Row {
   quiet_start_secs: number | null;
   quiet_end_secs: number | null;
   pending_sent: boolean;
+  pos_lat: number | null;
+  pos_lon: number | null;
+  pos_accuracy_m: number | null;
+  pos_recorded_at: Date | null;
 }
 
 /** SQL: true when the pending intent of `commute_plans p` was sent (its log key exists). */
@@ -142,10 +151,13 @@ const SELECT = `
   select p.id, p.device_id, p.service_date::text as service_date, p.state, p.plan, p.monitor,
          p.updated_at::text as updated_at, i.start_secs, i.building_code,
          s.heads_up_min, s.quiet_start_secs, s.quiet_end_secs,
-         ${PENDING_SENT_SQL} as pending_sent
+         ${PENDING_SENT_SQL} as pending_sent,
+         tp.lat as pos_lat, tp.lon as pos_lon, tp.accuracy_m as pos_accuracy_m,
+         tp.recorded_at as pos_recorded_at
     from commute_plans p
     join schedule_items i on i.id = p.item_id
-    join settings s on s.device_id = p.device_id`;
+    join settings s on s.device_id = p.device_id
+    left join trip_positions tp on tp.plan_id = p.id`;
 
 /**
  * The state in force and the plan it watches, from a commute row: a pending intent counts only
@@ -193,7 +205,38 @@ function toCommute(r: Row): MonitoredCommute {
       r.quiet_start_secs === null || r.quiet_end_secs === null
         ? null
         : { startSecs: r.quiet_start_secs, endSecs: r.quiet_end_secs },
+    position:
+      r.pos_lat === null ||
+      r.pos_lon === null ||
+      r.pos_accuracy_m === null ||
+      r.pos_recorded_at === null
+        ? null
+        : {
+            lat: r.pos_lat,
+            lon: r.pos_lon,
+            accuracyM: r.pos_accuracy_m,
+            recordedAt: Temporal.Instant.fromEpochMilliseconds(r.pos_recorded_at.getTime()),
+          },
   };
+}
+
+/**
+ * Delete the trip positions of commutes whose trip is over (CLAUDE.md §10.5: location only
+ * inside the trip window): the commute is no longer one the monitor acts on (DONE, EXPIRED,
+ * SKIPPED, NO_ROUTE…), or the planned arrival has passed. Returns the number deleted.
+ */
+export async function deleteEndedPositions(
+  db: pg.Pool | pg.PoolClient,
+  now: Temporal.Instant,
+): Promise<number> {
+  const res = await db.query(
+    `delete from trip_positions t using commute_plans p
+      where p.id = t.plan_id
+        and (p.kind <> 'outbound' or p.state <> all($1::text[])
+             or (p.plan #>> '{primary,doorArrivalAt}')::timestamptz < $2)`,
+    [ACTIVE_STATES, now.toString()],
+  );
+  return res.rowCount ?? 0;
 }
 
 /** Outbound commutes to step now: active, and leaving within LOAD_AHEAD_MIN (or overdue). */

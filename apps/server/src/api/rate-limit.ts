@@ -21,6 +21,11 @@ export const LIMITS = {
   createDevice: { max: 20, windowMs: 10 * 60_000 },
   /** POST /v1/feedback, per device. */
   feedback: { max: 20, windowMs: 60 * 60_000 },
+  /**
+   * POST /v1/plans/:id/position, per device: one every 10 s on average (founder decision
+   * 2026-12-07). The monitor reads positions every 30 s, so more would be no use.
+   */
+  position: { max: 6, windowMs: 60_000 },
 } as const satisfies Record<string, Limit>;
 
 export type LimitName = keyof typeof LIMITS;
