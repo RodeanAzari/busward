@@ -5,7 +5,7 @@ before the first submission to Apple or Google. Update this file in the same PR 
 removes or reconfigures a service. Never write passwords, tokens, keys or account emails here:
 say where a secret lives, not what it is.
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-12-07_
 
 ## In use now
 
@@ -19,6 +19,7 @@ _Last updated: 2026-11-27_
 | Firebase (Google) | Android push channel (FCM) for Expo Push | Project `bustle-e4223` ("Bustle"), Android app `dev.rodeanazari.bustle`, Google Analytics off | `google-services.json`: git-ignored, in `apps/mobile/` locally, EAS file variable `GOOGLE_SERVICES_JSON` (sensitive, all environments); FCM V1 service account key in EAS credentials only (local copy deleted) | Set up 2026-12-03 |
 | Fly.io | Hosting: one always-on machine (`shared-cpu-1x`, 1 GB) in Toronto (`yyz`) running API, poller and engine; Managed Postgres in `yyz` (backups in AWS `ca-central-1`) | Founder's Fly account, Pay As You Go, 2FA on | `DATABASE_URL`, `POLLER_CONTACT`, `EXPO_ACCESS_TOKEN` as Fly secrets only | Deployed 2026-12-04 as app `bustle-api` (`https://bustle-api.fly.dev`), Postgres cluster `bustle-db`; deploy with `fly deploy --app bustle-api --ha=false`; config in `fly.toml` + `Dockerfile`. Postgres starts on the Developer plan (US$4, 5 GB cap, daily backup only); move to Basic (US$38, point-in-time restore) before public launch |
 | Docker + PostgreSQL (local) | Development database | Founder's machine | `.env` (git-ignored) | Active |
+| Map tiles and fonts (self-hosted) | Map tab (P2-8): OpenStreetMap vector tiles for London (Protomaps build, ODbL) and Noto Sans glyphs (OFL), served by our API from `MAP_DATA_DIR` | No account: `pnpm map:tiles` downloads them on a developer machine from `build.protomaps.com` and `protomaps.github.io`; the app talks only to our API (DECISIONS 2026-12-07) | None | Script and routes built 2026-12-07; not on Fly yet (development builds only) |
 
 ## Being set up
 
@@ -38,7 +39,7 @@ _Last updated: 2026-11-27_
 | Google Play Console (US$25 once) | Play closed test (14 days, 12+ testers if a personal account), production | H2 | Android store testing; start early because of the 14-day clock |
 | Expo access token (enhanced push security) | Only our server can send to our push tokens (§10.4); server env `EXPO_ACCESS_TOKEN` | Turn on in Expo settings | Before real users |
 | Project contact email | Poller `User-Agent` (`POLLER_CONTACT`), support, security contact | Founders | Server in production |
-| Maps SDK, geocoding, walking directions | Phase 2 live map and planner | Founders (cost and data terms) | Phase 2 |
+| Geocoding, walking directions | Phase 2 planner | Founders (cost and data terms; `docs/MAPS_PROVIDERS.md`) | Phase 2 |
 
 ## Change before sending anything to Apple or Google
 

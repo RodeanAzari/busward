@@ -40,3 +40,6 @@ apps/mobile/expo-env.d.ts
 
 # Firebase Android config: kept out of git, given to EAS builds as a secret file
 google-services.json
+
+# Map tiles and fonts made by `pnpm map:tiles` (served by the server, never committed)
+data/map/
