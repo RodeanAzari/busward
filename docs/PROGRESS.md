@@ -3,14 +3,14 @@
 Where the build stands and what to do next. Keep it short: only what the next session needs.
 Update it at the end of every session (CLAUDE.md §1). History lives in git and `DECISIONS.md`.
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-06_
 
 ## Current state
 
-- **Milestone:** M8 (timetable import) in progress. M7 code merged; its "Done when" still needs
-  Maestro flows. M6 code complete; a founder's Android phone now runs the development build
-  against production (onboarding, two typed classes, Today with alerts all worked 2026-12-04;
-  whether the onboarding test push arrived was not confirmed: ask). M5 built; M1 done except the
+- **Milestone:** M8 (timetable import) built and confirmed on a founder's Android phone
+  (2026-12-05). M7 code merged; its "Done when" still needs Maestro flows. M6 code complete; a
+  founder's Android phone runs the development build against production (onboarding, typed
+  classes, Today with alerts, and the test push all confirmed by the founder by 2026-12-06). M5 built; M1 done except the
   staleness ops alert; M3 done; M4 done; M9 export, retention, demo mode, About and the
   notifications-denied state built, accessibility pass done (on-device checks still to run).
 - **M2 wired into the engine (2026-12-04):** each building in `data/campus/buildings.json` gets
@@ -22,18 +22,21 @@ _Last updated: 2026-12-04_
   reading weeks, between terms, and classes (not exams) in exam periods; a date the calendar does
   not cover is planned normally and logged at error level (#61). The file needs 2027-28 dates
   before September 2027. Both are deployed. `/today` still reports `campus_data: "stand_in"`
-  until a founder verifies the buildings (H5).
-- **M8 (timetable import), founder decisions 2026-12-04:** the saved "My Current Schedule" page
-  has buildings, rooms and am/pm, so it is the main import. Reader `src/timetable/draft-my-schedule.ts`
-  (#62); screens (#65): onboarding step 2 "Add your timetable", `/import` from the Schedule tab,
-  `/import/preview` (rows by term, include switches, "Pick building" for missing or unknown codes,
-  nothing saved before "Save"), building picker sheet, file picking with `File.pickFileAsync` from
-  the existing `expo-file-system` (no rebuild). **On a phone the page can only be saved as a PDF**
-  (browser print → Save as PDF; a founder's Firefox sample is at the repo root, untracked, with
-  permission to commit a copy with the name removed). A reader for that PDF (fflate for inflate,
-  approved) is being built on `feat/timetable-pdf`. A Chrome sample is coming from the founder.
-  Fixtures: `data/fixtures/timetables/` (the site's own PDF, and the saved page with the name
-  removed). The site's own "Printer Friendly" PDF has no locations or am/pm.
+  until a founder verifies the buildings (H5). The walk-instead hint now gets building positions
+  (#72, deployed 2026-12-06). The manual class form uses the building picker and refuses codes
+  not in the buildings file (#70). Today's empty card names the calendar reason (holiday name,
+  reading week, exam period, between terms) when that is why a class is not planned, computed on
+  the device from the bundled calendar (#71); founders review the wording.
+- **M8 (timetable import):** three file kinds of the "My Current Schedule" page are read on the
+  device, chosen by content: the page saved on a computer (`.htm`, #62), the page printed to PDF
+  on a phone (Firefox for Android sample, #67; fflate approved), and Chrome for Android's saved
+  page (`.mhtml`, read by the HTML reader, #68). Screens (#65): onboarding step 2 "Add your
+  timetable", `/import` from the Schedule tab, `/import/preview` (rows by term, include
+  switches, "Pick building" for missing or unknown codes, nothing saved before "Save"). The
+  founder imported the Chrome page on the phone successfully on 2026-12-05. Fixtures with the
+  name removed: `data/fixtures/timetables/`. Not handled: the site's "Printer Friendly" PDF (no
+  locations or am/pm; refused with a message), screenshots (founder decision), quoted-printable
+  MHTML from desktop Chrome (no sample). Not yet tried: Chrome's own PDF and Safari.
 - **Hosting (2026-12-04):** Fly.io app `bustle-api` (`https://bustle-api.fly.dev`, Toronto) with
   Managed Postgres `bustle-db` (Developer plan); deploy with
   `~/.fly/bin/flyctl deploy --app bustle-api --ha=false --remote-only` (not automatic on merge).
@@ -42,8 +45,12 @@ _Last updated: 2026-12-04_
   founder's phone. It loads JavaScript from the Expo dev server on this machine
   (`BUSTLE_API_URL=https://bustle-api.fly.dev npx expo start --dev-client --tunnel` from
   `apps/mobile`), so it works only while this machine is on. **That dev server serves the main
-  checkout: keep it detached at `origin/main` and do branch work in worktrees.** Testers other
-  than the founders need a standalone `preview` build profile (not added yet). iOS waits on Apple
+  checkout: keep it detached at `origin/main` and do branch work in worktrees.** The tunnel can
+  drop; restarting Expo may give a new tunnel URL, which the founder types into the dev client.
+  Claude Code may stop the dev server when the machine is low on memory. Testers use the
+  standalone `preview` profile (#69: JavaScript bundled in, API set, unused Android permissions
+  blocked); the first preview build was started on EAS 2026-12-06 (build
+  `a51d009d-d35f-4887-a51e-eeaa5e1f0f31`). iOS waits on Apple
   enrolment and a bundle ID confirmation (H2, H3).
 - **Today alerts (2026-12-04):** only alerts naming the student's routes and either no stops or
   one of their boarding, transfer or campus stops; shown as one swipeable card (#59, #60).
@@ -55,7 +62,7 @@ _Last updated: 2026-12-04_
   green (`gh pr merge` is allowed in the git-ignored `.claude/settings.local.json`). No branch
   protection exists (Q31), so check CI yourself. Stacked PRs: merge in order, then
   `gh pr update-branch` the next one and wait for its CI.
-- **Parallel sessions (CLAUDE.md §1):** one agent on `feat/timetable-pdf` (2026-12-04). Dependabot #2 and #4 need a rebase on `main`
+- **Parallel sessions (CLAUDE.md §1):** none running (2026-12-06). Dependabot #2 and #4 need a rebase on `main`
   (comment `@dependabot rebase`; auto mode blocks the lead from commenting), then merge. Do
   NOT merge #3 (react 19.3.1; Expo SDK 58 pins 19.3.0). Give each agent its own test base
   database (`bustle_<name>_test`).
@@ -132,6 +139,8 @@ _Last updated: 2026-12-04_
   GC using spare RAM. 512 MB is the estimated minimum for the whole server; confirm on the
   deployed container (H1).
 - Database test suites need `hookTimeout` 60 s under parallel load (set in vitest.config.ts).
+- Under heavy local load (several agents testing at once) `packages/gtfs/src/live-match.test.ts`
+  ("agree on every boardable visit") can pass its 5 s timeout; it passes alone and in CI.
 - After a crash between send and save, the `state` column (read by `/today` and skips) lags
   by one tick; a skip or re-plan landing between load and send delays that alert one tick.
 - Mobile: runs on one Android phone (2026-12-04); still unchecked: permission prompts, channels, keyboard cover on
@@ -169,20 +178,16 @@ _Last updated: 2026-12-04_
 
 ## Next steps
 
-1. **M8:** review and merge `feat/timetable-pdf`; add the founder's Chrome PDF as a second
-   fixture; have the founder import their real timetable on the phone (PDF from the browser) and
-   check the preview, the building picker and large text. Then decide whether the site's own
-   "Printer Friendly" PDF needs reading at all.
-2. **Founders:** H1 (domain, uptime monitor), H2, H5 building check, H7; confirm whether the
-   onboarding test push arrived; sign off the M5 defaults, the `skips` table and the
+1. **Preview build:** send the founders the APK link when the EAS build finishes; check on a
+   phone: import, push, leave alerts still vibrate (then decide on blocking `VIBRATE`).
+2. **Founders:** H1 (domain, uptime monitor), H2, H5 building check, H7; the wording of the
+   Today calendar reasons (#71) and the manual form's building row (#70); sign off the M5 defaults, the `skips` table and the
    intent-send-save ordering; run the on-device accessibility checks (`docs/ACCESSIBILITY.md`).
-3. **Before other testers:** run the `preview` EAS build (profile added 2026-12-05; ask the
-   founder first) and check on the phone: import, push, and nothing broken by the blocked
-   permissions.
+3. **M8 robustness:** more samples when available (Chrome's PDF, Safari on iPhone, other
+   students' timetables); large text on the import preview.
 4. **§5.6 cases still `it.todo` in `replay.test.ts`:** a holiday (record Dec 25 if the machine
    is on), DST days (2027-03-14, 2027-11-07) and a static feed swap mid-day.
-5. **Later:** Today could say why there is no commute (holiday, reading week) from the bundled
-   calendar (`calendarDay`); the manual class form could use the building picker; the walk-instead
-   hint can now get building positions; Maestro flows; staleness ops alert; About links (H7).
+5. **Later:** Maestro flows; staleness ops alert; About links (H7); after a building is picked in
+   the manual form, focus could move to Room (left out: unreliable while the sheet closes on iOS).
 6. **Phase 2 map and planner:** write the provider comparison with prices first (Q9, founder
    request 2026-12-04).
