@@ -1500,3 +1500,21 @@ the campus stops use, through one shared code-or-alias lookup, so a class's stop
 distance always name the same building. An unknown code still routes by the stand-in stops but
 gets no hint. Walk times stay the Phase 1 straight-line estimate (× 1.3 ÷ 80 m/min) (#72;
 deployed 2026-12-06).
+
+**2026-12-06: "I missed it" on the leave-now notification.** Leave-now pushes carry Expo's
+`categoryId: "leave_now"`; no other kind does. The app registers that category with one action,
+"I missed it", which opens the app: expo-notifications documents that a background-only action
+never reaches the app's code when the app was killed, and opening it shows the new plan on the
+existing missed screen. The response is untrusted (§10.2): only the `missed` action with a UUID
+`plan_id` is acted on, once per notification. A failed report opens the trip screen, whose own
+button can retry. Categories are registered at run time, so no native rebuild. Gaps: an update
+that replaces the leave-now notification has no button; demo mode's local alerts carry no
+category (#74; server deployed 2026-12-06).
+
+**2026-12-06: "Was this alert right?" in the app.** A dismissible card on Today asks about
+today's trips to class that sent at least one alert and are over (arrival passed, or the class
+target for a cancelled one), latest first, with the four server verdicts plus "Not now". Return
+trips, skipped and no-route commutes are never asked about. Answered or dismissed plan IDs (at
+most 20, nothing else) are kept in the keystore so the card does not ask twice; "Delete my data"
+clears them, and now reports success only after the local wipe finishes. The screen was not
+designed; founders review the wording and look (#75).

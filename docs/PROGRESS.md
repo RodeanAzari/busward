@@ -27,6 +27,9 @@ _Last updated: 2026-12-06_
   not in the buildings file (#70). Today's empty card names the calendar reason (holiday name,
   reading week, exam period, between terms) when that is why a class is not planned, computed on
   the device from the bundled calendar (#71); founders review the wording.
+- **Phase 1 items 3 and 12 (2026-12-06):** leave-now notifications have an "I missed it" action
+  (#74, deployed) and Today asks "Was this alert right?" after a trip (#75). Neither has been
+  tried on the phone yet; founders review the card's wording.
 - **M8 (timetable import):** three file kinds of the "My Current Schedule" page are read on the
   device, chosen by content: the page saved on a computer (`.htm`, #62), the page printed to PDF
   on a phone (Firefox for Android sample, #67; fflate approved), and Chrome for Android's saved
@@ -181,7 +184,8 @@ _Last updated: 2026-12-06_
 1. **Preview build:** send the founders the APK link when the EAS build finishes; check on a
    phone: import, push, leave alerts still vibrate (then decide on blocking `VIBRATE`).
 2. **Founders:** H1 (domain, uptime monitor), H2, H5 building check, H7; the wording of the
-   Today calendar reasons (#71) and the manual form's building row (#70); sign off the M5 defaults, the `skips` table and the
+   Today calendar reasons (#71), the manual form's building row (#70) and the feedback card
+   (#75); try "I missed it" on a real leave-now notification (#74); sign off the M5 defaults, the `skips` table and the
    intent-send-save ordering; run the on-device accessibility checks (`docs/ACCESSIBILITY.md`).
 3. **M8 robustness:** more samples when available (Chrome's PDF, Safari on iPhone, other
    students' timetables); large text on the import preview.
