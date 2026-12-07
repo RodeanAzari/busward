@@ -15,6 +15,15 @@ const Env = z
     POLLER_CONTACT: z.email().optional(),
     /** Expo push access token (§10.4: only our server can send to our tokens). Optional locally. */
     EXPO_ACCESS_TOKEN: z.string().min(1).optional(),
+    /**
+     * Take the client address from Fly's `Fly-Client-IP` header (set by fly-proxy, which
+     * overwrites any value the client sends). Only true behind Fly's proxy: anywhere else a
+     * client could pick its own rate-limit key. Off unless set to "true".
+     */
+    TRUST_FLY_CLIENT_IP: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
   })
   .refine((c) => !c.POLLER_ENABLED || c.POLLER_CONTACT !== undefined, {
     path: ['POLLER_CONTACT'],

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { afterAsk, afterPress, fireTestAlert } from './test-alert';
-import { LEAVE_NOW } from './fixtures';
+import { HEADS_UP, LEAVE_NOW } from './fixtures';
+import { PLAN_ID } from '../today/fixtures';
 
 const HOUR = 3_600_000;
 
@@ -28,7 +29,18 @@ describe('fireTestAlert', () => {
     expect(d.jumpTo).toHaveBeenCalledWith(LEAVE_NOW.at);
     expect(result?.outcome).toBe('sent');
     expect(result?.text.body).toContain('backup 10:55 (on time)');
-    expect(d.notify).toHaveBeenCalledWith(result?.text);
+    expect(d.notify).toHaveBeenCalledWith(result?.text, { planId: PLAN_ID });
+  });
+
+  it('carries "I missed it" for the recorded commute only when the recorded push did (§5.3)', async () => {
+    // The leave-now had the button: a tap must report the commute the demo shows.
+    const d = deps();
+    await fireTestAlert(d, true);
+    expect(d.notify).toHaveBeenCalledWith(expect.anything(), { planId: LEAVE_NOW.plan_id });
+    // A heads-up had none: the student was not told to leave, so nothing to have missed.
+    const h = { ...deps(), message: HEADS_UP };
+    await fireTestAlert(h, true);
+    expect(h.notify).toHaveBeenCalledWith(expect.anything(), null);
   });
 
   it('only shows the text when notifications are not allowed', async () => {

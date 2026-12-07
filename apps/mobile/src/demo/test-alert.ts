@@ -24,8 +24,11 @@ export interface TestAlertDeps {
   message: DemoMessage;
   /** demo-mode.ts `jumpTo`: makes the message's moment now; null if the demo has ended. */
   jumpTo(atIso: string): Promise<number | null>;
-  /** A local notification on the Leave alerts channel (notifications/native.ts). */
-  notify(text: AlertText): Promise<void>;
+  /**
+   * A local notification on the Leave alerts channel (notifications/native.ts), with the "I
+   * missed it" button for `missed.planId` when not null.
+   */
+  notify(text: AlertText, missed: { planId: string } | null): Promise<void>;
 }
 
 /**
@@ -41,7 +44,10 @@ export async function fireTestAlert(
   const text = demoAlertText(deps.message, shiftMs);
   if (!send) return { text, outcome: 'shown' };
   try {
-    await deps.notify(text);
+    // The button only where the recorded push had it; it reports the recorded commute, which
+    // the demo client knows, so a tap re-plans the demo's Today as the server would (§5.3).
+    const m = deps.message;
+    await deps.notify(text, m.missed_action ? { planId: m.plan_id } : null);
     return { text, outcome: 'sent' };
   } catch {
     // The text is still shown in the app; the screen says the notification did not go.

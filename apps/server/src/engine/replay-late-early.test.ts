@@ -94,6 +94,10 @@ async function run(
     primary: legs(plan.primary),
     backup: legs(plan.backup?.option),
     messages: r.messages.map(formatMessage),
+    /** Messages with the "I missed it" button (alert-text.ts offersMissed). */
+    withMissed: r.messages
+      .filter((m) => m.missedAction)
+      .map((m) => `${m.kind}#${String(m.sequence)}`),
     phase: r.states.get('plan-1')?.phase,
     watch: r.watches.get('plan-1'),
   };
@@ -146,6 +150,8 @@ describe('replay of matched real snapshots, 2026-12-02 (§5.6)', () => {
       '19:47:31Z update#0 sent | Route 2 at 3:03 is running late · Leave at 2:47 | Take Route 2 at 2:52 from Dundas at Maitland WB instead · on time · arrive NS 3:17 (on time)',
       '19:48:01Z leave_now#0 sent | Leave now | Route 2 in 5 min from Dundas at Maitland WB · backup 3:08 (8 min late)',
     ]);
+    // The switch after the heads-up names a bus not yet to leave for: no "I missed it" (§5.3).
+    expect(r.withMissed).toEqual(['leave_now#0']);
     expect(r.polls.map((p) => clock(p.now))).toEqual(
       Array.from({ length: 12 }, (_, i) => clock(local('14:46:01').add({ seconds: 30 * i }))),
     );

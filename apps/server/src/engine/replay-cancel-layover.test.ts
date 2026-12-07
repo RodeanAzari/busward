@@ -130,6 +130,10 @@ async function run(
     backup: legs(plan.backup?.option),
     planBackup: plan.backup?.option ?? null,
     messages: r.messages.map(formatMessage),
+    /** Messages with the "I missed it" button (alert-text.ts offersMissed). */
+    withMissed: r.messages
+      .filter((m) => m.missedAction)
+      .map((m) => `${m.kind}#${String(m.sequence)}`),
     phase: r.states.get('plan-1')?.phase,
     sent: r.states.get('plan-1')?.sent,
     watch: r.watches.get('plan-1'),
@@ -216,6 +220,9 @@ describe('replay of matched real snapshots, 2026-12-02: cancelled trips (§5.6)'
         '21:10:01Z leave_now#0 sent | Leave now | Route 13 in 6 min from Wellington at Horton Station NB · backup 5:08 (21 min late)',
         '21:19:31Z update#0 sent | Route 13 now at 4:19 · 9 min late | From Wellington at Horton Station NB · arrive NS 4:45 · backup 5:05 (17 min late)',
       ]);
+      // The update replaces the leave-now on the lock screen for the same bus the student is
+      // heading to, so it keeps the "I missed it" button (§5.3; DECISIONS 2026-12-07).
+      expect(r.withMissed).toEqual(['leave_now#0', 'update#0']);
       expect(legs(r.watch?.primary)).toEqual(['13:2317823 WELLHOR1 16:10:13 → DELAHALL']);
       expect(legs(r.watch?.backup)).toEqual(['13:2317825 WELLHOR1 16:40:13 → DELAHALL']);
       expect(r.phase).toBe('DONE');
@@ -339,6 +346,10 @@ describe('replay of matched real snapshots, 2026-12-02: cancelled trips (§5.6)'
         '21:37:01Z leave_now#0 sent | Leave now | Route 13 in 6 min from White Oaks Mall Stop 2 · arrive NS 5:30 (16 min late) · backup 5:03 (36 min late)',
         '21:46:01Z update#6 suppressed (cap) | Route 13 now at 4:50 · 10 min late | From White Oaks Mall Stop 2 · arrive NS 5:35 (21 min late) · backup 5:01 (36 min late)',
       ]);
+      // Updates before "leave now" (including the switch to 4:40, a bus still to come) have no
+      // "I missed it": nothing told the student to leave yet. The leave-now has it, and so does
+      // the update after it (held here by the cap).
+      expect(r.withMissed).toEqual(['leave_now#0', 'update#6']);
       expect(legs(r.watch?.primary)).toEqual(['13:2394502 WHITOMA1 16:40:00 → DELAHALL']);
       expect(legs(r.watch?.backup)).toEqual(['13:2317828 WHITOMA1 17:01:00 → DELAHALL']);
       expect(r.phase).toBe('DONE');

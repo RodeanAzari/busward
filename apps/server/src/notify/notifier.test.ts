@@ -10,27 +10,29 @@ import { fakePush, leaveNow, notifyDb, silent } from './testing.ts';
 // Rules from CLAUDE.md §5.4 (idempotent, suppressed not sent, leave-now TTL and channels,
 // replace-not-stack, lock-screen text) and §10.3 (a plan's alerts go only to its device).
 
-// §5.3: "I missed it" is a button on the leave-now notification only. On any other kind it
-// would re-plan a commute from an alert that never told the student to leave.
+// §5.3: "I missed it" is a button the monitor asks for (alert-text.ts offersMissed decides which
+// pushes). The notifier adds the app's category exactly then, never from the kind or urgency.
 describe('toExpoMessage: the "I missed it" category', () => {
   const ids = { id: 'device-1', planId: '7f1c2a9e-4b3d-4c5e-8f6a-1b2c3d4e5f60' };
 
-  it('names the leave-now category on leave-now pushes, keeping the plan id in data', () => {
-    const m = toExpoMessage(leaveNow(ids), 'ExponentPushToken[x]');
-    expect(m.categoryId).toBe('leave_now');
-    expect(m.data).toEqual({ plan_id: ids.planId });
+  it('names the leave-now category when the button is asked for, keeping the plan id in data', () => {
+    for (const kind of ['leave_now', 'update'] as const) {
+      const m = toExpoMessage(leaveNow(ids, { kind }), 'ExponentPushToken[x]');
+      expect(m.categoryId).toBe('leave_now');
+      expect(m.data).toEqual({ plan_id: ids.planId });
+    }
   });
 
-  it.each(NOTIFICATION_KINDS.filter((k) => k !== 'leave_now'))(
-    'names no category on %s',
-    (kind) => {
-      // Time-sensitive too, so the category cannot be riding on the urgency flag.
-      for (const timeSensitive of [true, false]) {
-        const m = toExpoMessage(leaveNow(ids, { kind, timeSensitive }), 'ExponentPushToken[x]');
-        expect(m).not.toHaveProperty('categoryId');
+  it.each(NOTIFICATION_KINDS)('names no category on %s without the button', (kind) => {
+    // Time-sensitive too, so the category cannot be riding on the urgency flag.
+    for (const timeSensitive of [true, false]) {
+      const unset = leaveNow(ids, { kind, timeSensitive });
+      delete unset.missedAction;
+      for (const n of [unset, leaveNow(ids, { kind, timeSensitive, missedAction: false })]) {
+        expect(toExpoMessage(n, 'ExponentPushToken[x]')).not.toHaveProperty('categoryId');
       }
-    },
-  );
+    }
+  });
 
   it('leave-now keeps its 120 s TTL and per-plan collapse slot', () => {
     const m = toExpoMessage(leaveNow(ids), 'ExponentPushToken[x]');

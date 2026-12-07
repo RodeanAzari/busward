@@ -34,12 +34,16 @@ export const DemoMessage = z.strictObject({
   kind: z.enum(['heads_up', 'leave_now', 'update', 'no_route']),
   title: z.string().min(1),
   body: z.string().min(1),
+  /** The commute it was about: what the "I missed it" button reports (§5.3). */
+  plan_id: z.uuid(),
+  /** The push carried the "I missed it" button (the server's leave-now category). */
+  missed_action: z.boolean(),
 });
 export type DemoMessage = z.infer<typeof DemoMessage>;
 
 export const DemoData = z.strictObject({
   /** Bump when the shape changes; the app refuses data with another version. */
-  version: z.literal(1),
+  version: z.literal(2),
   /** Where the data came from, for the About text and the review notes. */
   source: z.strictObject({
     fixture: z.string().min(1),

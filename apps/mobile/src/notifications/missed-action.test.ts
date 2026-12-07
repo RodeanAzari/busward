@@ -4,6 +4,7 @@ import {
   createMissedActionHandler,
   LEAVE_NOW_CATEGORY,
   MISSED_ACTION,
+  missedButtonContent,
   missedPlanFrom,
   type ResponseLike,
 } from './missed-action';
@@ -129,5 +130,15 @@ describe('createMissedActionHandler', () => {
     handle(response());
     await flush();
     expect(calls).toEqual({ report: [PLAN], reported: [], failed: [PLAN] });
+  });
+});
+
+// Demo mode's local test alert gets the button from missedButtonContent: tapping it must reach
+// the same handler, with the plan id the demo sent.
+describe('missedButtonContent (a local alert with the button)', () => {
+  it('names the registered category and puts the plan where the handler reads it', () => {
+    const content = missedButtonContent(PLAN);
+    expect(content.categoryIdentifier).toBe(LEAVE_NOW_CATEGORY);
+    expect(missedPlanFrom(response({ data: content.data }))).toBe(PLAN);
   });
 });

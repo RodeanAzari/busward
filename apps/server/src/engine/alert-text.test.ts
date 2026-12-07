@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Forecast, Message, WatchOption } from '@bustle/gtfs/monitor';
-import { alertText, clockTime, type AlertContext } from './alert-text.ts';
+import type { Forecast, Message, Phase, WatchOption } from '@bustle/gtfs/monitor';
+import { alertText, clockTime, offersMissed, type AlertContext } from './alert-text.ts';
 
 // The real route 2 plan used in monitor.test.ts (Monday 2026-11-30, class 9:30 in NS):
 //   2314240 DUNDADE2 8:38 → NATSCI 9:04 (door 9:07), walk 4;  backup 2314205 8:52 → 9:19 (door 9:22).
@@ -234,5 +234,35 @@ describe('clockTime', () => {
   it('uses Toronto time on a DST day', () => {
     // 2027-03-14 07:30 EDT = 11:30Z.
     expect(clockTime(Temporal.Instant.from('2027-03-14T11:30:00Z'))).toBe('7:30');
+  });
+});
+
+// §5.3 "I missed it": a button for the bus the student has been told to leave for now. An update
+// at that stage takes the leave-now's place on the lock screen (same collapse key), so it must
+// keep the button; anything earlier, or about a bus still to come, must not offer it.
+describe('offersMissed', () => {
+  const PHASES: readonly Phase[] = [
+    'PLANNED',
+    'MONITORING',
+    'HEADS_UP_SENT',
+    'REPLANNED',
+    'LEAVE_SENT',
+    'DONE',
+    'EXPIRED',
+  ];
+
+  it('always on leave-now', () => {
+    for (const after of PHASES) expect(offersMissed({ kind: 'leave_now' }, after)).toBe(true);
+  });
+
+  it('on an update only when it leaves the commute at the leave-now stage', () => {
+    const on = PHASES.filter((after) => offersMissed({ kind: 'update' }, after));
+    expect(on).toEqual(['LEAVE_SENT']);
+  });
+
+  it('never on a heads-up or a no-route', () => {
+    for (const kind of ['heads_up', 'no_route'] as const) {
+      for (const after of PHASES) expect(offersMissed({ kind }, after)).toBe(false);
+    }
   });
 });

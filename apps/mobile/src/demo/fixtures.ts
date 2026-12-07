@@ -6,6 +6,7 @@ import {
   item,
   monitorOf,
   outbound,
+  PLAN_ID,
   returnTrip,
   todayResponse,
 } from '../today/fixtures';
@@ -24,6 +25,8 @@ export const LEAVE_NOW = {
   kind: 'leave_now',
   title: 'Leave now',
   body: 'Route 2 in 8 min from Adelaide at Oxford · scheduled time, no live data · backup 8:55 (on time)',
+  plan_id: PLAN_ID,
+  missed_action: true,
 } as const;
 
 export const HEADS_UP = {
@@ -31,6 +34,8 @@ export const HEADS_UP = {
   kind: 'heads_up',
   title: 'Leave in 10 min',
   body: 'Route 2 at 8:40 from Adelaide at Oxford · scheduled time, no live data · arrive NS 9:05',
+  plan_id: PLAN_ID,
+  missed_action: false,
 } as const;
 
 const departures = {
@@ -93,7 +98,7 @@ const frame = (at: string, today: unknown) => ({
 
 export function demoRecording(over: Record<string, unknown> = {}): DemoData {
   return DemoData.parse({
-    version: 1,
+    version: 2,
     source: {
       fixture: 'ltc/2026-11-26',
       captured_at: `${DATE}T13:20:00Z`,

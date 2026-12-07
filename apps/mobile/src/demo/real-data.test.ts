@@ -47,6 +47,20 @@ async function checkConsistent(
 }
 
 describe('the bundled demo', () => {
+  it('the test alert carries "I missed it" for a commute the demo knows (§5.3)', async () => {
+    // The recorded leave-now push had the button; its plan id must be the demo's outbound
+    // commute, or a tap would 404 in the demo client instead of re-planning Today.
+    const message = demoAlertMessage(data.messages);
+    expect(message?.kind).toBe('leave_now');
+    expect(message?.missed_action).toBe(true);
+    const { api } = await viewer('2026-12-08T14:00:00Z');
+    const outbound = (await api.getToday()).commutes.find((c) => c.kind === 'outbound');
+    expect(message?.plan_id).toBe(outbound?.id);
+    expect((await api.reportMissed(message?.plan_id ?? '')).state).toBe('REPLANNED');
+    // The heads-up was recorded without it.
+    expect(data.messages.find((m) => m.kind === 'heads_up')?.missed_action).toBe(false);
+  });
+
   it('a viewer on a weekday morning sees the commute just ahead, on today’s Schedule tab', async () => {
     // 9:00 Tuesday Dec 8 Toronto.
     const { api } = await viewer('2026-12-08T14:00:00Z');
