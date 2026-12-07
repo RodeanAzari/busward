@@ -43,7 +43,11 @@ Screen recording (30 s): TODO, add the link once a development build exists.
 
 - Notifications: asked for only when the student turns on alerts in setup, or taps "Send test
   alert now" in the demo. The app works without them.
-- Location, photos: not used in this build.
+- Location: while the app is open only ("While using"), asked for after an explanation screen,
+  either the first time a trip is about to start with the app open or from Settings, "Use my
+  location on trips". Used to re-plan the leave time from where the student is. The app works
+  without it. The demo never uses location.
+- Photos: not used in this build.
 
 ## Contact
 

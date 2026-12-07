@@ -5,6 +5,7 @@ import { appConfig } from '../config';
 import { easProjectId, expoPushToken, getPermission } from '../notifications/native';
 import { createPushTokenSync } from '../notifications/push-token';
 import { createDemoMode, createSwitchingClient } from '../demo/demo-mode';
+import { locationPref } from '../location/storage';
 import { onboardingStore } from '../state/onboarding';
 import { feedbackMemory } from '../today/feedback-storage';
 import { createApiClient } from './client';
@@ -67,8 +68,9 @@ export function deleteMyData(): Promise<void> {
     queryClient,
     resetLocalState: () => {
       onboardingStore.getState().reset();
-      // The plans "Was this alert right?" was answered for (src/today/feedback.ts).
-      return feedbackMemory.clear();
+      // The plans "Was this alert right?" was answered for (src/today/feedback.ts), and the
+      // "Use my location on trips" choice (src/location), so a fresh setup asks again.
+      return Promise.all([feedbackMemory.clear(), locationPref.reset()]).then(() => undefined);
     },
   });
 }

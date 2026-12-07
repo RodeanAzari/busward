@@ -13,7 +13,7 @@ import { pageAt, type ServiceAlert } from './alerts';
 import { departureStatus, type LiveInfo } from './live';
 import { skipErrorMessage } from './messages';
 import { liveWords, type StopName } from './trip';
-import { routeName, type CommuteView } from './view-model';
+import { positionWalkText, routeName, type CommuteView } from './view-model';
 
 // Pieces shared by Today, trip detail and the missed-bus screen. Built from src/components and
 // the theme tokens only.
@@ -105,6 +105,12 @@ function ServiceAlertCard({ alert, count }: { alert: ServiceAlert; count?: strin
 /** A muted note line. */
 export function Note({ children }: { children: string }) {
   return <Text style={styles.note}>{children}</Text>;
+}
+
+/** "You're about 6 min from your stop", when the server used a position the phone sent. */
+export function PositionWalk({ minutes }: { minutes: number | null }) {
+  const text = positionWalkText(minutes);
+  return text === null ? null : <Note>{text}</Note>;
 }
 
 /** An error line, announced to screen readers. */

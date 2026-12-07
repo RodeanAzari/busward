@@ -1605,3 +1605,33 @@ The monitor reads positions from the database on each tick (a join in the query 
 runs), not from an in-process message, so the API and the monitor need not share a process and
 a restart loses nothing. Replaces, for this slice, the indicative Phase 3 `/rides` paths in
 CLAUDE.md §7.2. Needs a Fly deploy and the migration `0007_trip_positions`.
+
+**2026-12-07: Live re-planning on trips, the app side (founder decision).** The founder chose to
+have the app use location so leave times and buses are re-planned from where the student is, as
+the first slice of Ride mode at the "While using" level: no background location, no "Always", no
+Android background-location or foreground-service permission, no boarding detection.
+`expo-location` 58.0.24 is added (Expo first-party, native code; approved by that choice). Its
+config plugin sets only the iOS when-in-use purpose string ("Bustle uses your location during a
+trip, while the app is open, to work out how long your walk to the bus stop is and re-plan your
+leave time."); every other prompt text is removed, motion activity is off, and
+`ACCESS_BACKGROUND_LOCATION` and `FOREGROUND_SERVICE_LOCATION` are in `blockedPermissions` so no
+library can add them (checked with `npx expo config --type introspect`: Android gets fine and
+coarse location only, iOS no `location` background mode). What it sends to our server and when:
+while the app is in the foreground and an outbound commute is in its trip window (20 min before
+the leave time until arrival; the app uses the part the plan's and the live forecast's times
+agree on, so it never sends where the server would answer 409), it watches the position (high
+accuracy, about every 15 s, no OS distance filter so a still phone can still send once a minute)
+and POSTs `/v1/plans/:id/position` at most once per 15 s, and only after moving 25 m or after
+60 s. 404 or 409 ends sending for that plan; 429 waits 30 s, doubling to 5 min. Points over a
+minute old are not sent. Coordinates are kept in memory only (never logged, stored, put in the
+query cache or in a mutation); the request is sent directly, not through `useMutation`. The
+explanation screen (`/trip-location`, built from 23-ride-permission without its Ride mode, map
+and "Always" parts) comes before the system prompt: offered once by itself the first time a trip
+window is open on Today, or from the Settings switch "Use my location on trips" (on by default
+once the phone grants location, §2.4; off stops sending at once). "Not now" or a refusal is never
+asked again; Settings opens the phone's settings if the phone will not ask. The choice ("on" or
+"off", never a position) sits in the keystore like the alerts-off flag, and "Delete my data"
+resets it. Demo mode never sends. Today and the trip screen show "You're about N min from your
+stop" from `position_walk_min` (optional and nullable in `TodayResponse`, so either merge order
+with the server works). The Welcome screen already said only "No account, no email" (Q8). Needs
+a new development build; nothing on the phone has been tried yet.

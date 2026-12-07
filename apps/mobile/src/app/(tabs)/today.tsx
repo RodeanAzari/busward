@@ -13,6 +13,7 @@ import { ListGroup, ListRow } from '../../components/ListRow';
 import { Pill } from '../../components/Pill';
 import { formatDate } from '../../class-entry/dates';
 import { DemoPanel } from '../../demo/ui';
+import { useOfferTripLocation } from '../../location/TripLocation';
 import { AlertsOffCard } from '../../notifications/AlertsOff';
 import { strings } from '../../strings';
 import { fill } from '../../strings/format';
@@ -23,6 +24,7 @@ import {
   BusStatus,
   ErrorText,
   Note,
+  PositionWalk,
   ServiceAlerts,
   useConfirmSkip,
   useStopName,
@@ -120,6 +122,7 @@ function TodayContent(props: {
   }, setSkipError);
 
   const { next, later } = splitToday(today, items, now);
+  useOfferTripLocation(today, now, active);
   const trips = stopsToWatch(next === null ? later : [next, ...later]);
   const alerts = alertsForTrips(useAlerts(routesToWatch(trips), active).data, trips);
   // Only once the monitor has started; before that no claim is made either way (§5.5).
@@ -306,6 +309,7 @@ function NextCommute(props: {
         />
         {skipButton}
       </View>
+      <PositionWalk minutes={view.positionWalkMin} />
       {view.kind === 'outbound' && view.walkInsteadMinutes !== null && (
         <Note>{fill(s.walkInstead, { minutes: view.walkInsteadMinutes })}</Note>
       )}

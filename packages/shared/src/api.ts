@@ -354,7 +354,7 @@ export const TodayResponse = z.object({
        * old, accuracy ≤ 100 m) and the bus has not left; null otherwise. Added 2026-12-07;
        * optional so answers from servers before it still parse.
        */
-      position_walk_min: z.number().int().nullable().optional(),
+      position_walk_min: z.number().int().nonnegative().nullable().optional(),
     }),
   ),
 });

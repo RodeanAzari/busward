@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { pushToken, queryClient } from '../api/instance';
 import { stackAnimation } from '../components/a11y';
 import { useReduceMotion } from '../components/useA11y';
+import { TripLocationSender } from '../location/TripLocation';
 import {
   ensureCategories,
   ensureChannels,
@@ -59,6 +60,8 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="dark" />
+      {/* Sends the phone's position in a trip window while the app is open (2026-12-07). */}
+      <TripLocationSender />
       <Stack
         screenOptions={{
           headerShown: false,

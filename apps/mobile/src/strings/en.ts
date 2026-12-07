@@ -22,7 +22,7 @@ const enStrings = {
       exampleDetail: 'Timed to your first class.',
       pointLive: 'Follows your bus live, late or early',
       pointBackup: 'Always gives you a backup bus',
-      // "no tracking" is left out until the founders decide (OPEN_QUESTIONS Q8).
+      // No "no tracking": the app sends a position around trips (OPEN_QUESTIONS Q8, 2026-12-07).
       pointPrivacy: 'No account, no email',
       start: 'Get started',
       startHint: 'Opens setup, step 1 of 4: your bus stop',
@@ -508,6 +508,9 @@ const enStrings = {
       },
       sending: 'Finding the next bus…',
     },
+    // From the position the phone sent during the trip window ("about": an estimate).
+    positionWalk: 'You’re about {minutes} min from your stop',
+    positionAtStop: 'You’re at your stop, or very close',
     missed: {
       newPlan: 'New plan',
       take: 'No problem. Take the {time}.',
@@ -748,6 +751,40 @@ const enStrings = {
     settingsRow: 'Demo mode',
     settingsRowDetail: 'See Bustle with a recorded commute. Your own setup is kept.',
     settingsLeaveDetail: 'Back to your own setup. Nothing from the demo is kept.',
+  },
+  // "Use my location on trips" (founder decision 2026-12-07: live re-planning on trips, while
+  // the app is open only). Built from the Phase 3 explainer (23-ride-permission) without its
+  // Ride mode, map and "Always" parts. Not designed as such; founders review the wording.
+  tripLocation: {
+    title: 'Use your location on trips?',
+    subtitle:
+      'Bustle can work out your leave time and bus from where you are, not just from your home stop.',
+    whatTitle: 'What is sent',
+    what: 'Your position, only around a trip (from 20 minutes before you leave until you arrive), and only while Bustle is open on your screen.',
+    whyTitle: 'Why',
+    why: 'To work out how long your walk to the stop is, and change your leave time or bus if you need to.',
+    keptTitle: 'How long it is kept',
+    kept: 'Only your latest position, deleted when the trip ends and within 24 hours at most. Never sold and never used for ads.',
+    withoutTitle: 'If you say no',
+    without: 'Everything still works. Alerts use the walk time you set for your stop.',
+    phoneAsks: 'Your phone asks next. “While using the app” is all Bustle needs.',
+    allow: 'Allow location',
+    allowHint: 'Your phone asks for permission next',
+    notNow: 'Not now',
+    notNowHint: 'Bustle won’t ask again. You can turn this on in Settings.',
+    asking: 'Waiting for your answer…',
+    refused:
+      'Location is off for Bustle. Everything still works. You can turn it on in your phone’s settings.',
+    openSettings: 'Open phone settings',
+    openSettingsHint: 'Opens Bustle’s page in your phone’s settings',
+    done: 'Done',
+    openFailed: 'Could not open your phone’s settings. Open them yourself and find Bustle.',
+    settingsSection: 'Location',
+    settingsRow: 'Use my location on trips',
+    settingsOnDetail:
+      'Around each trip, while Bustle is open, your position helps re-plan your leave time',
+    settingsOffDetail: 'Off: leave times use the walk time you set',
+    settingsBlocked: 'Location is off for Bustle in your phone’s settings. Tap to open them.',
   },
   dev: {
     // Shown only in development builds (__DEV__), on the Settings tab.

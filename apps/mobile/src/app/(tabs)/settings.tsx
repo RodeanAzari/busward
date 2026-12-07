@@ -11,6 +11,7 @@ import { ListGroup, ListRow } from '../../components/ListRow';
 import { Stepper } from '../../components/Stepper';
 import { SectionLabel, TabScreen } from '../../components/TabScreen';
 import { DemoSettings, useDemoActive } from '../../demo/ui';
+import { TripLocationRow } from '../../location/TripLocation';
 import { AlertsOffLine } from '../../notifications/AlertsOff';
 import { arriveBufferMinutes } from '../../onboarding/arrive-buffer';
 import { routes } from '../../onboarding/steps';
@@ -31,7 +32,7 @@ const s = strings.settings;
  * 11-settings (Phase 1 parts): timing, lock-screen class names, quiet hours, export, delete,
  * About. Left out: "Leave alerts" (the server has no such switch; turning alerts off is the
  * phone's notification setting), food and coffee and night-before summary (Phase 2), Ride mode
- * (Phase 3), insights (Phase 2), "Upload new timetable" (M8). The About row opens app/about.tsx.
+ * (Phase 3; its first slice, "Use my location on trips", is TripLocationRow), insights (Phase 2), "Upload new timetable" (M8). The About row opens app/about.tsx.
  */
 export default function Settings() {
   const settings = useSettings();
@@ -60,6 +61,7 @@ export default function Settings() {
           save={save}
         />
       )}
+      <TripLocationRow />
       {!demo && <DataSection />}
       <DemoSettings />
       <About />

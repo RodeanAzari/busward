@@ -43,6 +43,11 @@ export interface CommuteView {
   /** Whether the monitor's forecast used a fresh live feed; null before the monitor starts. */
   readonly feed: 'live' | 'not_live' | null;
   readonly walkInsteadMinutes: number | null;
+  /**
+   * Walk minutes to the boarding stop from the position the phone sent in the trip window
+   * (founder decision 2026-12-07); null when the server used none, or is older than that.
+   */
+  readonly positionWalkMin: number | null;
   /** Return trips: the buses home after `bus`. */
   readonly laterBuses: readonly TodayOption[];
   readonly lastBus: TodayOption | null;
@@ -151,6 +156,7 @@ export function viewCommute(
     backup,
     feed: feed === undefined ? null : feed === null ? 'not_live' : 'live',
     walkInsteadMinutes: c.walk_instead_minutes,
+    positionWalkMin: c.kind === 'outbound' ? (c.position_walk_min ?? null) : null,
     laterBuses: buses.slice(1).filter((o) => o !== c.last_bus),
     lastBus: c.last_bus,
     canSkip: SKIPPABLE.has(c.state) && status !== 'finished',
@@ -255,4 +261,15 @@ export function leaveCountdown(
   if (minutes <= 0) return { label: s.countdown.leave, value: s.countdown.now, unit: '' };
   if (minutes < 60) return { label: s.countdown.leaveIn, value: String(minutes), unit: s.min };
   return { label: s.countdown.leaveAt, value: formatClock(leaveAt), unit: meridiemOf(leaveAt) };
+}
+
+/**
+ * "You're about 6 min from your stop", from the position the phone sent. Whole minutes,
+ * rounded up so the walk never sounds shorter than it is; under half a minute
+ * reads as being at the stop. Null when there is nothing to say.
+ */
+export function positionWalkText(minutes: number | null): string | null {
+  if (minutes === null || !Number.isFinite(minutes) || minutes < 0) return null;
+  if (minutes < 0.5) return strings.today.positionAtStop;
+  return fill(strings.today.positionWalk, { minutes: Math.ceil(minutes) });
 }

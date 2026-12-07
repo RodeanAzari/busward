@@ -62,13 +62,15 @@ describe('deleteMyData (CLAUDE.md §2.4 #14, §9)', () => {
     ).rejects.toBe(fault);
   });
 
-  it('the app’s delete wipes the "Was this alert right?" memory too (instance.ts wiring)', () => {
+  it('the app’s delete wipes the feedback memory and location choice too (instance.ts)', () => {
     // instance.ts loads React Native, so it cannot run here; its delete is read as source.
     const source = readFileSync(new URL('./instance.ts', import.meta.url), 'utf8');
     const start = source.indexOf('export function deleteMyData');
     const body = source.slice(start, source.indexOf('\n}\n', start));
     expect(start).toBeGreaterThan(-1);
-    expect(body).toMatch(/resetLocalState:[\s\S]*return feedbackMemory\.clear\(\);/);
+    expect(body).toMatch(
+      /resetLocalState:[\s\S]*return Promise\.all\(\[feedbackMemory\.clear\(\), locationPref\.reset\(\)\]\)/,
+    );
   });
 
   it('keeps everything local when the server call fails, so the student can retry', async () => {
