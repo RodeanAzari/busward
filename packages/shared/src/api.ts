@@ -348,6 +348,12 @@ export const TodayResponse = z.object({
       last_bus: TodayOption.nullable(),
       /** Added 2026-11-26; optional so answers from servers before it still parse. */
       monitor: TodayMonitor.nullable().optional(),
+      /**
+       * Walk minutes to the boarding stop from the fresh position the device sent during the
+       * trip window (POST /v1/plans/:id/position), else null. Added 2026-12-07; optional so
+       * answers from servers before it still parse.
+       */
+      position_walk_min: z.number().nonnegative().nullable().optional(),
     }),
   ),
 });

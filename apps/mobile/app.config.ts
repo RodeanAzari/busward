@@ -31,6 +31,24 @@ export function extraFrom(value: string | undefined): { apiBaseUrl?: string } {
   return { apiBaseUrl: url.toString().replace(/\/$/, '') };
 }
 
+/**
+ * Live re-planning on trips, "While using" only (founder decision 2026-12-07). Android gets fine
+ * and coarse location from the library; iOS gets only the when-in-use purpose string. No
+ * "Always", no background modes, no foreground service, no motion or temporary full-accuracy
+ * prompts (`false` removes the plugin's default text for each).
+ */
+export const LOCATION_PLUGIN = {
+  locationWhenInUsePermission:
+    'Bustle uses your location during a trip, while the app is open, to work out how long your walk to the bus stop is and re-plan your leave time.',
+  locationAlwaysAndWhenInUsePermission: false,
+  locationAlwaysPermission: false,
+  locationFullAccuracyPermission: false,
+  motionUsagePermission: false,
+  isIosBackgroundLocationEnabled: false,
+  isAndroidBackgroundLocationEnabled: false,
+  isAndroidForegroundServiceEnabled: false,
+} as const;
+
 export default function config(): ExpoConfig {
   return {
     name: 'Bustle',
@@ -56,10 +74,14 @@ export default function config(): ExpoConfig {
       // Declared by Expo's template or expo-file-system but unused: the timetable picker uses the
       // system file picker, which needs no storage permission (§12.0: no unused permissions).
       // VIBRATE stays until a device build shows leave alerts still vibrate without it.
+      // Location is "While using" only (DECISIONS 2026-12-07): expo-location adds none of the
+      // last two with the options below; they are blocked so no library can add them either.
       blockedPermissions: [
         'android.permission.SYSTEM_ALERT_WINDOW',
         'android.permission.READ_EXTERNAL_STORAGE',
         'android.permission.WRITE_EXTERNAL_STORAGE',
+        'android.permission.ACCESS_BACKGROUND_LOCATION',
+        'android.permission.FOREGROUND_SERVICE_LOCATION',
       ],
     },
     plugins: [
@@ -70,6 +92,7 @@ export default function config(): ExpoConfig {
       // RECEIVE_BOOT_COMPLETED (DECISIONS.md 2026-11-25, M6 onboarding).
       'expo-notifications',
       ['expo-build-properties', { android: { usesCleartextTraffic: false } }],
+      ['expo-location', LOCATION_PLUGIN],
     ],
     extra: { ...extraFrom(process.env.BUSTLE_API_URL), eas: { projectId: EAS_PROJECT_ID } },
   };

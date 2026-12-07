@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import config, { APP_ID, EAS_PROJECT_ID, extraFrom } from '../app.config';
+import config, { APP_ID, EAS_PROJECT_ID, extraFrom, LOCATION_PLUGIN } from '../app.config';
 import { projectIdFrom } from './notifications/setup';
 
 afterEach(() => {
@@ -39,7 +39,33 @@ describe('app.config.ts', () => {
       'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
+      'android.permission.ACCESS_BACKGROUND_LOCATION',
+      'android.permission.FOREGROUND_SERVICE_LOCATION',
     ]);
+  });
+
+  // Founder decision 2026-12-07: location while the app is open only. Checked against
+  // `npx expo config --type introspect` on 2026-12-07 (expo-location 58.0.24): Android gets
+  // ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION only; iOS gets only
+  // NSLocationWhenInUseUsageDescription and no "location" background mode.
+  it('adds expo-location for "While using" only: no Always, background or service (§12.3)', () => {
+    expect(c.plugins).toContainEqual(['expo-location', LOCATION_PLUGIN]);
+    const { locationWhenInUsePermission, ...rest } = LOCATION_PLUGIN;
+    // A specific purpose, not the plugin's generic "Allow Bustle to access your location".
+    expect(locationWhenInUsePermission).toMatch(/trip/);
+    expect(locationWhenInUsePermission).toMatch(/walk to the bus stop/);
+    // Every other option is off: `false` deletes the plugin's default text for that prompt.
+    expect(Object.values(rest)).toEqual(Object.keys(rest).map(() => false));
+    expect(Object.keys(rest).sort()).toEqual([
+      'isAndroidBackgroundLocationEnabled',
+      'isAndroidForegroundServiceEnabled',
+      'isIosBackgroundLocationEnabled',
+      'locationAlwaysAndWhenInUsePermission',
+      'locationAlwaysPermission',
+      'locationFullAccuracyPermission',
+      'motionUsagePermission',
+    ]);
+    expect(c.ios?.infoPlist?.UIBackgroundModes).toBeUndefined();
   });
 
   it('bakes the deployed HTTPS API into preview builds, which run without a dev server', () => {

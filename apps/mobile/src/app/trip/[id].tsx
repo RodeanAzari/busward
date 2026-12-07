@@ -10,7 +10,14 @@ import { strings } from '../../strings';
 import { fill } from '../../strings/format';
 import { lightTheme as theme } from '../../theme/tokens';
 import { missedErrorMessage } from '../../today/messages';
-import { BusStatus, ErrorText, Note, useConfirmSkip, useStopName } from '../../today/parts';
+import {
+  BusStatus,
+  ErrorText,
+  Note,
+  PositionWalk,
+  useConfirmSkip,
+  useStopName,
+} from '../../today/parts';
 import { missedRoute } from '../../today/routes';
 import { formatClock } from '../../today/time';
 import { tripTimeline } from '../../today/trip';
@@ -133,6 +140,7 @@ export default function Trip() {
             </Text>
           </View>
           <BusStatus live={bus.live} />
+          <PositionWalk minutes={view.positionWalkMin} />
           <Card>
             <Timeline items={tripTimeline(view, bus, stopName)} />
           </Card>
