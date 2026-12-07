@@ -30,6 +30,8 @@ export interface ExpoMessage {
   collapseId?: string;
   /** Android only: replaces a displayed notification with the same tag. */
   tag?: string;
+  /** A notification category the app registered; it adds that category's action buttons. */
+  categoryId?: string;
 }
 
 /** A ticket for one message. `error` is Expo's code (e.g. DeviceNotRegistered) or ours. */
