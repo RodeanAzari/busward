@@ -1474,3 +1474,29 @@ package as the development build, so a phone has one or the other. Android permi
 and `expo-file-system`) are now blocked (`tools:node="remove"`, checked in the generated
 manifest): the timetable picker is the system picker and needs none of them (§12.0). `VIBRATE`
 stays until a device build shows leave alerts still vibrate without it.
+
+**2026-12-06: Manual class form uses the building picker.** The free-text building code field is
+replaced by a row that opens the building picker from the import preview (search by code or
+name). The form accepts only a code or alias in `data/campus/buildings.json`, the same rule the
+import preview applies (2026-12-04). The server would still plan an unknown code with the
+stand-in campus stops, but those can be far from the real building, so the form asks the student
+to pick instead of saving silently. An older class with an unknown typed code is shown as saved,
+marked "Not in our building list", and must be re-picked before it can be saved again; until
+then the planner keeps using the stand-in stops for it. The test that the form and server accept
+the same codes is now one-way (anything the form accepts, the server accepts) (#70).
+
+**2026-12-06: Today names the calendar reason for no commute.** When nothing is planned and the
+calendar dropped a class that would otherwise meet that day, Today's empty card says "No classes
+today:" with the calendar's own day name (e.g. "Thanksgiving Weekend"), "reading week", the exam
+period's name, or "between terms". It is computed on the device from the bundled calendar with
+the planner's own `calendarDay`/`keptOn` and the service date from `/today`, so no new API field
+or data. The calendar's name is shown rather than a "statutory holiday" label because the file
+lists study days and non-instructional days the same way. Founders review the wording; the state
+is not in the designs (#71).
+
+**2026-12-06: Walk-instead hint gets building positions.** The planner had been given an empty
+building map, so the §5.2 step 6 hint never appeared. Positions now come from the same buildings
+the campus stops use, through one shared code-or-alias lookup, so a class's stops and its walk
+distance always name the same building. An unknown code still routes by the stand-in stops but
+gets no hint. Walk times stay the Phase 1 straight-line estimate (× 1.3 ÷ 80 m/min) (#72;
+deployed 2026-12-06).
