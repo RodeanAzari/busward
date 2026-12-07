@@ -32,13 +32,14 @@ _Last updated: 2026-12-07_
   tried on the phone yet; founders review the card's wording. Since 2026-12-07 (#78, deployed)
   updates that replace a leave-now keep the button, and demo mode's test alert has it; once
   tried on a phone, add the button to the demo steps in `docs/REVIEW_NOTES.md`.
-- **Live re-planning from position (founder decision 2026-12-07; branch `feat/trip-position`,
-  not merged or deployed):** server side of the first Ride mode slice ("While using" only):
-  `POST /v1/plans/:id/position`, `trip_positions` (latest per commute, deleted when the trip
-  ends and after 24 h), the monitor's walk from a fresh position (`packages/gtfs/src/position.ts`),
-  `position_walk_min` on `/today`. The phone side is being built by a separate agent against
-  the same contract. Needs a Fly deploy and migration 0007. Rules and limits: DECISIONS
-  2026-12-07.
+- **Live re-planning from position (founder decision 2026-12-07; #83 server, deployed with
+  migration 0007; #82 app):** the first Ride mode slice, "While using" only: while the app is
+  open in a trip window the phone sends its position (`POST /v1/plans/:id/position`); the server
+  keeps only the latest per commute (`trip_positions`, deleted when the trip ends and after
+  24 h), the monitor plans from the walk from it (`packages/gtfs/src/position.ts`), and `/today`
+  returns `position_walk_min`. App: explainer then system prompt, Settings "Use my location on
+  trips", sender in `apps/mobile/src/location/`. Installed on the founder's phone 2026-12-07; not
+  yet tried on a real trip. Rules and limits: DECISIONS 2026-12-07.
 - **Security review (2026-12-07):** first draft of `docs/SECURITY_REVIEW.md` (#77). Fixed and
   deployed the same day: per-IP rate limits now key on `Fly-Client-IP` behind Fly
   (`TRUST_FLY_CLIENT_IP` in `fly.toml`; never set it on a server not behind Fly's proxy) and
@@ -65,10 +66,11 @@ _Last updated: 2026-12-07_
   `apps/mobile`), so it works only while this machine is on. **That dev server serves the main
   checkout: keep it detached at `origin/main` and do branch work in worktrees.** The tunnel can
   drop; restarting Expo may give a new tunnel URL, which the founder types into the dev client.
-  Claude Code may stop the dev server when the machine is low on memory. Testers use the
-  standalone `preview` profile (#69: JavaScript bundled in, API set, unused Android permissions
-  blocked); the first preview build was started on EAS 2026-12-06 (build
-  `a51d009d-d35f-4887-a51e-eeaa5e1f0f31`). iOS waits on Apple
+  Claude Code may stop the dev server when the machine is low on memory. A native change (new
+  module, permission) needs a new development build installed before main serves code that uses
+  it: build from the branch, merge, then move the main checkout. Current build (2026-12-07,
+  with expo-location): `4366bc44-cf47-4c8a-9f3f-c327f8ae0a98`. The standalone `preview` profile
+  (#69) is for other testers, only when the founders ask. iOS waits on Apple
   enrolment and a bundle ID confirmation (H2, H3).
 - **Today alerts (2026-12-04):** only alerts naming the student's routes and either no stops or
   one of their boarding, transfer or campus stops; shown as one swipeable card (#59, #60).
