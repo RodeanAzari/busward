@@ -29,10 +29,15 @@ _Last updated: 2026-12-07_
   the device from the bundled calendar (#71); founders review the wording.
 - **Phase 1 items 3 and 12 (2026-12-06):** leave-now notifications have an "I missed it" action
   (#74, deployed) and Today asks "Was this alert right?" after a trip (#75). Neither has been
-  tried on the phone yet; founders review the card's wording. 2026-12-07 (`feat/missed-on-updates`,
-  not merged or deployed): updates that replace a leave-now keep the button, and demo mode's test
-  alert has it (DECISIONS 2026-12-07). After merging, deploy the server; once tried on a phone,
-  add the button to the demo steps in `docs/REVIEW_NOTES.md`.
+  tried on the phone yet; founders review the card's wording. Since 2026-12-07 (#78, deployed)
+  updates that replace a leave-now keep the button, and demo mode's test alert has it; once
+  tried on a phone, add the button to the demo steps in `docs/REVIEW_NOTES.md`.
+- **Security review (2026-12-07):** first draft of `docs/SECURITY_REVIEW.md` (#77). Fixed and
+  deployed the same day: per-IP rate limits now key on `Fly-Client-IP` behind Fly
+  (`TRUST_FLY_CLIENT_IP` in `fly.toml`; never set it on a server not behind Fly's proxy) and
+  logged errors drop row values (#79); live feed bodies capped at 16 MiB and the static zip at
+  128 MiB unzipped (#80). Open: F4 (no secret scan before commit; a hook manager would be a new
+  dependency, ask first) and the founder items listed in the review.
 - **M8 (timetable import):** three file kinds of the "My Current Schedule" page are read on the
   device, chosen by content: the page saved on a computer (`.htm`, #62), the page printed to PDF
   on a phone (Firefox for Android sample, #67; fflate approved), and Chrome for Android's saved
@@ -184,9 +189,10 @@ _Last updated: 2026-12-07_
 
 ## Next steps
 
-1. **Preview build:** send the founders the APK link when the EAS build finishes; check on a
-   phone: import, push, leave alerts still vibrate (then decide on blocking `VIBRATE`).
-2. **Founders:** H1 (domain, uptime monitor), H2, H5 building check, H7; the wording of the
+1. **Preview build (only when the founders ask; they test on the development build for now):**
+   check on a phone: import, push, leave alerts still vibrate (then decide on blocking `VIBRATE`).
+2. **Founders:** the open items in `docs/SECURITY_REVIEW.md` (2FA on GitHub, Expo and Firebase;
+   Expo enhanced push security; a backup restore test; database TLS and role rights); H1 (domain, uptime monitor), H2, H5 building check, H7; the wording of the
    Today calendar reasons (#71), the manual form's building row (#70) and the feedback card
    (#75); try "I missed it" on a real leave-now notification (#74); sign off the M5 defaults, the `skips` table and the
    intent-send-save ordering; run the on-device accessibility checks (`docs/ACCESSIBILITY.md`).
