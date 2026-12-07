@@ -6,7 +6,9 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import type pg from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { freshTestDb, testDatabaseUrl } from '../db/test-db.ts';
+import { MAX_UNCOMPRESSED_BYTES } from '@bustle/gtfs/static';
 import { sha256, type Fetcher } from './capture.ts';
+import { BodyTooLargeError } from './read-capped.ts';
 import { LTC_FEEDS } from './sources.ts';
 import {
   dbArchive,
@@ -129,6 +131,47 @@ describe.skipIf(testDatabaseUrl === undefined)(
       expect((await listFeedVersions(db)).map((v) => v.feedVersion)).toEqual([
         '2026 November_20261111',
       ]);
+    });
+
+    it('a zip that would unpack past the cap is refused like an invalid feed; the loaded version stays', async () => {
+      await refreshStaticFeed(deps({}));
+      // A small zip whose header claims stop_times.txt unpacks past the cap (a zip bomb).
+      const bomb = ZIP.slice();
+      const dv = new DataView(bomb.buffer);
+      let patched = false;
+      for (let i = 0; i + 46 <= bomb.length; i++) {
+        if (dv.getUint32(i, true) !== 0x02014b50) continue;
+        const name = strFromU8(bomb.subarray(i + 46, i + 46 + dv.getUint16(i + 28, true)));
+        if (name === 'stop_times.txt') {
+          dv.setUint32(i + 24, MAX_UNCOMPRESSED_BYTES + 1, true);
+          patched = true;
+        }
+      }
+      expect(patched).toBe(true);
+      const r = await refreshStaticFeed(deps({ fetcher: serving(bomb).fetcher }));
+      expect(r).toMatchObject({ status: 'invalid', sha256: sha256(bomb) });
+      expect(r.status === 'invalid' && r.problems).toMatch(/unpacks to more than/);
+      expect((await listFeedVersions(db)).map((v) => v.feedVersion)).toEqual([
+        '2026 November_20261111',
+      ]);
+    });
+
+    it('a download over the compressed cap throws and archives nothing, even with no content-length', async () => {
+      const { archive, stored } = memoryArchive();
+      const huge: Fetcher = () =>
+        Promise.resolve(
+          new Response(
+            new ReadableStream<Uint8Array>({
+              pull: (c) => {
+                c.enqueue(new Uint8Array(1024 * 1024));
+              },
+            }),
+          ),
+        );
+      await expect(refreshStaticFeed(deps({ archive, fetcher: huge }))).rejects.toThrow(
+        BodyTooLargeError,
+      );
+      expect(stored.size).toBe(0);
     });
 
     it('the Postgres archive keeps the exact bytes, once, with their metadata', async () => {

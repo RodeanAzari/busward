@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
-import { strToU8, zipSync } from 'fflate';
+import { strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { FeedValidationError, parseGtfsDate, parseGtfsTime, parseStaticZip } from './static.ts';
+import {
+  FeedValidationError,
+  MAX_UNCOMPRESSED_BYTES,
+  parseGtfsDate,
+  parseGtfsTime,
+  parseStaticZip,
+} from './static.ts';
 
 const hms = (h: number, m = 0, s = 0) => h * 3600 + m * 60 + s;
 
@@ -246,5 +252,52 @@ describe('parseStaticZip validation', () => {
       return null;
     })();
     expect(err?.message).toMatch(/…and \d+ more/);
+  });
+});
+
+/** A copy of `zipBytes` whose central directory claims `size` uncompressed bytes for `name`. */
+function claimSize(zipBytes: Uint8Array, name: string, size: number): Uint8Array {
+  const out = zipBytes.slice();
+  const dv = new DataView(out.buffer);
+  for (let i = 0; i + 46 <= out.length; i++) {
+    if (dv.getUint32(i, true) !== 0x02014b50) continue;
+    const len = dv.getUint16(i + 28, true);
+    if (new TextDecoder().decode(out.subarray(i + 46, i + 46 + len)) === name) {
+      dv.setUint32(i + 24, size, true);
+      return out;
+    }
+  }
+  throw new Error(`${name} not in zip`);
+}
+
+describe('parseStaticZip uncompressed size cap (security review F3)', () => {
+  const real = new Uint8Array(
+    readFileSync(new URL('../../../data/fixtures/ltc/2026-11-24/static.zip', import.meta.url)),
+  );
+  const total = Object.values(unzipSync(real)).reduce((n, f) => n + f.byteLength, 0);
+
+  it('accepts a real zip that unpacks to exactly the cap and refuses it one byte under', () => {
+    expect(parseStaticZip(real, { maxUncompressedBytes: total }).stops.length).toBeGreaterThan(0);
+    expect(() => parseStaticZip(real, { maxUncompressedBytes: total - 1 })).toThrow(
+      FeedValidationError,
+    );
+    expect(() => parseStaticZip(real, { maxUncompressedBytes: total - 1 })).toThrow(
+      `zip unpacks to more than ${String(total - 1)} bytes`,
+    );
+  });
+
+  it('the default cap leaves room for the full LTC zip (31 MB unpacked) several times over', () => {
+    expect(MAX_UNCOMPRESSED_BYTES).toBeGreaterThanOrEqual(4 * 31_000_000);
+  });
+
+  it('refuses a small zip whose header claims more than the default cap, before inflating', () => {
+    const bomb = claimSize(zip(VALID), 'stop_times.txt', MAX_UNCOMPRESSED_BYTES + 1);
+    expect(bomb.byteLength).toBeLessThan(2_000);
+    expect(() => parseStaticZip(bomb)).toThrow(/unpacks to more than/);
+  });
+
+  it('fflate never writes past the size a header claims (what makes the cap sufficient)', () => {
+    const z = claimSize(zipSync({ 'a.txt': strToU8('x'.repeat(100_000)) }), 'a.txt', 10);
+    expect(unzipSync(z)['a.txt']?.byteLength).toBe(10);
   });
 });

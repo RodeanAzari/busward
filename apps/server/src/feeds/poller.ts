@@ -4,10 +4,17 @@
 
 import type { Clock } from '@bustle/shared';
 import type { Fetcher } from './capture.ts';
+import { readBodyCapped } from './read-capped.ts';
 import { MIN_POLL_INTERVAL_MS } from './sources.ts';
 
 export const MAX_BACKOFF_MS = 5 * 60_000;
 const FETCH_TIMEOUT_MS = 15_000;
+/**
+ * Largest real-time body accepted (security review F3: the feeds are plain HTTP). The largest
+ * of 3,484 captured snapshots (2026-11-24 to 2026-12-07) was a 2.77 MB Trip Updates; this
+ * leaves about 6x room for a busier service day before a real feed would be refused.
+ */
+export const MAX_RT_BODY_BYTES = 16 * 1024 * 1024;
 /** §4.1: a header timestamp older than this means the feed is stale. */
 export const STALE_AFTER_SECONDS = 120;
 
@@ -88,7 +95,7 @@ export async function pollOnce<T extends PolledFeed>(
       return nextDelayMs(0);
     }
     if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
-    feed = deps.decode(new Uint8Array(await res.arrayBuffer()));
+    feed = deps.decode(await readBodyCapped(res, MAX_RT_BODY_BYTES));
     if (
       state.latest !== null &&
       Temporal.Instant.compare(feed.timestamp, state.latest.timestamp) <= 0

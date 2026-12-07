@@ -194,18 +194,43 @@ type FileName = keyof typeof Schemas;
 const OPTIONAL_FILES = new Set<FileName>(['calendar.txt', 'calendar_dates.txt']);
 const MAX_PROBLEMS = 200;
 
+/**
+ * Largest total uncompressed size accepted (security review F3: a zip bomb must not exhaust
+ * memory). The full LTC zip of 2026-11-11 unpacks to 31.0 MB (stop_times.txt 28.3 MB); this
+ * leaves about 4x room while staying well inside the 1 GB server. fflate allocates each entry
+ * at the size its zip header declares and never writes past it, so a header that lies cannot
+ * make it use more than this sum.
+ */
+export const MAX_UNCOMPRESSED_BYTES = 128 * 1024 * 1024;
+
 /** Parse, validate and cross-check a GTFS static zip. Throws FeedValidationError listing every problem found (up to 200). */
-export function parseStaticZip(zip: Uint8Array): StaticFeed {
+export function parseStaticZip(
+  zip: Uint8Array,
+  { maxUncompressedBytes = MAX_UNCOMPRESSED_BYTES }: { maxUncompressedBytes?: number } = {},
+): StaticFeed {
   const problems: string[] = [];
   const note = (p: string) => {
     if (problems.length < MAX_PROBLEMS) problems.push(p);
   };
 
   let files: Record<string, Uint8Array>;
+  let declared = 0;
   try {
-    files = unzipSync(zip);
+    // Entries are inflated one by one right after the filter accepts them, so stopping at the
+    // first entry that passes the cap keeps what was inflated within it.
+    files = unzipSync(zip, {
+      filter: (entry) => {
+        declared += entry.originalSize;
+        return declared <= maxUncompressedBytes;
+      },
+    });
   } catch (e) {
     throw new FeedValidationError([`not a readable zip: ${(e as Error).message}`]);
+  }
+  if (declared > maxUncompressedBytes) {
+    throw new FeedValidationError([
+      `zip unpacks to more than ${String(maxUncompressedBytes)} bytes`,
+    ]);
   }
 
   /**

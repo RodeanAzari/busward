@@ -1519,6 +1519,22 @@ most 20, nothing else) are kept in the keystore so the card does not ask twice; 
 clears them, and now reports success only after the local wipe finishes. The screen was not
 designed; founders review the wording and look (#75).
 
+**2026-12-07: Size caps on feed data (security review F3).** The real-time feeds are plain
+HTTP, so anyone on the network path could answer instead of LTC, and the one process that
+sends every alert read each body whole. Real-time bodies are now capped at 16 MiB: refused
+when `content-length` says more, and counted while reading so a missing or lying header is
+still caught; an oversized body is a failed poll (usual backoff, last good feed kept). The
+largest of 3,484 captured snapshots (2026-11-24 to 2026-12-07) was a 2.77 MB Trip Updates,
+so this leaves about 6x room. The static download keeps its 100 MB cap but now enforces it
+while reading too (it used to buffer first when the header was absent). The static loader
+refuses a zip whose entries declare more than 128 MiB uncompressed in total; the full LTC zip
+of 2026-11-11 unpacks to 31.0 MB (4.8 MB compressed), about 4x room within the 1 GB machine.
+A refused zip is a validation failure: archived, not loaded, previous version kept (§5.5).
+fflate 0.8.3 allocates each entry at the size its header declares and never writes past it
+(checked in its source and pinned by a test), so a header that understates a size truncates
+that file rather than using more memory; no streaming guard was added. fflate does not check
+CRCs, so such a truncated file relies on the existing row validation.
+
 **2026-12-07: Client address behind Fly, and error fields in logs (security review F1, F2).**
 On Fly every request reaches the app from fly-proxy, so the per-IP rate limits keyed on one
 address for everyone. With `TRUST_FLY_CLIENT_IP=true` (set in `fly.toml`, off by default) they
