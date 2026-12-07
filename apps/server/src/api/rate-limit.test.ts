@@ -9,6 +9,7 @@ function setup(max = 3, windowMs = 60_000) {
     device: limit,
     createDevice: limit,
     feedback: limit,
+    position: limit,
   };
   const limiter = createRateLimiter(() => Temporal.Instant.fromEpochMilliseconds(ms), limits);
   return {
@@ -54,12 +55,14 @@ describe('createRateLimiter', () => {
     expect(limiter.size()).toBeLessThanOrEqual(1_100);
   });
 
-  it('defaults are strict where §10.3 asks: device creation and feedback', () => {
+  it('defaults are strict where §10.3 asks: device creation, feedback and positions', () => {
     expect(LIMITS.createDevice.max / LIMITS.createDevice.windowMs).toBeLessThan(
       LIMITS.ip.max / LIMITS.ip.windowMs,
     );
     expect(LIMITS.feedback.max / LIMITS.feedback.windowMs).toBeLessThan(
       LIMITS.device.max / LIMITS.device.windowMs,
     );
+    // Founder decision 2026-12-07: at most one position every 10 s on average.
+    expect(LIMITS.position.windowMs / LIMITS.position.max).toBeGreaterThanOrEqual(10_000);
   });
 });

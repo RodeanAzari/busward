@@ -175,6 +175,11 @@ export interface MonitorState {
      * states saved before this field existed. Names the bus once it stops serving the stop.
      */
     readonly departAt: Temporal.Instant | null;
+    /**
+     * The walk to the stop, from the student's position, behind that leave time; null or absent
+     * when it came from the set walk minutes. Set by `stepWithPosition` (position.ts).
+     */
+    readonly positionWalkMin?: number | null;
   } | null;
   /**
    * The bus (first trip) a re-plan trigger fired for on the last poll, waiting for a second
@@ -361,7 +366,11 @@ export function missed(state: MonitorState, watch: Watch, input: StepInput): Ste
 const moved = (told: NonNullable<MonitorState['told']>, f: Forecast) =>
   told.tripId !== firstTrip(f.option) || Math.abs(secs(f.leaveAt, told.leaveAt)) >= HYSTERESIS_SECS;
 
-function switchBus(
+/**
+ * Move to the backup (or search again) for `reason` and say so once, as "I missed it" and a
+ * confirmed re-plan trigger do. Exported for the position check (position.ts).
+ */
+export function switchBus(
   s: MonitorState,
   watch: Watch,
   input: StepInput,

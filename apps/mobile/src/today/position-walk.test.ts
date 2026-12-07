@@ -14,7 +14,8 @@ describe('position_walk_min in GET /v1/today', () => {
     expect(TodayResponse.parse(base).commutes[0]?.position_walk_min).toBeUndefined();
     expect(withField(null).commutes[0]?.position_walk_min).toBeNull();
     expect(withField(6).commutes[0]?.position_walk_min).toBe(6);
-    expect(withField(5.4).commutes[0]?.position_walk_min).toBe(5.4);
+    // The server sends whole minutes (walkMinutes rounds up), so a fraction is refused.
+    expect(() => withField(5.4)).toThrow();
     expect(() => withField(-1)).toThrow();
     expect(() => withField('6')).toThrow();
   });

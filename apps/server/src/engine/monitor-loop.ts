@@ -9,8 +9,9 @@
 // sending steps again from the state in force (the alert is not lost). DECISIONS 2026-11-25.
 
 import type { LiveIndex } from '@bustle/gtfs/live';
-import { missed as missedStep, step, type StepInput, type StepResult } from '@bustle/gtfs/monitor';
+import { missed as missedStep, type StepInput, type StepResult } from '@bustle/gtfs/monitor';
 import { alternativeFinder } from '@bustle/gtfs/plan';
+import { stepWithPosition, type PositionContext } from '@bustle/gtfs/position';
 import { INITIAL_RETURN_STATE, stepReturn } from '@bustle/gtfs/return-alert';
 import type { FeedIndex } from '@bustle/gtfs/timetable';
 import { transitDate, type Clock } from '@bustle/shared';
@@ -19,6 +20,7 @@ import type { Notifier } from '../notify/notifier.ts';
 import { alertText, offersMissed, type Names } from './alert-text.ts';
 import type { CampusStops } from './campus-stops.ts';
 import {
+  deleteEndedPositions,
   loadDue,
   loadDueReturns,
   loadOne,
@@ -120,7 +122,9 @@ export function createMonitor(deps: MonitorDeps): Monitor {
             ),
           }),
     };
-    return { input, names: namesFrom(day?.timetable.index) };
+    const stops = day?.timetable.index.stops;
+    const positions: PositionContext = { position: c.position, stopAt: (id) => stops?.get(id) };
+    return { input, names: namesFrom(day?.timetable.index), positions };
   }
 
   /** Record the intent, send the message (if any), then save. Returns false on a conflict. */
@@ -224,8 +228,9 @@ export function createMonitor(deps: MonitorDeps): Monitor {
       for (const c of due) {
         try {
           await locked(c.id, async () => {
-            const { input, names } = await inputFor(c, now, live);
-            const r = step(c.state, c.watch, input);
+            const { input, names, positions } = await inputFor(c, now, live);
+            // With the student's position when the phone sent one (position.ts).
+            const r = stepWithPosition(c.state, c.watch, input, positions);
             if (r.message !== null) summary.messages++;
             if (!(await apply(c, r, now, names))) summary.conflicts++;
           });
@@ -234,6 +239,14 @@ export function createMonitor(deps: MonitorDeps): Monitor {
           // IDs only; never schedule contents or text (§8).
           deps.log.error({ err, planId: c.id }, 'monitor: commute failed');
         }
+      }
+      // §10.5: no position outlives its trip. A failure here is retried next tick and the
+      // nightly retention job removes anything left after 24 h.
+      try {
+        await deleteEndedPositions(deps.pool, now);
+      } catch (err) {
+        summary.errors++;
+        deps.log.error({ err }, 'monitor: deleting ended trip positions failed');
       }
       if (summary.messages > 0 || summary.errors > 0 || summary.conflicts > 0) {
         deps.log.info({ ...summary }, 'monitor tick');

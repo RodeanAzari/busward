@@ -9,7 +9,8 @@
 // Rules for §9 rows with no Phase 1 table, built when their tables are:
 // - Crowd reports: unlink from the device after 24 h (Phase 2, no table yet).
 // - Trip history (F12): 12 months, user can clear (Phase 2).
-// - Ride mode location points: raw points deleted within 24 h (Phase 3).
+// Ride mode location (trip_positions, founder decision 2026-12-07): the monitor deletes a
+// commute's position when its trip ends; this job deletes any older than 24 h regardless.
 // - Shared arrival links: expire when the trip ends (Phase 2).
 // Rows handled elsewhere: push tokens reported invalid are cleared by the receipts check
 // (notify/notifier.ts); home stops and settings go with their device (cascade); crash reports
@@ -29,6 +30,8 @@ export const RETENTION = {
   /** Alert feedback: "12 months, unlinked from device after 30 days". */
   feedbackLinkedDays: 30,
   feedbackMonths: 12,
+  /** Trip positions: "raw points deleted within 24 h" (by when the server received them). */
+  tripPositionHours: 24,
 } as const;
 
 export interface RetentionResult {
@@ -38,6 +41,7 @@ export interface RetentionResult {
   notificationsDeleted: number;
   feedbackUnlinked: number;
   feedbackDeleted: number;
+  tripPositionsDeleted: number;
 }
 
 export async function enforceRetention(pool: pg.Pool, clock: Clock): Promise<RetentionResult> {
@@ -80,6 +84,11 @@ export async function enforceRetention(pool: pg.Pool, clock: Clock): Promise<Ret
     'delete from feedback where created_at < $1',
     instantBefore({ months: RETENTION.feedbackMonths }),
   );
+  // In hours, not calendar days: 24 h is the promise (§9), whatever the clock change.
+  const tripPositionsDeleted = await run(
+    'delete from trip_positions where received_at < $1',
+    clock().subtract({ hours: RETENTION.tripPositionHours }).toString(),
+  );
   return {
     devicesDeleted,
     scheduleItemsDeleted,
@@ -87,5 +96,6 @@ export async function enforceRetention(pool: pg.Pool, clock: Clock): Promise<Ret
     notificationsDeleted,
     feedbackUnlinked,
     feedbackDeleted,
+    tripPositionsDeleted,
   };
 }

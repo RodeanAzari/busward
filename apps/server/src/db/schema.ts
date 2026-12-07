@@ -422,3 +422,24 @@ export const notificationLog = pgTable(
     check('notification_log_status', sql.raw(`status in (${inList(NOTIFICATION_STATUSES)})`)),
   ],
 );
+
+// ---- Trip positions (founder decision 2026-12-07; first slice of Ride mode, CLAUDE.md §2.4,
+// §9, §10.5). The latest position the phone sent for one outbound commute, inside its trip
+// window, so the monitor can re-plan from where the student is. One row per plan, replaced on
+// every send: no history. Deleted when the trip ends (monitor) and after 24 h at the latest
+// (retention). Never logged; never in a push.
+
+export const tripPositions = pgTable('trip_positions', {
+  planId: uuid('plan_id')
+    .primaryKey()
+    .references(() => commutePlans.id, { onDelete: 'cascade' }),
+  deviceId: owner(),
+  lat: doublePrecision('lat').notNull(),
+  lon: doublePrecision('lon').notNull(),
+  /** Horizontal accuracy in metres, as the phone reported it. */
+  accuracyM: doublePrecision('accuracy_m').notNull(),
+  /** When the phone took the fix. */
+  recordedAt: timestamp('recorded_at', { withTimezone: true, mode: 'string' }).notNull(),
+  /** When the server stored it (server clock). */
+  receivedAt: timestamp('received_at', { withTimezone: true, mode: 'string' }).notNull(),
+});

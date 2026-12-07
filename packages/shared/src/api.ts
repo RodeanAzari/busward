@@ -349,11 +349,12 @@ export const TodayResponse = z.object({
       /** Added 2026-11-26; optional so answers from servers before it still parse. */
       monitor: TodayMonitor.nullable().optional(),
       /**
-       * Walk minutes to the boarding stop from the fresh position the device sent during the
-       * trip window (POST /v1/plans/:id/position), else null. Added 2026-12-07; optional so
-       * answers from servers before it still parse.
+       * Walking minutes from the phone's latest trip position to the boarding stop of the bus
+       * being watched ("You're 6 min from your stop"), while that position is fresh (≤ 2 min
+       * old, accuracy ≤ 100 m) and the bus has not left; null otherwise. Added 2026-12-07;
+       * optional so answers from servers before it still parse.
        */
-      position_walk_min: z.number().nonnegative().nullable().optional(),
+      position_walk_min: z.number().int().nonnegative().nullable().optional(),
     }),
   ),
 });
@@ -406,6 +407,24 @@ export const MissedResponse = z.object({
   leave_at: z.iso.datetime(),
 });
 export type MissedResponse = z.infer<typeof MissedResponse>;
+
+/**
+ * POST /v1/plans/:id/position (founder decision 2026-12-07; first slice of Ride mode at the
+ * "While using" level): the phone's latest position during an outbound commute's trip window
+ * (20 min before its leave time until arrival), so the server re-plans from where the student
+ * is. 204 when stored; 404 not_found (not this device's plan); 409 outside_trip_window;
+ * 400 invalid_request, including `recorded_at` more than 2 min old or more than 30 s ahead of
+ * the server clock. Only the latest position per commute is kept, and only during the trip.
+ */
+export const TripPositionRequest = z.strictObject({
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+  /** Horizontal accuracy in metres (radius), as the platform reports it. */
+  accuracy_m: z.number().min(0).max(5000),
+  /** When the fix was taken. */
+  recorded_at: z.iso.datetime({ offset: true }),
+});
+export type TripPositionRequest = z.infer<typeof TripPositionRequest>;
 
 const Instant = z.iso.datetime();
 
@@ -464,6 +483,22 @@ export const DeviceExport = z.object({
       created_at: Instant,
     }),
   ),
+  /**
+   * The latest position sent for each commute still in its trip window (none once the trip
+   * ends). Added 2026-12-07; optional so answers from servers before it still parse.
+   */
+  trip_positions: z
+    .array(
+      z.object({
+        plan_id: z.uuid(),
+        lat: z.number(),
+        lon: z.number(),
+        accuracy_m: z.number(),
+        recorded_at: Instant,
+        received_at: Instant,
+      }),
+    )
+    .optional(),
 });
 export type DeviceExport = z.infer<typeof DeviceExport>;
 

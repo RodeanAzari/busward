@@ -228,6 +228,12 @@ describe.skipIf(testDatabaseUrl === undefined)(
              values ($1, 'heads_up', 0, $2, now(), 'sent')`,
             [planId, d.id],
           );
+          await pool.query(
+            `insert into trip_positions (plan_id, device_id, lat, lon, accuracy_m, recorded_at,
+                                         received_at)
+             values ($1, $2, 43, -81.3, 10, now(), now())`,
+            [planId, d.id],
+          );
         }
         const columns = await deviceColumns(pool);
         const referencing = async (id: string) => {
@@ -239,8 +245,8 @@ describe.skipIf(testDatabaseUrl === undefined)(
           return total;
         };
         // settings + places + schedule_items + feedback + commute_plans + notification_log
-        // + skips.
-        expect(await referencing(victim.id)).toBe(7);
+        // + skips + trip_positions.
+        expect(await referencing(victim.id)).toBe(8);
         const bystanderBefore = await referencing(bystander.id);
 
         const res = await app.inject({
