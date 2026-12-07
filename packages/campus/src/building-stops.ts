@@ -108,14 +108,22 @@ export function campusStopLookup(
   byCode: ReadonlyMap<string, readonly CampusStop[]>,
   fallback: readonly CampusStop[],
 ): (code: string) => readonly CampusStop[] {
-  const codeOf = new Map<string, string>();
-  for (const b of buildings) {
-    for (const key of [b.code, ...b.aliases]) codeOf.set(key.toUpperCase(), b.code);
-  }
+  const find = buildingLookup(buildings);
   return (code) => {
-    const known = codeOf.get(code.trim().toUpperCase());
-    return known === undefined ? fallback : (byCode.get(known) ?? []);
+    const known = find(code);
+    return known === undefined ? fallback : (byCode.get(known.code) ?? []);
   };
+}
+
+/** The building a schedule item's code names (its code or an alias, any case), if any. */
+export function buildingLookup(
+  buildings: readonly Building[],
+): (code: string) => Building | undefined {
+  const byKey = new Map<string, Building>();
+  for (const b of buildings) {
+    for (const key of [b.code, ...b.aliases]) byKey.set(key.toUpperCase(), b);
+  }
+  return (code) => byKey.get(code.trim().toUpperCase());
 }
 
 const OverridesFile = z.strictObject({

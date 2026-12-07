@@ -194,7 +194,12 @@ export async function planDevice(
     overrides,
     homes: places.map((p) => ({ stopId: p.stop_id, walkMin: p.walk_minutes })),
     campusStops: new Map(scheduleItems.map((i) => [i.buildingCode, stopsFor(i.buildingCode)])),
-    buildings: new Map(),
+    buildings: new Map(
+      scheduleItems.flatMap((i) => {
+        const at = deps.campusStops.positionOf(i.buildingCode);
+        return at === undefined ? [] : [[i.buildingCode, at] as const];
+      }),
+    ),
     settings: { arriveBufferMin: s.arrive_buffer_min, homeGapMin: s.home_gap_min },
   });
 
