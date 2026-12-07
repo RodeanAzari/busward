@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createOnboardingStore } from '../state/onboarding';
 import { ApiClientError } from './errors';
@@ -35,6 +36,39 @@ describe('deleteMyData (CLAUDE.md §2.4 #14, §9)', () => {
     expect(order).toEqual(['delete, cache full', 'reset']);
     expect(queryClient.getQueryCache().getAll()).toEqual([]);
     expect(store.getState().homeStop).toBeNull();
+  });
+
+  it('waits for a local wipe kept on the phone (keystore) and reports one that fails', async () => {
+    const { queryClient } = seeded();
+    const stored = new Set(['bustle.feedback_plans']);
+    await deleteMyData({
+      api: { deleteDevice: () => Promise.resolve() },
+      queryClient,
+      resetLocalState: async () => {
+        await new Promise((r) => setTimeout(r, 1));
+        stored.clear();
+      },
+    });
+    // Done means wiped: not still in flight when "Delete my data" says it finished.
+    expect(stored.size).toBe(0);
+
+    const fault = new Error('keystore');
+    await expect(
+      deleteMyData({
+        api: { deleteDevice: () => Promise.resolve() },
+        queryClient,
+        resetLocalState: () => Promise.reject(fault),
+      }),
+    ).rejects.toBe(fault);
+  });
+
+  it('the app’s delete wipes the "Was this alert right?" memory too (instance.ts wiring)', () => {
+    // instance.ts loads React Native, so it cannot run here; its delete is read as source.
+    const source = readFileSync(new URL('./instance.ts', import.meta.url), 'utf8');
+    const start = source.indexOf('export function deleteMyData');
+    const body = source.slice(start, source.indexOf('\n}\n', start));
+    expect(start).toBeGreaterThan(-1);
+    expect(body).toMatch(/resetLocalState:[\s\S]*return feedbackMemory\.clear\(\);/);
   });
 
   it('keeps everything local when the server call fails, so the student can retry', async () => {

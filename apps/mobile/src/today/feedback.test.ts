@@ -236,6 +236,7 @@ describe('createFeedbackMemory', () => {
         return Promise.reject(new Error('keystore'));
       },
       write: () => Promise.resolve(),
+      clear: () => Promise.resolve(),
     });
     await memory.load();
     await memory.load();
@@ -243,10 +244,24 @@ describe('createFeedbackMemory', () => {
     expect(reads).toBe(1);
   });
 
+  it('"Delete my data" forgets every plan, on the phone and in memory (§9)', async () => {
+    const storage = memoryFeedbackStorage(JSON.stringify([RETURN_ID]));
+    const memory = createFeedbackMemory(storage);
+    await memory.load();
+    await memory.remember(PLAN_ID);
+    await memory.clear();
+    expect(storage.saved).toBeNull();
+    expect(memory.store.getState().handled?.size).toBe(0);
+    // A plan remembered afterwards is saved alone, without the deleted ones.
+    await memory.remember(LATER_ID);
+    expect(parseRemembered(storage.saved)).toEqual([LATER_ID]);
+  });
+
   it('a failed write still hides the plan for this session', async () => {
     const memory = createFeedbackMemory({
       read: () => Promise.resolve(null),
       write: () => Promise.reject(new Error('keystore')),
+      clear: () => Promise.resolve(),
     });
     await memory.load();
     await expect(memory.remember(PLAN_ID)).rejects.toThrow('keystore');

@@ -1,5 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
-import type { FeedbackStorage } from './feedback';
+import { createFeedbackMemory, type FeedbackStorage } from './feedback';
 
 const KEY = 'bustle.feedback_plans';
 
@@ -15,4 +15,8 @@ const OPTIONS: SecureStore.SecureStoreOptions = {
 export const secureFeedbackStorage: FeedbackStorage = {
   read: () => SecureStore.getItemAsync(KEY, OPTIONS),
   write: (value) => SecureStore.setItemAsync(KEY, value, OPTIONS),
+  clear: () => SecureStore.deleteItemAsync(KEY, OPTIONS),
 };
+
+/** The app's one memory of answered plans: Today's card and "Delete my data" share it. */
+export const feedbackMemory = createFeedbackMemory(secureFeedbackStorage);

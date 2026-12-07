@@ -8,14 +8,8 @@ import { Card } from '../components/Card';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import { lightTheme as theme } from '../theme/tokens';
-import {
-  afterFailure,
-  createFeedbackMemory,
-  feedbackCommute,
-  VERDICTS,
-  type Verdict,
-} from './feedback';
-import { secureFeedbackStorage } from './feedback-storage';
+import { afterFailure, feedbackCommute, VERDICTS, type Verdict } from './feedback';
+import { feedbackMemory as memory } from './feedback-storage';
 import { formatClock } from './time';
 
 // "Was this alert right?" on Today, after a trip (§2.4 item 12). Which trip, and when, is in
@@ -23,7 +17,6 @@ import { formatClock } from './time';
 // Never a modal: a card below the next commute that the student can ignore or dismiss.
 
 const s = strings.feedback;
-const memory = createFeedbackMemory(secureFeedbackStorage);
 
 /** Never a plan ID or body in a log (CLAUDE.md §8): the error's name only. */
 function warn(what: string, error: unknown) {

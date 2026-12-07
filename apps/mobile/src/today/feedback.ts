@@ -69,6 +69,8 @@ export function parseRemembered(raw: string | null): string[] {
 export interface FeedbackStorage {
   read(): Promise<string | null>;
   write(value: string): Promise<void>;
+  /** "Delete my data" (§9): removes the stored list. */
+  clear(): Promise<void>;
 }
 
 export interface FeedbackMemoryState {
@@ -107,6 +109,12 @@ export function createFeedbackMemory(storage: FeedbackStorage) {
       store.setState({ handled: new Set(list) });
       return storage.write(JSON.stringify(list));
     },
+    /** "Delete my data" (§9): forget every plan, in memory and in storage. */
+    clear(): Promise<void> {
+      list = [];
+      store.setState({ handled: new Set() });
+      return storage.clear();
+    },
   };
 }
 
@@ -119,6 +127,10 @@ export function memoryFeedbackStorage(initial: string | null = null) {
     read: () => Promise.resolve(s.saved),
     write: (value: string) => {
       s.saved = value;
+      return Promise.resolve();
+    },
+    clear: () => {
+      s.saved = null;
       return Promise.resolve();
     },
   };
