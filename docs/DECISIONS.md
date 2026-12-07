@@ -1635,3 +1635,24 @@ resets it. Demo mode never sends. Today and the trip screen show "You're about N
 stop" from `position_walk_min` (optional and nullable in `TodayResponse`, so either merge order
 with the server works). The Welcome screen already said only "No account, no email" (Q8). Needs
 a new development build; nothing on the phone has been tried yet.
+
+**2026-12-07: "Stops near me" on the phone (CLAUDE.md §2.3 step 2).** Closes the "not built"
+note in the M6 onboarding entry. The home-stop screen and the Stops tab's add-a-stop flow have a
+"Stops near me" button. Tapping it is the moment of need (§8): if the phone can still ask, the
+system prompt follows the tap, with one line beside the button ("Your location stays on your
+phone. It is only used to find stops near you."). It does not touch the "Use my location on
+trips" choice and never opens the trip explanation screen. It reads one position
+(`getCurrentPositionAsync`, balanced accuracy, no Android settings dialog), raced against a 10 s
+timeout, falling back to the last known position if under 10 minutes old and within 500 m. It
+ranks the cached `GET /v1/stops` list on the phone with `distanceM`/`walkMinutes` from
+`@bustle/gtfs/geo` (now a workspace dependency of the app, importing only that file): the 8
+nearest within 1 km straight line, ties by name then stop_id, each stop_id its own row (§4.2).
+Picking one pre-fills the walk with the §4.5 estimate (× 1.3 ÷ 80 m/min, rounded up), still
+editable; without location the walk stays at 4. The position is used for that one calculation
+and dropped: never sent, logged, stored or kept in state (only the ranked stops are). Refused,
+or the phone will not ask again: a quiet line says search still works; no settings link, no
+repeat prompt. Open question for founders: a permission granted here also satisfies the trip
+feature's "on by default once location is granted" rule (consent.ts `sendingAllowed` with the
+choice still unset), so the trip explanation screen is never shown and positions are sent around
+trips. `apps/mobile/src/location/throttle.ts` keeps its own haversine (radius 6,371,000 m);
+it should move to `@bustle/gtfs/geo` in a cleanup.

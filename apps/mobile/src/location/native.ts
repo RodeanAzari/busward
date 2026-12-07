@@ -10,7 +10,10 @@ export async function getLocationPermission(): Promise<LocationPermission> {
   return permissionFrom(await Location.getForegroundPermissionsAsync());
 }
 
-/** The system prompt. Only ever called from the explanation screen's "Allow" (§8). */
+/**
+ * The system prompt. Only ever called right after the student asks for something that needs it
+ * (§8): the trip explanation screen's "Allow", or the "Stops near me" button.
+ */
 export async function requestLocationPermission(): Promise<LocationPermission> {
   return permissionFrom(await Location.requestForegroundPermissionsAsync());
 }
@@ -50,4 +53,25 @@ export async function watchFixes(
   return () => {
     sub.remove();
   };
+}
+
+/** How long "Stops near me" waits for a fresh position before using the last known one. */
+export const NEAR_ME_TIMEOUT_MS = 10_000;
+
+/** One balanced-accuracy position for "Stops near me". Never shows Android's settings dialog. */
+export async function currentPositionOnce(): Promise<{ lat: number; lon: number }> {
+  const p = await Location.getCurrentPositionAsync({
+    accuracy: Location.Accuracy.Balanced,
+    mayShowUserSettingsDialog: false,
+  });
+  return { lat: p.coords.latitude, lon: p.coords.longitude };
+}
+
+/** The phone's last fix, if under 10 minutes old and within 500 m accuracy; else null. */
+export async function lastKnownPosition(): Promise<{ lat: number; lon: number } | null> {
+  const p = await Location.getLastKnownPositionAsync({
+    maxAge: 10 * 60_000,
+    requiredAccuracy: 500,
+  });
+  return p === null ? null : { lat: p.coords.latitude, lon: p.coords.longitude };
 }

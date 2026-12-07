@@ -12,10 +12,17 @@ export function canAddStop(places: readonly Place[]): boolean {
   return places.length < MAX_HOME_STOPS;
 }
 
-/** Add a stop at the default walk time. Not when full or already a home stop. */
-export function withStopAdded(places: readonly Place[], stopId: string): Place[] | null {
+/**
+ * Add a stop at the default walk time, or at `walk` ("Stops near me" estimate). Not when full or
+ * already a home stop.
+ */
+export function withStopAdded(
+  places: readonly Place[],
+  stopId: string,
+  walk: number = walkMinutes.initial,
+): Place[] | null {
   if (!canAddStop(places) || places.some((p) => p.stop_id === stopId)) return null;
-  return [...places, { stop_id: stopId, walk_minutes: walkMinutes.initial, label: null }];
+  return [...places, { stop_id: stopId, walk_minutes: walk, label: null }];
 }
 
 /**

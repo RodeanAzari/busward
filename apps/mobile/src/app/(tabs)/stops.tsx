@@ -12,6 +12,8 @@ import { TabScreen } from '../../components/TabScreen';
 import { TextField } from '../../components/TextField';
 import { stopRows } from '../../onboarding/home-stop';
 import { DepartureList } from '../../stops/DepartureList';
+import { prefillWalk } from '../../stops/near';
+import { NearMeStops, useNearMe } from '../../stops/NearMeStops';
 import {
   canAddStop,
   MAX_HOME_STOPS,
@@ -108,8 +110,8 @@ export default function Stops() {
         <AddStop
           existing={list}
           saving={save.isPending}
-          onPick={(stopId) => {
-            saveList(withStopAdded(list, stopId), () => {
+          onPick={(stopId, walk) => {
+            saveList(withStopAdded(list, stopId, walk), () => {
               setChosen(stopId);
               setAdding(false);
             });
@@ -203,17 +205,19 @@ function WalkCard(props: { place: Place; saving: boolean; onSave: (walk: number)
 function AddStop(props: {
   existing: readonly Place[];
   saving: boolean;
-  onPick: (stopId: string) => void;
+  /** `walk` is set only for a stop picked from "Stops near me" (its estimate). */
+  onPick: (stopId: string, walk?: number) => void;
   onCancel: (() => void) | undefined;
 }) {
   const stops = useStops();
   const index = useStopIndex();
   const [query, setQuery] = useState('');
+  const taken = useMemo(() => new Set(props.existing.map((p) => p.stop_id)), [props.existing]);
+  const near = useNearMe(stops.data?.stops, taken);
   const rows = useMemo(() => {
     if (index === undefined) return [];
-    const taken = new Set(props.existing.map((p) => p.stop_id));
     return stopRows(index, query, null).filter((r) => !taken.has(r.stop.stop_id));
-  }, [index, query, props.existing]);
+  }, [index, query, taken]);
 
   if (props.existing.length >= MAX_HOME_STOPS) {
     return <Text style={styles.note}>{fill(s.full, { max: MAX_HOME_STOPS })}</Text>;
@@ -229,6 +233,16 @@ function AddStop(props: {
         placeholder={s.searchPlaceholder}
         value={query}
         onChangeText={setQuery}
+      />
+      <NearMeStops
+        state={near.state}
+        onFind={near.find}
+        ready={stops.data !== undefined}
+        hideList={query.trim() !== ''}
+        busy={props.saving}
+        onPick={(stopId, walkMin) => {
+          if (!props.saving) props.onPick(stopId, prefillWalk(walkMin));
+        }}
       />
       {stops.isPending && <Text style={styles.note}>{s.stopsLoading}</Text>}
       {stops.isError && (

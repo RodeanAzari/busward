@@ -200,6 +200,9 @@ importers:
       '@bustle/campus':
         specifier: workspace:*
         version: link:../../packages/campus
+      '@bustle/gtfs':
+        specifier: workspace:*
+        version: link:../../packages/gtfs
       '@bustle/shared':
         specifier: workspace:*
         version: link:../../packages/shared

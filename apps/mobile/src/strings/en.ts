@@ -755,6 +755,18 @@ const enStrings = {
   // "Use my location on trips" (founder decision 2026-12-07: live re-planning on trips, while
   // the app is open only). Built from the Phase 3 explainer (23-ride-permission) without its
   // Ride mode, map and "Always" parts. Not designed as such; founders review the wording.
+  nearMe: {
+    button: 'Stops near me',
+    buttonHint: 'Your phone may ask for your location',
+    privacy: 'Your location stays on your phone. It is only used to find stops near you.',
+    finding: 'Finding stops near you…',
+    walk: 'About {min} min walk',
+    selected: 'Selected',
+    pickHint: 'Picks this stop and sets the walk to it',
+    denied: 'Location is off for Bustle. You can still search for your stop by name or number.',
+    unavailable: 'Could not find where you are. Search for your stop by name or number instead.',
+    none: 'No stops within 1 km of you. Search for your stop by name or number instead.',
+  },
   tripLocation: {
     title: 'Use your location on trips?',
     subtitle:
