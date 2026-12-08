@@ -107,6 +107,29 @@ describe('GeoJSON', () => {
       [-81.180831, 43.003435],
     ]);
   });
+  it('the route line follows the street path (shape) when the server sends one', () => {
+    // The server's cut of shape 78081 (trip 2314261) from ARGYMAL2 to DUNDBEA2, first four
+    // and last points, ends rounded to 6 places.
+    const SHAPE = [
+      { lat: 43.002881, lon: -81.17365 },
+      { lat: 43.003109, lon: -81.173769 },
+      { lat: 43.00324, lon: -81.17384 },
+      { lat: 43.003559, lon: -81.173999 },
+      { lat: 43.003378, lon: -81.1808 },
+    ];
+    const base = answer();
+    if (base.trip === null) throw new Error('fixture');
+    const withShape = answer({ trip: { ...base.trip, shape: SHAPE } });
+    expect(pathGeoJson(withShape).features[0]?.geometry.coordinates).toEqual(
+      SHAPE.map((p) => [p.lon, p.lat]),
+    );
+    // No usable shape (null), or a server older than the field (absent): the stop line.
+    const stopLine = PATH.map((p) => [p.lon, p.lat]);
+    const noShape = answer({ trip: { ...base.trip, shape: null } });
+    expect(pathGeoJson(noShape).features[0]?.geometry.coordinates).toEqual(stopLine);
+    expect(base.trip.shape).toBeUndefined();
+    expect(pathGeoJson(base).features[0]?.geometry.coordinates).toEqual(stopLine);
+  });
   it('no line from fewer than two stops', () => {
     const base = answer();
     if (base.trip === null) throw new Error('fixture');
