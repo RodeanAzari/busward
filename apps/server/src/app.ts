@@ -55,6 +55,9 @@ export interface AppDeps extends ApiDeps, MissedDeps {
 const PLAN_INPUT_ROUTE =
   /^\/v1\/((settings|pause|places|schedule-items|skips)(\/|$)|plans\/:id\/skip$)/;
 
+/** Routes under this prefix count against the `map` per-IP limit instead of `ip`. */
+const MAP_ROUTE_PREFIX = '/v1/map/';
+
 const BODY_LIMIT_BYTES = 64 * 1024; // CLAUDE.md §10.3
 
 function errorBody(code: string, message: string): ErrorResponse {
@@ -84,8 +87,16 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       void reply.header('retry-after', String(retryAfter));
       throw new ApiError(429, 'rate_limited', 'Too many requests; try again later');
     };
-  // On the root, so it also counts requests to unknown routes.
-  app.addHook('onRequest', rateLimit('ip', 'ip'));
+  // On the root, so it also counts requests to unknown routes. Map files have their own,
+  // larger per-IP budget (a map session is 50–150 requests and campus Wi-Fi shares one address;
+  // DECISIONS 2026-12-08) and do not use up the general one. Chosen by the matched route, not
+  // the raw URL, so no other route can be reached under the map budget.
+  const ipLimit = rateLimit('ip', 'ip');
+  const mapLimit = rateLimit('map', 'ip');
+  app.addHook('onRequest', async (request, reply) => {
+    const route = request.routeOptions.url ?? '';
+    await (route.startsWith(MAP_ROUTE_PREFIX) ? mapLimit : ipLimit)(request, reply);
+  });
 
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof ApiError) {

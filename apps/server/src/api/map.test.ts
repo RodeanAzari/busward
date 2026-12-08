@@ -2,10 +2,12 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { FastifyInstance } from 'fastify';
 import pg from 'pg';
 import { systemClock } from '@bustle/shared';
 import { buildApp } from '../app.ts';
 import { isGlyphRange, parseRange } from './map.ts';
+import { LIMITS } from './rate-limit.ts';
 
 // Expected answers follow RFC 9110 §14 (Range, Content-Range, 206, 416), which is what
 // MapLibre's PMTiles reader relies on.
@@ -205,14 +207,46 @@ describe('GET /v1/map/fonts/:stack/:range', () => {
 });
 
 describe('map routes in the app', () => {
-  it('need no device secret and still count toward the per-IP limit', async () => {
-    const a = await app();
-    const res = await a.inject({ url: TILES, headers: { range: 'bytes=0-0' } });
-    expect(res.statusCode).toBe(206);
-    let last = res.statusCode;
-    for (let i = 0; i < 600 && last !== 429; i++) {
-      last = (await a.inject({ url: TILES, headers: { range: 'bytes=0-0' } })).statusCode;
+  const FONT = '/v1/map/fonts/Noto%20Sans%20Regular/0-255.pbf';
+  // A map route that answers 404 without reading a file: cheap enough to send thousands.
+  const CHEAP = '/v1/map/fonts/Other/0-255.pbf';
+  const from = (ip: string) => ({ remoteAddress: ip });
+  const hammer = async (a: FastifyInstance, url: string, ip: string, max: number) => {
+    let last = 0;
+    for (let i = 0; i <= max && last !== 429; i++) {
+      last = (await a.inject({ url, ...from(ip) })).statusCode;
     }
-    expect(last).toBe(429);
-  });
+    return last;
+  };
+
+  it('need no device secret and have their own per-IP limit, larger than the general one', async () => {
+    const a = await app();
+    // Well past the general 600/min from one address: still answered, never 429.
+    for (let i = 0; i < LIMITS.ip.max + 50; i++) {
+      const res = await a.inject({ url: CHEAP, ...from('10.9.0.1') });
+      if (res.statusCode !== 404)
+        throw new Error(`request ${String(i)}: ${String(res.statusCode)}`);
+    }
+    expect(
+      (await a.inject({ url: TILES, headers: { range: 'bytes=0-0' }, ...from('10.9.0.1') }))
+        .statusCode,
+    ).toBe(206);
+    // ...and the general budget of that address is untouched.
+    expect((await a.inject({ url: '/v1/health', ...from('10.9.0.1') })).statusCode).toBe(200);
+    // The map limit itself still holds, per address.
+    expect(await hammer(a, CHEAP, '10.9.0.1', LIMITS.map.max)).toBe(429);
+    expect((await a.inject({ url: FONT, ...from('10.9.0.1') })).statusCode).toBe(429);
+    expect((await a.inject({ url: FONT, ...from('10.9.0.2') })).statusCode).toBe(200);
+  }, 30_000);
+
+  it('a used-up general budget does not block the map, and the map budget opens no other route', async () => {
+    const a = await app();
+    expect(await hammer(a, '/v1/health', '10.9.1.1', LIMITS.ip.max)).toBe(429);
+    expect((await a.inject({ url: FONT, ...from('10.9.1.1') })).statusCode).toBe(200);
+    // Paths under /v1/map/ that match no map route use the general budget.
+    expect((await a.inject({ url: '/v1/map/other', ...from('10.9.1.1') })).statusCode).toBe(429);
+    expect((await a.inject({ url: '/v1/map/../health', ...from('10.9.1.1') })).statusCode).toBe(
+      429,
+    );
+  }, 30_000);
 });
