@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DEFAULT_QUIET_HOURS, parseQuietWindow } from './feeds/feed-health.ts';
 
 const Env = z
   .object({
@@ -26,6 +27,21 @@ const Env = z
       .enum(['true', 'false'])
       .default('false')
       .transform((v) => v === 'true'),
+    /**
+     * Toronto hours ("HH:MM-HH:MM", or "off") in which a silent real-time feed does not make
+     * GET /v1/health/feeds unhealthy: LTC runs no buses then (DECISIONS 2026-12-08).
+     */
+    FEED_QUIET_HOURS: z
+      .string()
+      .default(DEFAULT_QUIET_HOURS)
+      .transform((v, ctx) => {
+        try {
+          return parseQuietWindow(v);
+        } catch {
+          ctx.addIssue({ code: 'custom', message: 'must be "HH:MM-HH:MM" or "off"' });
+          return z.NEVER;
+        }
+      }),
   })
   .refine((c) => !c.POLLER_ENABLED || c.POLLER_CONTACT !== undefined, {
     path: ['POLLER_CONTACT'],

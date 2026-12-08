@@ -51,6 +51,7 @@ type Row =
 const MATRIX: Record<string, Row> = {
   'GET /v1/health': { public: 'liveness, no data' },
   'GET /v1/status': { public: 'feed freshness, no user data' },
+  'GET /v1/health/feeds': { public: 'feed health for the uptime monitor, no user data' },
   'POST /v1/devices': { public: 'creates a new device; takes no device id' },
   'GET /v1/map/london.pmtiles': { public: 'OpenStreetMap tiles, no user data' },
   'GET /v1/map/fonts/:stack/:range': { public: 'open map fonts, no user data' },

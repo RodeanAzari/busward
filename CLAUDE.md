@@ -667,6 +667,7 @@ All durable state is in Postgres so a restart loses nothing.
 | GET | `/campus/:id` | Buildings + academic calendar |
 | GET | `/status` | Feed freshness, static feed version |
 | GET | `/health` | Liveness |
+| GET | `/health/feeds` | Feed health for the external uptime monitor: 200 or 503 naming the failing check (§5.5; DECISIONS 2026-12-08) |
 
 Rules: zod-validate every request and response; consistent error shape
 `{ error: { code, message } }`; no user data in URLs or query strings; additive changes only

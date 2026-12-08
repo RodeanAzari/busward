@@ -5,7 +5,8 @@ const url = 'postgres://u:p@localhost:5432/db';
 
 describe('loadConfig', () => {
   it('applies defaults', () => {
-    expect(loadConfig({ DATABASE_URL: url })).toEqual({
+    const { FEED_QUIET_HOURS, ...rest } = loadConfig({ DATABASE_URL: url });
+    expect(rest).toEqual({
       DATABASE_URL: url,
       PORT: 3000,
       HOST: '0.0.0.0',
@@ -13,6 +14,21 @@ describe('loadConfig', () => {
       POLLER_ENABLED: false,
       TRUST_FLY_CLIENT_IP: false,
     });
+    expect(FEED_QUIET_HOURS?.start.toString()).toBe('02:00:00');
+    expect(FEED_QUIET_HOURS?.end.toString()).toBe('05:30:00');
+  });
+
+  it('quiet hours can be changed or turned off, and a bad value fails at start-up', () => {
+    expect(
+      loadConfig({
+        DATABASE_URL: url,
+        FEED_QUIET_HOURS: '01:00-06:00',
+      }).FEED_QUIET_HOURS?.end.toString(),
+    ).toBe('06:00:00');
+    expect(loadConfig({ DATABASE_URL: url, FEED_QUIET_HOURS: 'off' }).FEED_QUIET_HOURS).toBeNull();
+    expect(() => loadConfig({ DATABASE_URL: url, FEED_QUIET_HOURS: '2am-5am' })).toThrow(
+      /FEED_QUIET_HOURS/,
+    );
   });
 
   it('only the exact string "true" trusts the Fly-Client-IP header', () => {

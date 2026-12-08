@@ -1905,6 +1905,42 @@ the feed's `shapes.txt`.
   least two points) or null; absent from older servers. `trip.path` (the stops) is unchanged,
   so the app still has the stops when there is no shape.
 
+**2026-12-08: Feed ops alerts through the uptime monitor (`GET /v1/health/feeds`; §5.5).**
+There is no paging service and adding a paid one needs founder approval, so the server makes
+itself checkable instead: a public, unauthenticated `GET /v1/health/feeds` answers 200, or 503
+with `{status, realtime, static}` naming the failing check, and the founders' uptime monitor
+alerts on non-200 (SERVICES "Uptime monitor": every 5 min, 2 in a row). The body says no more
+than `/v1/status` already does, plus whether the last static refresh failed validation; it is
+under the general per-IP limit like `/v1/health` and `/v1/status`. `/v1/health` (Fly's machine
+check in `fly.toml`) is unchanged, so a stale LTC feed can never make Fly restart the machine.
+- **Real-time** is `down` when the Trip Updates header is more than **15 min** old (§5.5 "feed
+  down > 15 min"; exactly 15 min is still ok). Merely stale (> 120 s) does not page: the engine
+  already falls back to labelled schedule times, and one failed poll plus backoff passes 120 s,
+  so a 120 s page would be noise. This narrows §5.5's "stale → ops alert" to the down case;
+  stale spells shorter than 15 min appear in the logs as `poll failed` warnings only. After a
+  restart with no feed yet it is `starting` (healthy) for 15 min, then `down`. A process that
+  does not poll answers `not_polling` (unhealthy): it cannot vouch for the feed.
+- **Overnight is unknown.** The captures show the header advancing every 30 s until 01:15
+  Toronto (2026-12-02 late capture), and nothing was captured between 01:15 and 13:22, so
+  whether LTC keeps the header moving when no bus runs (last trip ends 02:03, first starts 05:26
+  in the 2026-11-29 zip) is not known. Assumed it may stop: from **02:00 to 05:30 Toronto** a
+  silent feed is `quiet` (healthy); a fresh feed is still `ok`. Configurable with
+  `FEED_QUIET_HOURS` (`HH:MM-HH:MM`, may wrap midnight, or `off`; a bad value stops start-up).
+  Every change of state is logged, so after a few nights the Fly logs (`worker: feed-health`,
+  `ok → quiet` and back) show what LTC really does; narrow or drop the window then.
+- **Static** is `not_covering_today` when no loaded version covers today's service date,
+  `invalid` when the latest refresh since boot failed validation (until a later refresh loads
+  or finds nothing new), and `unknown` when the lookup failed (null never means fine). Not
+  covering today outranks invalid. A download that throws is logged at error level but does not
+  fail the check by itself (a one-off LTC blip at 03:30 would otherwise page for a day); a long
+  run of failures surfaces as `not_covering_today`.
+- **Logging:** the polling process checks every 60 s as well as on each request. Each change
+  of a check's state is logged once: `error` when it becomes unhealthy, `info` otherwise
+  (recovery, `quiet`), with the check name, the old and new state and the feed age only.
+- Pure decision in `apps/server/src/feeds/feed-health.ts` (`evaluateFeedHealth`, clock
+  injected), 26 tests; six injected bugs (threshold `<=`→`<`, grace off by one, inverted
+  status code, `invalid` ignored, quiet end inclusive, repeated logging) were each caught.
+
 **2026-12-08: "Where's my bus" lists the stops (design 08; lead request, P2-8).** Additive
 `progress.stops` in `GET /v1/plans/:id/vehicle` (default null, so an older server's answer still
 parses), built in `packages/gtfs/src/progress.ts` from Trip Updates and the static stop times

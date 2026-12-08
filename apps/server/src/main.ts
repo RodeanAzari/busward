@@ -6,6 +6,7 @@ import { loggerOptions } from './log.ts';
 import { decodeTripUpdates, type TripUpdatesFeed } from '@bustle/gtfs/rt';
 import { decodeAlerts, type AlertsFeed } from '@bustle/gtfs/rt-alerts';
 import { decodeVehiclePositions, type VehiclePositionsFeed } from '@bustle/gtfs/rt-vehicles';
+import { createFeedHealth } from './feeds/feed-health.ts';
 import { createFeedLogger } from './feeds/feed-logger.ts';
 import { feedAgeSeconds, initialPollerState, runPoller } from './feeds/poller.ts';
 import { LTC_FEEDS, pollerUserAgent } from './feeds/sources.ts';
@@ -55,6 +56,28 @@ const planner = createPlanner(plannerDeps, {
   },
 });
 
+// §5.5 ops alert: GET /v1/health/feeds for the uptime monitor, plus a log line on each change.
+const feedHealth = createFeedHealth({
+  clock: systemClock,
+  startedAt: systemClock(),
+  polling: config.POLLER_ENABLED,
+  realtimeAgeSeconds: () => feedAgeSeconds(tripUpdatesState, systemClock),
+  staticCoversToday: async () => (await currentFeedVersion(pool, systemClock)) !== null,
+  quiet: config.FEED_QUIET_HOURS,
+  log: {
+    info: (obj, msg) => {
+      app.log.info({ worker: 'feed-health', ...obj }, msg);
+    },
+    warn: (obj, msg) => {
+      app.log.warn({ worker: 'feed-health', ...obj }, msg);
+    },
+    error: (obj, msg) => {
+      app.log.error({ worker: 'feed-health', ...obj }, msg);
+    },
+  },
+});
+const FEED_HEALTH_CHECK_MS = 60_000;
+
 const app = buildApp({
   onUserDataChanged: (deviceId) => {
     planner.replan(deviceId).catch((err: unknown) => {
@@ -67,6 +90,7 @@ const app = buildApp({
   staticFeedVersion: async () => (await currentFeedVersion(pool, systemClock))?.feedVersion ?? null,
   realtimeFeedAgeSeconds: () =>
     config.POLLER_ENABLED ? feedAgeSeconds(tripUpdatesState, systemClock) : null,
+  feedHealth: () => feedHealth.check(),
   currentAlerts: () => alertsState.latest,
   currentTripUpdates: () => tripUpdatesState.latest,
   currentVehiclePositions: () => vehiclesState.latest,
@@ -177,6 +201,7 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
       clock: systemClock,
       userAgent: common.userAgent,
     });
+    feedHealth.recordStaticRefresh(result.status === 'invalid' ? 'invalid' : 'ok');
     if (result.status === 'invalid') {
       log.error({ sha256: result.sha256 }, 'static feed failed validation; previous version kept');
     } else {
@@ -250,6 +275,16 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
           log.error({ err }, 'monitor tick failed');
         }
         await sleepUnlessStopped(MONITOR_TICK_MS, stopPolling.signal);
+      }
+    })().catch(crash),
+    // §5.5: check feed health every minute so Fly's logs show each change even when no
+    // uptime monitor is asking. check() never throws (a failed lookup is "unknown").
+    (async () => {
+      const stopped = () => stopPolling.signal.aborted;
+      while (!stopped()) {
+        await sleepUnlessStopped(FEED_HEALTH_CHECK_MS, stopPolling.signal);
+        if (stopped()) return;
+        await feedHealth.check();
       }
     })().catch(crash),
     // §5.4: check push receipts and drop unregistered tokens. A failed check retries next time.

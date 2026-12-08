@@ -120,6 +120,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
           checkDatabase: () => Promise.reject(err),
           staticFeedVersion: () => Promise.resolve(null),
           realtimeFeedAgeSeconds: () => null,
+          feedHealth: () => Promise.reject(new Error('feed health is not used here')),
           logger: { ...loggerOptions('info'), stream: out.stream },
         });
         expect((await app.inject({ url: '/v1/status' })).statusCode).toBe(503);

@@ -93,6 +93,7 @@ async function app(dir: string | null = mapDir()) {
     checkDatabase: () => Promise.resolve(true),
     staticFeedVersion: () => Promise.resolve(null),
     realtimeFeedAgeSeconds: () => null,
+    feedHealth: () => Promise.reject(new Error('feed health is not used here')),
     ...(dir === null ? {} : { mapDataDir: dir }),
   });
   await a.ready();
