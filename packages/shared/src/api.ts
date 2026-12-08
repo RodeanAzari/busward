@@ -432,6 +432,9 @@ export type TripPositionRequest = z.infer<typeof TripPositionRequest>;
  * of the plan in force (the first leg of a transfer); null when the commute has no bus (a
  * return trip or no route). `path` is the stops it calls at from boarding to alighting, in
  * order (stop positions, not the street path; empty when the timetable no longer has the trip).
+ * `shape` (added 2026-12-08) is the street path the bus drives between those two stops, from
+ * the feed's shapes.txt; null when the trip has no usable shape (draw `path` instead), and
+ * absent from servers older than the field.
  * `vehicle` is LTC's live position of the bus running that trip, null with `reason` when there
  * is none: never a position worked out from the timetable (§5.5). 404 not_found for a plan that
  * is not this device's.
@@ -449,6 +452,11 @@ export const PlanVehicleResponse = z.object({
       from_stop_id: z.string(),
       to_stop_id: z.string(),
       path: z.array(z.object({ stop_id: z.string(), lat: z.number(), lon: z.number() })),
+      shape: z
+        .array(z.object({ lat: z.number(), lon: z.number() }))
+        .min(2)
+        .nullable()
+        .optional(),
     })
     .nullable(),
   vehicle: z

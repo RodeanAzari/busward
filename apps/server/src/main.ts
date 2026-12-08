@@ -9,7 +9,7 @@ import { decodeVehiclePositions, type VehiclePositionsFeed } from '@bustle/gtfs/
 import { createFeedLogger } from './feeds/feed-logger.ts';
 import { feedAgeSeconds, initialPollerState, runPoller } from './feeds/poller.ts';
 import { LTC_FEEDS, pollerUserAgent } from './feeds/sources.ts';
-import { currentFeedVersion } from './feeds/static-loader.ts';
+import { backfillShapes, currentFeedVersion } from './feeds/static-loader.ts';
 import { dbArchive, refreshStaticFeed } from './feeds/static-refresh.ts';
 import { runDaily } from './jobs/daily.ts';
 import { enforceRetention } from './jobs/retention.ts';
@@ -188,6 +188,15 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
     }
   };
   pollers.push(
+    // Versions loaded before the shapes table (migration 0008) get their shapes from the
+    // archive, once (DECISIONS 2026-12-08). New versions get them when they load.
+    backfillShapes(pool)
+      .then((result) => {
+        log.info(result, 'shapes backfill');
+      })
+      .catch((err: unknown) => {
+        log.error({ err }, 'shapes backfill failed');
+      }),
     refresh()
       .catch((err: unknown) => {
         log.error({ err }, 'static feed refresh at startup failed');

@@ -15,6 +15,9 @@ import { createPlanner, type Planner } from '../engine/planner.ts';
 import { createTimetables } from '../engine/timetables.ts';
 import { sha256 } from '../feeds/capture.ts';
 import { dbArchive } from '../feeds/static-refresh.ts';
+import { backfillShapes } from '../feeds/static-loader.ts';
+import { distanceM } from '@bustle/gtfs/geo';
+import { MAX_STOP_OFF_SHAPE_M } from '@bustle/gtfs/shape';
 import { silent } from '../notify/testing.ts';
 import {
   apiApp,
@@ -150,6 +153,54 @@ describe.skipIf(testDatabaseUrl === undefined)(
       expect(expected.rows.length).toBeGreaterThan(2);
       expect(r.trip?.path).toEqual(expected.rows);
     });
+
+    it("the bus's street path from the trip's shape, cut at boarding and alighting", async () => {
+      const r = await parsed();
+      const path = r.trip?.path ?? [];
+      const shape = r.trip?.shape ?? [];
+      expect(path.length).toBeGreaterThan(2);
+      // Far more points than stops: it follows the streets, not stop to stop.
+      expect(shape.length).toBeGreaterThan(path.length);
+      const first = path[0];
+      const last = path[path.length - 1];
+      if (first === undefined || last === undefined) throw new Error('no path');
+      // Starts beside the boarding stop and ends beside the alighting stop.
+      expect(distanceM(shape[0] ?? first, first)).toBeLessThan(MAX_STOP_OFF_SHAPE_M);
+      expect(distanceM(shape[shape.length - 1] ?? last, last)).toBeLessThan(MAX_STOP_OFF_SHAPE_M);
+      // Every point is one of the trip's shape points, apart from the two cut ends.
+      const res = await pool.query<{ lats: number[]; lons: number[] }>(
+        `select lats, lons from shapes
+          where shape_id = (select shape_id from trips where trip_id = $1)`,
+        [TRIP],
+      );
+      const row = res.rows[0];
+      if (row === undefined) throw new Error('trip has no shape row');
+      const onShape = new Set(row.lats.map((lat, i) => `${String(lat)},${String(row.lons[i])}`));
+      for (const p of shape.slice(1, -1)) {
+        expect(onShape.has(`${String(p.lat)},${String(p.lon)}`)).toBe(true);
+      }
+      // And it is no shorter than the stop-to-stop line it replaces.
+      const len = (l: readonly { lat: number; lon: number }[]) =>
+        l.reduce((n, p, i) => (i === 0 ? 0 : n + distanceM(l[i - 1] ?? p, p)), 0);
+      expect(len(shape)).toBeGreaterThan(len(path) - 2 * MAX_STOP_OFF_SHAPE_M);
+    });
+
+    it('no shape for the trip: shape is null and the stop path is unchanged', async () => {
+      const before = await parsed();
+      await pool.query('delete from shapes');
+      try {
+        const after = await parsed();
+        expect(after.trip?.shape).toBeNull();
+        expect(after.trip?.path).toEqual(before.trip?.path);
+      } finally {
+        await loadShapesAgain();
+      }
+    });
+
+    /** Put the shapes back for the next test (backfill reads the archived zip). */
+    const loadShapesAgain = async () => {
+      expect((await backfillShapes(pool)).filled).toHaveLength(1);
+    };
 
     it('no live position: null with the reason, the trip and path still given', async () => {
       const none = await parsed();
