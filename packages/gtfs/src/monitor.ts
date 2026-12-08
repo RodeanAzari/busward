@@ -3,13 +3,52 @@
 // message. Sending, persistence and idempotency keys are the caller's (notifier) job; the
 // message's (kind, sequence) is the key's tail (§5.4).
 
-import { expectedDeparture, type LiveIndex } from './live.ts';
-import { MIN_TRANSFER_SECS } from './search.ts';
+import {
+  firstTrip,
+  forecast,
+  LEAVE_MARGIN_SECS,
+  secs,
+  viable,
+  type Forecast,
+  type Watch,
+} from './forecast.ts';
+import {
+  emit,
+  type MonitorState,
+  type Phase,
+  type StepInput,
+  type StepResult,
+  type UpdateReason,
+} from './monitor-message.ts';
+
+// The monitor's public surface is this module (`@bustle/gtfs/monitor`); the split-out parts
+// are re-exported here.
+export {
+  forecast,
+  LEAVE_MARGIN_SECS,
+  type BrokenReason,
+  type Forecast,
+  type Watch,
+  type WatchLeg,
+  type WatchOption,
+} from './forecast.ts';
+export {
+  INITIAL_STATE,
+  isQuiet,
+  MAX_PER_COMMUTE,
+  MAX_PER_DAY,
+  type Message,
+  type MessageKind,
+  type MonitorState,
+  type Phase,
+  type QuietHours,
+  type StepInput,
+  type StepResult,
+  type UpdateReason,
+} from './monitor-message.ts';
 
 /** §5.3: monitoring starts this long before the leave time. */
 export const MONITOR_LEAD_SECS = 60 * 60;
-/** §5.3: leave_at = predicted departure − walk − this margin. */
-export const LEAVE_MARGIN_SECS = 60;
 /** §4.1: the poller reads the feed every 30 s, so the monitor steps that often. */
 export const POLL_INTERVAL_SECS = 30;
 /**
@@ -20,22 +59,6 @@ export const POLL_INTERVAL_SECS = 30;
 export const LEAVE_NOW_GRACE_SECS = POLL_INTERVAL_SECS + LEAVE_MARGIN_SECS;
 /** §5.4 hysteresis: an update only if leave_at moved at least this much (or the bus changed). */
 export const HYSTERESIS_SECS = 3 * 60;
-/** §5.4 caps. */
-export const MAX_PER_COMMUTE = 4;
-export const MAX_PER_DAY = 12;
-/**
- * Switches away from a bus the student can no longer take are always delivered, outside both
- * caps (quiet hours still apply), so a cap never hides that the bus they were told about is
- * gone (founder answer to Q37, 2026-12-03). Other updates ("moved", "late") stay capped.
- */
-const UNCAPPED: ReadonlySet<UpdateReason> = new Set([
-  'canceled',
-  'skipped',
-  'transfer',
-  'passed',
-  'too_late',
-  'missed',
-]);
 /**
  * When the bus stops working (cancelled, stop skipped, transfer broken), every catchable option
  * is checked on live times and the replacement is the one reaching the door soonest, not the
@@ -55,221 +78,6 @@ const LATE_LOOKBACK_SECS = 30 * 60;
  * gone; cancelled ones are skipped the same way.
  */
 const MAX_ALTERNATIVES = 12;
-
-export interface WatchLeg {
-  readonly tripId: string;
-  readonly routeId: string;
-  readonly serviceDate: Temporal.PlainDate;
-  readonly fromStopId: string;
-  readonly toStopId: string;
-  readonly fromSeq: number;
-  readonly toSeq: number;
-  /** Scheduled. */
-  readonly departAt: Temporal.Instant;
-  readonly arriveAt: Temporal.Instant;
-}
-/** The parts of a planned option the monitor needs (a PlannedOption fits). */
-export interface WatchOption {
-  readonly legs: readonly WatchLeg[];
-  readonly from: { readonly stopId: string; readonly walkMin: number };
-  readonly to: { readonly stopId: string; readonly walkMin: number };
-}
-export interface Watch {
-  readonly primary: WatchOption;
-  readonly backup: WatchOption | null;
-  readonly classStartAt: Temporal.Instant;
-}
-
-export type BrokenReason = 'canceled' | 'skipped' | 'transfer' | 'passed';
-
-export interface Forecast {
-  readonly option: WatchOption;
-  /** First bus at the home stop: live when `live`, else scheduled. */
-  readonly departAt: Temporal.Instant;
-  readonly leaveAt: Temporal.Instant;
-  readonly doorArrivalAt: Temporal.Instant;
-  /** First departure minus its scheduled time. */
-  readonly delaySecs: number;
-  /** True only when the first departure comes from a live prediction (§5.5). */
-  readonly live: boolean;
-  /** Why this option no longer works, and on which leg; null when it does. */
-  readonly broken: { readonly reason: BrokenReason; readonly leg: number } | null;
-}
-
-const secs = (a: Temporal.Instant, b: Temporal.Instant) => a.since(b).total('seconds');
-const firstTrip = (o: WatchOption) => o.legs[0]?.tripId ?? '';
-
-/** §5.3: predicted times for an option, and whether it still works. */
-export function forecast(option: WatchOption, live: LiveIndex): Forecast {
-  const first = option.legs[0];
-  if (first === undefined) throw new Error('forecast: an option needs at least one leg');
-  let broken: Forecast['broken'] = null;
-  let isLive = false;
-  let departAt = first.departAt;
-  let prevArrive: Temporal.Instant | null = null;
-  let lastArrive = first.arriveAt;
-
-  for (const [i, leg] of option.legs.entries()) {
-    const dep = live.at(leg.tripId, leg.serviceDate, leg.fromSeq, leg.fromStopId);
-    let depAt = leg.departAt;
-    if (dep.kind === 'predicted') {
-      depAt = expectedDeparture(
-        { time: dep.departAt, scheduled: dep.departScheduledAt },
-        leg.departAt,
-      );
-      if (i === 0) isLive = true;
-    } else if (dep.kind === 'canceled' || dep.kind === 'skipped') {
-      broken ??= { reason: dep.kind, leg: i };
-    } else if (dep.kind === 'passed') {
-      broken ??= { reason: i === 0 ? 'passed' : 'transfer', leg: i };
-    }
-    if (prevArrive !== null && secs(depAt, prevArrive) < MIN_TRANSFER_SECS) {
-      broken ??= { reason: 'transfer', leg: i };
-    }
-
-    const arr = live.at(leg.tripId, leg.serviceDate, leg.toSeq, leg.toStopId);
-    if (arr.kind === 'skipped') broken ??= { reason: 'skipped', leg: i };
-    // No prediction for the alighting stop: carry the boarding stop's delay forward.
-    const arrAt =
-      arr.kind === 'predicted'
-        ? arr.arriveAt
-        : leg.arriveAt.add({ seconds: secs(depAt, leg.departAt) });
-
-    if (i === 0) departAt = depAt;
-    prevArrive = arrAt;
-    lastArrive = arrAt;
-  }
-
-  return {
-    option,
-    departAt,
-    leaveAt: departAt.subtract({ seconds: option.from.walkMin * 60 + LEAVE_MARGIN_SECS }),
-    doorArrivalAt: lastArrive.add({ seconds: option.to.walkMin * 60 }),
-    delaySecs: Math.round(secs(departAt, first.departAt)),
-    live: isLive,
-    broken,
-  };
-}
-
-/** Can the student still make this option? (Not broken, and not too late to walk to it.) */
-const viable = (f: Forecast, now: Temporal.Instant) =>
-  f.broken === null && secs(now, f.leaveAt) <= LEAVE_MARGIN_SECS;
-
-export type Phase =
-  'PLANNED' | 'MONITORING' | 'HEADS_UP_SENT' | 'REPLANNED' | 'LEAVE_SENT' | 'DONE' | 'EXPIRED';
-
-export type MessageKind = 'heads_up' | 'leave_now' | 'update' | 'no_route';
-
-export interface MonitorState {
-  readonly phase: Phase;
-  /** Capped pushes delivered for this commute; held and uncapped (UNCAPPED) ones do not count. */
-  readonly sent: number;
-  /** Messages produced so far per kind (held ones too): the next one's sequence. */
-  readonly counts: Readonly<Record<MessageKind, number>>;
-  /** The leave time and bus the student was last told about; null before the first alert. */
-  readonly told: {
-    readonly leaveAt: Temporal.Instant;
-    readonly tripId: string;
-    /**
-     * That bus's departure as last delivered to the student; null when none was (held), or in
-     * states saved before this field existed. Names the bus once it stops serving the stop.
-     */
-    readonly departAt: Temporal.Instant | null;
-    /**
-     * The walk to the stop, from the student's position, behind that leave time; null or absent
-     * when it came from the set walk minutes. Set by `stepWithPosition` (position.ts).
-     */
-    readonly positionWalkMin?: number | null;
-  } | null;
-  /**
-   * The bus (first trip) a re-plan trigger fired for on the last poll, waiting for a second
-   * poll to confirm it; null when none did. See `step`.
-   */
-  readonly confirming: string | null;
-}
-
-export const INITIAL_STATE: MonitorState = {
-  phase: 'PLANNED',
-  sent: 0,
-  counts: { heads_up: 0, leave_now: 0, update: 0, no_route: 0 },
-  told: null,
-  confirming: null,
-};
-
-export type UpdateReason = BrokenReason | 'moved' | 'late' | 'too_late' | 'missed';
-
-export interface Message {
-  readonly kind: MessageKind;
-  readonly sequence: number;
-  /** Time-sensitive (§5.4): a leave now, or an update that means leave now. */
-  readonly urgent: boolean;
-  readonly reason: UpdateReason | null;
-  /** The bus to take; null for no_route. */
-  readonly trip: Forecast | null;
-  readonly backup: Forecast | null;
-  /** For a switch or no_route: the bus that stopped working (or was missed). */
-  readonly previous: Forecast | null;
-  /**
-   * The departure to name `previous` by: the one last told to the student when the feed has no
-   * live time for it any more (a skipped or cancelled stop has none; founder answer to Q36,
-   * 2026-12-03), else its forecast departure. Null when there is no `previous`.
-   */
-  readonly previousAt: Temporal.Instant | null;
-  /**
-   * "Leave now" already went out for this bus: an update then gives the bus's new time, not a
-   * leave time that has passed (founder answer to Q35, 2026-12-03).
-   */
-  readonly leaveSent: boolean;
-  /** Not to be delivered (logged only): quiet hours or a cap (§5.4). */
-  readonly held: 'quiet_hours' | 'cap' | null;
-}
-
-export interface QuietHours {
-  /** Seconds after local midnight; the window may wrap midnight. */
-  readonly startSecs: number;
-  readonly endSecs: number;
-}
-
-export interface StepInput {
-  readonly now: Temporal.Instant;
-  /** NO_LIVE when the feed is stale or down (§5.5). */
-  readonly live: LiveIndex;
-  readonly headsUpMin: number;
-  readonly quietHours: QuietHours | null;
-  /** Pushes delivered to this device today, all commutes. */
-  readonly sentToday: number;
-  /**
-   * The option arriving earliest among those leaving at or after `after` whose first bus is
-   * not in `exclude` (from the schedule); null if none. Omitted: only the stored backup is used.
-   */
-  readonly findAlternative?: (
-    after: Temporal.Instant,
-    exclude: ReadonlySet<string>,
-  ) => WatchOption | null;
-}
-
-export interface StepResult {
-  readonly state: MonitorState;
-  /** Changed when the commute moved to another bus. */
-  readonly watch: Watch;
-  readonly message: Message | null;
-}
-
-const localSecs = (at: Temporal.Instant) => {
-  const t = at.toZonedDateTimeISO('America/Toronto');
-  return t.hour * 3600 + t.minute * 60 + t.second;
-};
-const inWindow = (s: number, q: QuietHours) =>
-  q.startSecs <= q.endSecs ? s >= q.startSecs && s < q.endSecs : s >= q.startSecs || s < q.endSecs;
-
-/** §5.4: quiet hours hold everything except alerts for an item starting within them. */
-export function isQuiet(
-  now: Temporal.Instant,
-  classStartAt: Temporal.Instant,
-  q: QuietHours | null,
-) {
-  return q !== null && inWindow(localSecs(now), q) && !inWindow(localSecs(classStartAt), q);
-}
 
 const ACTIVE_BEFORE_LEAVE: readonly Phase[] = ['MONITORING', 'HEADS_UP_SENT', 'REPLANNED'];
 
@@ -447,57 +255,4 @@ export function switchBus(
     leaveNow,
     { previous, previousAt },
   );
-}
-
-function emit(
-  s: MonitorState,
-  watch: Watch,
-  input: StepInput,
-  kind: MessageKind,
-  reason: UpdateReason | null,
-  trip: Forecast | null,
-  backup: Forecast | null,
-  phase: Phase,
-  urgent = kind === 'leave_now',
-  replaced: { previous: Forecast; previousAt: Temporal.Instant } | null = null,
-): StepResult {
-  // Keep one push for "leave now" until it has gone out, so updates cannot use it up.
-  const reserve = kind !== 'leave_now' && s.counts.leave_now === 0 && phase !== 'EXPIRED' ? 1 : 0;
-  const capped = reason === null || !UNCAPPED.has(reason);
-  const held = isQuiet(input.now, watch.classStartAt, input.quietHours)
-    ? 'quiet_hours'
-    : capped && (s.sent + reserve >= MAX_PER_COMMUTE || input.sentToday >= MAX_PER_DAY)
-      ? 'cap'
-      : null;
-  const message: Message = {
-    kind,
-    sequence: s.counts[kind],
-    urgent,
-    reason,
-    trip,
-    backup,
-    held,
-    previous: replaced?.previous ?? null,
-    previousAt: replaced?.previousAt ?? null,
-    leaveSent: s.phase === 'LEAVE_SENT',
-  };
-  const tripId = trip === null ? '' : firstTrip(trip.option);
-  const state: MonitorState = {
-    phase,
-    sent: s.sent + (held === null && capped ? 1 : 0),
-    counts: { ...s.counts, [kind]: s.counts[kind] + 1 },
-    // Held messages count as told, so the next tick does not retry them every 30 s; but only a
-    // delivered departure is one the student has heard.
-    told:
-      trip === null
-        ? s.told
-        : {
-            leaveAt: trip.leaveAt,
-            tripId,
-            departAt:
-              held === null ? trip.departAt : s.told?.tripId === tripId ? s.told.departAt : null,
-          },
-    confirming: s.confirming,
-  };
-  return { state, watch, message };
 }
