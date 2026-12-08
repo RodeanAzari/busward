@@ -1833,13 +1833,17 @@ the feed's `shapes.txt`.
   the full feed: **0.97 MB** per version (968 kB total relation, TOASTed arrays) against **4.6
   MB** for one row per point with its primary key. `parseShapesZip` (packages/gtfs/src/static.ts)
   is separate from `parseStaticZip` so the planner's in-memory feeds never hold shapes; it
-  inflates only `shapes.txt`, under the same uncompressed-size cap. A bad `shapes.txt` (bad
-  coordinate, repeated sequence, a one-point shape) rejects the whole feed like any other file,
-  so the previous version stays live; a missing one gives no shapes.
+  inflates only `shapes.txt`, under its own 32 MB cap (`parseStaticZip` no longer inflates it).
+- **Shapes are best-effort (lead decision 2026-12-08):** the map is Phase 2 and must never
+  degrade alerts (CLAUDE.md §2.1, §2.4). A bad or oversized `shapes.txt` (bad coordinate,
+  repeated sequence, a one-point shape, past the cap) loads the feed without shapes and logs a
+  warning with the problem count only; a missing one gives no shapes. The app then draws the
+  stop line.
 - **Filling the version in force:** new versions get their shapes in the load transaction.
   Versions loaded before migration 0008 have none; at start the server (the process that runs
   the poller) fills every version without shapes from its archived zip (`backfillShapes`,
-  logged as "shapes backfill"). No manual step after deploy.
+  logged as "shapes backfill"). A version whose archived `shapes.txt` is bad is listed as
+  `rejected` (warning) and the others are still filled. No manual step after deploy.
 - **Cutting** (`packages/gtfs/src/shape.ts`, pure): every stop of the trip is placed on the
   shape in stop order, never going back along it, choosing the placement for the whole trip at
   once (dynamic programming over segments, least total stop-to-shape distance). A shape that
