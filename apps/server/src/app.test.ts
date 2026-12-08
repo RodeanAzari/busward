@@ -1,16 +1,29 @@
 import pg from 'pg';
 import { describe, expect, it } from 'vitest';
-import { ErrorResponse, HealthResponse, StatusResponse, systemClock } from '@bustle/shared';
+import {
+  ErrorResponse,
+  FeedHealthResponse,
+  HealthResponse,
+  StatusResponse,
+  systemClock,
+} from '@bustle/shared';
 import { buildApp as buildAppWith, type AppDeps } from './app.ts';
 
 // These routes never touch the pool; a pool is lazy and connects only when queried.
 const buildApp = (
   deps: Omit<
     AppDeps,
-    'pool' | 'clock' | 'timetables' | 'currentTripUpdates' | 'currentVehiclePositions'
-  >,
+    | 'pool'
+    | 'clock'
+    | 'timetables'
+    | 'currentTripUpdates'
+    | 'currentVehiclePositions'
+    | 'feedHealth'
+  > &
+    Partial<Pick<AppDeps, 'feedHealth'>>,
 ) =>
   buildAppWith({
+    feedHealth: () => Promise.reject(new Error('must not be called')),
     ...deps,
     pool: new pg.Pool(),
     clock: systemClock,
@@ -34,6 +47,47 @@ describe('GET /v1/health', () => {
     const res = await app.inject({ method: 'GET', url: '/v1/health' });
     expect(res.statusCode).toBe(200);
     expect(HealthResponse.parse(res.json())).toEqual({ status: 'ok' });
+  });
+});
+
+describe('GET /v1/health/feeds', () => {
+  const app = (result: FeedHealthResponse) =>
+    buildApp({
+      realtimeFeedAgeSeconds: noFeed,
+      currentAlerts: () => null,
+      staticFeedVersion: () => Promise.reject(new Error('must not be called')),
+      checkDatabase: () => Promise.reject(new Error('must not be called')),
+      feedHealth: () => Promise.resolve(result),
+    });
+
+  it('answers 200 when the feeds are healthy, with no device secret', async () => {
+    const res = await app({ status: 'ok', realtime: 'quiet', static: 'ok' }).inject({
+      method: 'GET',
+      url: '/v1/health/feeds',
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ status: 'ok', realtime: 'quiet', static: 'ok' });
+  });
+
+  it('answers 503 naming the failing check, so an uptime monitor alerts', async () => {
+    const res = await app({ status: 'unhealthy', realtime: 'down', static: 'ok' }).inject({
+      method: 'GET',
+      url: '/v1/health/feeds',
+    });
+    expect(res.statusCode).toBe(503);
+    expect(FeedHealthResponse.parse(res.json())).toEqual({
+      status: 'unhealthy',
+      realtime: 'down',
+      static: 'ok',
+    });
+  });
+
+  it('a failing feed never changes /v1/health (Fly restarts the machine on that one)', async () => {
+    const res = await app({ status: 'unhealthy', realtime: 'down', static: 'invalid' }).inject({
+      method: 'GET',
+      url: '/v1/health',
+    });
+    expect(res.statusCode).toBe(200);
   });
 });
 

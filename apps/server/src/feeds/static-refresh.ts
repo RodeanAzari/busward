@@ -49,7 +49,7 @@ export type RefreshResult =
 
 /**
  * One refresh. Throws on download or database errors (the caller logs and alerts); returns
- * `invalid` for a feed that fails validation, which also needs an ops alert.
+ * `invalid` for a feed that fails validation, which the caller reports to feed health (§5.5).
  */
 export async function refreshStaticFeed(deps: RefreshDeps): Promise<RefreshResult> {
   const res = await deps.fetcher(LTC_FEEDS.static, {

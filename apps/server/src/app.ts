@@ -4,7 +4,12 @@ import Fastify, {
   type FastifyRequest,
   type FastifyServerOptions,
 } from 'fastify';
-import { HealthResponse, StatusResponse, type ErrorResponse } from '@bustle/shared';
+import {
+  FeedHealthResponse,
+  HealthResponse,
+  StatusResponse,
+  type ErrorResponse,
+} from '@bustle/shared';
 import { alertRoutes, type AlertsDeps } from './api/alerts.ts';
 import { authenticate, deviceIdOf } from './api/auth.ts';
 import { clientIp } from './api/client-ip.ts';
@@ -34,6 +39,8 @@ export interface AppDeps extends ApiDeps, MissedDeps {
   staticFeedVersion: () => Promise<string | null>;
   /** Seconds since the latest real-time feed's header time; null if none received or not polling. */
   realtimeFeedAgeSeconds: () => number | null;
+  /** Feed health for the uptime monitor (feeds/feed-health.ts); logs changes of state. */
+  feedHealth: () => Promise<FeedHealthResponse>;
   /** Latest LTC alerts feed from the poller; null if none received or not polling. */
   currentAlerts: AlertsDeps['currentAlerts'];
   /** Latest Trip Updates feed from the poller; null if none received or not polling. */
@@ -173,7 +180,16 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 }
 
 function publicRoutes(app: FastifyInstance, deps: AppDeps): void {
+  // Liveness for Fly's health check (fly.toml): never depends on LTC, so a stale feed cannot
+  // make Fly restart the machine. Feed problems are reported by /v1/health/feeds instead.
   app.get('/v1/health', () => HealthResponse.parse({ status: 'ok' }));
+
+  // For the external uptime monitor (§5.5 ops alert; DECISIONS 2026-12-08): 503 names the
+  // failing check. Not used by Fly's health check.
+  app.get('/v1/health/feeds', async (_request, reply) => {
+    const body = FeedHealthResponse.parse(await deps.feedHealth());
+    return reply.code(body.status === 'ok' ? 200 : 503).send(body);
+  });
 
   app.get('/v1/status', async (request, reply) => {
     let databaseOk = false;

@@ -26,6 +26,23 @@ export const StatusResponse = z.object({
 });
 export type StatusResponse = z.infer<typeof StatusResponse>;
 
+/**
+ * Feed health for the external uptime monitor (CLAUDE.md §5.5; DECISIONS 2026-12-08). 200 with
+ * `status: ok`, or 503 with `status: unhealthy` and the failing check named. Real-time:
+ * `starting` (nothing received yet, just after boot) and `quiet` (overnight, no service) count
+ * as healthy. Static: `unknown` means the version in force could not be read.
+ */
+export const RealtimeFeedCheck = z.enum(['ok', 'starting', 'quiet', 'down', 'not_polling']);
+export type RealtimeFeedCheck = z.infer<typeof RealtimeFeedCheck>;
+export const StaticFeedCheck = z.enum(['ok', 'invalid', 'not_covering_today', 'unknown']);
+export type StaticFeedCheck = z.infer<typeof StaticFeedCheck>;
+export const FeedHealthResponse = z.object({
+  status: z.enum(['ok', 'unhealthy']),
+  realtime: RealtimeFeedCheck,
+  static: StaticFeedCheck,
+});
+export type FeedHealthResponse = z.infer<typeof FeedHealthResponse>;
+
 // ---- Devices, settings, places, schedule, feedback, stops (CLAUDE.md §7.2, §10.3).
 // Requests are strict objects: unknown fields are rejected. Limits follow §10.3.
 // Responses are plain objects, which drop unknown fields: an app build parses answers from a

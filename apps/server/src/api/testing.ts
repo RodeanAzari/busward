@@ -63,6 +63,7 @@ export function apiApp(
     checkDatabase: () => Promise.resolve(true),
     staticFeedVersion: () => Promise.resolve(null),
     realtimeFeedAgeSeconds: () => null,
+    feedHealth: () => Promise.reject(new Error('feed health is not used here')),
     ...(logger === undefined ? {} : { logger }),
   });
 }

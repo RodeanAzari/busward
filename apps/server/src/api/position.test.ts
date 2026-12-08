@@ -98,6 +98,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
         checkDatabase: () => Promise.resolve(true),
         staticFeedVersion: () => Promise.resolve(null),
         realtimeFeedAgeSeconds: () => null,
+        feedHealth: () => Promise.reject(new Error('feed health is not used here')),
         monitor: { missed: (d, p) => monitor.missed(d, p) },
         logger: { ...loggerOptions('debug'), stream: logs.stream },
       });

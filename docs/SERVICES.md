@@ -5,7 +5,7 @@ before the first submission to Apple or Google. Update this file in the same PR 
 removes or reconfigures a service. Never write passwords, tokens, keys or account emails here:
 say where a secret lives, not what it is.
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-08_
 
 ## In use now
 
@@ -34,13 +34,27 @@ _Last updated: 2026-12-07_
 | Service | What for | Decision | Needed by |
 |---|---|---|---|
 | Domain | API URL, privacy policy, support page, data deletion page, `security.txt` | H1 | Store submission |
-| Uptime monitor | Alert when the server is down (§5.5) | H1 | Launch |
+| Uptime monitor | Alert when the server is down or a feed needs a person (§5.5). Any free monitor that alerts on a non-200 status will do; it needs no account with us and receives no user data. Set up **two** HTTP checks (DECISIONS 2026-12-08): (1) `GET https://bustle-api.fly.dev/v1/health` every 1 min, alert on non-200 or no answer for 2 checks in a row (server down); (2) `GET https://bustle-api.fly.dev/v1/health/feeds` every 5 min, alert on non-200 for 2 checks in a row. A 503 from (2) names the failing check in its body, e.g. `{"status":"unhealthy","realtime":"down","static":"ok"}`; see the table under this one. Change the host when the domain (H1) arrives | H1 | Launch |
 | Error tracking (Sentry or equivalent, PII scrubbing on) | Crash and error reports (§3) | Founders | Launch |
 | Apple Developer Program (US$99/year) | iOS builds, TestFlight, App Store; APNs key for push | H2 (individual or organisation) | Any iOS device build |
 | Google Play Console (US$25 once) | Play closed test (14 days, 12+ testers if a personal account), production | H2 | Android store testing; start early because of the 14-day clock |
 | Expo access token (enhanced push security) | Only our server can send to our push tokens (§10.4); server env `EXPO_ACCESS_TOKEN` | Turn on in Expo settings | Before real users |
 | Project contact email | Poller `User-Agent` (`POLLER_CONTACT`), support, security contact | Founders | Server in production |
 | Geocoding, walking directions | Phase 2 planner | Founders (cost and data terms; `docs/MAPS_PROVIDERS.md`) | Phase 2 |
+
+### What a `/v1/health/feeds` alert means
+
+| Body | Meaning | What to do |
+|---|---|---|
+| `realtime: down` | No new LTC real-time feed for over 15 min outside quiet hours (02:00–05:30 Toronto), or none at all 15 min after a restart. Alerts are going out on schedule times, labelled as such (§5.5) | Check `http://gtfs.ltconline.ca/TripUpdate/TripUpdates.json` in a browser; if LTC is fine, read the Fly logs (`poll failed`) |
+| `realtime: not_polling` | This machine is not polling (`POLLER_ENABLED` off) | Check `fly.toml` and the secrets |
+| `static: invalid` | The 03:30 refresh downloaded a zip that failed validation; the previous version is still in use. Clears after a later refresh loads | Read the Fly logs (`static feed failed validation`); the zip is archived by its sha256 |
+| `static: not_covering_today` | No loaded schedule covers today: no plans can be made | Urgent. Check the static refresh logs and LTC's open data page |
+| `static: unknown` | The database could not be asked | Check `/v1/status` and the Fly Postgres cluster |
+
+`realtime: starting` and `realtime: quiet` are healthy (200). A failed download of the static
+zip is logged but does not make the check fail on its own; repeated failures show up as
+`not_covering_today` once the version in force runs out.
 
 ## Change before sending anything to Apple or Google
 

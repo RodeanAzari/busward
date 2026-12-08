@@ -10,8 +10,8 @@ _Last updated: 2026-12-08_
 - **Milestone:** M8 (timetable import) built and confirmed on a founder's Android phone
   (2026-12-05). M7 code merged; its "Done when" still needs Maestro flows. M6 code complete; a
   founder's Android phone runs the development build against production (onboarding, typed
-  classes, Today with alerts, and the test push all confirmed by the founder by 2026-12-06). M5 built; M1 done except the
-  staleness ops alert; M3 done; M4 done; M9 export, retention, demo mode, About and the
+  classes, Today with alerts, and the test push all confirmed by the founder by 2026-12-06). M5 built; M1 done (the
+  feed ops alert is `GET /v1/health/feeds` for the uptime monitor, 2026-12-08; H1); M3 done; M4 done; M9 export, retention, demo mode, About and the
   notifications-denied state built, accessibility pass done (on-device checks still to run).
 - **M2 wired into the engine (2026-12-04):** each building in `data/campus/buildings.json` gets
   the feed's boarding stops within 600 m, per feed version (#64). Walk minutes come from
@@ -173,7 +173,7 @@ _Last updated: 2026-12-08_
 |---|---|---|
 | — | Add the Node PATH line to `~/.bashrc` | Convenience only |
 | — | A project contact email for the poller's `User-Agent` (§4.1); a founder's Gmail is in use temporarily (SERVICES checklist) | Public launch |
-| H1 | Domain (hosting chosen: Fly.io Toronto, deployed at `https://bustle-api.fly.dev` 2026-12-04, poller and static feed live); uptime monitor; Postgres Developer → Basic before launch | Uptime monitor, store URLs |
+| H1 | Domain (hosting chosen: Fly.io Toronto, deployed at `https://bustle-api.fly.dev` 2026-12-04, poller and static feed live); uptime monitor (two checks, see SERVICES "Uptime monitor"); Postgres Developer → Basic before launch | Ops alerts (§5.5), store URLs |
 | H2 | Who enrols with Apple and Google, as an individual or an organisation | Store accounts, Play 14-day closed test |
 | H3 | Interim bundle ID `dev.rodeanazari.bustle`: **ask the founder before any Apple/Google store registration or upload**. Android development build done and installed (2026-12-04). iOS: founders chose to wait; needs Apple enrolment (US$99/yr; individual recommended) and a confirmed bundle ID before the first App Store Connect record | iOS builds, TestFlight |
 | — | Live re-planning sends the student's position to our server (DECISIONS 2026-12-07). Before any store submission: update the privacy policy and both store privacy forms (precise location, linked to the device, app functionality) and sign them off (§2.4, §9) | Any store submission with position sending |
@@ -184,6 +184,9 @@ _Last updated: 2026-12-08_
 
 ## Known issues
 
+- Overnight real-time feed behaviour is unknown (captures stop at 01:15 Toronto). Feed health
+  treats 02:00–05:30 as quiet (`FEED_QUIET_HOURS`). After a few nights, read the Fly logs for
+  `worker: feed-health` lines near those times and adjust (DECISIONS 2026-12-08).
 - Planning memory (#11, measured on the real 2026-11-29 zip): the smallest container that
   holds two feed versions (as around a feed switch) is 352 MB; host peaks of 500–750 MB are the
   GC using spare RAM. 512 MB is the estimated minimum for the whole server; confirm on the
@@ -239,7 +242,7 @@ _Last updated: 2026-12-08_
    students' timetables); large text on the import preview.
 4. **§5.6 cases still `it.todo` in `replay.test.ts`:** a holiday (record Dec 25 if the machine
    is on), DST days (2027-03-14, 2027-11-07) and a static feed swap mid-day.
-5. **Later:** Maestro flows; staleness ops alert; About links (H7); after a building is picked in
+5. **Later:** Maestro flows; About links (H7); after a building is picked in
    the manual form, focus could move to Room (left out: unreliable while the sheet closes on iOS).
 6. **Phase 2 map (P2-8):** dev-only Map tab with the planned bus (2026-12-08). Next: see the planned bus
    on the phone during a real trip, with "Where's my bus", the previous-trip bus and the street
