@@ -70,6 +70,7 @@ const app = buildApp({
   timetables: plannerDeps.timetables,
   monitor: { missed: (deviceId, planId) => monitor.missed(deviceId, planId) },
   trustFlyClientIp: config.TRUST_FLY_CLIENT_IP,
+  ...(config.MAP_DATA_DIR === undefined ? {} : { mapDataDir: config.MAP_DATA_DIR }),
   // Workers log through app.log too, so these options cover them (§10.4).
   logger: loggerOptions(config.LOG_LEVEL),
 });

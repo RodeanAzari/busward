@@ -1,11 +1,13 @@
 import { Tabs } from 'expo-router/js-tabs';
+import { devOnlyTab } from '../../components/dev-only-tab';
 import { TabBar } from '../../components/TabBar';
 import { strings } from '../../strings';
 import { lightTheme as theme } from '../../theme/tokens';
 
 const t = strings.tabs;
 
-// Phase 1 tabs only (CLAUDE.md §16); Map joins in Phase 2. The bar itself is our TabBar
+// Phase 1 tabs (CLAUDE.md §16). Map is Phase 2 and shows only in development builds
+// (`devOnlyTab(__DEV__)`; release builds hide it and its route redirects). The bar itself is our TabBar
 // component (DESIGN.md "Tab bar"): icon over label, active marked by more than colour.
 export default function TabsLayout() {
   return (
@@ -25,6 +27,14 @@ export default function TabsLayout() {
         options={{
           title: t.schedule.title,
           tabBarAccessibilityLabel: t.schedule.accessibilityLabel,
+        }}
+      />
+      <Tabs.Screen
+        name="map"
+        options={{
+          title: t.map.title,
+          tabBarAccessibilityLabel: t.map.accessibilityLabel,
+          ...devOnlyTab(__DEV__),
         }}
       />
       <Tabs.Screen

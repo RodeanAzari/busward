@@ -15,6 +15,7 @@ import { createDeviceRoute, deviceRoutes } from './api/devices.ts';
 import { ApiError } from './api/errors.ts';
 import { exportRoutes } from './api/export.ts';
 import { feedbackRoutes } from './api/feedback.ts';
+import { mapRoutes } from './api/map.ts';
 import { missedRoutes, type MissedDeps } from './api/missed.ts';
 import { placeRoutes } from './api/places.ts';
 import { positionRoutes } from './api/position.ts';
@@ -40,6 +41,8 @@ export interface AppDeps extends ApiDeps, MissedDeps {
   timetables: DeparturesDeps['timetables'];
   /** Called after a successful change to a device's schedule, places or settings (re-plan). */
   onUserDataChanged?: (deviceId: string) => void;
+  /** Folder holding the map files from `pnpm map:tiles`; unset, the map routes answer 404. */
+  mapDataDir?: string;
   /** Key per-IP limits on Fly's `Fly-Client-IP` header; only behind Fly's proxy (config). */
   trustFlyClientIp?: boolean;
   logger?: FastifyServerOptions['logger'];
@@ -102,6 +105,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   // ready() sees all of them (the authorisation matrix test relies on this).
   void app.register(async (api) => {
     publicRoutes(api, deps);
+    mapRoutes(api, deps.mapDataDir);
 
     await api.register((open, _opts, done) => {
       open.addHook('onRequest', rateLimit('createDevice', 'ip'));

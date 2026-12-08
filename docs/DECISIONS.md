@@ -1719,3 +1719,55 @@ Hospital UNIVHOS2 (3 → 13 min), Brescia (SJB) to the Sarnia Road stops (6 → 
 Western Road at Elgin WESTELG2 (2 → 6). These need a person to walk them: some are real (river,
 fences, no crossing), others may be the map marker sitting on the far side of a building or a
 missing OSM footpath; fix with an override (or an OSM edit, then regenerate).
+
+**2026-12-07: Map stack and the first Map tab slice (founder decision; P2-8, Q9).** The founders
+chose the open-source option from `docs/MAPS_PROVIDERS.md`: MapLibre with OpenStreetMap vector
+tiles for London that we host ourselves. No Google, no Mapbox. Paid services (Stadia, Cloudflare
+R2, an extra Fly machine) are not approved; nothing was signed up for.
+
+- **Library:** `@maplibre/maplibre-react-native` 11.5.2 (MIT; v11 runs only on the New
+  Architecture; peer `expo >= 54`) with its Expo config plugin, options
+  `{ android: { locationEngine: 'default' } }` (the platform's location, not Google Play
+  services). Native versions are the library's defaults: MapLibre Native Android 13.6.1
+  (`org.maplibre.gl:android-sdk-opengl`; 16 KB page-size support since 11.5.0, alignment fix in
+  11.6.1, per its CHANGELOG) and iOS 6.31.0 (via Swift Package Manager from
+  `maplibre-gl-native-distribution`). Android also pulls OkHttp 4.12.0 and the MapLibre
+  annotation/scale-bar plugins. Its manifest declares INTERNET and coarse/fine location, which
+  the app already has from expo-location. Added app size not measured (needs a device build).
+- **What it sends:** only what the style names. MapLibre Native has no telemetry: the Android
+  CHANGELOG records "Removed Telemetry" (9.4.0) and the iOS CHANGELOG states "MapLibre Native
+  iOS has no built-in tracking" (6.5.1); the React Native wrapper's sources contain no analytics
+  or event upload (searched 2026-12-07). Its one built-in URL (`demotiles.maplibre.org`) is a
+  documentation default used only if no style is given; ours always is. Our style
+  (`apps/mobile/src/map/style.ts`, tested) names only our server: the tiles as
+  `pmtiles://<API>/v1/map/london.pmtiles` (MapLibre Native reads PMTiles since Android 11.8.0 /
+  iOS 6.10.0) and the label fonts at `<API>/v1/map/fonts/...`; no sprite. The phone therefore
+  sends our server its IP and the area being viewed, nothing else. The attribution button and
+  logo are off; "© OpenStreetMap contributors" is drawn on the map instead (ODbL).
+- **Tiles:** `pnpm map:tiles` (`scripts/map-tiles.sh`) downloads the pmtiles CLI 1.31.2
+  (checked by SHA-256) into a cache outside the repo and extracts bbox
+  `-81.45,42.85,-81.05,43.10`, zoom 0–15, from a Protomaps daily planet build
+  (`build.protomaps.com/<YYYYMMDD>.pmtiles`, ODbL) by Range requests. Build 20261206 gave a
+  12.7 MB file (1,619 tiles). It also downloads Noto Sans Regular and Medium glyphs (SIL OFL,
+  from `protomaps.github.io/basemaps-assets`), ranges 0–8447 (Latin, Greek, Cyrillic,
+  punctuation): 5.4 MB. Both land in `data/map/` (git-ignored). These downloads happen on a
+  developer machine only; no user data goes anywhere.
+- **Serving:** the API serves them (`apps/server/src/api/map.ts`): `GET/HEAD
+  /v1/map/london.pmtiles` with single byte ranges (206, `Content-Range`; 416 past the end; an
+  unreadable or multi-range header gets the whole file, as RFC 9110 allows; `If-Range`
+  honoured) and `/v1/map/fonts/:stack/:range` limited to the two font names and 256-character
+  blocks. Files come from `MAP_DATA_DIR`; unset, the routes answer 404 `map_unavailable`.
+  **Public (no device secret):** the files hold no user data, and MapLibre fetches them natively,
+  where adding our bearer to every PMTiles request is not confirmed. They count toward the
+  per-IP limit (600/min) like every request; a map session may use 50–150 range requests, so
+  watch this on campus Wi-Fi, where many students share an address (founders: confirm the
+  public route, §10.3). Not deployed: nothing on Fly serves the map yet.
+- **Map tab (dev only):** a fifth tab, "Map", between Schedule and Stops (DESIGN.md), shown only
+  when `__DEV__` (`devOnlyTab(__DEV__)` gives `href: null` in release builds; the route then
+  redirects home and its screen's JavaScript is dropped from the bundle like the component
+  gallery). It shows the map around campus (fit to the student's stops when there are any),
+  home stops and the campus stops of today's outbound buses (from `/v1/places`, `/v1/stops`,
+  `/v1/today`), a legend in words, and the phone's own position only if location is already
+  allowed (MapLibre's location layer would otherwise prompt on iOS). Map colours are copied from
+  the `19-map` illustration (DESIGN.md "Map colours"). Not yet seen on a phone: it needs a new
+  development build because MapLibre is native code.

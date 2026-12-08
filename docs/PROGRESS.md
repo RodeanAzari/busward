@@ -49,8 +49,13 @@ _Last updated: 2026-12-07_
   (only the trip explanation's Allow does). Live on the phone through Metro; not yet tried.
 - **Maps (founder decision 2026-12-07):** the open-source stack from `docs/MAPS_PROVIDERS.md`
   (#86): MapLibre, self-hosted OpenStreetMap tiles, Valhalla, an OSM geocoder. Paid pieces
-  (Stadia, an extra Fly machine, Cloudflare R2) need a founder yes first. In progress: a dev-only
-  Map tab with tiles served by our server, and campus walking times from Valhalla.
+  (Stadia, an extra Fly machine, Cloudflare R2) need a founder yes first. Campus walking times come from
+  Valhalla (#88).
+- **Map tab (2026-12-07, dev builds only):** `@maplibre/maplibre-react-native` 11.5.2, tiles
+  and fonts from `pnpm map:tiles` (git-ignored `data/map/`, 12.7 MB + 5.4 MB) copied into the
+  server image and served by `GET /v1/map/...` (public, Range requests). **Run `pnpm map:tiles`
+  in the checkout you deploy from**, or the Docker build fails. Needs a development build with
+  MapLibre (native module).
 - **Security review (2026-12-07):** first draft of `docs/SECURITY_REVIEW.md` (#77). Fixed and
   deployed the same day: per-IP rate limits now key on `Fly-Client-IP` behind Fly
   (`TRUST_FLY_CLIENT_IP` in `fly.toml`; never set it on a server not behind Fly's proxy) and
@@ -224,6 +229,7 @@ _Last updated: 2026-12-07_
    is on), DST days (2027-03-14, 2027-11-07) and a static feed swap mid-day.
 5. **Later:** Maestro flows; staleness ops alert; About links (H7); after a building is picked in
    the manual form, focus could move to Room (left out: unreliable while the sheet closes on iOS).
-6. **Phase 2 map and planner (provider chosen 2026-12-07):** land the dev-only Map tab and the
-   Valhalla campus walks; then ask the founders about hosting, the budget and the 30-address
-   test before the planner (P2-9) needs paid geocoding.
+6. **Phase 2 map (P2-8):** first slice built (dev-only Map tab, tiles on our server). Next:
+   the planned bus and route on the map; per-IP limits for tile requests on shared campus
+   Wi-Fi (a map session is 50–150 requests against 600/min per IP). Before the planner (P2-9):
+   ask the founders about hosting, the budget and the 30-address test.

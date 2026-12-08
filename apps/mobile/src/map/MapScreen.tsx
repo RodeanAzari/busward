@@ -1,0 +1,198 @@
+import {
+  Camera,
+  GeoJSONSource,
+  Layer,
+  Map,
+  NativeUserLocation,
+} from '@maplibre/maplibre-react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { usePlaces, useStops } from '../api/hooks';
+import { useToday } from '../api/today';
+import { buildings } from '../campus/buildings';
+import { appConfig } from '../config';
+import { getLocationPermission } from '../location/native';
+import { strings } from '../strings';
+import { fill } from '../strings/format';
+import { lightTheme as theme } from '../theme/tokens';
+import { useScreenActive } from '../today/useActive';
+import { CAMPUS_ZOOM, initialView, MAP_BOUNDS, MAX_ZOOM, MIN_ZOOM, type LngLat } from './area';
+import { mapStops, stopsGeoJson } from './markers';
+import { buildMapStyle } from './style';
+
+const s = strings.map;
+const c = theme.colours;
+const campusPoints: LngLat[] = buildings.map((b) => [b.lon, b.lat]);
+
+/**
+ * 19-map, first slice (P2-8; development builds only): a self-hosted OpenStreetMap map of London
+ * around campus with the student's home stops and today's campus stops. The phone's own position
+ * is shown only if location is already allowed; this screen never asks (CLAUDE.md §8).
+ */
+export function MapScreen() {
+  const active = useScreenActive();
+  const places = usePlaces();
+  const stops = useStops();
+  const today = useToday(active);
+  const [showMe, setShowMe] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!active) return;
+    let live = true;
+    // MapLibre's own location layer would ask on iOS if not yet decided, so it is drawn only
+    // after the platform says "granted".
+    getLocationPermission().then(
+      (p) => {
+        if (live) setShowMe(p === 'granted');
+      },
+      () => {
+        if (live) setShowMe(false);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [active]);
+
+  const apiBaseUrl = appConfig.apiBaseUrl;
+  const style = useMemo(
+    () => (apiBaseUrl === undefined ? null : buildMapStyle(apiBaseUrl)),
+    [apiBaseUrl],
+  );
+  const marked = useMemo(
+    () => mapStops(places.data?.places ?? [], today.data, stops.data?.stops ?? []),
+    [places.data, today.data, stops.data],
+  );
+  // Applied when the camera mounts; it is remounted (keyed) only when the marked stops change,
+  // so a /today refresh with the same stops does not move the map.
+  const start = useMemo(
+    () =>
+      initialView(
+        campusPoints,
+        marked.map((m) => m.at),
+      ),
+    [marked],
+  );
+
+  const label =
+    marked.length === 0
+      ? s.mapLabel
+      : fill(s.mapLabelStops, {
+          count: String(marked.length),
+          names: marked.map((m) => m.name).join(', '),
+        });
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+      <View style={styles.header}>
+        <Text style={styles.title} accessibilityRole="header">
+          {s.title}
+        </Text>
+        <View style={styles.legend}>
+          <View style={styles.legendItem}>
+            <View style={[styles.dot, styles.dotHome]} />
+            <Text style={styles.legendText}>{s.legendHome}</Text>
+          </View>
+          <View style={styles.legendItem}>
+            <View style={[styles.dot, styles.dotCampus]} />
+            <Text style={styles.legendText}>{s.legendCampus}</Text>
+          </View>
+        </View>
+      </View>
+      {style === null || failed ? (
+        <Text style={styles.unavailable} accessibilityLiveRegion="polite">
+          {s.unavailable}
+        </Text>
+      ) : (
+        <View style={styles.mapWrap}>
+          <Map
+            style={styles.map}
+            mapStyle={style}
+            accessible
+            accessibilityLabel={label}
+            attribution={false}
+            logo={false}
+            compass={false}
+            onDidFailLoadingMap={() => {
+              setFailed(true);
+            }}
+          >
+            <Camera
+              key={start.kind === 'bounds' ? start.bounds.join(',') : 'campus'}
+              initialViewState={
+                start.kind === 'centre'
+                  ? { center: [...start.centre], zoom: CAMPUS_ZOOM }
+                  : { bounds: [...start.bounds], padding: PADDING }
+              }
+              minZoom={MIN_ZOOM}
+              maxZoom={MAX_ZOOM}
+              maxBounds={[...MAP_BOUNDS]}
+            />
+            <GeoJSONSource id="my-stops" data={stopsGeoJson(marked)}>
+              <Layer
+                type="circle"
+                id="my-stops-dot"
+                paint={{
+                  'circle-radius': 9,
+                  'circle-stroke-width': 4,
+                  'circle-color': ['match', ['get', 'kind'], 'home', c.card, c.tagBg],
+                  'circle-stroke-color': ['match', ['get', 'kind'], 'home', c.accent, c.tagInk],
+                }}
+              />
+              <Layer
+                type="symbol"
+                id="my-stops-name"
+                layout={{
+                  'text-field': ['get', 'name'],
+                  'text-font': ['Noto Sans Medium'],
+                  'text-size': 13,
+                  'text-offset': [0, 1.4],
+                  'text-anchor': 'top',
+                  'text-max-width': 10,
+                }}
+                paint={{ 'text-color': c.ink, 'text-halo-color': c.card, 'text-halo-width': 1.5 }}
+              />
+            </GeoJSONSource>
+            {showMe && <NativeUserLocation />}
+          </Map>
+          <View style={styles.credit} pointerEvents="none">
+            <Text style={styles.creditText}>{s.attribution}</Text>
+          </View>
+        </View>
+      )}
+    </SafeAreaView>
+  );
+}
+
+const PADDING = { top: 60, bottom: 60, left: 40, right: 40 };
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: c.bg },
+  header: {
+    paddingHorizontal: theme.spacing.screen,
+    paddingBottom: theme.spacing.blockGap,
+    gap: theme.spacing.blockGap / 2,
+  },
+  title: { ...theme.type.screenTitle, color: c.ink },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.blockGap },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { width: 14, height: 14, borderRadius: theme.radii.pill, borderWidth: 3 },
+  dotHome: { backgroundColor: c.card, borderColor: c.accent },
+  dotCampus: { backgroundColor: c.tagBg, borderColor: c.tagInk },
+  legendText: { ...theme.type.secondary, color: c.muted },
+  unavailable: { ...theme.type.body, color: c.ink, padding: theme.spacing.screen },
+  mapWrap: { flex: 1 },
+  map: { flex: 1 },
+  credit: {
+    position: 'absolute',
+    left: 8,
+    bottom: 8,
+    backgroundColor: c.card,
+    borderRadius: theme.radii.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  creditText: { ...theme.type.label, color: c.muted },
+});

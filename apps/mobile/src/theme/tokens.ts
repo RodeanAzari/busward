@@ -42,6 +42,18 @@ export const lightColours: Colours = {
 };
 
 /**
+ * Map fills (DESIGN.md "Map colours"), copied from the map drawn on design/screens/19-map.html.
+ * Only the map style (src/map/style.ts) uses them; markers and labels use the colours above.
+ */
+export const mapColours = {
+  land: '#ECE6F8',
+  park: '#D9EFDD',
+  campus: '#E0D4FA',
+  water: '#CFE3F7',
+  road: '#FFFFFF',
+} as const;
+
+/**
  * Font family names as registered with `useFonts` (see fonts.ts). Each weight is its own family,
  * so styles set `fontFamily` and never `fontWeight` (a synthetic weight would not match).
  */

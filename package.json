@@ -22,7 +22,8 @@
     "campus:walks": "pnpm --filter @bustle/server campus:walks",
     "fixtures:trim": "pnpm --filter @bustle/server fixtures:trim",
     "gtfs:load": "pnpm --filter @bustle/server gtfs:load",
-    "gtfs:refresh": "pnpm --filter @bustle/server gtfs:refresh"
+    "gtfs:refresh": "pnpm --filter @bustle/server gtfs:refresh",
+    "map:tiles": "bash scripts/map-tiles.sh"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -22,6 +22,8 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
     >
       {state.routes.map((route, index) => {
         const options = descriptors[route.key]?.options;
+        // `href: null` (devOnlyTab in a release build) arrives as `hidden`: no item in the bar.
+        if (options?.hidden === true) return null;
         const label = options?.title ?? route.name;
         const focused = index === state.index;
         const icon = tabIconFor(route.name);

@@ -58,15 +58,25 @@ describe('tab icons (DESIGN.md, design/screens)', () => {
     },
   );
 
-  it('has an icon for every Phase 1 tab in the tabs layout', () => {
+  it('has an icon for every tab in the tabs layout', () => {
     const layout = read('../app/(tabs)/_layout.tsx');
     const routes = [...layout.matchAll(/<Tabs\.Screen\s+name="([^"]+)"/g)].map((m) => m[1]);
-    expect(routes).toEqual(['today', 'schedule', 'stops', 'settings']);
+    expect(routes).toEqual(['today', 'schedule', 'map', 'stops', 'settings']);
     for (const route of routes) expect(tabIconFor(route ?? ''), route).not.toBeNull();
   });
 
+  // CLAUDE.md §1: Map is Phase 2, so it may show only in development builds.
+  it('gates Map, and only Map, to development builds', () => {
+    const layout = read('../app/(tabs)/_layout.tsx');
+    const blocks = layout.split('<Tabs.Screen').slice(1);
+    const gated = blocks.filter((block) => block.includes('...devOnlyTab(__DEV__)'));
+    expect(gated).toHaveLength(1);
+    expect(gated[0]).toMatch(/^\s+name="map"/);
+    expect(layout).not.toMatch(/href:/);
+  });
+
   it('has no icon for an unknown route, including inherited object keys', () => {
-    expect(tabIconFor('map')).toBeNull();
+    expect(tabIconFor('ride')).toBeNull();
     expect(tabIconFor('toString')).toBeNull();
   });
 });

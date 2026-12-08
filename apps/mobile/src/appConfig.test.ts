@@ -79,6 +79,13 @@ describe('app.config.ts', () => {
     });
   });
 
+  it('adds MapLibre with the platform location engine, not Google Play services', () => {
+    expect(c.plugins).toContainEqual([
+      '@maplibre/maplibre-react-native',
+      { android: { locationEngine: 'default' } },
+    ]);
+  });
+
   it('adds expo-notifications without options: no background remote notifications (§12.0)', () => {
     expect(c.plugins).toContain('expo-notifications');
   });
