@@ -63,7 +63,9 @@ _Last updated: 2026-12-08_
   planned bus not yet seen during a real trip. Rules: DECISIONS 2026-12-08. Third slice
   (2026-12-08): the bus LTC names for the trip is shown while it finishes its previous trip
   (matched by vehicle id, checked against the block), and "Where's my bus" (08, `/bus/[id]`, dev
-  only) shows stops away and the departure from the student's stop. **Street path:** the route
+  only) shows stops away, the departure from the student's stop and the stop list from the stop
+  the bus last passed to where the student gets off (`progress.stops`, DECISIONS 2026-12-08;
+  founders review the row wording). **Street path:** the route
   line follows GTFS shapes (table `shapes`, migration 0008; `trip.shape` in the vehicle answer,
   else the stop line); the server fills shapes for already-loaded versions from the archive at
   start; a bad shapes.txt only drops the shapes.
@@ -172,6 +174,7 @@ _Last updated: 2026-12-08_
 | # | Need | Blocks |
 |---|---|---|
 | — | Add the Node PATH line to `~/.bashrc` | Convenience only |
+| — | Fix GitHub billing (Settings → Billing and plans): Actions jobs have not started since 2026-12-08; PRs are merged on local checks meanwhile (DECISIONS 2026-12-08) | Green CI on PRs |
 | — | A project contact email for the poller's `User-Agent` (§4.1); a founder's Gmail is in use temporarily (SERVICES checklist) | Public launch |
 | H1 | Domain (hosting chosen: Fly.io Toronto, deployed at `https://bustle-api.fly.dev` 2026-12-04, poller and static feed live); uptime monitor (two checks, see SERVICES "Uptime monitor"); Postgres Developer → Basic before launch | Ops alerts (§5.5), store URLs |
 | H2 | Who enrols with Apple and Google, as an individual or an organisation | Store accounts, Play 14-day closed test |

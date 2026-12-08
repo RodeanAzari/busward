@@ -89,7 +89,9 @@ export function WheresMyBus() {
                   >
                     <View style={[styles.dot, dotStyle(row.mark)]} />
                     <View style={styles.rowText}>
-                      <Text style={styles.rowTitle}>{row.title}</Text>
+                      <Text style={[styles.rowTitle, behind(row.mark) && styles.rowTitleBehind]}>
+                        {row.title}
+                      </Text>
                       {row.detail !== null && <Text style={styles.rowDetail}>{row.detail}</Text>}
                     </View>
                   </View>
@@ -105,11 +107,19 @@ export function WheresMyBus() {
 
 const DOT = 16;
 
-/** 08's dots: the bus pink with a dark ring, your stop filled, the rest hollow. Words say the same. */
+/** Passed and skipped stops are muted, as 08 shows the stop already passed. */
+const behind = (mark: StopMark) => mark === 'passed' || mark === 'skipped';
+
+/**
+ * 08's dots: passed stops a pale fill, the bus pink with a dark ring, your stop filled, the rest
+ * hollow (skipped ones in grey). The row's words say the same.
+ */
 function dotStyle(mark: StopMark) {
   const look: Record<StopMark, { fill: keyof Colours | null; ring: keyof Colours }> = {
+    passed: { fill: 'border', ring: 'border' },
     bus: { fill: 'tagBg', ring: 'tagInk' },
-    between: { fill: null, ring: 'control' },
+    between: { fill: null, ring: 'accent' },
+    skipped: { fill: null, ring: 'control' },
     mine: { fill: 'accent', ring: 'accent' },
     off: { fill: null, ring: 'accent' },
   };
@@ -138,5 +148,6 @@ const styles = StyleSheet.create({
   },
   rowText: { flex: 1, gap: 2 },
   rowTitle: { ...theme.type.rowTitle, color: c.ink },
+  rowTitleBehind: { color: c.muted },
   rowDetail: { ...theme.type.secondary, color: c.muted },
 });

@@ -1940,3 +1940,35 @@ check in `fly.toml`) is unchanged, so a stale LTC feed can never make Fly restar
 - Pure decision in `apps/server/src/feeds/feed-health.ts` (`evaluateFeedHealth`, clock
   injected), 26 tests; six injected bugs (threshold `<=`→`<`, grace off by one, inverted
   status code, `invalid` ignored, quiet end inclusive, repeated logging) were each caught.
+
+**2026-12-08: "Where's my bus" lists the stops (design 08; lead request, P2-8).** Additive
+`progress.stops` in `GET /v1/plans/:id/vehicle` (default null, so an older server's answer still
+parses), built in `packages/gtfs/src/progress.ts` from Trip Updates and the static stop times
+only.
+- **Which stops:** with a fresh live bus on the planned trip, the last stop it has passed, every
+  stop from the one it reaches next (`next`, the same stop as `next_stop_id`) to the boarding
+  stop, skipped ones included and marked, then the alighting stop. Without one (no bus named,
+  stale feed, the bus finishing its previous trip), only the boarding and alighting stops: where
+  the bus is along the trip is not known, so no stop is called passed or next. Stops between
+  boarding and alighting are left out, as in 08.
+- **Times:** each stop's expected departure through `expectedDeparture`, the alighting stop's
+  arrival; `live: false` for a timetable time, which the app shows as "scheduled 6:58" (§5.5).
+  **Passed stops carry no time.** 08 shows "Passed 8:31", but LTC drops a stop from Trip Updates
+  once the bus has passed it, so we have no time we could stand behind; the row says "Passed".
+- **08's "Bus is here · just left"** is shown as the passed stop plus "Bus is heading here" on
+  the next stop: Trip Updates say which stop is next, not that the bus is at a stop. Every row
+  has words (passed, skipped, heading here, your stop, you get off here); the dots only repeat
+  them. A position gone stale on the phone falls back to the two stops, like the stop count.
+
+**2026-12-08: Merging on local checks while GitHub Actions is blocked (founder decision).**
+From 2026-12-08 GitHub Actions on the repo will not start jobs ("recent account payments have
+failed or your spending limit needs to be increased"), so no PR can get green CI. Asked whether
+to wait, fix billing or merge on local checks, the founder chose **merge on local checks**.
+Until billing is fixed, before merging a PR the lead runs the same checks CI runs, on the PR
+branch with main merged in: `pnpm typecheck`, `pnpm lint`, `pnpm test` (with the test Postgres),
+and the gitleaks secret scan over the PR's commits (Docker, `--log-opts="origin/main..HEAD"`).
+The results go in a PR comment, and the PR is merged with `gh pr merge --admin` because branch
+protection still requires the CI check (CLAUDE.md §10.4). `pnpm audit` is not part of the local
+run; it is run by hand when a PR changes dependencies. This is temporary: once a founder fixes
+billing (GitHub → Settings → Billing and plans), PRs go back to needing green CI and this
+entry is closed.
