@@ -58,8 +58,9 @@ _Last updated: 2026-12-08_
   MapLibre (native module). Second slice (2026-12-08):
   during a commute's trip window the tab shows the planned bus (route line from stop positions,
   live marker with its age, or "No live position") from `GET /v1/plans/:id/vehicle`; the server
-  now polls Vehicle Positions; `/v1/map/*` has its own per-IP limit (3,000/min). Not yet seen on
-  a phone. Rules: DECISIONS 2026-12-08.
+  now polls Vehicle Positions; `/v1/map/*` has its own per-IP limit (3,000/min). Deployed
+  2026-12-08; the founder installed the MapLibre build and confirmed the Map tab looks good; the
+  planned bus not yet seen during a real trip. Rules: DECISIONS 2026-12-08.
 - **Security review (2026-12-07):** first draft of `docs/SECURITY_REVIEW.md` (#77). Fixed and
   deployed the same day: per-IP rate limits now key on `Fly-Client-IP` behind Fly
   (`TRUST_FLY_CLIENT_IP` in `fly.toml`; never set it on a server not behind Fly's proxy) and
@@ -89,7 +90,8 @@ _Last updated: 2026-12-08_
   Claude Code may stop the dev server when the machine is low on memory. A native change (new
   module, permission) needs a new development build installed before main serves code that uses
   it: build from the branch, merge, then move the main checkout. Current build (2026-12-07,
-  with expo-location): `4366bc44-cf47-4c8a-9f3f-c327f8ae0a98`. The standalone `preview` profile
+  with expo-location and MapLibre): `e9989f68-168c-4476-83cd-55ec3ddc876b`, installed
+  2026-12-08 as an update over the old one (data kept). The standalone `preview` profile
   (#69) is for other testers, only when the founders ask. iOS waits on Apple
   enrolment and a bundle ID confirmation (H2, H3).
 - **Today alerts (2026-12-04):** only alerts naming the student's routes and either no stops or
@@ -233,8 +235,8 @@ _Last updated: 2026-12-08_
    is on), DST days (2027-03-14, 2027-11-07) and a static feed swap mid-day.
 5. **Later:** Maestro flows; staleness ops alert; About links (H7); after a building is picked in
    the manual form, focus could move to Room (left out: unreliable while the sheet closes on iOS).
-6. **Phase 2 map (P2-8):** dev-only Map tab with the planned bus (2026-12-08). Next: try it on
-   the phone during a real trip; the street path (GTFS shapes are not stored: migration or
+6. **Phase 2 map (P2-8):** dev-only Map tab with the planned bus (2026-12-08). Next: see the planned bus
+   on the phone during a real trip; the street path (GTFS shapes are not stored: migration or
    in-memory parse, ask first); the bus while it finishes its previous trip (match by vehicle
    id); "Where's my bus" (08) stop progress. Before the planner (P2-9): ask the founders about
    hosting, the budget and the 30-address test.
