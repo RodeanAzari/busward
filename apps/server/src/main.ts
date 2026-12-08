@@ -182,6 +182,12 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
     } else {
       log.info({ ...result }, 'static feed refresh');
     }
+    if (result.status === 'loaded' && result.shapeProblems > 0) {
+      log.warn(
+        { sha256: result.sha256, problems: result.shapeProblems },
+        'shapes.txt rejected; feed loaded without shapes (map draws stop lines)',
+      );
+    }
     // §4.1: trip IDs change between versions, so today's plans must be rebuilt.
     if (result.status === 'loaded' && result.activeVersionChanged) {
       await planner.planAll(transitDate(systemClock()));
@@ -192,7 +198,11 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
     // archive, once (DECISIONS 2026-12-08). New versions get them when they load.
     backfillShapes(pool)
       .then((result) => {
-        log.info(result, 'shapes backfill');
+        if (result.rejected.length > 0) {
+          log.warn(result, 'shapes backfill: some archived shapes.txt rejected');
+        } else {
+          log.info(result, 'shapes backfill');
+        }
       })
       .catch((err: unknown) => {
         log.error({ err }, 'shapes backfill failed');

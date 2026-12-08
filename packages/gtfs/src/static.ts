@@ -307,13 +307,20 @@ function readRows<F extends FileName, T = z.output<(typeof Schemas)[F]>>(
 }
 
 /**
+ * Largest shapes.txt accepted. LTC's of 2026-11-11 is 1.5 MB (49,567 points); this leaves 20x
+ * room. Shapes have their own cap because they are not part of the feed parseStaticZip checks.
+ */
+export const MAX_SHAPES_BYTES = 32 * 1024 * 1024;
+
+/**
  * The shapes of a GTFS static zip (shapes.txt; an empty list if the file is absent). Separate
- * from parseStaticZip so the planner, which parses whole feeds into memory, never holds shapes;
- * only shapes.txt is inflated. Throws FeedValidationError for a bad shapes.txt.
+ * from parseStaticZip so the planner, which parses whole feeds into memory, never holds shapes,
+ * and so a bad shapes.txt never stops a feed loading (the map is optional; alerts are not).
+ * Only shapes.txt is inflated. Throws FeedValidationError for a bad or oversized shapes.txt.
  */
 export function parseShapesZip(
   zip: Uint8Array,
-  { maxUncompressedBytes = MAX_UNCOMPRESSED_BYTES }: { maxUncompressedBytes?: number } = {},
+  { maxUncompressedBytes = MAX_SHAPES_BYTES }: { maxUncompressedBytes?: number } = {},
 ): Shape[] {
   const { problems, note } = problemCollector();
   const files = unzipCapped(zip, maxUncompressedBytes, (name) => name === 'shapes.txt');
@@ -345,8 +352,8 @@ export function parseStaticZip(
   { maxUncompressedBytes = MAX_UNCOMPRESSED_BYTES }: { maxUncompressedBytes?: number } = {},
 ): StaticFeed {
   const { problems, note } = problemCollector();
-  // Every entry counts toward the cap; shapes.txt is inflated but read by parseShapesZip only.
-  const files = unzipCapped(zip, maxUncompressedBytes);
+  // shapes.txt is left to parseShapesZip, so its size or content never rejects the feed.
+  const files = unzipCapped(zip, maxUncompressedBytes, (name) => name !== 'shapes.txt');
   const rows = <F extends FileName, T = z.output<(typeof Schemas)[F]>>(
     name: F,
     map?: (row: z.output<(typeof Schemas)[F]>) => T,

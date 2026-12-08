@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FeedValidationError } from '@bustle/gtfs/static';
+import { FeedValidationError, MAX_SHAPES_BYTES } from '@bustle/gtfs/static';
 import { freshTestDb, testDatabaseUrl } from '../db/test-db.ts';
 import {
   backfillShapes,
@@ -162,14 +162,58 @@ describe.skipIf(testDatabaseUrl === undefined)(
       expect(total.rows[0]?.n).toBe('7335');
     });
 
-    it('rejects a feed with a bad shapes.txt and writes nothing', async () => {
+    it('loads a feed with a malformed shapes.txt, without shapes (the map must not hold back alerts)', async () => {
       const broken = edited('shapes.txt', (t) =>
         t.replace('78068,43.003109,-81.173769,1', '78068,143.003109,-81.173769,1'),
       );
-      await expect(loadStaticFeed(db, broken, loadClock)).rejects.toBeInstanceOf(
-        FeedValidationError,
+      const result = await loadStaticFeed(db, broken, loadClock);
+      expect(result).toMatchObject({ status: 'loaded', shapes: 0, shapeProblems: 1 });
+      expect(await counts(db)).toMatchObject({
+        feed_versions: 1,
+        trips: 1565,
+        stop_times: 82413,
+        shapes: 0,
+      });
+    });
+
+    it('loads a feed whose shapes.txt passes the size cap, without shapes', async () => {
+      const files = unzipSync(FIXTURE);
+      const big = strToU8(
+        'shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence\n'.padEnd(MAX_SHAPES_BYTES + 1, ' '),
       );
-      expect(Object.values(await counts(db)).every((n) => n === 0)).toBe(true);
+      const oversized = zipSync({ ...files, 'shapes.txt': big });
+      const result = await loadStaticFeed(db, oversized, loadClock);
+      expect(result).toMatchObject({ status: 'loaded', shapes: 0, shapeProblems: 1 });
+      expect(await counts(db)).toMatchObject({ trips: 1565, stop_times: 82413, shapes: 0 });
+    });
+
+    it('a good feed reports its shapes and no shape problems', async () => {
+      expect(await loadStaticFeed(db, FIXTURE, loadClock)).toMatchObject({
+        shapes: 27,
+        shapeProblems: 0,
+      });
+    });
+
+    it('backfill skips a version whose archived shapes.txt is bad and fills the rest', async () => {
+      const bad = edited('shapes.txt', (t) => t.replace('78068,43.003109,-81.173769,1', 'x,y,z,1'));
+      const badFeed = await loadStaticFeed(db, bad, loadClock);
+      const next = edited('feed_info.txt', (t) =>
+        t.replace('20261129,20270206,2026 November_20261111', '20270207,20270430,2027 Winter'),
+      );
+      const good = await loadStaticFeed(db, next, loadClock);
+      for (const zip of [bad, next]) {
+        await dbArchive(db).put(sha256(zip), zip, {
+          fetchedAt: '2026-11-25T08:30:00Z',
+          lastModified: null,
+        });
+      }
+      await db.query('delete from shapes');
+      expect(await backfillShapes(db)).toEqual({
+        filled: [good.id],
+        notArchived: [],
+        rejected: [badFeed.id],
+      });
+      expect(await count(db, 'shapes')).toBe(27);
     });
 
     it('backfills shapes for a version loaded before the table existed, from its archive', async () => {
@@ -187,13 +231,18 @@ describe.skipIf(testDatabaseUrl === undefined)(
       expect(await backfillShapes(db)).toEqual({
         filled: [archived.id],
         notArchived: [unarchived.id],
+        rejected: [],
       });
       const per = await db.query<{ id: number; n: string }>(
         `select feed_version_id as id, count(*)::text as n from shapes group by 1`,
       );
       expect(per.rows).toEqual([{ id: archived.id, n: '27' }]);
       // Nothing left to fill: a second run changes nothing.
-      expect(await backfillShapes(db)).toEqual({ filled: [], notArchived: [unarchived.id] });
+      expect(await backfillShapes(db)).toEqual({
+        filled: [],
+        notArchived: [unarchived.id],
+        rejected: [],
+      });
       expect(await count(db, 'shapes')).toBe(27);
     });
 

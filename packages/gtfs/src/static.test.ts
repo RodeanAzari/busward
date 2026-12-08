@@ -3,6 +3,7 @@ import { strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
   FeedValidationError,
+  MAX_SHAPES_BYTES,
   MAX_UNCOMPRESSED_BYTES,
   parseGtfsDate,
   parseGtfsTime,
@@ -275,7 +276,10 @@ describe('parseStaticZip uncompressed size cap (security review F3)', () => {
   const real = new Uint8Array(
     readFileSync(new URL('../../../data/fixtures/ltc/2026-11-24/static.zip', import.meta.url)),
   );
-  const total = Object.values(unzipSync(real)).reduce((n, f) => n + f.byteLength, 0);
+  // shapes.txt is not part of the feed parseStaticZip reads (parseShapesZip has its own cap).
+  const total = Object.entries(unzipSync(real))
+    .filter(([name]) => name !== 'shapes.txt')
+    .reduce((n, [, f]) => n + f.byteLength, 0);
 
   it('accepts a real zip that unpacks to exactly the cap and refuses it one byte under', () => {
     expect(parseStaticZip(real, { maxUncompressedBytes: total }).stops.length).toBeGreaterThan(0);
@@ -382,12 +386,20 @@ describe('parseShapesZip', () => {
     );
   });
 
-  it('applies the uncompressed size cap to shapes.txt', () => {
-    const bomb = claimSize(
+  it('applies its own size cap to shapes.txt, which never rejects the rest of the feed', () => {
+    const bomb = claimSize(zip(withFile('shapes.txt', header)), 'shapes.txt', MAX_SHAPES_BYTES + 1);
+    expect(() => parseShapesZip(bomb)).toThrow(/unpacks to more than/);
+    expect(parseStaticZip(bomb).trips).toHaveLength(1);
+    // Larger than the whole feed's cap too: still not parseStaticZip's concern.
+    const huge = claimSize(
       zip(withFile('shapes.txt', header)),
       'shapes.txt',
       MAX_UNCOMPRESSED_BYTES + 1,
     );
-    expect(() => parseShapesZip(bomb)).toThrow(/unpacks to more than/);
+    expect(parseStaticZip(huge).trips).toHaveLength(1);
+  });
+
+  it('a malformed shapes.txt never stops parseStaticZip', () => {
+    expect(parseStaticZip(zip(withFile('shapes.txt', 'garbage\n1,2\n'))).trips).toHaveLength(1);
   });
 });

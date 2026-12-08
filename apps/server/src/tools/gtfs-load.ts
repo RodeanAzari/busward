@@ -36,8 +36,13 @@ try {
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   if (result.status === 'loaded') {
     console.log(
-      `loaded "${result.feedVersion}" as version ${String(result.id)}: ${String(result.rows)} rows in ${seconds} s`,
+      `loaded "${result.feedVersion}" as version ${String(result.id)}: ${String(result.rows)} rows and ${String(result.shapes)} shapes in ${seconds} s`,
     );
+    if (result.shapeProblems > 0) {
+      console.warn(
+        `shapes.txt rejected (${String(result.shapeProblems)} problems); loaded without shapes`,
+      );
+    }
   } else {
     console.log(`already loaded as version ${String(result.id)}`);
   }
