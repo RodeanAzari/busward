@@ -469,6 +469,13 @@ export const PlanVehicleResponse = z.object({
       recorded_at: z.iso.datetime(),
       /** Seconds between `recorded_at` and `as_of`; never over 120 (older is no position). */
       age_seconds: z.int().nonnegative(),
+      /**
+       * `on_this_trip`: the bus is running the planned trip. `finishing_previous_trip`: the bus
+       * LTC named for the planned trip is still on the trip before it in its block (DECISIONS
+       * 2026-12-08); say so: it is not on its way to the student yet. Defaults to `on_this_trip`
+       * for a server from before this field, which matched only buses on the planned trip.
+       */
+      status: z.enum(['on_this_trip', 'finishing_previous_trip']).default('on_this_trip'),
     })
     .nullable(),
   /** Why `vehicle` is null; null when it is set. */
@@ -482,6 +489,34 @@ export const PlanVehicleResponse = z.object({
       'position_stale',
     ])
     .nullable(),
+  /**
+   * "Where's my bus" (design 08; DECISIONS 2026-12-08): the bus's progress to the boarding stop.
+   * Null when `trip` is null or the timetable no longer has the trip (and from a server from
+   * before this field).
+   */
+  progress: z
+    .object({
+      /** `passed`: the bus has left the boarding stop. `skipped`, `canceled`: LTC says so. */
+      boarding: z.enum(['upcoming', 'passed', 'skipped', 'canceled']),
+      /** When the bus should leave the boarding stop; null unless `upcoming`. */
+      departure: z
+        .object({
+          at: z.iso.datetime(),
+          scheduled_at: z.iso.datetime(),
+          /** From LTC's live prediction; false means the timetable, labelled so (§5.5). */
+          live: z.boolean(),
+        })
+        .nullable(),
+      /**
+       * Stops the bus still calls at up to and including the boarding stop (1: the boarding stop
+       * is next), counted from `next_stop_id`. Only while a live bus is on the planned trip;
+       * null otherwise (no live bus, finishing its previous trip, or not `upcoming`).
+       */
+      stops_away: z.int().positive().nullable(),
+      next_stop_id: z.string().nullable(),
+    })
+    .nullable()
+    .default(null),
 });
 export type PlanVehicleResponse = z.infer<typeof PlanVehicleResponse>;
 

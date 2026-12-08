@@ -44,6 +44,11 @@ export interface RtTripUpdate {
    * the timetable copied out, not a prediction (live.ts).
    */
   hasVehicle: boolean;
+  /**
+   * LTC's id for that bus (`trip_update.vehicle.id`), when sent. It is the same id as in Vehicle
+   * Positions, so a bus still finishing its previous trip can be found (vehicle.ts).
+   */
+  vehicleId?: string;
   stops: RtStopUpdate[];
 }
 
@@ -176,6 +181,7 @@ export function decodeTripUpdates(bytes: Uint8Array): TripUpdatesFeed {
       startDate: tu.trip.startDate,
       relationship: tu.trip.scheduleRelationship ?? 'SCHEDULED',
       hasVehicle: tu.vehicle !== undefined,
+      ...(tu.vehicle?.id !== undefined && tu.vehicle.id !== '' ? { vehicleId: tu.vehicle.id } : {}),
       stops: tu.stopTimeUpdate,
     });
   }

@@ -4,10 +4,15 @@
 //
 // Real LTC route 13 (fixture ltc/2026-11-24), Tuesday 2026-12-01, as position.test.ts: home
 // RICHQUEE, class 9:30 EST; the planned bus is trip 2317793, leaving RICHQUEE (seq 46) 13:48Z.
+// stop_times.txt: seq 44 WELLDUN3 13:46:00Z, 45 QUEECLAR 13:47:13Z. trips.txt: block 114564;
+// the trip before 2317793 in it is 2317719 (starts 12:17Z), the one after 2317727 (14:18Z).
+// No real-time capture matches this zip's trip ids, so the Trip Updates here are built by hand
+// in the shape the decoder gives; the matching itself is tested on real feeds in packages/gtfs.
 
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
 import type { VehiclePositionsFeed } from '@bustle/gtfs/rt-vehicles';
 import { ErrorResponse, PlanVehicleResponse, TodayResponse } from '@bustle/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
@@ -48,6 +53,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
     let app: FastifyInstance;
     let planner: Planner;
     let vehicles: VehiclePositionsFeed | null = null;
+    let tripUpdates: TripUpdatesFeed | null = null;
     let dev: TestDevice;
     let other: TestDevice;
     let planId: string;
@@ -69,7 +75,15 @@ describe.skipIf(testDatabaseUrl === undefined)(
         },
         silent,
       );
-      app = apiApp(pool, clock.clock, undefined, undefined, undefined, undefined, () => vehicles);
+      app = apiApp(
+        pool,
+        clock.clock,
+        undefined,
+        undefined,
+        undefined,
+        () => tripUpdates,
+        () => vehicles,
+      );
       other = await createDevice(app);
     });
     afterAll(async () => {
@@ -80,6 +94,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
     beforeEach(async () => {
       clock.set(`${DAY}T13:40:00Z`);
       vehicles = null;
+      tripUpdates = null;
       dev = await createDevice(app);
       await call('PUT', '/v1/places', { places: [{ stop_id: 'RICHQUEE' }] });
       await call('POST', '/v1/schedule-items', CLASS);
@@ -100,13 +115,19 @@ describe.skipIf(testDatabaseUrl === undefined)(
       return PlanVehicleResponse.parse(res.json());
     };
     /** A Vehicle Positions feed with one bus on `tripId`, measured `ageSecs` before now. */
-    const bus = (tripId: string, ageSecs = 20, startDate = DAY): VehiclePositionsFeed => {
+    const bus = (
+      tripId: string,
+      ageSecs = 20,
+      startDate = DAY,
+      vehicleId: string | null = null,
+    ): VehiclePositionsFeed => {
       const now = clock.clock();
       return {
         timestamp: now.subtract({ seconds: 5 }),
         rejected: 0,
         vehicles: [
           {
+            vehicleId,
             tripId,
             startDate: Temporal.PlainDate.from(startDate),
             lat: 42.99,
@@ -118,6 +139,37 @@ describe.skipIf(testDatabaseUrl === undefined)(
       };
     };
     const errorCode = (res: { json: () => unknown }) => ErrorResponse.parse(res.json()).error.code;
+    const t = (hms: string) => Temporal.Instant.from(`${DAY}T${hms}Z`);
+    /** Trip Updates naming bus B7 for the planned trip, with it next reaching WELLDUN3 (seq 44). */
+    const named = (): TripUpdatesFeed => ({
+      timestamp: clock.clock().subtract({ seconds: 5 }),
+      rejected: 0,
+      trips: [
+        {
+          tripId: TRIP,
+          routeId: '13',
+          directionId: 1,
+          startDate: Temporal.PlainDate.from(DAY),
+          relationship: 'SCHEDULED',
+          hasVehicle: true,
+          vehicleId: 'B7',
+          stops: [
+            ['WELLDUN3', 44, '13:47:30', '13:46:00'],
+            ['QUEECLAR', 45, '13:48:00', '13:47:13'],
+            ['RICHQUEE', 46, '13:49:00', '13:48:00'],
+          ].map(([stopId, seq, time, sch]) => {
+            const e = { time: t(String(time)), scheduled: t(String(sch)) };
+            return {
+              stopId: String(stopId),
+              stopSequence: Number(seq),
+              skipped: false,
+              arrival: e,
+              departure: e,
+            };
+          }),
+        },
+      ],
+    });
 
     it("the planned bus's live position and its path from boarding to alighting", async () => {
       vehicles = bus(TRIP, 40);
@@ -131,6 +183,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
         bearing: 180,
         recorded_at: `${DAY}T13:39:20Z`,
         age_seconds: 40,
+        status: 'on_this_trip',
       });
       expect(r.trip).toMatchObject({
         trip_id: TRIP,
@@ -218,12 +271,69 @@ describe.skipIf(testDatabaseUrl === undefined)(
       expect(await parsed()).toMatchObject({ vehicle: null, reason: 'position_stale' });
     });
 
+    it("where's my bus: stops away and the live departure while the bus is on the trip", async () => {
+      tripUpdates = named();
+      vehicles = bus(TRIP, 20, DAY, 'B7');
+      const r = await parsed();
+      expect(r.vehicle?.status).toBe('on_this_trip');
+      expect(r.progress).toEqual({
+        boarding: 'upcoming',
+        departure: { at: `${DAY}T13:49:00Z`, scheduled_at: `${DAY}T13:48:00Z`, live: true },
+        stops_away: 3,
+        next_stop_id: 'WELLDUN3',
+      });
+    });
+
+    it('the named bus finishing the trip before ours in its block, labelled so', async () => {
+      tripUpdates = named();
+      vehicles = bus('2317719', 20, DAY, 'B7');
+      const r = await parsed();
+      expect(r.reason).toBeNull();
+      expect(r.vehicle).toMatchObject({ lat: 42.99, status: 'finishing_previous_trip' });
+      // Not on our trip yet: no stop count, but the departure LTC predicts.
+      expect(r.progress).toMatchObject({ stops_away: null, departure: { live: true } });
+      // The trip after ours in the block is not "previous".
+      vehicles = bus('2317727', 20, DAY, 'B7');
+      expect(await parsed()).toMatchObject({ vehicle: null, reason: 'not_tracked' });
+    });
+
+    it('no Trip Updates: the timetabled departure, labelled as not live', async () => {
+      vehicles = bus(TRIP, 20, DAY, 'B7');
+      const r = await parsed();
+      expect(r.progress).toEqual({
+        boarding: 'upcoming',
+        departure: { at: `${DAY}T13:48:00Z`, scheduled_at: `${DAY}T13:48:00Z`, live: false },
+        stops_away: null,
+        next_stop_id: null,
+      });
+    });
+
+    it('the bus past the boarding stop, or the trip cancelled, says so', async () => {
+      tripUpdates = {
+        ...named(),
+        trips: named().trips.map((x) => ({
+          ...x,
+          stops: x.stops.slice(2).map((st) => ({ ...st, stopSequence: 47, stopId: 'RICHKEN1' })),
+        })),
+      };
+      vehicles = bus(TRIP, 20, DAY, 'B7');
+      expect((await parsed()).progress).toMatchObject({ boarding: 'passed', departure: null });
+      tripUpdates = {
+        ...named(),
+        trips: named().trips.map((x) => ({ ...x, relationship: 'CANCELED' as const })),
+      };
+      const r = await parsed();
+      expect(r).toMatchObject({ vehicle: null, reason: 'canceled' });
+      expect(r.progress).toMatchObject({ boarding: 'canceled', departure: null });
+    });
+
     it('a return trip has no single planned bus', async () => {
       vehicles = bus(TRIP);
       expect(await parsed(returnId)).toMatchObject({
         trip: null,
         vehicle: null,
         reason: 'no_trip',
+        progress: null,
       });
     });
 

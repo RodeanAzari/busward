@@ -6,7 +6,8 @@ import type { LngLat } from './area';
 // The student's bus on the Map tab (P2-8, second slice): what to draw and say from the
 // server's answer to GET /v1/plans/:id/vehicle. A position is shown only while it is at most
 // 120 s old, counting the time since the answer arrived (§4.1, §5.5); otherwise the map says
-// "No live position" in words and draws no bus.
+// "No live position" in words and draws no bus. A bus still finishing its previous trip (the one
+// LTC named for ours, DECISIONS 2026-12-08) is shown and says so.
 
 const s = strings.map;
 
@@ -19,6 +20,8 @@ export type BusView =
       readonly route: string;
       readonly at: LngLat;
       readonly ageSecs: number;
+      /** The named bus is still on the trip before ours. */
+      readonly previousTrip: boolean;
     }
   | { readonly kind: 'none'; readonly route: string; readonly canceled: boolean };
 
@@ -39,14 +42,24 @@ export function busView(
   if (v === null) return { kind: 'none', route, canceled: answer.reason === 'canceled' };
   const ageSecs = v.age_seconds + Math.max(0, Math.floor((now - receivedAt) / 1000));
   if (ageSecs > MAX_POSITION_AGE_SECS) return { kind: 'none', route, canceled: false };
-  return { kind: 'live', route, at: [v.lon, v.lat], ageSecs };
+  return {
+    kind: 'live',
+    route,
+    at: [v.lon, v.lat],
+    ageSecs,
+    previousTrip: v.status === 'finishing_previous_trip',
+  };
 }
 
 /** The card's two lines; also read by screen readers. Never colour alone (§8). */
 export function busText(view: BusView): { title: string; detail: string } {
   const title = fill(s.busTitle, { route: view.route });
   if (view.kind === 'live') {
-    return { title, detail: fill(s.busUpdated, { seconds: String(view.ageSecs) }) };
+    const seconds = String(view.ageSecs);
+    return {
+      title,
+      detail: fill(view.previousTrip ? s.busPreviousTrip : s.busUpdated, { seconds }),
+    };
   }
   return { title, detail: view.canceled ? s.busCanceled : s.busNoPosition };
 }
@@ -85,7 +98,10 @@ export function busGeoJson(view: BusView | null): GeoJSON.FeatureCollection<GeoJ
         : [
             {
               type: 'Feature',
-              properties: { route: view.route, label: s.busMarker },
+              properties: {
+                route: view.route,
+                label: view.previousTrip ? s.busMarkerPrevious : s.busMarker,
+              },
               geometry: { type: 'Point', coordinates: [view.at[0], view.at[1]] },
             },
           ],

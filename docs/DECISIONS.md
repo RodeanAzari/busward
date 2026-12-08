@@ -1818,6 +1818,51 @@ slice).** The Map tab now shows the student's bus during a commute's trip window
   so an unknown path under `/v1/map/` still counts toward the general limit. The files are static
   and cached on the phone for a day; serving them costs little. Revisit with traffic data.
 
+**2026-12-08: The bus on its previous trip, and "Where's my bus" (founder approval today; P2-8,
+design 08).** Both are additions to `GET /v1/plans/:id/vehicle`; the Map tab and the new screen
+stay development-only.
+- **What the feed offers (measured on every committed fixture, 2026-11-24 to 2026-12-02, with a
+  throwaway script):** every Trip Updates `trip_update.vehicle` carries an `id` (and a `label`),
+  and every Vehicle Positions entity carries `vehicle.id`, the same ids. A bus is named on at
+  most two trips at once (the one it is on and the next). In all 1,004 trip-snapshots from
+  2026-11-30 on (where the zip matches the live trip ids) in which the named bus was on another
+  trip in Vehicle Positions, that trip was earlier in the same static `block_id`. The loader
+  keeps `block_id` (static.ts, `trips.block_id`), so both were available; the vehicle id is used
+  and the block is the check.
+- **Matching (packages/gtfs/src/vehicle.ts):** a bus on our trip (trip_id + service date) comes
+  first. Otherwise the bus Trip Updates name for our trip (fresh feed, same service date) is
+  shown only if Vehicle Positions put it on a trip earlier in our trip's block on the timetable;
+  a bus that has moved on to a later trip, is in another block, or has no timetable to check is
+  not shown. A cancelled trip stays `canceled`; stale feeds or positions are no position, as
+  before. The answer's `vehicle.status` says `on_this_trip` or `finishing_previous_trip`
+  (default `on_this_trip`, so an older server's answer still parses: it matched only that case).
+  The app says "Finishing its previous trip, position updated 40 s ago" on the Map card and labels
+  the marker "Your bus, on its previous trip".
+- **Stop progress (packages/gtfs/src/progress.ts), `progress` in the answer:** `boarding`
+  (`upcoming`, `passed`, `skipped`, `canceled`), `departure` (`at`, `scheduled_at`, `live`) and
+  `stops_away` with `next_stop_id`. The departure is LTC's prediction through `expectedDeparture`
+  when live.ts gives one, else the timetable with `live: false`, shown as "Scheduled · no live
+  data" (§5.5). Stops away count the stops the bus still calls at up to and including the
+  boarding stop (1 = yours is next), skipped stops not counted, and are given only while a fresh
+  position puts the bus on our trip and Trip Updates name a bus for it; a bus on its previous trip
+  gets no count. **They come from Trip Updates, not from Vehicle Positions' stop fields:** in the
+  fixtures `current_stop_sequence` and `stop_id` named different stops in about half of all
+  positions, and where Trip Updates' next stop and `current_stop_sequence` differed by two or
+  more stops, the bus's own position lay on the segment leading to Trip Updates' stop 356 times
+  and to Vehicle Positions' 24 times. The bus's next stop is the first stop of our trip that
+  live.ts does not call passed or skipped and whose expected departure is not before the feed's
+  header (LTC keeps some passed stops listed with past times). The boarding stop counts as passed
+  by the same rule.
+- **Screen:** `/bus/[id]` ("Where's my bus", 08), reached by a "Where's my bus?" button on the
+  Map tab's bus card, development builds only like the Map tab (the route redirects home in
+  release builds and its JavaScript is dropped). Hero "Your bus in N min" (until it leaves the
+  student's stop), a tag ("Live position", "On its previous trip", "No live position"), "13
+  stops away" or "Your stop is next", the departure line, and a stop list: where the bus is
+  heading, "11 more stops", your stop with its time, where you get off. Every row has words; the
+  dots only repeat them. Refreshed every 30 s only while on screen. The "Riders reported" card
+  (crowd reports) is a later feature and not shown. Intermediate stop names and times are not
+  listed (the answer does not carry them). Founders review the wording.
+
 **2026-12-08: The planned bus's route line follows the streets (GTFS shapes; founder approval
 2026-12-08).** The Map tab drew straight lines between stops; it now draws the street path from
 the feed's `shapes.txt`.

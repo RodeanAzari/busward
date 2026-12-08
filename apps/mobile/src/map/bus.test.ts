@@ -27,8 +27,10 @@ const answer = (over: Partial<PlanVehicleResponse> = {}): PlanVehicleResponse =>
     bearing: 344,
     recorded_at: '2026-11-30T23:46:59Z',
     age_seconds: 41,
+    status: 'on_this_trip',
   },
   reason: null,
+  progress: null,
   ...over,
 });
 const T = Date.parse('2026-11-30T23:47:40Z');
@@ -40,7 +42,15 @@ describe('busView', () => {
       route: '2',
       at: [-81.17347, 43.002159],
       ageSecs: 41,
+      previousTrip: false,
     });
+  });
+
+  it('the bus named for our trip, still on its previous trip, is shown and marked so', () => {
+    const base = answer();
+    if (base.vehicle === null) throw new Error('fixture');
+    const prev = answer({ vehicle: { ...base.vehicle, status: 'finishing_previous_trip' } });
+    expect(busView(prev, T, T)).toMatchObject({ kind: 'live', previousTrip: true });
   });
 
   it('the age keeps counting after the answer arrived', () => {
@@ -89,6 +99,20 @@ describe('busText', () => {
       title: 'Your bus · Route 2',
       detail: 'Live position, updated 41 s ago',
     });
+  });
+  it('says when the bus is still finishing its previous trip', () => {
+    const base = answer();
+    if (base.vehicle === null) throw new Error('fixture');
+    const prev = busView(
+      answer({ vehicle: { ...base.vehicle, status: 'finishing_previous_trip' } }),
+      T,
+      T,
+    );
+    if (prev === null) throw new Error('no view');
+    expect(busText(prev).detail).toBe('Finishing its previous trip, position updated 41 s ago');
+    expect(busGeoJson(prev).features[0]?.properties?.label).toBe('Your bus, on its previous trip');
+    const live = busView(answer(), T, T);
+    expect(busGeoJson(live).features[0]?.properties?.label).toBe('Your bus');
   });
   it('says plainly when there is no live position', () => {
     expect(busText({ kind: 'none', route: '2', canceled: false }).detail).toBe('No live position');

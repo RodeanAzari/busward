@@ -13,6 +13,8 @@ import { EpochSeconds, Header, RealtimeFeedError, ServiceDate } from './rt.ts';
 const { FeedMessage } = GtfsRealtimeBindings.transit_realtime;
 
 export interface RtVehicle {
+  /** LTC's id for the bus (`vehicle.vehicle.id`); the one Trip Updates name; null if absent. */
+  vehicleId: string | null;
   tripId: string;
   /** As LTC sends it: the calendar date after midnight (see above). */
   startDate: Temporal.PlainDate;
@@ -42,6 +44,7 @@ const Entity = z.object({
         bearing: z.number().min(0).max(360).optional(),
       }),
       timestamp: EpochSeconds.optional(),
+      vehicle: z.object({ id: z.string().max(100).optional() }).optional(),
     })
     .optional(),
 });
@@ -74,6 +77,7 @@ export function decodeVehiclePositions(bytes: Uint8Array): VehiclePositionsFeed 
     // Not a vehicle entity, or a bus on no trip: nothing to match it to.
     if (v?.trip === undefined) continue;
     vehicles.push({
+      vehicleId: v.vehicle?.id !== undefined && v.vehicle.id !== '' ? v.vehicle.id : null,
       tripId: v.trip.tripId,
       startDate: v.trip.startDate,
       lat: v.position.latitude,
