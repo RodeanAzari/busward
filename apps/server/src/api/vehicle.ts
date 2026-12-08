@@ -3,9 +3,10 @@
 // the path instead, like the other /plans/:id routes, so nothing about the device is in a query
 // string. The bus is the first one of the plan in force (after a re-plan, the new one), matched
 // to LTC's Vehicle Positions in gtfs/vehicle.ts (before its trip starts, the bus LTC named for it
-// while it finishes its previous trip). `progress` is "Where's my bus" (design 08): stops away
-// and the departure from the boarding stop, from Trip Updates (gtfs/progress.ts). Vehicle positions are public LTC data; the only
-// user data here is which plan, and only the owning device can ask (§10.3).
+// while it finishes its previous trip). `progress` is "Where's my bus" (design 08): stops away,
+// the departure from the boarding stop and the stop list, from Trip Updates (gtfs/progress.ts).
+// Vehicle positions are public LTC data; the only user data here is which plan, and only the
+// owning device can ask (§10.3).
 
 import type { FastifyInstance } from 'fastify';
 import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
@@ -119,6 +120,15 @@ export function vehicleRoutes(app: FastifyInstance, deps: VehicleDeps): void {
                     },
               stops_away: progress.stopsAway,
               next_stop_id: progress.nextStopId,
+              stops:
+                progress.stops?.map((st) => ({
+                  stop_id: st.stopId,
+                  stop_sequence: st.stopSequence,
+                  state: st.state,
+                  at: st.at?.toString() ?? null,
+                  live: st.live,
+                  role: st.role,
+                })) ?? null,
             },
     });
   });

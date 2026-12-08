@@ -11,6 +11,12 @@
 // that live.ts does not call passed or skipped and whose expected departure is not before the
 // feed's header. The departure is live only when live.ts gives a prediction (read through
 // `expectedDeparture`); otherwise it is the timetable, and says so (§5.5).
+//
+// `stops` is design 08's stop list: with the bus on our trip, the last stop it has passed, then
+// every stop from the one it reaches next to the boarding stop (skipped ones kept and marked),
+// then the alighting stop. Without it, the boarding and alighting stops only. Passed stops carry
+// no time: LTC drops them from Trip Updates, so we have none we could stand behind. The
+// alighting stop's time is its arrival, every other stop's its departure.
 
 import { serviceTimeToInstant } from '@bustle/shared';
 import { expectedDeparture, indexLive, NO_LIVE } from './live.ts';
@@ -46,6 +52,20 @@ export interface StopProgress {
    */
   readonly nextStopId: string | null;
   readonly stopsAway: number | null;
+  /** Design 08's stop list, in trip order; null unless the boarding stop is `upcoming`. */
+  readonly stops: readonly ProgressStop[] | null;
+}
+
+export interface ProgressStop {
+  readonly stopId: string;
+  readonly stopSequence: number;
+  /** `next`: the stop the bus reaches next (only with the bus on our trip). */
+  readonly state: 'passed' | 'next' | 'upcoming' | 'skipped';
+  /** Departure (arrival at the alighting stop); null for `passed` and `skipped`. */
+  readonly at: Temporal.Instant | null;
+  /** `at` is from a live prediction; false means the timetable (§5.5). */
+  readonly live: boolean;
+  readonly role: 'boarding' | 'alighting' | null;
 }
 
 type StopState =
@@ -79,12 +99,19 @@ export function stopProgress(
   );
   const live = tu === null ? NO_LIVE : indexLive({ ...tu, trips: ours });
 
-  const stateOf = (st: StopTime): StopState => {
+  /** The stop's state, timed by its departure, or its arrival when `arrive`. */
+  const stateOf = (st: StopTime, arrive = false): StopState => {
     const timetabled = serviceTimeToInstant(tt.date, st.departureSecs + trip.offsetSecs);
     const l = live.at(leg.tripId, leg.serviceDate, st.stopSequence, st.stopId);
     switch (l.kind) {
-      case 'none':
-        return { kind: 'upcoming', at: timetabled, live: false };
+      case 'none': {
+        const secs = arrive ? st.arrivalSecs : st.departureSecs;
+        return {
+          kind: 'upcoming',
+          at: serviceTimeToInstant(tt.date, secs + trip.offsetSecs),
+          live: false,
+        };
+      }
       case 'canceled':
       case 'skipped':
       case 'passed':
@@ -97,14 +124,20 @@ export function stopProgress(
         // LTC's own past: the bus has left (live.ts keeps some passed stops listed).
         if (tu !== null && Temporal.Instant.compare(at, tu.timestamp) < 0)
           return { kind: 'passed' };
-        return { kind: 'upcoming', at, live: true };
+        return { kind: 'upcoming', at: arrive ? l.arriveAt : at, live: true };
       }
     }
   };
 
   const boarding = stateOf(visit.stopTime);
   if (boarding.kind !== 'upcoming') {
-    return { boarding: boarding.kind, departure: null, nextStopId: null, stopsAway: null };
+    return {
+      boarding: boarding.kind,
+      departure: null,
+      nextStopId: null,
+      stopsAway: null,
+      stops: null,
+    };
   }
   const departure = {
     at: boarding.at,
@@ -112,17 +145,57 @@ export function stopProgress(
     live: boarding.live,
   };
 
+  const toRow = (
+    st: StopTime,
+    state: StopState,
+    role: ProgressStop['role'],
+    next = false,
+  ): ProgressStop => ({
+    stopId: st.stopId,
+    stopSequence: st.stopSequence,
+    state:
+      state.kind === 'upcoming'
+        ? next
+          ? 'next'
+          : 'upcoming'
+        : state.kind === 'skipped'
+          ? 'skipped'
+          : 'passed',
+    at: state.kind === 'upcoming' ? state.at : null,
+    live: state.kind === 'upcoming' && state.live,
+    role,
+  });
+  const alightStop = trip.stopTimes.find((st) => st.stopSequence === leg.toSeq);
+  const alighting =
+    alightStop === undefined ? [] : [toRow(alightStop, stateOf(alightStop, true), 'alighting')];
+
   const tracked = ours[0]?.hasVehicle === true;
   if (!busOnTrip || !tracked) {
-    return { boarding: 'upcoming', departure, nextStopId: null, stopsAway: null };
+    return {
+      boarding: 'upcoming',
+      departure,
+      nextStopId: null,
+      stopsAway: null,
+      stops: [toRow(visit.stopTime, boarding, 'boarding'), ...alighting],
+    };
   }
-  let nextStopId: string | null = null;
-  let stopsAway = 0;
-  for (const st of trip.stopTimes) {
-    if (st.stopSequence > leg.fromSeq) break;
-    if (stateOf(st).kind !== 'upcoming') continue;
-    nextStopId ??= st.stopId;
-    stopsAway++;
-  }
-  return { boarding: 'upcoming', departure, nextStopId, stopsAway };
+  const upTo = trip.stopTimes
+    .filter((st) => st.stopSequence <= leg.fromSeq)
+    .map((st) => ({ st, state: stateOf(st) }));
+  // The boarding stop is upcoming, so there is a next stop at or before it.
+  const nextIdx = upTo.findIndex((x) => x.state.kind === 'upcoming');
+  const lastPassed = upTo.slice(0, nextIdx).findLastIndex((x) => x.state.kind === 'passed');
+  const shown = upTo.slice(lastPassed === -1 ? nextIdx : lastPassed);
+  const stops = shown.map(({ st, state }) =>
+    toRow(st, state, st.stopSequence === leg.fromSeq ? 'boarding' : null, st === upTo[nextIdx]?.st),
+  );
+  const nextStopId = upTo[nextIdx]?.st.stopId ?? null;
+  const stopsAway = upTo.filter((x) => x.state.kind === 'upcoming').length;
+  return {
+    boarding: 'upcoming',
+    departure,
+    nextStopId,
+    stopsAway,
+    stops: [...stops, ...alighting],
+  };
 }

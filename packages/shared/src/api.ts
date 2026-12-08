@@ -514,6 +514,28 @@ export const PlanVehicleResponse = z.object({
        */
       stops_away: z.int().positive().nullable(),
       next_stop_id: z.string().nullable(),
+      /**
+       * Design 08's stop list, in trip order. With a live bus on the planned trip: the last stop
+       * it passed, each stop from `next` to the boarding stop (skipped ones included), then the
+       * alighting stop; otherwise the boarding and alighting stops only. Null unless `upcoming`
+       * (and from a server from before this field).
+       */
+      stops: z
+        .array(
+          z.object({
+            stop_id: z.string(),
+            stop_sequence: z.int(),
+            /** `next`: the stop the bus reaches next. `skipped`: LTC says it will not stop. */
+            state: z.enum(['passed', 'next', 'upcoming', 'skipped']),
+            /** Departure (arrival at the alighting stop); null for `passed` and `skipped`. */
+            at: z.iso.datetime().nullable(),
+            /** `at` is LTC's live prediction; false means the timetable (§5.5). */
+            live: z.boolean(),
+            role: z.enum(['boarding', 'alighting']).nullable(),
+          }),
+        )
+        .nullable()
+        .default(null),
     })
     .nullable()
     .default(null),

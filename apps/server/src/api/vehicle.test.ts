@@ -4,7 +4,8 @@
 //
 // Real LTC route 13 (fixture ltc/2026-11-24), Tuesday 2026-12-01, as position.test.ts: home
 // RICHQUEE, class 9:30 EST; the planned bus is trip 2317793, leaving RICHQUEE (seq 46) 13:48Z.
-// stop_times.txt: seq 44 WELLDUN3 13:46:00Z, 45 QUEECLAR 13:47:13Z. trips.txt: block 114564;
+// stop_times.txt: seq 43 WELLHOR1 13:44:13Z, 44 WELLDUN3 13:46:00Z, 45 QUEECLAR 13:47:13Z, 58
+// DELAHALL (the alighting stop) 14:01:00Z. trips.txt: block 114564;
 // the trip before 2317793 in it is 2317719 (starts 12:17Z), the one after 2317727 (14:18Z).
 // No real-time capture matches this zip's trip ids, so the Trip Updates here are built by hand
 // in the shape the decoder gives; the matching itself is tested on real feeds in packages/gtfs.
@@ -281,6 +282,50 @@ describe.skipIf(testDatabaseUrl === undefined)(
         departure: { at: `${DAY}T13:49:00Z`, scheduled_at: `${DAY}T13:48:00Z`, live: true },
         stops_away: 3,
         next_stop_id: 'WELLDUN3',
+        // 43 WELLHOR1 is below the first stop LTC lists, so passed; the alighting stop is not in
+        // the Trip Updates, so its timetabled arrival, not live.
+        stops: [
+          {
+            stop_id: 'WELLHOR1',
+            stop_sequence: 43,
+            state: 'passed',
+            at: null,
+            live: false,
+            role: null,
+          },
+          {
+            stop_id: 'WELLDUN3',
+            stop_sequence: 44,
+            state: 'next',
+            at: `${DAY}T13:47:30Z`,
+            live: true,
+            role: null,
+          },
+          {
+            stop_id: 'QUEECLAR',
+            stop_sequence: 45,
+            state: 'upcoming',
+            at: `${DAY}T13:48:00Z`,
+            live: true,
+            role: null,
+          },
+          {
+            stop_id: 'RICHQUEE',
+            stop_sequence: 46,
+            state: 'upcoming',
+            at: `${DAY}T13:49:00Z`,
+            live: true,
+            role: 'boarding',
+          },
+          {
+            stop_id: 'DELAHALL',
+            stop_sequence: 58,
+            state: 'upcoming',
+            at: `${DAY}T14:01:00Z`,
+            live: false,
+            role: 'alighting',
+          },
+        ],
       });
     });
 
@@ -305,6 +350,24 @@ describe.skipIf(testDatabaseUrl === undefined)(
         departure: { at: `${DAY}T13:48:00Z`, scheduled_at: `${DAY}T13:48:00Z`, live: false },
         stops_away: null,
         next_stop_id: null,
+        stops: [
+          {
+            stop_id: 'RICHQUEE',
+            stop_sequence: 46,
+            state: 'upcoming',
+            at: `${DAY}T13:48:00Z`,
+            live: false,
+            role: 'boarding',
+          },
+          {
+            stop_id: 'DELAHALL',
+            stop_sequence: 58,
+            state: 'upcoming',
+            at: `${DAY}T14:01:00Z`,
+            live: false,
+            role: 'alighting',
+          },
+        ],
       });
     });
 
@@ -317,14 +380,18 @@ describe.skipIf(testDatabaseUrl === undefined)(
         })),
       };
       vehicles = bus(TRIP, 20, DAY, 'B7');
-      expect((await parsed()).progress).toMatchObject({ boarding: 'passed', departure: null });
+      expect((await parsed()).progress).toMatchObject({
+        boarding: 'passed',
+        departure: null,
+        stops: null,
+      });
       tripUpdates = {
         ...named(),
         trips: named().trips.map((x) => ({ ...x, relationship: 'CANCELED' as const })),
       };
       const r = await parsed();
       expect(r).toMatchObject({ vehicle: null, reason: 'canceled' });
-      expect(r.progress).toMatchObject({ boarding: 'canceled', departure: null });
+      expect(r.progress).toMatchObject({ boarding: 'canceled', departure: null, stops: null });
     });
 
     it('a return trip has no single planned bus', async () => {

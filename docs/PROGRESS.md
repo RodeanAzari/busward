@@ -63,7 +63,9 @@ _Last updated: 2026-12-08_
   planned bus not yet seen during a real trip. Rules: DECISIONS 2026-12-08. Third slice
   (2026-12-08): the bus LTC names for the trip is shown while it finishes its previous trip
   (matched by vehicle id, checked against the block), and "Where's my bus" (08, `/bus/[id]`, dev
-  only) shows stops away and the departure from the student's stop. **Street path:** the route
+  only) shows stops away, the departure from the student's stop and the stop list from the stop
+  the bus last passed to where the student gets off (`progress.stops`, DECISIONS 2026-12-08;
+  founders review the row wording). **Street path:** the route
   line follows GTFS shapes (table `shapes`, migration 0008; `trip.shape` in the vehicle answer,
   else the stop line); the server fills shapes for already-loaded versions from the archive at
   start; a bad shapes.txt only drops the shapes.
