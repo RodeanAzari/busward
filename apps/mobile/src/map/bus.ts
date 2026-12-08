@@ -64,11 +64,15 @@ export function busText(view: BusView): { title: string; detail: string } {
   return { title, detail: view.canceled ? s.busCanceled : s.busNoPosition };
 }
 
-/** The route line: the stops the bus calls at from boarding to alighting. */
+/**
+ * The route line from boarding to alighting: the street path (`shape`) when the server has
+ * one, else straight lines between the stops the bus calls at.
+ */
 export function pathGeoJson(
   answer: PlanVehicleResponse | undefined,
 ): GeoJSON.FeatureCollection<GeoJSON.LineString> {
-  const path = answer?.trip?.path ?? [];
+  const trip = answer?.trip;
+  const path = trip?.shape ?? trip?.path ?? [];
   return {
     type: 'FeatureCollection',
     features:

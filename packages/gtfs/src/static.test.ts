@@ -3,9 +3,11 @@ import { strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
   FeedValidationError,
+  MAX_SHAPES_BYTES,
   MAX_UNCOMPRESSED_BYTES,
   parseGtfsDate,
   parseGtfsTime,
+  parseShapesZip,
   parseStaticZip,
 } from './static.ts';
 
@@ -274,7 +276,10 @@ describe('parseStaticZip uncompressed size cap (security review F3)', () => {
   const real = new Uint8Array(
     readFileSync(new URL('../../../data/fixtures/ltc/2026-11-24/static.zip', import.meta.url)),
   );
-  const total = Object.values(unzipSync(real)).reduce((n, f) => n + f.byteLength, 0);
+  // shapes.txt is not part of the feed parseStaticZip reads (parseShapesZip has its own cap).
+  const total = Object.entries(unzipSync(real))
+    .filter(([name]) => name !== 'shapes.txt')
+    .reduce((n, [, f]) => n + f.byteLength, 0);
 
   it('accepts a real zip that unpacks to exactly the cap and refuses it one byte under', () => {
     expect(parseStaticZip(real, { maxUncompressedBytes: total }).stops.length).toBeGreaterThan(0);
@@ -299,5 +304,102 @@ describe('parseStaticZip uncompressed size cap (security review F3)', () => {
   it('fflate never writes past the size a header claims (what makes the cap sufficient)', () => {
     const z = claimSize(zipSync({ 'a.txt': strToU8('x'.repeat(100_000)) }), 'a.txt', 10);
     expect(unzipSync(z)['a.txt']?.byteLength).toBe(10);
+  });
+});
+
+describe('parseShapesZip', () => {
+  const real = new Uint8Array(
+    readFileSync(new URL('../../../data/fixtures/ltc/2026-11-30/static.zip', import.meta.url)),
+  );
+
+  it('reads every shape of the real fixture in shape_pt_sequence order', () => {
+    const shapes = parseShapesZip(real);
+    expect(shapes).toHaveLength(27);
+    expect(shapes.reduce((n, s) => n + s.points.length, 0)).toBe(7335);
+    const s = shapes.find((x) => x.shapeId === '78068');
+    expect(s?.points).toHaveLength(53);
+    expect(s?.points[0]).toEqual({ lat: 43.003109, lon: -81.173769 });
+    expect(s?.points[1]).toEqual({ lat: 43.00234, lon: -81.173369 });
+    expect(s?.points[52]).toEqual({ lat: 43.00881, lon: -81.158339 });
+    // Every trip's shape_id names a shape in the file.
+    const ids = new Set(shapes.map((x) => x.shapeId));
+    for (const t of parseStaticZip(real).trips) expect(ids.has(t.shapeId ?? '')).toBe(true);
+  });
+
+  const header = 'shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence\n';
+  const shapesOf = (text: string) => parseShapesZip(zip(withFile('shapes.txt', text)));
+  const shapeProblems = (text: string): string[] => {
+    try {
+      shapesOf(text);
+    } catch (e) {
+      if (e instanceof FeedValidationError) return [...e.problems];
+      throw e;
+    }
+    return [];
+  };
+
+  it('orders points by shape_pt_sequence, not file order, and keeps shapes apart', () => {
+    const shapes = shapesOf(
+      header + 'A,43.2,-81.2,20\nB,43.0,-81.0,1\nA,43.1,-81.1,10\nB,43.05,-81.05,2\n',
+    );
+    expect(shapes).toEqual([
+      {
+        shapeId: 'A',
+        points: [
+          { lat: 43.1, lon: -81.1 },
+          { lat: 43.2, lon: -81.2 },
+        ],
+      },
+      {
+        shapeId: 'B',
+        points: [
+          { lat: 43.0, lon: -81.0 },
+          { lat: 43.05, lon: -81.05 },
+        ],
+      },
+    ]);
+  });
+
+  it('accepts and ignores shape_dist_traveled (LTC does not publish it)', () => {
+    const withDist =
+      'shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence,shape_dist_traveled\n' +
+      'A,43.0,-81.0,1,0\nA,43.1,-81.1,2,\n';
+    expect(shapesOf(withDist)[0]?.points).toHaveLength(2);
+  });
+
+  it('is empty when the zip has no shapes.txt (the file is optional in GTFS)', () => {
+    expect(parseShapesZip(zip(VALID))).toEqual([]);
+  });
+
+  it('rejects bad coordinates, a repeated sequence, a one-point shape and missing columns', () => {
+    expect(shapeProblems(header + 'A,93.0,-81.0,1\nA,43.1,-81.1,2\nA,43.2,-81.2,3\n')).toEqual([
+      'shapes.txt line 2: shape_pt_lat: expected a number -90–90',
+    ]);
+    expect(shapeProblems(header + 'A,43.0,-81.0,1\nA,43.1,-81.1,1\n')).toEqual([
+      'shapes.txt: shape A repeats shape_pt_sequence 1',
+    ]);
+    expect(shapeProblems(header + 'A,43.0,-81.0,1\n')).toEqual([
+      'shapes.txt: shape A has fewer than two points',
+    ]);
+    expect(shapeProblems('shape_id,shape_pt_lat,shape_pt_lon\nA,43.0,-81.0\n')).toContain(
+      'shapes.txt: missing column shape_pt_sequence',
+    );
+  });
+
+  it('applies its own size cap to shapes.txt, which never rejects the rest of the feed', () => {
+    const bomb = claimSize(zip(withFile('shapes.txt', header)), 'shapes.txt', MAX_SHAPES_BYTES + 1);
+    expect(() => parseShapesZip(bomb)).toThrow(/unpacks to more than/);
+    expect(parseStaticZip(bomb).trips).toHaveLength(1);
+    // Larger than the whole feed's cap too: still not parseStaticZip's concern.
+    const huge = claimSize(
+      zip(withFile('shapes.txt', header)),
+      'shapes.txt',
+      MAX_UNCOMPRESSED_BYTES + 1,
+    );
+    expect(parseStaticZip(huge).trips).toHaveLength(1);
+  });
+
+  it('a malformed shapes.txt never stops parseStaticZip', () => {
+    expect(parseStaticZip(zip(withFile('shapes.txt', 'garbage\n1,2\n'))).trips).toHaveLength(1);
   });
 });

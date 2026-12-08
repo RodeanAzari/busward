@@ -19,6 +19,7 @@ import type { Timetables } from '../engine/timetables.ts';
 import { deviceIdOf } from './auth.ts';
 import type { ApiDeps } from './deps.ts';
 import { ApiError, parseRequest } from './errors.ts';
+import { legShape } from './leg-shape.ts';
 
 export interface VehicleDeps extends ApiDeps {
   /** Latest Trip Updates feed from the poller; null if none received (or not polling). */
@@ -65,8 +66,11 @@ export function vehicleRoutes(app: FastifyInstance, deps: VehicleDeps): void {
     // The stored plan schema requires at least one leg; a row without is corrupt.
     if (leg === undefined) throw new Error('planned commute has no legs');
 
-    const tt = (await deps.timetables.forDate(leg.serviceDate))?.timetable ?? null;
+    const day = await deps.timetables.forDate(leg.serviceDate);
+    const tt = day?.timetable ?? null;
     const path = tt === null ? null : legPath(tt, leg);
+    const shape =
+      day === null ? null : await legShape(deps.pool, day.version.id, day.timetable, leg);
     const tripUpdates = deps.currentTripUpdates();
     const v = vehicleForLeg(
       leg,
@@ -86,6 +90,7 @@ export function vehicleRoutes(app: FastifyInstance, deps: VehicleDeps): void {
         from_stop_id: leg.fromStopId,
         to_stop_id: leg.toStopId,
         path: (path ?? []).map((p) => ({ stop_id: p.stopId, lat: p.lat, lon: p.lon })),
+        shape,
       },
       vehicle:
         v.kind === 'live'

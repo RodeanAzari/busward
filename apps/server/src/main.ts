@@ -9,7 +9,7 @@ import { decodeVehiclePositions, type VehiclePositionsFeed } from '@bustle/gtfs/
 import { createFeedLogger } from './feeds/feed-logger.ts';
 import { feedAgeSeconds, initialPollerState, runPoller } from './feeds/poller.ts';
 import { LTC_FEEDS, pollerUserAgent } from './feeds/sources.ts';
-import { currentFeedVersion } from './feeds/static-loader.ts';
+import { backfillShapes, currentFeedVersion } from './feeds/static-loader.ts';
 import { dbArchive, refreshStaticFeed } from './feeds/static-refresh.ts';
 import { runDaily } from './jobs/daily.ts';
 import { enforceRetention } from './jobs/retention.ts';
@@ -182,12 +182,31 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
     } else {
       log.info({ ...result }, 'static feed refresh');
     }
+    if (result.status === 'loaded' && result.shapeProblems > 0) {
+      log.warn(
+        { sha256: result.sha256, problems: result.shapeProblems },
+        'shapes.txt rejected; feed loaded without shapes (map draws stop lines)',
+      );
+    }
     // §4.1: trip IDs change between versions, so today's plans must be rebuilt.
     if (result.status === 'loaded' && result.activeVersionChanged) {
       await planner.planAll(transitDate(systemClock()));
     }
   };
   pollers.push(
+    // Versions loaded before the shapes table (migration 0008) get their shapes from the
+    // archive, once (DECISIONS 2026-12-08). New versions get them when they load.
+    backfillShapes(pool)
+      .then((result) => {
+        if (result.rejected.length > 0) {
+          log.warn(result, 'shapes backfill: some archived shapes.txt rejected');
+        } else {
+          log.info(result, 'shapes backfill');
+        }
+      })
+      .catch((err: unknown) => {
+        log.error({ err }, 'shapes backfill failed');
+      }),
     refresh()
       .catch((err: unknown) => {
         log.error({ err }, 'static feed refresh at startup failed');

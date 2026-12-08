@@ -23,6 +23,7 @@
     "./monitor": "./src/monitor.ts",
     "./position": "./src/position.ts",
     "./progress": "./src/progress.ts",
+    "./shape": "./src/shape.ts",
     "./return-alert": "./src/return-alert.ts"
   },
   "scripts": {

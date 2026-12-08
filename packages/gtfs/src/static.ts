@@ -49,6 +49,11 @@ export interface StopTime {
   pickupType: number;
   dropOffType: number;
 }
+/** A shapes.txt shape: the street path a trip's bus drives, in shape_pt_sequence order. */
+export interface Shape {
+  shapeId: string;
+  points: { lat: number; lon: number }[];
+}
 export interface StaticFeed {
   info: FeedInfo;
   routes: Route[];
@@ -188,10 +193,18 @@ const Schemas = {
     end_date: date,
   }),
   'calendar_dates.txt': z.object({ service_id: req, date, exception_type: int(1, 2) }),
+  // shape_dist_traveled is optional in GTFS and absent from LTC's feed (both shapes.txt and
+  // stop_times.txt, checked on the 2026-11-11 zip), so it is not read (DECISIONS 2026-12-08).
+  'shapes.txt': z.object({
+    shape_id: req,
+    shape_pt_lat: num(-90, 90),
+    shape_pt_lon: num(-180, 180),
+    shape_pt_sequence: int(0, 1_000_000),
+  }),
 } as const;
 type FileName = keyof typeof Schemas;
 
-const OPTIONAL_FILES = new Set<FileName>(['calendar.txt', 'calendar_dates.txt']);
+const OPTIONAL_FILES = new Set<FileName>(['calendar.txt', 'calendar_dates.txt', 'shapes.txt']);
 const MAX_PROBLEMS = 200;
 
 /**
@@ -203,16 +216,24 @@ const MAX_PROBLEMS = 200;
  */
 export const MAX_UNCOMPRESSED_BYTES = 128 * 1024 * 1024;
 
-/** Parse, validate and cross-check a GTFS static zip. Throws FeedValidationError listing every problem found (up to 200). */
-export function parseStaticZip(
-  zip: Uint8Array,
-  { maxUncompressedBytes = MAX_UNCOMPRESSED_BYTES }: { maxUncompressedBytes?: number } = {},
-): StaticFeed {
-  const problems: string[] = [];
-  const note = (p: string) => {
-    if (problems.length < MAX_PROBLEMS) problems.push(p);
-  };
+type Note = (problem: string) => void;
 
+function problemCollector(): { problems: string[]; note: Note } {
+  const problems: string[] = [];
+  return {
+    problems,
+    note: (p) => {
+      if (problems.length < MAX_PROBLEMS) problems.push(p);
+    },
+  };
+}
+
+/** Unzip the entries `wanted` accepts, refusing a zip whose accepted entries pass the cap. */
+function unzipCapped(
+  zip: Uint8Array,
+  maxUncompressedBytes: number,
+  wanted: (name: string) => boolean = () => true,
+): Record<string, Uint8Array> {
   let files: Record<string, Uint8Array>;
   let declared = 0;
   try {
@@ -220,6 +241,7 @@ export function parseStaticZip(
     // first entry that passes the cap keeps what was inflated within it.
     files = unzipSync(zip, {
       filter: (entry) => {
+        if (!wanted(entry.name)) return false;
         declared += entry.originalSize;
         return declared <= maxUncompressedBytes;
       },
@@ -232,53 +254,110 @@ export function parseStaticZip(
       `zip unpacks to more than ${String(maxUncompressedBytes)} bytes`,
     ]);
   }
+  return files;
+}
 
-  /**
-   * Valid rows of one file, each passed through `map` as it is parsed, so a large file
-   * (stop_times) never holds every parsed row and its mapped copy at the same time.
-   */
-  function rows<F extends FileName, T = z.output<(typeof Schemas)[F]>>(
-    name: F,
-    map: (row: z.output<(typeof Schemas)[F]>) => T = (row) => row as T,
-  ): T[] {
-    const bytes = files[name];
-    if (bytes === undefined) {
-      if (!OPTIONAL_FILES.has(name)) note(`${name}: missing`);
-      return [];
-    }
-    const schema = Schemas[name];
-    const shape = schema.shape as Record<string, z.ZodType>;
-    let cols: (readonly [string, number])[] = [];
-    const out: T[] = [];
-    try {
-      forEachCsvRow(
-        new TextDecoder('utf-8', { fatal: true }).decode(bytes),
-        (header) => {
-          cols = Object.keys(shape).map((k) => [k, header.indexOf(k)] as const);
-          for (const [k, i] of cols) {
-            if (i < 0 && !shape[k]?.safeParse(undefined).success)
-              note(`${name}: missing column ${k}`);
-          }
-        },
-        (fields, _raw, line) => {
-          const obj: Record<string, string> = {};
-          for (const [k, i] of cols) if (i >= 0) obj[k] = fields[i] ?? '';
-          const parsed = schema.safeParse(obj);
-          if (parsed.success) out.push(map(parsed.data as z.output<(typeof Schemas)[F]>));
-          else {
-            const issue = parsed.error.issues[0];
-            note(
-              `${name} line ${String(line)}: ${String(issue?.path.join('.'))}: ${String(issue?.message)}`,
-            );
-          }
-        },
-      );
-    } catch (e) {
-      note(`${name}: ${(e as Error).message}`);
-      return [];
-    }
-    return out;
+/**
+ * Valid rows of one file, each passed through `map` as it is parsed, so a large file
+ * (stop_times) never holds every parsed row and its mapped copy at the same time.
+ */
+function readRows<F extends FileName, T = z.output<(typeof Schemas)[F]>>(
+  files: Record<string, Uint8Array>,
+  note: Note,
+  name: F,
+  map: (row: z.output<(typeof Schemas)[F]>) => T = (row) => row as T,
+): T[] {
+  const bytes = files[name];
+  if (bytes === undefined) {
+    if (!OPTIONAL_FILES.has(name)) note(`${name}: missing`);
+    return [];
   }
+  const schema = Schemas[name];
+  const shape = schema.shape as Record<string, z.ZodType>;
+  let cols: (readonly [string, number])[] = [];
+  const out: T[] = [];
+  try {
+    forEachCsvRow(
+      new TextDecoder('utf-8', { fatal: true }).decode(bytes),
+      (header) => {
+        cols = Object.keys(shape).map((k) => [k, header.indexOf(k)] as const);
+        for (const [k, i] of cols) {
+          if (i < 0 && !shape[k]?.safeParse(undefined).success)
+            note(`${name}: missing column ${k}`);
+        }
+      },
+      (fields, _raw, line) => {
+        const obj: Record<string, string> = {};
+        for (const [k, i] of cols) if (i >= 0) obj[k] = fields[i] ?? '';
+        const parsed = schema.safeParse(obj);
+        if (parsed.success) out.push(map(parsed.data as z.output<(typeof Schemas)[F]>));
+        else {
+          const issue = parsed.error.issues[0];
+          note(
+            `${name} line ${String(line)}: ${String(issue?.path.join('.'))}: ${String(issue?.message)}`,
+          );
+        }
+      },
+    );
+  } catch (e) {
+    note(`${name}: ${(e as Error).message}`);
+    return [];
+  }
+  return out;
+}
+
+/**
+ * Largest shapes.txt accepted. LTC's of 2026-11-11 is 1.5 MB (49,567 points); this leaves 20x
+ * room. Shapes have their own cap because they are not part of the feed parseStaticZip checks.
+ */
+export const MAX_SHAPES_BYTES = 32 * 1024 * 1024;
+
+/**
+ * The shapes of a GTFS static zip (shapes.txt; an empty list if the file is absent). Separate
+ * from parseStaticZip so the planner, which parses whole feeds into memory, never holds shapes,
+ * and so a bad shapes.txt never stops a feed loading (the map is optional; alerts are not).
+ * Only shapes.txt is inflated. Throws FeedValidationError for a bad or oversized shapes.txt.
+ */
+export function parseShapesZip(
+  zip: Uint8Array,
+  { maxUncompressedBytes = MAX_SHAPES_BYTES }: { maxUncompressedBytes?: number } = {},
+): Shape[] {
+  const { problems, note } = problemCollector();
+  const files = unzipCapped(zip, maxUncompressedBytes, (name) => name === 'shapes.txt');
+  const byShape = new Map<string, { seq: number; lat: number; lon: number }[]>();
+  for (const r of readRows(files, note, 'shapes.txt')) {
+    const pt = { seq: r.shape_pt_sequence, lat: r.shape_pt_lat, lon: r.shape_pt_lon };
+    const list = byShape.get(r.shape_id);
+    if (list) list.push(pt);
+    else byShape.set(r.shape_id, [pt]);
+  }
+  const shapes: Shape[] = [];
+  for (const [shapeId, pts] of byShape) {
+    pts.sort((a, b) => a.seq - b.seq);
+    if (pts.length < 2) note(`shapes.txt: shape ${shapeId} has fewer than two points`);
+    for (let i = 1; i < pts.length; i++) {
+      if (pts[i]?.seq === pts[i - 1]?.seq) {
+        note(`shapes.txt: shape ${shapeId} repeats shape_pt_sequence ${String(pts[i]?.seq)}`);
+      }
+    }
+    shapes.push({ shapeId, points: pts.map((p) => ({ lat: p.lat, lon: p.lon })) });
+  }
+  if (problems.length > 0) throw new FeedValidationError(problems);
+  return shapes;
+}
+
+/** Parse, validate and cross-check a GTFS static zip. Throws FeedValidationError listing every problem found (up to 200). */
+export function parseStaticZip(
+  zip: Uint8Array,
+  { maxUncompressedBytes = MAX_UNCOMPRESSED_BYTES }: { maxUncompressedBytes?: number } = {},
+): StaticFeed {
+  const { problems, note } = problemCollector();
+  // shapes.txt is left to parseShapesZip, so its size or content never rejects the feed.
+  const files = unzipCapped(zip, maxUncompressedBytes, (name) => name !== 'shapes.txt');
+  const rows = <F extends FileName, T = z.output<(typeof Schemas)[F]>>(
+    name: F,
+    map?: (row: z.output<(typeof Schemas)[F]>) => T,
+  ): T[] => readRows(files, note, name, map);
 
   const agency = rows('agency.txt');
   for (const a of agency) {

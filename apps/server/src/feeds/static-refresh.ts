@@ -36,7 +36,14 @@ export interface RefreshDeps {
 }
 
 export type RefreshResult =
-  | { status: 'loaded'; sha256: string; feedVersion: string; activeVersionChanged: boolean }
+  | {
+      status: 'loaded';
+      sha256: string;
+      feedVersion: string;
+      activeVersionChanged: boolean;
+      /** Problems that made shapes.txt be skipped (the feed loaded without shapes); 0 if none. */
+      shapeProblems: number;
+    }
   | { status: 'unchanged'; sha256: string }
   | { status: 'invalid'; sha256: string; problems: string };
 
@@ -80,6 +87,7 @@ export async function refreshStaticFeed(deps: RefreshDeps): Promise<RefreshResul
     feedVersion: loaded.feedVersion,
     // §4.1: when the version in force changes, every future commute must be re-planned.
     activeVersionChanged: before?.id !== after?.id,
+    shapeProblems: loaded.shapeProblems,
   };
 }
 

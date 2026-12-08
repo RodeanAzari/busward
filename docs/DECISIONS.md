@@ -1862,3 +1862,45 @@ stay development-only.
   dots only repeat them. Refreshed every 30 s only while on screen. The "Riders reported" card
   (crowd reports) is a later feature and not shown. Intermediate stop names and times are not
   listed (the answer does not carry them). Founders review the wording.
+
+**2026-12-08: The planned bus's route line follows the streets (GTFS shapes; founder approval
+2026-12-08).** The Map tab drew straight lines between stops; it now draws the street path from
+the feed's `shapes.txt`.
+- **What LTC publishes** (full 2026-11-11 zip): 214 shapes, 49,567 points (at most 876 in one
+  shape), columns `shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence`. Every trip has a
+  `shape_id` naming one of them. There is **no `shape_dist_traveled`**, in `shapes.txt` or
+  `stop_times.txt`, so stops are placed on the shape by geometry only and the column is not read
+  (no code path for data LTC does not send; add it if a future feed has it in both files).
+- **Storage:** table `shapes` (migration 0008; static data, no user data, no `device_id`), one
+  row per shape per feed version with two `double precision[]` arrays (`lats`, `lons`) in
+  `shape_pt_sequence` order; primary key `(feed_version_id, shape_id)` serves the only lookup (one
+  whole shape); `ON DELETE CASCADE` from `feed_versions` like the other static tables. Measured on
+  the full feed: **0.97 MB** per version (968 kB total relation, TOASTed arrays) against **4.6
+  MB** for one row per point with its primary key. `parseShapesZip` (packages/gtfs/src/static.ts)
+  is separate from `parseStaticZip` so the planner's in-memory feeds never hold shapes; it
+  inflates only `shapes.txt`, under its own 32 MB cap (`parseStaticZip` no longer inflates it).
+- **Shapes are best-effort (lead decision 2026-12-08):** the map is Phase 2 and must never
+  degrade alerts (CLAUDE.md §2.1, §2.4). A bad or oversized `shapes.txt` (bad coordinate,
+  repeated sequence, a one-point shape, past the cap) loads the feed without shapes and logs a
+  warning with the problem count only; a missing one gives no shapes. The app then draws the
+  stop line.
+- **Filling the version in force:** new versions get their shapes in the load transaction.
+  Versions loaded before migration 0008 have none; at start the server (the process that runs
+  the poller) fills every version without shapes from its archived zip (`backfillShapes`,
+  logged as "shapes backfill"). A version whose archived `shapes.txt` is bad is listed as
+  `rejected` (warning) and the others are still filled. No manual step after deploy.
+- **Cutting** (`packages/gtfs/src/shape.ts`, pure): every stop of the trip is placed on the
+  shape in stop order, never going back along it, choosing the placement for the whole trip at
+  once (dynamic programming over segments, least total stop-to-shape distance). A shape that
+  passes a stop twice (loops at malls and termini, out-and-backs) puts it on the pass that fits
+  the stops around it, not the nearest pass. The line runs from the boarding stop's place to
+  the alighting stop's. It is null, and the app draws the stop line as before, when any stop of
+  the ride is more than **100 m** from the shape, the stops run against the shape, or the trip
+  has no shape. Measured over every trip pattern of the full feed: median stop 6.6 m from its
+  shape, 99th percentile 32 m, the worst mall and terminus stops 60–90 m (ARGYMAL2, SOWESUNN,
+  VICZONC, COMMPOM4), and one outlier: route 13's shape 78192 starts 451 m and 214 m from that
+  trip's first two stops (WELLDUN3, QUEECLAR), so rides from those two stops fall back. Every
+  other ride between consecutive stops gets a shape. Worst cut 15 ms (95 stops × 876 points).
+- **API (additive within /v1):** `trip.shape` in `PlanVehicleResponse`: `[{lat, lon}]` (at
+  least two points) or null; absent from older servers. `trip.path` (the stops) is unchanged,
+  so the app still has the stops when there is no shape.

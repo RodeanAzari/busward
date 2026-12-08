@@ -137,6 +137,29 @@ export const calendarDates = pgTable(
   ],
 );
 
+/**
+ * shapes.txt, one row per shape with its points as two arrays in shape_pt_sequence order (the
+ * Map tab draws the planned bus's street path; DECISIONS 2026-12-08). One row per point would
+ * be about five times larger (4.6 MB against 0.97 MB for the 2026-11-11 feed) for a table only
+ * ever read one whole shape at a time.
+ */
+export const shapes = pgTable(
+  'shapes',
+  {
+    feedVersionId: version(),
+    shapeId: text('shape_id').notNull(),
+    lats: doublePrecision('lats').array().notNull(),
+    lons: doublePrecision('lons').array().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.feedVersionId, t.shapeId] }),
+    check(
+      'shapes_points',
+      sql`cardinality(${t.lats}) = cardinality(${t.lons}) and cardinality(${t.lats}) >= 2`,
+    ),
+  ],
+);
+
 // ---- Feed logger (CLAUDE.md §4.4). No user data. One row per trip per stop: the last
 // prediction seen before the bus passed the stop. Stats key on route, direction, stop and
 // scheduled time, never trip_id (renumbered every feed version); trip_id and stop_sequence

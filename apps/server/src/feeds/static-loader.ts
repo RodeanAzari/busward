@@ -2,7 +2,13 @@
 // Validation happens before any write, and the write is one transaction, so a bad or
 // interrupted load leaves every existing version exactly as it was.
 
-import { parseStaticZip, type StaticFeed } from '@bustle/gtfs/static';
+import {
+  FeedValidationError,
+  parseShapesZip,
+  parseStaticZip,
+  type Shape,
+  type StaticFeed,
+} from '@bustle/gtfs/static';
 import { versionFor, type FeedVersionSpan } from '@bustle/gtfs/service';
 import { transitDate, type Clock } from '@bustle/shared';
 import { insertRows, type Db } from '../db/insert-rows.ts';
@@ -11,7 +17,16 @@ import { sha256 } from './capture.ts';
 export type { Db };
 
 export type LoadResult =
-  | { status: 'loaded'; id: number; feedVersion: string; rows: number }
+  | {
+      status: 'loaded';
+      id: number;
+      feedVersion: string;
+      rows: number;
+      /** Shapes stored (0 when shapes.txt is absent or was rejected). */
+      shapes: number;
+      /** Problems that made shapes.txt be skipped; 0 when it loaded. Logged as a warning. */
+      shapeProblems: number;
+    }
   | { status: 'already_loaded'; id: number };
 
 async function writeFeed(db: Db, id: number, feed: StaticFeed): Promise<number> {
@@ -142,6 +157,38 @@ async function writeFeed(db: Db, id: number, feed: StaticFeed): Promise<number> 
   );
 }
 
+/** Insert one version's shapes, one row per shape (DECISIONS 2026-12-08). */
+async function writeShapes(db: Db, id: number, shapes: readonly Shape[]): Promise<void> {
+  if (shapes.length === 0) return;
+  // A row holds arrays, which unnest (insertRows) cannot build, so the rows go as one JSON
+  // parameter; json_to_recordset turns each JSON array into float8[].
+  await db.query(
+    `insert into shapes (feed_version_id, shape_id, lats, lons)
+     select $1, s.shape_id, s.lats, s.lons
+       from json_to_recordset($2::json) as s(shape_id text, lats float8[], lons float8[])`,
+    [
+      id,
+      JSON.stringify(
+        shapes.map((s) => ({
+          shape_id: s.shapeId,
+          lats: s.points.map((p) => p.lat),
+          lons: s.points.map((p) => p.lon),
+        })),
+      ),
+    ],
+  );
+}
+
+/** The zip's shapes, or none with the number of problems found if shapes.txt is bad. */
+function shapesOrNone(zip: Uint8Array): { shapes: Shape[]; problems: number } {
+  try {
+    return { shapes: parseShapesZip(zip), problems: 0 };
+  } catch (err) {
+    if (err instanceof FeedValidationError) return { shapes: [], problems: err.problems.length };
+    throw err;
+  }
+}
+
 /**
  * Validate and load `zip` as a new version. The same bytes are loaded once (keyed by sha256).
  * Throws FeedValidationError for a bad feed and rethrows database errors; either way nothing
@@ -157,6 +204,9 @@ export async function loadStaticFeed(db: Db, zip: Uint8Array, clock: Clock): Pro
   if (found) return { status: 'already_loaded', id: found.id };
 
   const feed = parseStaticZip(zip);
+  // Shapes only draw the map (Phase 2): a bad shapes.txt loads the feed without them, so it can
+  // never hold back the schedule that alerts depend on (CLAUDE.md §2.1).
+  const { shapes, problems: shapeProblems } = shapesOrNone(zip);
 
   await db.query('begin');
   try {
@@ -174,8 +224,16 @@ export async function loadStaticFeed(db: Db, zip: Uint8Array, clock: Clock): Pro
     const id = inserted.rows[0]?.id;
     if (id === undefined) throw new Error('feed_versions insert returned no id');
     const rows = await writeFeed(db, id, feed);
+    await writeShapes(db, id, shapes);
     await db.query('commit');
-    return { status: 'loaded', id, feedVersion: feed.info.version, rows };
+    return {
+      status: 'loaded',
+      id,
+      feedVersion: feed.info.version,
+      rows,
+      shapes: shapes.length,
+      shapeProblems,
+    };
   } catch (err) {
     try {
       await db.query('rollback');
@@ -186,6 +244,44 @@ export async function loadStaticFeed(db: Db, zip: Uint8Array, clock: Clock): Pro
     }
     throw err;
   }
+}
+
+/**
+ * Fill `shapes` for loaded versions that have none, from their archived zips. Versions loaded
+ * before the table existed (migration 0008) have no shapes; this runs at server start so the
+ * version in force gets them without a manual step. A version whose zip has no shapes.txt, or
+ * is not archived, is left as it is and reparsed (shapes.txt only) at the next start; so is one
+ * whose shapes.txt is bad (`rejected`), without stopping the others.
+ */
+export async function backfillShapes(
+  db: Db,
+): Promise<{ filled: number[]; notArchived: number[]; rejected: number[] }> {
+  const missing = await db.query<{ id: number; sha256: string }>(
+    `select v.id, v.sha256 from feed_versions v
+      where not exists (select 1 from shapes s where s.feed_version_id = v.id)
+      order by v.id`,
+  );
+  const filled: number[] = [];
+  const notArchived: number[] = [];
+  const rejected: number[] = [];
+  for (const v of missing.rows) {
+    const res = await db.query<{ zip: Buffer }>(
+      'select zip from static_feed_archive where sha256 = $1',
+      [v.sha256],
+    );
+    const zip = res.rows[0]?.zip;
+    if (zip === undefined) {
+      notArchived.push(v.id);
+      continue;
+    }
+    const { shapes, problems } = shapesOrNone(new Uint8Array(zip));
+    if (problems > 0) rejected.push(v.id);
+    if (shapes.length === 0) continue;
+    // One statement, so a crash leaves the version with all its shapes or none.
+    await writeShapes(db, v.id, shapes);
+    filled.push(v.id);
+  }
+  return { filled, notArchived, rejected };
 }
 
 export interface LoadedVersion extends FeedVersionSpan {

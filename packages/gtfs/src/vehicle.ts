@@ -166,8 +166,8 @@ export interface PathPoint {
 
 /**
  * The stops the leg's trip calls at from the boarding stop to the alighting stop, in order,
- * as the line to draw. Stop positions, not the street path: the loader does not keep GTFS
- * shapes. Null when the timetable does not have that trip on that service date (another feed
+ * as the line to draw. Stop positions, not the street path (the street path is the GTFS shape,
+ * cut in apps/server/src/api/leg-shape.ts). Null when the timetable does not have that trip on that service date (another feed
  * version).
  */
 export function legPath(tt: Timetable, leg: LegRef): PathPoint[] | null {

@@ -96,6 +96,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
         sha256: sha256(ZIP),
         feedVersion: '2026 November_20261111',
         activeVersionChanged: false,
+        shapeProblems: 0,
       });
       expect(urls).toEqual([LTC_FEEDS.static]);
       expect([...stored.keys()]).toEqual([sha256(ZIP)]);

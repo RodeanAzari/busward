@@ -457,7 +457,7 @@ Polling rules:
 ### 4.3 Storage of transit data
 
 Static: `feed_versions`, `routes`, `stops`, `trips`, `stop_times`, `calendar`,
-`calendar_dates`. Index `stop_times(stop_id, departure_secs)` and `stop_times(trip_id, stop_sequence)`.
+`calendar_dates`, `shapes` (one row per shape, for the map; best-effort, DECISIONS 2026-12-08). Index `stop_times(stop_id, departure_secs)` and `stop_times(trip_id, stop_sequence)`.
 Keep the latest real-time state in memory, keyed by `trip_id|start_date`.
 
 ### 4.4 Feed logger (ships on day 1)
