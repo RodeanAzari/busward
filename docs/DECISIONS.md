@@ -1904,3 +1904,16 @@ the feed's `shapes.txt`.
 - **API (additive within /v1):** `trip.shape` in `PlanVehicleResponse`: `[{lat, lon}]` (at
   least two points) or null; absent from older servers. `trip.path` (the stops) is unchanged,
   so the app still has the stops when there is no shape.
+
+**2026-12-08: Merging on local checks while GitHub Actions is blocked (founder decision).**
+From 2026-12-08 GitHub Actions on the repo will not start jobs ("recent account payments have
+failed or your spending limit needs to be increased"), so no PR can get green CI. Asked whether
+to wait, fix billing or merge on local checks, the founder chose **merge on local checks**.
+Until billing is fixed, before merging a PR the lead runs the same checks CI runs, on the PR
+branch with main merged in: `pnpm typecheck`, `pnpm lint`, `pnpm test` (with the test Postgres),
+and the gitleaks secret scan over the PR's commits (Docker, `--log-opts="origin/main..HEAD"`).
+The results go in a PR comment, and the PR is merged with `gh pr merge --admin` because branch
+protection still requires the CI check (CLAUDE.md §10.4). `pnpm audit` is not part of the local
+run; it is run by hand when a PR changes dependencies. This is temporary: once a founder fixes
+billing (GitHub → Settings → Billing and plans), PRs go back to needing green CI and this
+entry is closed.

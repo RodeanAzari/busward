@@ -12,7 +12,7 @@ _Last updated: 2026-12-07_
 | Service | What for | Account / where | Secrets and where they live | State |
 |---|---|---|---|---|
 | GitHub `RodeanAzari/bustle-v2` | Code, PRs, CI | Founder's personal GitHub account | None in the repo; gitleaks scans every PR | Active. Old `RodeanAzari/bustle` is frozen, never touched |
-| GitHub Actions | CI: typecheck, lint, tests, `pnpm audit`, gitleaks secret scan | Same repo | None | Active |
+| GitHub Actions | CI: typecheck, lint, tests, `pnpm audit`, gitleaks secret scan | Same repo | None | Blocked by billing since 2026-12-08: jobs do not start; merging on local checks until a founder fixes billing (DECISIONS 2026-12-08) |
 | Dependabot | Dependency update PRs | Same repo | None | Active |
 | Expo / EAS | Builds the app; Expo Push Service sends alerts (wraps APNs and FCM) | Expo organisation `bustle` (founder is owner); project `@bustle/bustle`, ID in `apps/mobile/app.config.ts` | Login on the dev machine (`eas login`); FCM key to be stored in EAS credentials | Project created 2026-11-27 |
 | LTC open data | GTFS static zip (HTTPS) and live feeds (HTTP only) | No account, no key | None | Active (fetched by the server only) |
