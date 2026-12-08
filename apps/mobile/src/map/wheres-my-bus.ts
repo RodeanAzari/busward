@@ -8,12 +8,15 @@ import { busView } from './bus';
 // the server's answer to GET /v1/plans/:id/vehicle. Stops away are shown only while a live
 // position (at most 120 s old, counting since the answer arrived) puts the bus on the student's
 // own trip; a bus finishing its previous trip says so instead. A departure from the timetable is
-// labelled "Scheduled · no live data", never shown as live (§5.5). Every row carries words, so
-// the dots never carry meaning alone (§8).
+// labelled "Scheduled · no live data", never shown as live (§5.5), and so is every scheduled
+// time in the stop list. The stop list is the server's (`progress.stops`): the stop the bus last
+// passed, each stop from the one it reaches next to the student's, then where they get off;
+// without a live bus on the trip, only the student's two stops. Every row carries words, so the
+// dots never carry meaning alone (§8).
 
 const s = strings.wheresMyBus;
 
-export type StopMark = 'bus' | 'between' | 'mine' | 'off';
+export type StopMark = 'passed' | 'bus' | 'between' | 'skipped' | 'mine' | 'off';
 
 export interface StopRow {
   readonly key: string;
@@ -88,26 +91,25 @@ export function wheresMyBusView(
   const rows: StopRow[] = [];
   if (previous) {
     rows.push({ key: 'bus', title: s.rowPrevious, detail: s.rowPreviousDetail, mark: 'bus' });
-  } else if (stopsAway !== null && stopsAway >= 2 && p.next_stop_id !== null) {
-    rows.push({ key: 'bus', title: name(p.next_stop_id), detail: s.rowBusHeading, mark: 'bus' });
-    const between = stopsAway - 2;
-    if (between > 0) {
-      rows.push({
-        key: 'between',
-        title:
-          between === 1 ? s.rowBetweenOne : fill(s.rowBetweenOther, { count: String(between) }),
-        detail: null,
-        mark: 'between',
-      });
-    }
   }
-  rows.push({
-    key: 'mine',
-    title: name(trip.from_stop_id),
-    detail: fill(stopsAway === 1 ? s.rowYourStopNext : s.rowYourStop, { time }),
-    mark: 'mine',
-  });
-  rows.push(getOff);
+  if (p.stops === null) {
+    // A server from before the stop list.
+    rows.push(
+      {
+        key: 'mine',
+        title: name(trip.from_stop_id),
+        detail: fill(s.rowYourStop, {
+          time: fill(p.departure.live ? s.timeLive : s.timeScheduled, { time }),
+        }),
+        mark: 'mine',
+      },
+      getOff,
+    );
+  } else {
+    // Without a live bus on the trip, the bus's place in the list is not known: the two stops only.
+    const stops = onTrip ? p.stops : p.stops.filter((st) => st.role !== null);
+    for (const st of stops) rows.push(stopRow(st, onTrip, name));
+  }
 
   return {
     title,
@@ -117,6 +119,38 @@ export function wheresMyBusView(
     detail,
     rows,
   };
+}
+
+type ProgressStop = NonNullable<NonNullable<PlanVehicleResponse['progress']>['stops']>[number];
+
+/** One stop of the list, in words: passed, skipped, the bus heading there, or its time. */
+function stopRow(st: ProgressStop, onTrip: boolean, name: (id: string) => string): StopRow {
+  const key = String(st.stop_sequence);
+  const title = name(st.stop_id);
+  const time =
+    st.at === null
+      ? null
+      : fill(st.live ? s.timeLive : s.timeScheduled, { time: formatClock(st.at) });
+  const next = onTrip && st.state === 'next';
+  if (st.state === 'passed') return { key, title, detail: s.rowPassed, mark: 'passed' };
+  if (st.state === 'skipped') {
+    const detail = st.role === 'alighting' ? s.rowGetOffSkipped : s.rowSkipped;
+    return { key, title, detail, mark: 'skipped' };
+  }
+  if (st.role === 'boarding') {
+    const detail =
+      time === null ? s.rowYourStopPlain : fill(next ? s.rowYourStopNext : s.rowYourStop, { time });
+    return { key, title, detail, mark: 'mine' };
+  }
+  if (st.role === 'alighting') {
+    const detail = time === null ? s.rowGetOff : fill(s.rowGetOffAt, { time });
+    return { key, title, detail, mark: 'off' };
+  }
+  if (next) {
+    const detail = time === null ? s.rowBusHeadingPlain : fill(s.rowBusHeading, { time });
+    return { key, title, detail, mark: 'bus' };
+  }
+  return { key, title, detail: time, mark: 'between' };
 }
 
 /** The screen's route (src/app/bus/[id].tsx). */

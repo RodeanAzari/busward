@@ -677,7 +677,7 @@ Later phases add (design each when its milestone starts; names are indicative):
 | Phase | Path | Purpose |
 |---|---|---|
 | 2 | `GET /reliability?stop_id=&route=` | On-time history for a scheduled departure |
-| 2 | `GET /plans/:id/vehicle` | Live position of the planned bus and its route between boarding and alighting (map, "Where's my bus"; built 2026-12-08, plan id in the path, not a query string; DECISIONS 2026-12-08). Stop progress to follow |
+| 2 | `GET /plans/:id/vehicle` | Live position of the planned bus and its route between boarding and alighting (map, "Where's my bus"; built 2026-12-08, plan id in the path, not a query string; DECISIONS 2026-12-08). Also stop progress: stops away, the departure from the student's stop and the stop list from the bus to the alighting stop (`progress`) |
 | 2 | `POST /planner/geocode`, `POST /planner/trips` | Address search (proxied to the provider) and trip options (§2.7) |
 | 2 | `GET /places?plan_id=` / `?gap=` | Coffee and food options with added minutes (§2.5) |
 | 2 | `POST /plans/:id/stops`, `DELETE …` | Add or remove a coffee or food stop |

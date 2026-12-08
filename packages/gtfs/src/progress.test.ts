@@ -69,7 +69,7 @@ describe('stopProgress with the bus on our trip', () => {
   });
 
   it('the bus already past the boarding stop: passed, no time, no count', () => {
-    const none = { departure: null, nextStopId: null, stopsAway: null };
+    const none = { departure: null, nextStopId: null, stopsAway: null, stops: null };
     // Not listed any more, below the first listed stop.
     expect(stopProgress(TT, leg('2314261', 'DUNDEAS2', 15), TU, NOW, true)).toEqual({
       boarding: 'passed',
@@ -170,12 +170,105 @@ describe('stopProgress without the bus on our trip', () => {
         at('2026-12-02T21:09:20Z'),
         true,
       ),
-    ).toEqual({ boarding: 'canceled', departure: null, nextStopId: null, stopsAway: null });
+    ).toEqual({
+      boarding: 'canceled',
+      departure: null,
+      nextStopId: null,
+      stopsAway: null,
+      stops: null,
+    });
   });
 
   it('null for a trip the timetable does not run on that date', () => {
     expect(
       stopProgress(TT, leg('2314261', 'FLORKEL2', 29, '2026-12-01'), TU, NOW, true),
     ).toBeNull();
+  });
+});
+
+// Design 08's stop list. 2314261's stop_times.txt (Toronto times, +5 h for UTC): 16 CLARWHI2
+// 18:40:55, 17 ARGYMAL2 18:42:00/18:48:00, 18 DUNDCLK4 18:49:01 … 28 FLORELE2 18:57:38, 29
+// FLORKEL2 18:58:18, 30 FLOREGE2, 31 TEGEDUN1 18:59:37, 59 NATSCI 19:27:00 (arrive). Trip Updates
+// at 23:47:14Z list it from seq 17: 18 DUNDCLK4 dep 23:51:48Z, 28 FLORELE2 23:57:51Z, 59 NATSCI
+// arr 00:25:21Z; 2314260 seq 43 QUEECLAR dep 23:48:16Z, 59 NATSCI arr 00:00:21Z.
+describe('stopProgress stop list', () => {
+  const brief = (p: ReturnType<typeof stopProgress>) =>
+    p?.stops?.map((x) => [
+      x.stopSequence,
+      x.stopId,
+      x.state,
+      iso(x.at ?? undefined),
+      x.live,
+      x.role,
+    ]);
+
+  it('the stop just passed, every stop from the next one to the boarding stop, then getting off', () => {
+    const rows = brief(stopProgress(TT, leg('2314261', 'FLORKEL2', 29), TU, NOW, true));
+    expect(rows).toHaveLength(15); // 16 passed, 17–29 (13), 59
+    expect(rows?.slice(0, 3)).toEqual([
+      [16, 'CLARWHI2', 'passed', undefined, false, null],
+      [17, 'ARGYMAL2', 'next', '2026-11-30T23:49:59Z', true, null],
+      [18, 'DUNDCLK4', 'upcoming', '2026-11-30T23:51:48Z', true, null],
+    ]);
+    expect(rows?.slice(-3)).toEqual([
+      [28, 'FLORELE2', 'upcoming', '2026-11-30T23:57:51Z', true, null],
+      [29, 'FLORKEL2', 'upcoming', '2026-11-30T23:58:15Z', true, 'boarding'],
+      // Its arrival; the stops between boarding and alighting are not listed (as in 08).
+      [59, 'NATSCI', 'upcoming', '2026-12-01T00:25:21Z', true, 'alighting'],
+    ]);
+  });
+
+  it('skipped stops stay in the list, marked, with no time; stopsAway agrees with the list', () => {
+    const p = stopProgress(TT, leg('2314261', 'TEGEDUN1', 31), TU, NOW, true);
+    expect(brief(p)?.slice(-3)).toEqual([
+      [30, 'FLOREGE2', 'skipped', undefined, false, null],
+      [31, 'TEGEDUN1', 'upcoming', '2026-11-30T23:59:21Z', true, 'boarding'],
+      [59, 'NATSCI', 'upcoming', '2026-12-01T00:25:21Z', true, 'alighting'],
+    ]);
+    const counted = p?.stops?.filter((x) => x.state === 'next' || x.state === 'upcoming');
+    expect(counted?.filter((x) => x.role !== 'alighting')).toHaveLength(p?.stopsAway ?? -1);
+  });
+
+  it('a skipped stop between the last passed and the next is kept; stale early stops are not', () => {
+    // 2314260: seqs 1–5 still listed but past, 41 past, 42 skipped, 43 next, 44 boarding.
+    expect(brief(stopProgress(TT, leg('2314260', 'QUEERIC1', 44), TU, NOW, true))).toEqual([
+      [41, 'DUNDWAT2', 'passed', undefined, false, null],
+      [42, 'DUNDWEL2', 'skipped', undefined, false, null],
+      [43, 'QUEECLAR', 'next', '2026-11-30T23:48:16Z', true, null],
+      [44, 'QUEERIC1', 'upcoming', '2026-11-30T23:49:23Z', true, 'boarding'],
+      [59, 'NATSCI', 'upcoming', '2026-12-01T00:00:21Z', true, 'alighting'],
+    ]);
+  });
+
+  it('the boarding stop next: it is the next stop, after the one passed', () => {
+    expect(brief(stopProgress(TT, leg('2314261', 'ARGYMAL2', 17), TU, NOW, true))).toEqual([
+      [16, 'CLARWHI2', 'passed', undefined, false, null],
+      [17, 'ARGYMAL2', 'next', '2026-11-30T23:49:59Z', true, 'boarding'],
+      [59, 'NATSCI', 'upcoming', '2026-12-01T00:25:21Z', true, 'alighting'],
+    ]);
+  });
+
+  it('without the bus on our trip: only the boarding and alighting stops', () => {
+    expect(brief(stopProgress(TT, leg('2314261', 'FLORKEL2', 29), TU, NOW, false))).toEqual([
+      [29, 'FLORKEL2', 'upcoming', '2026-11-30T23:58:15Z', true, 'boarding'],
+      [59, 'NATSCI', 'upcoming', '2026-12-01T00:25:21Z', true, 'alighting'],
+    ]);
+  });
+
+  it('no live data: timetable times, the alighting one its arrival, never marked live', () => {
+    // 2314157: no bus named; NATSCI seq 1 departs 20:44:00, BONADUND seq 48 arrives 21:32:00.
+    expect(
+      brief(stopProgress(TT, { ...leg('2314157', 'NATSCI', 1), toSeq: 48 }, TU, NOW, true)),
+    ).toEqual([
+      [1, 'NATSCI', 'upcoming', '2026-12-01T01:44:00Z', false, 'boarding'],
+      [48, 'BONADUND', 'upcoming', '2026-12-01T02:32:00Z', false, 'alighting'],
+    ]);
+    // 2314261 ARGYMAL2 as the alighting stop: timetable arrival 18:42, not the 18:48 departure.
+    const stale = at('2026-11-30T23:49:15Z');
+    expect(
+      brief(
+        stopProgress(TT, { ...leg('2314261', 'BONADUND', 1), toSeq: 17 }, null, stale, true),
+      )?.at(-1),
+    ).toEqual([17, 'ARGYMAL2', 'upcoming', '2026-11-30T23:42:00Z', false, 'alighting']);
   });
 });
