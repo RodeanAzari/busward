@@ -4,13 +4,19 @@ import { ErrorResponse, HealthResponse, StatusResponse, systemClock } from '@bus
 import { buildApp as buildAppWith, type AppDeps } from './app.ts';
 
 // These routes never touch the pool; a pool is lazy and connects only when queried.
-const buildApp = (deps: Omit<AppDeps, 'pool' | 'clock' | 'timetables' | 'currentTripUpdates'>) =>
+const buildApp = (
+  deps: Omit<
+    AppDeps,
+    'pool' | 'clock' | 'timetables' | 'currentTripUpdates' | 'currentVehiclePositions'
+  >,
+) =>
   buildAppWith({
     ...deps,
     pool: new pg.Pool(),
     clock: systemClock,
     timetables: { forDate: () => Promise.reject(new Error('must not be called')) },
     currentTripUpdates: () => null,
+    currentVehiclePositions: () => null,
   });
 
 const dbUp = () => Promise.resolve(true);

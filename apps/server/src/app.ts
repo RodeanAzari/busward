@@ -25,6 +25,7 @@ import { settingsRoutes } from './api/settings.ts';
 import { skipRoutes } from './api/skips.ts';
 import { stopRoutes } from './api/stops.ts';
 import { todayRoutes } from './api/today.ts';
+import { vehicleRoutes, type VehicleDeps } from './api/vehicle.ts';
 
 export interface AppDeps extends ApiDeps, MissedDeps {
   /** Resolves true when the database answers; may throw. */
@@ -37,6 +38,8 @@ export interface AppDeps extends ApiDeps, MissedDeps {
   currentAlerts: AlertsDeps['currentAlerts'];
   /** Latest Trip Updates feed from the poller; null if none received or not polling. */
   currentTripUpdates: DeparturesDeps['currentTripUpdates'];
+  /** Latest Vehicle Positions feed from the poller; null if none received or not polling. */
+  currentVehiclePositions: VehicleDeps['currentVehiclePositions'];
   /** Per-date timetables of the static version in force (shared with the planner). */
   timetables: DeparturesDeps['timetables'];
   /** Called after a successful change to a device's schedule, places or settings (re-plan). */
@@ -141,6 +144,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       departureRoutes(authed, deps);
       todayRoutes(authed, deps);
       missedRoutes(authed, deps);
+      vehicleRoutes(authed, deps);
       await authed.register((strict, _opts, done) => {
         strict.addHook('onRequest', rateLimit('feedback', 'device'));
         feedbackRoutes(strict, deps);

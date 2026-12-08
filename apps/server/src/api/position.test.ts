@@ -94,6 +94,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
         timetables,
         currentAlerts: () => null,
         currentTripUpdates: () => null,
+        currentVehiclePositions: () => null,
         checkDatabase: () => Promise.resolve(true),
         staticFeedVersion: () => Promise.resolve(null),
         realtimeFeedAgeSeconds: () => null,

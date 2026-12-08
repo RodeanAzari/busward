@@ -62,14 +62,14 @@ export class RealtimeFeedError extends Error {
 }
 
 // Plausible epoch seconds for any time in a live feed: 2020-01-01 to 2100-01-01.
-const EpochSeconds = z
+export const EpochSeconds = z
   .number()
   .int()
   .min(1_577_836_800)
   .max(4_102_444_800)
   .transform((s) => Temporal.Instant.fromEpochMilliseconds(s * 1000));
 
-const Header = z.object({
+export const Header = z.object({
   gtfsRealtimeVersion: z.string(),
   incrementality: z.literal('FULL_DATASET').optional(),
   timestamp: EpochSeconds,
@@ -95,7 +95,7 @@ const StopTimeUpdate = z
     departure: u.departure ?? null,
   }));
 
-const ServiceDate = z
+export const ServiceDate = z
   .string()
   .regex(/^\d{8}$/)
   .transform((s, ctx) => {

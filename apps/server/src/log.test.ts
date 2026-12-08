@@ -114,6 +114,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
           clock: systemClock,
           timetables: { forDate: () => Promise.reject(new Error('must not be called')) },
           currentTripUpdates: () => null,
+          currentVehiclePositions: () => null,
           currentAlerts: () => null,
           // GET /v1/status logs a failed database check with { err }.
           checkDatabase: () => Promise.reject(err),
