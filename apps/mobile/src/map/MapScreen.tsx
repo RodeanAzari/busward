@@ -13,28 +13,38 @@ import { useToday } from '../api/today';
 import { buildings } from '../campus/buildings';
 import { appConfig } from '../config';
 import { getLocationPermission } from '../location/native';
+import { activeTripWindow } from '../location/trip-window';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import { lightTheme as theme } from '../theme/tokens';
-import { useScreenActive } from '../today/useActive';
+import { useNow, useScreenActive } from '../today/useActive';
+import { busGeoJson, busText, busView, pathGeoJson } from './bus';
 import { CAMPUS_ZOOM, initialView, MAP_BOUNDS, MAX_ZOOM, MIN_ZOOM, type LngLat } from './area';
 import { mapStops, stopsGeoJson } from './markers';
 import { buildMapStyle } from './style';
+import { usePlanVehicle } from './usePlanVehicle';
 
 const s = strings.map;
 const c = theme.colours;
 const campusPoints: LngLat[] = buildings.map((b) => [b.lon, b.lat]);
 
 /**
- * 19-map, first slice (P2-8; development builds only): a self-hosted OpenStreetMap map of London
- * around campus with the student's home stops and today's campus stops. The phone's own position
- * is shown only if location is already allowed; this screen never asks (CLAUDE.md §8).
+ * 19-map (P2-8; development builds only): a self-hosted OpenStreetMap map of London around
+ * campus with the student's home stops and today's campus stops. During a commute's trip window
+ * (20 min before leaving until arrival) it also shows the planned bus: its route from boarding to
+ * alighting and LTC's live position, refreshed every 30 s while the tab is on screen, or "No live
+ * position" in words. The phone's own position is shown only if location is already allowed;
+ * this screen never asks (CLAUDE.md §8).
  */
 export function MapScreen() {
   const active = useScreenActive();
   const places = usePlaces();
   const stops = useStops();
   const today = useToday(active);
+  // Ticks the bus's "updated … ago" and opens or closes the trip window.
+  const now = useNow(active, 10_000);
+  const planId = activeTripWindow(today.data, now)?.planId ?? null;
+  const vehicle = usePlanVehicle(planId, active);
   const [showMe, setShowMe] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -76,13 +86,28 @@ export function MapScreen() {
     [marked],
   );
 
-  const label =
+  const bus = planId === null ? null : busView(vehicle.data, vehicle.dataUpdatedAt, now);
+  // No answer at all (e.g. offline) during a trip window: still say there is no live position.
+  const busLines =
+    bus !== null
+      ? busText(bus)
+      : planId !== null && vehicle.isError
+        ? { title: s.busMarker, detail: s.busNoPosition }
+        : null;
+  const route = useMemo(
+    () => pathGeoJson(planId === null ? undefined : vehicle.data),
+    [planId, vehicle.data],
+  );
+
+  const stopsLabel =
     marked.length === 0
       ? s.mapLabel
       : fill(s.mapLabelStops, {
           count: String(marked.length),
           names: marked.map((m) => m.name).join(', '),
         });
+  const label =
+    busLines === null ? stopsLabel : `${stopsLabel}. ${busLines.title}: ${busLines.detail}`;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -99,6 +124,12 @@ export function MapScreen() {
             <View style={[styles.dot, styles.dotCampus]} />
             <Text style={styles.legendText}>{s.legendCampus}</Text>
           </View>
+          {busLines !== null && (
+            <View style={styles.legendItem}>
+              <View style={[styles.dot, styles.dotBus]} />
+              <Text style={styles.legendText}>{s.legendBus}</Text>
+            </View>
+          )}
         </View>
       </View>
       {style === null || failed ? (
@@ -130,6 +161,14 @@ export function MapScreen() {
               maxZoom={MAX_ZOOM}
               maxBounds={[...MAP_BOUNDS]}
             />
+            <GeoJSONSource id="my-route" data={route}>
+              <Layer
+                type="line"
+                id="my-route-line"
+                layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+                paint={{ 'line-color': c.accent, 'line-width': 5 }}
+              />
+            </GeoJSONSource>
             <GeoJSONSource id="my-stops" data={stopsGeoJson(marked)}>
               <Layer
                 type="circle"
@@ -155,11 +194,52 @@ export function MapScreen() {
                 paint={{ 'text-color': c.ink, 'text-halo-color': c.card, 'text-halo-width': 1.5 }}
               />
             </GeoJSONSource>
+            <GeoJSONSource id="my-bus" data={busGeoJson(bus)}>
+              <Layer
+                type="circle"
+                id="my-bus-dot"
+                paint={{
+                  'circle-radius': 14,
+                  'circle-color': c.accent,
+                  'circle-stroke-width': 3,
+                  'circle-stroke-color': c.card,
+                }}
+              />
+              <Layer
+                type="symbol"
+                id="my-bus-route"
+                layout={{
+                  'text-field': ['get', 'route'],
+                  'text-font': ['Noto Sans Medium'],
+                  'text-size': 13,
+                  'text-allow-overlap': true,
+                }}
+                paint={{ 'text-color': c.onAccent }}
+              />
+              <Layer
+                type="symbol"
+                id="my-bus-name"
+                layout={{
+                  'text-field': ['get', 'label'],
+                  'text-font': ['Noto Sans Medium'],
+                  'text-size': 13,
+                  'text-offset': [0, -1.6],
+                  'text-anchor': 'bottom',
+                }}
+                paint={{ 'text-color': c.ink, 'text-halo-color': c.card, 'text-halo-width': 1.5 }}
+              />
+            </GeoJSONSource>
             {showMe && <NativeUserLocation />}
           </Map>
           <View style={styles.credit} pointerEvents="none">
             <Text style={styles.creditText}>{s.attribution}</Text>
           </View>
+        </View>
+      )}
+      {busLines !== null && (
+        <View style={styles.busCard} accessible accessibilityLiveRegion="polite">
+          <Text style={styles.busTitle}>{busLines.title}</Text>
+          <Text style={styles.busDetail}>{busLines.detail}</Text>
         </View>
       )}
     </SafeAreaView>
@@ -181,6 +261,7 @@ const styles = StyleSheet.create({
   dot: { width: 14, height: 14, borderRadius: theme.radii.pill, borderWidth: 3 },
   dotHome: { backgroundColor: c.card, borderColor: c.accent },
   dotCampus: { backgroundColor: c.tagBg, borderColor: c.tagInk },
+  dotBus: { backgroundColor: c.accent, borderColor: c.card },
   legendText: { ...theme.type.secondary, color: c.muted },
   unavailable: { ...theme.type.body, color: c.ink, padding: theme.spacing.screen },
   mapWrap: { flex: 1 },
@@ -195,4 +276,15 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   creditText: { ...theme.type.label, color: c.muted },
+  busCard: {
+    margin: theme.spacing.blockGap,
+    padding: theme.spacing.cardPadding,
+    backgroundColor: c.card,
+    borderColor: c.border,
+    borderWidth: theme.borders.card,
+    borderRadius: theme.radii.card,
+    gap: 2,
+  },
+  busTitle: { ...theme.type.rowTitle, color: c.ink },
+  busDetail: { ...theme.type.secondary, color: c.muted },
 });

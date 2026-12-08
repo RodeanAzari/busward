@@ -15,6 +15,13 @@ export interface Limit {
 export const LIMITS = {
   /** Every request, per client IP. */
   ip: { max: 600, windowMs: 60_000 },
+  /**
+   * GET/HEAD /v1/map/* (public tiles and fonts), per client IP, instead of `ip`. A map session
+   * is 50–150 range requests and many students share one campus Wi-Fi address, so this allows
+   * about 20–60 sessions a minute from one address (DECISIONS 2026-12-08). The files are static
+   * and cached by the phone for a day.
+   */
+  map: { max: 3_000, windowMs: 60_000 },
   /** Every authenticated request, per device. */
   device: { max: 120, windowMs: 60_000 },
   /** POST /v1/devices, per client IP. */

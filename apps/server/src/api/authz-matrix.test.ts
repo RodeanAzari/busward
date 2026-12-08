@@ -274,6 +274,15 @@ const MATRIX: Record<string, Row> = {
       expect(rows.rows).toHaveLength(0);
     },
   },
+  'GET /v1/plans/:id/vehicle': {
+    // A cannot see which bus B's student is taking: B's plan looks like one that does not exist.
+    url: ({ bPlanId }) => `/v1/plans/${bPlanId}/vehicle`,
+    attempt: async ({ app, a, bPlanId }) => {
+      const res = await app.inject({ url: `/v1/plans/${bPlanId}/vehicle`, headers: a.headers });
+      expect(res.statusCode).toBe(404);
+      expect(res.payload).not.toContain(bPlanId);
+    },
+  },
   'GET /v1/stops': {
     // Shared transit data, not device data; it still requires a device.
     attempt: async ({ app, a }) => {

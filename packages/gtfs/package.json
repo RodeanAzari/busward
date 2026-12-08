@@ -8,6 +8,8 @@
     "./service": "./src/service.ts",
     "./rt": "./src/rt.ts",
     "./rt-alerts": "./src/rt-alerts.ts",
+    "./rt-vehicles": "./src/rt-vehicles.ts",
+    "./vehicle": "./src/vehicle.ts",
     "./observe": "./src/observe.ts",
     "./departures": "./src/departures.ts",
     "./trim": "./src/trim.ts",

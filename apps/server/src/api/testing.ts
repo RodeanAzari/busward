@@ -50,10 +50,12 @@ export function apiApp(
   currentAlerts: AppDeps['currentAlerts'] = () => null,
   onUserDataChanged?: AppDeps['onUserDataChanged'],
   currentTripUpdates: AppDeps['currentTripUpdates'] = () => null,
+  currentVehiclePositions: AppDeps['currentVehiclePositions'] = () => null,
 ) {
   return buildApp({
     currentAlerts,
     currentTripUpdates,
+    currentVehiclePositions,
     timetables: createTimetables(pool),
     ...(onUserDataChanged === undefined ? {} : { onUserDataChanged }),
     pool,

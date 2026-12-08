@@ -5,6 +5,7 @@ import { createPool, pingDatabase } from './db/client.ts';
 import { loggerOptions } from './log.ts';
 import { decodeTripUpdates, type TripUpdatesFeed } from '@bustle/gtfs/rt';
 import { decodeAlerts, type AlertsFeed } from '@bustle/gtfs/rt-alerts';
+import { decodeVehiclePositions, type VehiclePositionsFeed } from '@bustle/gtfs/rt-vehicles';
 import { createFeedLogger } from './feeds/feed-logger.ts';
 import { feedAgeSeconds, initialPollerState, runPoller } from './feeds/poller.ts';
 import { LTC_FEEDS, pollerUserAgent } from './feeds/sources.ts';
@@ -27,6 +28,7 @@ const config = loadConfig(process.env);
 const pool = createPool(config.DATABASE_URL);
 const tripUpdatesState = initialPollerState<TripUpdatesFeed>();
 const alertsState = initialPollerState<AlertsFeed>();
+const vehiclesState = initialPollerState<VehiclePositionsFeed>();
 
 // Planning runs in every process for on-change re-plans; the nightly run is in the polling one.
 const plannerDeps = {
@@ -67,6 +69,7 @@ const app = buildApp({
     config.POLLER_ENABLED ? feedAgeSeconds(tripUpdatesState, systemClock) : null,
   currentAlerts: () => alertsState.latest,
   currentTripUpdates: () => tripUpdatesState.latest,
+  currentVehiclePositions: () => vehiclesState.latest,
   timetables: plannerDeps.timetables,
   monitor: { missed: (deviceId, planId) => monitor.missed(deviceId, planId) },
   trustFlyClientIp: config.TRUST_FLY_CLIENT_IP,
@@ -143,6 +146,19 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
         name: 'alerts',
         url: LTC_FEEDS.alerts,
         decode: decodeAlerts,
+        onFeed: () => Promise.resolve(),
+      },
+      stopPolling.signal,
+      sleepUnlessStopped,
+    ).catch(crash),
+    // The student's bus on the Map tab (GET /v1/plans/:id/vehicle); kept in memory only.
+    runPoller(
+      vehiclesState,
+      {
+        ...common,
+        name: 'vehicle positions',
+        url: LTC_FEEDS.vehiclePositions,
+        decode: decodeVehiclePositions,
         onFeed: () => Promise.resolve(),
       },
       stopPolling.signal,

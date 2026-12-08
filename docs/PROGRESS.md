@@ -3,7 +3,7 @@
 Where the build stands and what to do next. Keep it short: only what the next session needs.
 Update it at the end of every session (CLAUDE.md §1). History lives in git and `DECISIONS.md`.
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-08_
 
 ## Current state
 
@@ -55,7 +55,11 @@ _Last updated: 2026-12-07_
   and fonts from `pnpm map:tiles` (git-ignored `data/map/`, 12.7 MB + 5.4 MB) copied into the
   server image and served by `GET /v1/map/...` (public, Range requests). **Run `pnpm map:tiles`
   in the checkout you deploy from**, or the Docker build fails. Needs a development build with
-  MapLibre (native module).
+  MapLibre (native module). Second slice (2026-12-08):
+  during a commute's trip window the tab shows the planned bus (route line from stop positions,
+  live marker with its age, or "No live position") from `GET /v1/plans/:id/vehicle`; the server
+  now polls Vehicle Positions; `/v1/map/*` has its own per-IP limit (3,000/min). Not yet seen on
+  a phone. Rules: DECISIONS 2026-12-08.
 - **Security review (2026-12-07):** first draft of `docs/SECURITY_REVIEW.md` (#77). Fixed and
   deployed the same day: per-IP rate limits now key on `Fly-Client-IP` behind Fly
   (`TRUST_FLY_CLIENT_IP` in `fly.toml`; never set it on a server not behind Fly's proxy) and
@@ -229,7 +233,8 @@ _Last updated: 2026-12-07_
    is on), DST days (2027-03-14, 2027-11-07) and a static feed swap mid-day.
 5. **Later:** Maestro flows; staleness ops alert; About links (H7); after a building is picked in
    the manual form, focus could move to Room (left out: unreliable while the sheet closes on iOS).
-6. **Phase 2 map (P2-8):** first slice built (dev-only Map tab, tiles on our server). Next:
-   the planned bus and route on the map; per-IP limits for tile requests on shared campus
-   Wi-Fi (a map session is 50–150 requests against 600/min per IP). Before the planner (P2-9):
-   ask the founders about hosting, the budget and the 30-address test.
+6. **Phase 2 map (P2-8):** dev-only Map tab with the planned bus (2026-12-08). Next: try it on
+   the phone during a real trip; the street path (GTFS shapes are not stored: migration or
+   in-memory parse, ask first); the bus while it finishes its previous trip (match by vehicle
+   id); "Where's my bus" (08) stop progress. Before the planner (P2-9): ask the founders about
+   hosting, the budget and the 30-address test.

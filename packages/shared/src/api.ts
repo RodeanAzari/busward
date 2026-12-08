@@ -426,6 +426,57 @@ export const TripPositionRequest = z.strictObject({
 });
 export type TripPositionRequest = z.infer<typeof TripPositionRequest>;
 
+/**
+ * GET /v1/plans/:id/vehicle (Phase 2 map, CLAUDE.md §2.4 F3; DECISIONS 2026-12-08): the
+ * student's bus for one of the device's own commutes, for the Map tab. `trip` is the first bus
+ * of the plan in force (the first leg of a transfer); null when the commute has no bus (a
+ * return trip or no route). `path` is the stops it calls at from boarding to alighting, in
+ * order (stop positions, not the street path; empty when the timetable no longer has the trip).
+ * `vehicle` is LTC's live position of the bus running that trip, null with `reason` when there
+ * is none: never a position worked out from the timetable (§5.5). 404 not_found for a plan that
+ * is not this device's.
+ */
+export const PlanVehicleResponse = z.object({
+  plan_id: z.uuid(),
+  /** Server clock when the answer was made. */
+  as_of: z.iso.datetime(),
+  trip: z
+    .object({
+      trip_id: z.string(),
+      route_id: z.string(),
+      route_short_name: z.string().nullable(),
+      service_date: IsoDate,
+      from_stop_id: z.string(),
+      to_stop_id: z.string(),
+      path: z.array(z.object({ stop_id: z.string(), lat: z.number(), lon: z.number() })),
+    })
+    .nullable(),
+  vehicle: z
+    .object({
+      lat: z.number().min(-90).max(90),
+      lon: z.number().min(-180).max(180),
+      /** Degrees clockwise from north; null when LTC does not send it. */
+      bearing: z.number().nullable(),
+      /** When LTC measured the position. */
+      recorded_at: z.iso.datetime(),
+      /** Seconds between `recorded_at` and `as_of`; never over 120 (older is no position). */
+      age_seconds: z.int().nonnegative(),
+    })
+    .nullable(),
+  /** Why `vehicle` is null; null when it is set. */
+  reason: z
+    .enum([
+      'no_trip',
+      'feed_unavailable',
+      'feed_stale',
+      'canceled',
+      'not_tracked',
+      'position_stale',
+    ])
+    .nullable(),
+});
+export type PlanVehicleResponse = z.infer<typeof PlanVehicleResponse>;
+
 const Instant = z.iso.datetime();
 
 /**

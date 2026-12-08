@@ -811,6 +811,13 @@ const enStrings = {
     legendCampus: "Today's campus stops",
     attribution: '© OpenStreetMap contributors',
     unavailable: 'The map is not available right now.',
+    // The student's bus (second slice). Founders review the wording.
+    legendBus: 'Your bus and its route',
+    busMarker: 'Your bus',
+    busTitle: 'Your bus · Route {route}',
+    busUpdated: 'Live position, updated {seconds} s ago',
+    busNoPosition: 'No live position',
+    busCanceled: 'No live position. LTC has cancelled this bus.',
   },
   dev: {
     // Shown only in development builds (__DEV__), on the Settings tab.

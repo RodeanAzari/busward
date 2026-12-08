@@ -6,6 +6,7 @@ function setup(max = 3, windowMs = 60_000) {
   const limit: Limit = { max, windowMs };
   const limits: Record<LimitName, Limit> = {
     ip: limit,
+    map: limit,
     device: limit,
     createDevice: limit,
     feedback: limit,
@@ -61,6 +62,11 @@ describe('createRateLimiter', () => {
     );
     expect(LIMITS.feedback.max / LIMITS.feedback.windowMs).toBeLessThan(
       LIMITS.device.max / LIMITS.device.windowMs,
+    );
+    // A map session is up to ~150 requests; one campus address must fit many students at once
+    // without the map using up the general per-IP budget (DECISIONS 2026-12-08).
+    expect(LIMITS.map.max / LIMITS.map.windowMs).toBeGreaterThanOrEqual(
+      (20 * 150) / LIMITS.ip.windowMs,
     );
     // Founder decision 2026-12-07: at most one position every 10 s on average.
     expect(LIMITS.position.windowMs / LIMITS.position.max).toBeGreaterThanOrEqual(10_000);

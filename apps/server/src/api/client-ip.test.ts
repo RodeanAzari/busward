@@ -14,6 +14,7 @@ const app = (trustFlyClientIp: boolean) =>
     clock: systemClock,
     timetables: { forDate: () => Promise.reject(new Error('must not be called')) },
     currentTripUpdates: () => null,
+    currentVehiclePositions: () => null,
     currentAlerts: () => null,
     checkDatabase: () => Promise.resolve(true),
     staticFeedVersion: () => Promise.resolve(null),

@@ -1771,3 +1771,49 @@ R2, an extra Fly machine) are not approved; nothing was signed up for.
   allowed (MapLibre's location layer would otherwise prompt on iOS). Map colours are copied from
   the `19-map` illustration (DESIGN.md "Map colours"). Not yet seen on a phone: it needs a new
   development build because MapLibre is native code.
+
+**2026-12-08: The planned bus on the Map tab, and a per-IP limit for map files (P2-8, second
+slice).** The Map tab now shows the student's bus during a commute's trip window.
+- **Route:** `GET /v1/plans/:id/vehicle` (device auth, the general per-device limit). CLAUDE.md
+  §7.2 had sketched `GET /vehicles?plan_id=`; the plan id goes in the path instead, like the other
+  `/plans/:id` routes, so nothing about the device is in a query string (§7.2 rule). Another
+  device's plan is 404, like one that does not exist (authorisation matrix row added). The answer
+  (`PlanVehicleResponse` in packages/shared) gives the first bus of the plan in force (after "I
+  missed it" or a re-plan, the new one; the first leg of a transfer), the stops it calls at from
+  boarding to alighting, and LTC's live position with its age, or `vehicle: null` and a reason
+  (`feed_unavailable`, `feed_stale`, `canceled`, `not_tracked`, `position_stale`; `no_trip` for
+  returns and no-route commutes). A position is never made up from the timetable (§5.5).
+- **Vehicle Positions are now polled** (every 30 s, like the other two feeds; in memory only,
+  nothing stored) and decoded in `packages/gtfs/src/rt-vehicles.ts`. Matching is in
+  `packages/gtfs/src/vehicle.ts`, on trip_id + service date. LTC's Vehicle Positions carry the
+  calendar date as `start_date` after midnight while Trip Updates carry the service date
+  (2026-12-02 05:06Z capture: trips 2314235 and 2314198, service day 2026-12-01, sent as 20261202
+  in Vehicle Positions; every other vehicle in every committed fixture matched Trip Updates'
+  date). So a vehicle's service date is the date Trip Updates list its trip under: its own if
+  listed, else the day before if listed, else its own. Without a fresh Trip Updates feed an
+  after-midnight bus shows as "not tracked" rather than risk the wrong day's bus. A trip
+  cancelled in Trip Updates is `canceled` even if a bus still shows it. A feed header or a bus
+  position more than 120 s old is no position (§4.1).
+- **Route line from stop positions, not GTFS shapes.** The static loader keeps `shape_id` but
+  not `shapes.txt` (the zip has it), so the line joins the stops' positions in order. It cuts
+  corners between stops. Drawing the street path needs shapes kept: either a migration and
+  table, or parsing `shapes.txt` in memory from the archived zip with the timetables (no
+  migration, some memory). Not done; ask before adding a migration.
+- **Not shown yet:** a bus still finishing its previous trip. LTC often names the bus for a trip
+  (Trip Updates `vehicle.id`) while Vehicle Positions still show it on the trip before (fixture
+  2026-11-30: bus 3347 on 2314261, named for 2314155). Matching by vehicle id would show it
+  earlier; left for a later slice because it is not the planned trip yet.
+- **App:** while the Map tab is focused and the app is in the foreground, and today has an
+  outbound commute in its trip window (the same window as position sending,
+  `location/trip-window.ts`), the app asks every 30 s and draws the route line (`accent`), a bus
+  marker with its route number and "Your bus", and a card: "Your bus · Route 13" / "Live
+  position, updated 40 s ago", or "No live position" (with "LTC has cancelled this bus" when so).
+  The age keeps counting on the phone between answers; past 120 s the marker goes and the card
+  says "No live position". Nothing is polled when the tab is blurred or the app backgrounded.
+  Founders review the wording.
+- **Map files have their own per-IP limit:** 3,000 requests a minute per address for
+  `/v1/map/*`, instead of counting toward the general 600. A map session is 50–150 range
+  requests and campus Wi-Fi puts many students behind one address, so this fits about 20–60
+  sessions a minute from one address. The limit is chosen by the matched route, not the URL text,
+  so an unknown path under `/v1/map/` still counts toward the general limit. The files are static
+  and cached on the phone for a day; serving them costs little. Revisit with traffic data.

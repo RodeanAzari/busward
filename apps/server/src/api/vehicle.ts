@@ -1,0 +1,90 @@
+// GET /v1/plans/:id/vehicle (Phase 2 map, CLAUDE.md §2.4 F3; DECISIONS 2026-12-08): where the
+// student's bus is, for the Map tab. §7.2 sketched `GET /vehicles?plan_id=`; the plan id goes in
+// the path instead, like the other /plans/:id routes, so nothing about the device is in a query
+// string. The bus is the first one of the plan in force (after a re-plan, the new one), matched
+// to LTC's Vehicle Positions in gtfs/vehicle.ts. Vehicle positions are public LTC data; the only
+// user data here is which plan, and only the owning device can ask (§10.3).
+
+import type { FastifyInstance } from 'fastify';
+import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
+import type { VehiclePositionsFeed } from '@bustle/gtfs/rt-vehicles';
+import { legPath, vehicleForLeg } from '@bustle/gtfs/vehicle';
+import { PlanVehicleResponse } from '@bustle/shared';
+import { z } from 'zod';
+import { inForce, PENDING_SENT_SQL } from '../engine/monitor-store.ts';
+import type { Timetables } from '../engine/timetables.ts';
+import { deviceIdOf } from './auth.ts';
+import type { ApiDeps } from './deps.ts';
+import { ApiError, parseRequest } from './errors.ts';
+
+export interface VehicleDeps extends ApiDeps {
+  /** Latest Trip Updates feed from the poller; null if none received (or not polling). */
+  currentTripUpdates: () => TripUpdatesFeed | null;
+  /** Latest Vehicle Positions feed from the poller; null if none received (or not polling). */
+  currentVehiclePositions: () => VehiclePositionsFeed | null;
+  /** For the stops the bus calls at and the route's name. */
+  timetables: Timetables;
+}
+
+interface Row {
+  kind: 'outbound' | 'return';
+  state: string;
+  plan: { status?: string } | null;
+  monitor: unknown;
+  pending_sent: boolean;
+}
+
+export function vehicleRoutes(app: FastifyInstance, deps: VehicleDeps): void {
+  app.get('/v1/plans/:id/vehicle', async (request) => {
+    const { id } = parseRequest(z.strictObject({ id: z.uuid() }), request.params);
+    const now = deps.clock();
+    // Another device's plan and a plan that does not exist look the same (§10.3).
+    const res = await deps.pool.query<Row>(
+      `select p.kind, p.state, p.plan, p.monitor, ${PENDING_SENT_SQL} as pending_sent
+         from commute_plans p where p.id = $1 and p.device_id = $2`,
+      [id, deviceIdOf(request)],
+    );
+    const row = res.rows[0];
+    if (row === undefined) throw new ApiError(404, 'not_found', 'Plan not found');
+
+    const base = { plan_id: id, as_of: now.toString() };
+    // Return trips and no-route commutes have no single planned bus.
+    if (row.kind !== 'outbound' || row.plan?.status !== 'PLANNED') {
+      return PlanVehicleResponse.parse({ ...base, trip: null, vehicle: null, reason: 'no_trip' });
+    }
+    const leg = inForce(row).plan.primary.legs[0];
+    // The stored plan schema requires at least one leg; a row without is corrupt.
+    if (leg === undefined) throw new Error('planned commute has no legs');
+
+    const tt = (await deps.timetables.forDate(leg.serviceDate))?.timetable ?? null;
+    const path = tt === null ? null : legPath(tt, leg);
+    const v = vehicleForLeg(
+      leg,
+      { tripUpdates: deps.currentTripUpdates(), vehicles: deps.currentVehiclePositions() },
+      now,
+    );
+    return PlanVehicleResponse.parse({
+      ...base,
+      trip: {
+        trip_id: leg.tripId,
+        route_id: leg.routeId,
+        route_short_name: tt?.index.routes.get(leg.routeId)?.shortName ?? null,
+        service_date: leg.serviceDate.toString(),
+        from_stop_id: leg.fromStopId,
+        to_stop_id: leg.toStopId,
+        path: (path ?? []).map((p) => ({ stop_id: p.stopId, lat: p.lat, lon: p.lon })),
+      },
+      vehicle:
+        v.kind === 'live'
+          ? {
+              lat: v.lat,
+              lon: v.lon,
+              bearing: v.bearing,
+              recorded_at: v.recordedAt.toString(),
+              age_seconds: v.ageSecs,
+            }
+          : null,
+      reason: v.kind === 'live' ? null : v.reason,
+    });
+  });
+}

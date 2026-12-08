@@ -129,6 +129,8 @@ export async function generateDemo(input: GenerateInput): Promise<GenerateResult
     currentAlerts: () =>
       poll.snapshot === null ? null : (alertsByName.get(poll.snapshot.name) ?? null),
     currentTripUpdates: () => poll.snapshot?.feed ?? null,
+    // The demo recording holds no vehicle positions.
+    currentVehiclePositions: () => null,
     checkDatabase: () => Promise.resolve(true),
     staticFeedVersion: () => Promise.resolve(null),
     realtimeFeedAgeSeconds: () => null,
