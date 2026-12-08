@@ -2,12 +2,15 @@
 // student's bus is, for the Map tab. §7.2 sketched `GET /vehicles?plan_id=`; the plan id goes in
 // the path instead, like the other /plans/:id routes, so nothing about the device is in a query
 // string. The bus is the first one of the plan in force (after a re-plan, the new one), matched
-// to LTC's Vehicle Positions in gtfs/vehicle.ts. Vehicle positions are public LTC data; the only
+// to LTC's Vehicle Positions in gtfs/vehicle.ts (before its trip starts, the bus LTC named for it
+// while it finishes its previous trip). `progress` is "Where's my bus" (design 08): stops away
+// and the departure from the boarding stop, from Trip Updates (gtfs/progress.ts). Vehicle positions are public LTC data; the only
 // user data here is which plan, and only the owning device can ask (§10.3).
 
 import type { FastifyInstance } from 'fastify';
 import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
 import type { VehiclePositionsFeed } from '@bustle/gtfs/rt-vehicles';
+import { stopProgress } from '@bustle/gtfs/progress';
 import { legPath, vehicleForLeg } from '@bustle/gtfs/vehicle';
 import { PlanVehicleResponse } from '@bustle/shared';
 import { z } from 'zod';
@@ -50,7 +53,13 @@ export function vehicleRoutes(app: FastifyInstance, deps: VehicleDeps): void {
     const base = { plan_id: id, as_of: now.toString() };
     // Return trips and no-route commutes have no single planned bus.
     if (row.kind !== 'outbound' || row.plan?.status !== 'PLANNED') {
-      return PlanVehicleResponse.parse({ ...base, trip: null, vehicle: null, reason: 'no_trip' });
+      return PlanVehicleResponse.parse({
+        ...base,
+        trip: null,
+        vehicle: null,
+        reason: 'no_trip',
+        progress: null,
+      });
     }
     const leg = inForce(row).plan.primary.legs[0];
     // The stored plan schema requires at least one leg; a row without is corrupt.
@@ -58,11 +67,15 @@ export function vehicleRoutes(app: FastifyInstance, deps: VehicleDeps): void {
 
     const tt = (await deps.timetables.forDate(leg.serviceDate))?.timetable ?? null;
     const path = tt === null ? null : legPath(tt, leg);
+    const tripUpdates = deps.currentTripUpdates();
     const v = vehicleForLeg(
       leg,
-      { tripUpdates: deps.currentTripUpdates(), vehicles: deps.currentVehiclePositions() },
+      { tripUpdates, vehicles: deps.currentVehiclePositions() },
       now,
+      tt,
     );
+    const onTrip = v.kind === 'live' && v.onTrip === 'this_trip';
+    const progress = tt === null ? null : stopProgress(tt, leg, tripUpdates, now, onTrip);
     return PlanVehicleResponse.parse({
       ...base,
       trip: {
@@ -82,9 +95,26 @@ export function vehicleRoutes(app: FastifyInstance, deps: VehicleDeps): void {
               bearing: v.bearing,
               recorded_at: v.recordedAt.toString(),
               age_seconds: v.ageSecs,
+              status: v.onTrip === 'this_trip' ? 'on_this_trip' : 'finishing_previous_trip',
             }
           : null,
       reason: v.kind === 'live' ? null : v.reason,
+      progress:
+        progress === null
+          ? null
+          : {
+              boarding: progress.boarding,
+              departure:
+                progress.departure === null
+                  ? null
+                  : {
+                      at: progress.departure.at.toString(),
+                      scheduled_at: progress.departure.scheduledAt.toString(),
+                      live: progress.departure.live,
+                    },
+              stops_away: progress.stopsAway,
+              next_stop_id: progress.nextStopId,
+            },
     });
   });
 }
