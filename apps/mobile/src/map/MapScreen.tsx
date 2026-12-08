@@ -5,12 +5,14 @@ import {
   Map,
   NativeUserLocation,
 } from '@maplibre/maplibre-react-native';
+import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePlaces, useStops } from '../api/hooks';
 import { useToday } from '../api/today';
 import { buildings } from '../campus/buildings';
+import { Button } from '../components/Button';
 import { appConfig } from '../config';
 import { getLocationPermission } from '../location/native';
 import { activeTripWindow } from '../location/trip-window';
@@ -23,6 +25,7 @@ import { CAMPUS_ZOOM, initialView, MAP_BOUNDS, MAX_ZOOM, MIN_ZOOM, type LngLat }
 import { mapStops, stopsGeoJson } from './markers';
 import { buildMapStyle } from './style';
 import { usePlanVehicle } from './usePlanVehicle';
+import { wheresMyBusRoute } from './wheres-my-bus';
 
 const s = strings.map;
 const c = theme.colours;
@@ -237,9 +240,22 @@ export function MapScreen() {
         </View>
       )}
       {busLines !== null && (
-        <View style={styles.busCard} accessible accessibilityLiveRegion="polite">
-          <Text style={styles.busTitle}>{busLines.title}</Text>
-          <Text style={styles.busDetail}>{busLines.detail}</Text>
+        <View style={styles.busCard}>
+          <View style={styles.busText} accessible accessibilityLiveRegion="polite">
+            <Text style={styles.busTitle}>{busLines.title}</Text>
+            <Text style={styles.busDetail}>{busLines.detail}</Text>
+          </View>
+          {planId !== null && (
+            <Button
+              label={s.wheresMyBusLink}
+              accessibilityHint={s.wheresMyBusLinkHint}
+              variant="secondary"
+              size="compact"
+              onPress={() => {
+                router.push(wheresMyBusRoute(planId));
+              }}
+            />
+          )}
         </View>
       )}
     </SafeAreaView>
@@ -283,8 +299,9 @@ const styles = StyleSheet.create({
     borderColor: c.border,
     borderWidth: theme.borders.card,
     borderRadius: theme.radii.card,
-    gap: 2,
+    gap: theme.spacing.blockGap,
   },
+  busText: { gap: 2 },
   busTitle: { ...theme.type.rowTitle, color: c.ink },
   busDetail: { ...theme.type.secondary, color: c.muted },
 });

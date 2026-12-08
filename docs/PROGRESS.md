@@ -60,7 +60,11 @@ _Last updated: 2026-12-08_
   live marker with its age, or "No live position") from `GET /v1/plans/:id/vehicle`; the server
   now polls Vehicle Positions; `/v1/map/*` has its own per-IP limit (3,000/min). Deployed
   2026-12-08; the founder installed the MapLibre build and confirmed the Map tab looks good; the
-  planned bus not yet seen during a real trip. Rules: DECISIONS 2026-12-08.
+  planned bus not yet seen during a real trip. Rules: DECISIONS 2026-12-08. Third slice
+  (2026-12-08, not deployed): the bus LTC names for the trip is shown while it finishes its
+  previous trip (matched by vehicle id, checked against the block), and "Where's my bus" (08,
+  `/bus/[id]`, dev only) shows stops away and the departure from the student's stop; server and
+  app must both be updated (the app reads an older server's answer without the new fields).
 - **Security review (2026-12-07):** first draft of `docs/SECURITY_REVIEW.md` (#77). Fixed and
   deployed the same day: per-IP rate limits now key on `Fly-Client-IP` behind Fly
   (`TRUST_FLY_CLIENT_IP` in `fly.toml`; never set it on a server not behind Fly's proxy) and
@@ -237,6 +241,6 @@ _Last updated: 2026-12-08_
    the manual form, focus could move to Room (left out: unreliable while the sheet closes on iOS).
 6. **Phase 2 map (P2-8):** dev-only Map tab with the planned bus (2026-12-08). Next: see the planned bus
    on the phone during a real trip; the street path (GTFS shapes are not stored: migration or
-   in-memory parse, ask first); the bus while it finishes its previous trip (match by vehicle
-   id); "Where's my bus" (08) stop progress. Before the planner (P2-9): ask the founders about
+   in-memory parse, ask first); deploy and try "Where's my bus" and the previous-trip bus on a real
+   trip. Before the planner (P2-9): ask the founders about
    hosting, the budget and the 30-address test.
