@@ -174,6 +174,7 @@ _Last updated: 2026-12-08_
 | # | Need | Blocks |
 |---|---|---|
 | — | Add the Node PATH line to `~/.bashrc` | Convenience only |
+| — | Fix GitHub billing (Settings → Billing and plans): Actions jobs have not started since 2026-12-08; PRs are merged on local checks meanwhile (DECISIONS 2026-12-08) | Green CI on PRs |
 | — | A project contact email for the poller's `User-Agent` (§4.1); a founder's Gmail is in use temporarily (SERVICES checklist) | Public launch |
 | H1 | Domain (hosting chosen: Fly.io Toronto, deployed at `https://bustle-api.fly.dev` 2026-12-04, poller and static feed live); uptime monitor; Postgres Developer → Basic before launch | Uptime monitor, store URLs |
 | H2 | Who enrols with Apple and Google, as an individual or an organisation | Store accounts, Play 14-day closed test |
