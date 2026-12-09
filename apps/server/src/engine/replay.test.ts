@@ -429,9 +429,17 @@ describe('replay of real snapshots through the monitor', () => {
   // the backup overtaking, and early 4 min after the heads-up, are in replay-late-early.test.ts;
   // home stop skipped and transfer missed, each after the heads-up, are in
   // replay-skip-transfer.test.ts; cancelled before and after the heads-up, and an untracked bus
-  // at a timed wait, are in replay-cancel-layover.test.ts. The cases below need a matched
-  // capture (pnpm rt:capture + fixtures:trim) that none of those fixtures contains.
-  it.todo('DST change days, spring and fall (needs matched captures on 2027-03-14 and 2027-11-07)');
-  it.todo('holiday service (needs a matched capture on a holiday)');
-  it.todo('static feed swap mid-day re-plans with new trip_ids (needs two matching versions)');
+  // at a timed wait, are in replay-cancel-layover.test.ts. Without live data: DST change days
+  // (planned buses and alert times at local wall-clock time) are in packages/gtfs
+  // plan-dst.test.ts; holidays (LTC holiday service in packages/gtfs plan.test.ts, no commute
+  // on a statutory holiday in plan-device-holidays.test.ts); a static feed swap mid-day
+  // (re-planned onto the new trip_ids, then live alerts from the matched capture) in
+  // feed-swap.test.ts, with the version before the swap derived from the real zip because only
+  // one real version exists so far. What is left needs captures (pnpm rt:capture +
+  // fixtures:trim) that cannot exist yet:
+  it.todo('DST change days with live data (needs matched captures on 2027-03-14 and 2027-11-07)');
+  it.todo('holiday service with live data (needs a matched capture on a holiday, e.g. 2026-12-25)');
+  it.todo(
+    'static feed swap between two real LTC zips (needs the next zip, due before 2027-02-07, and captures matching each)',
+  );
 });
