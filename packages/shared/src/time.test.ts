@@ -66,11 +66,13 @@ describe('transitDate', () => {
   });
 });
 
-describe('nextTripWindow (founder decision 2026-12-08)', () => {
-  it('opens 90 min before the class (inclusive) and closes at its start (exclusive)', () => {
-    const w = nextTripWindow(date('2026-11-30'), hms(9, 30));
-    expect(local(w.opensAt)).toBe('2026-11-30T08:00:00-05:00[America/Toronto]');
-    expect(local(w.closesAt)).toBe('2026-11-30T09:30:00-05:00[America/Toronto]');
+describe('nextTripWindow (founder decisions 2026-12-08, 2026-12-09)', () => {
+  it('opens when the block’s first class starts (inclusive), closes at this class (exclusive)', () => {
+    // A 9:30 class then 13:30: a student who stayed home sees the 13:30 bus from 9:30 on, not
+    // only from 12:00 (the 2026-12-08 90-minute window left the morning showing the trip home).
+    const w = nextTripWindow(date('2026-11-30'), hms(9, 30), hms(13, 30));
+    expect(local(w.opensAt)).toBe('2026-11-30T09:30:00-05:00[America/Toronto]');
+    expect(local(w.closesAt)).toBe('2026-11-30T13:30:00-05:00[America/Toronto]');
     const by = (i: Temporal.Instant, s: number) => i.add({ seconds: s });
     expect(inNextTripWindow(w, by(w.opensAt, -1))).toBe(false);
     expect(inNextTripWindow(w, w.opensAt)).toBe(true);
@@ -78,10 +80,10 @@ describe('nextTripWindow (founder decision 2026-12-08)', () => {
     expect(inNextTripWindow(w, w.closesAt)).toBe(false);
   });
 
-  it('counts 90 real minutes across the spring-forward change (2027-03-14)', () => {
-    // 03:30 EDT is 07:30Z; 90 min before is 06:00Z (01:00 EST on the wall clock).
-    const w = nextTripWindow(date('2027-03-14'), hms(3, 30));
+  it('places both edges on the wall clock across the spring-forward change (2027-03-14)', () => {
+    // 01:30 EST is 06:30Z; 03:30 EDT is 07:30Z: one real hour, two on the wall clock.
+    const w = nextTripWindow(date('2027-03-14'), hms(1, 30), hms(3, 30));
+    expect(w.opensAt.toString()).toBe('2027-03-14T06:30:00Z');
     expect(w.closesAt.toString()).toBe('2027-03-14T07:30:00Z');
-    expect(w.opensAt.toString()).toBe('2027-03-14T06:00:00Z');
   });
 });

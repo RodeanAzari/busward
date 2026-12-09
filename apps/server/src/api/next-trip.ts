@@ -4,10 +4,11 @@
 //
 // Privacy (CLAUDE.md §9 principle 3, as widened 2026-12-08): the phone sends stop ids with walk
 // minutes that it worked out itself, never coordinates (the schema refuses any other field),
-// and only inside the window before the class. Nothing from the request is stored or logged:
+// and only inside the window before the class (from its block's first class until it starts). Nothing from the request is stored or logged:
 // the answer is computed and returned, and no row is written.
 
 import type { FastifyInstance } from 'fastify';
+import { campusBlocks } from '@bustle/gtfs/day';
 import { planNextTrip, type NextTripChoice } from '@bustle/gtfs/next-trip';
 import type { PlannedOption } from '@bustle/gtfs/plan';
 import type { StopWalk } from '@bustle/gtfs/search';
@@ -74,7 +75,10 @@ export function nextTripRoutes(app: FastifyInstance, deps: NextTripDeps): void {
     if (item === undefined || settings === undefined) {
       throw new ApiError(409, 'not_today', 'This class is not on today’s plan');
     }
-    if (!inNextTripWindow(nextTripWindow(date, item.startSecs), now)) {
+    // The first class of a block has its own commute: its window is empty.
+    const block = campusBlocks(items, settings.home_gap_min).find((b) => b.items.includes(item));
+    const blockStart = block?.first.startSecs ?? item.startSecs;
+    if (!inNextTripWindow(nextTripWindow(date, blockStart, item.startSecs), now)) {
       throw new ApiError(409, 'outside_window', 'Outside the window before this class');
     }
 

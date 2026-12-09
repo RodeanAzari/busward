@@ -2158,3 +2158,26 @@ logged. How it works:
 - **Privacy docs:** SPEC §2.4 "Only around trips", §9 principle 3 and "What we hold", and the
   glossary "Trip window" say this. Before any store submission the privacy policy and both store
   forms must mention it (PROGRESS "Waiting on founders").
+
+**2026-12-09: Next class from here, all day between classes; the trip home when away (founder
+decisions).** The founder, at home at 11:50 with classes later in the day: "the app says leave
+at 4:37 to get home, thinking I am on campus and in my classes … it should tell me the next bus
+to get to campus for my next class." The 2026-12-08 window (90 min before the class) left Today
+showing only the trip home for most of the morning. Founder decisions, with the alternatives
+offered: (1) **the window opens when the block's first class starts** and closes when the class
+starts (not 90 min; `nextTripWindow(date, blockStartSecs, startSecs)`, shared by app and
+server; the block's first class has an empty window, as it has its own commute); (2) **while
+the phone finds the student away from campus** (farther than the 10 min "already there" walk
+from every building in `data/campus/buildings.json`), **or after "I'm not on campus", Today
+hides the trip home** (chosen over moving it under "Later today"); it comes back when the
+student is on campus; (3) **the trip home is skipped only once every class of its block has
+started**, when Today is open, location is already granted and a fresh position (no last-known
+fallback: it may predate leaving) is away from campus. Chosen over holding it at any report
+(a student who goes in later without opening the app would lose the alert) and over a button.
+The skip is the existing `POST /v1/plans/:id/skip`, so the server stores nothing new and cannot
+tell it from a tap on Skip; the position is not sent. Today then says "You're away from campus,
+so Bustle won't send your trip home today." Like any skipped trip home it has no undo
+(PROGRESS known issues). Earlier position checks (e.g. at 11:50) never affect pushes:
+the 4:37 trip home is still sent if the student never goes in and never opens the app after
+the last class starts. SPEC §2.4, §7.2, §9 principle 3 and "What we hold", and the glossary are
+updated; the privacy policy and both store forms must say this before any store submission.

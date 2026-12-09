@@ -544,6 +544,9 @@ const enStrings = {
       walk: 'Walking takes about {minutes} min.',
       error: 'Could not find your bus right now. Try again.',
       retry: 'Try again',
+      // Founder decision 2026-12-09: the trip home skipped because the phone found the student
+      // away from campus after the block's last class started.
+      awaySkippedHome: 'You’re away from campus, so Bustle won’t send your trip home today.',
     },
   },
   // ---- End of M7 Today.

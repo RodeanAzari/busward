@@ -20,6 +20,8 @@ import { fill } from '../../strings/format';
 import { lightTheme as theme } from '../../theme/tokens';
 import { FeedbackPrompt } from '../../today/FeedbackPrompt';
 import { NextClassCard } from '../../today/NextClassCard';
+import { useNextClass } from '../../today/useNextClass';
+import { useSkipReturnWhenAway } from '../../today/useSkipReturnWhenAway';
 import { alertsForTrips, routesToWatch, stopsToWatch } from '../../today/alerts';
 import {
   BusStatus,
@@ -124,6 +126,10 @@ function TodayContent(props: {
   }, setSkipError);
 
   const { next, later } = splitToday(today, items, now);
+  const nextClass = useNextClass(today, now, active);
+  const skippedHome = useSkipReturnWhenAway(today, next, now, active);
+  // Away from campus before a later class: its bus replaces the trip home (founder 2026-12-09).
+  const shown = next?.kind === 'return' && nextClass.away ? null : next;
   useOfferTripLocation(today, now, active);
   const trips = stopsToWatch(next === null ? later : [next, ...later]);
   const alerts = alertsForTrips(useAlerts(routesToWatch(trips), active).data, trips);
@@ -161,20 +167,21 @@ function TodayContent(props: {
         <Empty date={today.date} items={items} settings={settings} />
       )}
 
-      {next !== null && (
+      {shown !== null && (
         <NextCommute
-          view={next}
+          view={shown}
           now={now}
           stopName={stopName}
           skipPending={skip.pending}
           onSkip={() => {
-            skip.confirm(next);
+            skip.confirm(shown);
           }}
         />
       )}
       {skipError !== undefined && <ErrorText>{skipError}</ErrorText>}
 
-      <NextClassCard today={today} now={now} active={active} />
+      <NextClassCard next={nextClass} now={now} />
+      {skippedHome && <Note>{strings.today.nextClass.awaySkippedHome}</Note>}
 
       <AlertsOffCard />
 

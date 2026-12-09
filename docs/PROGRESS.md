@@ -25,11 +25,13 @@ _Last updated: 2026-12-09_
     server plans without weather).
   - Feed ops check `GET /v1/health/feeds` for the uptime monitor (15 min down, quiet
     02:00–05:30, founder sign-off).
-- **"Next class from where you are"** (#103, merged and deployed 2026-12-09; founder decisions
-  2026-12-08): in the 90 min before a class that is not the first of its block, Today offers
-  the bus from nearby stops (computed on the phone; only stop IDs sent, nothing stored) or
-  "I'm not on campus" (`POST /v1/schedule-items/:id/next-trip`; rules in DECISIONS
-  2026-12-08). No native change. Not yet tried on the phone; founders review the card's wording.
+- **"Next class from where you are"** (#103; widened 2026-12-09 after the founder was shown
+  the trip home while at home): once a block's first class has started, Today offers the bus to
+  the block's next class from nearby stops (computed on the phone; only stop IDs sent, nothing
+  stored) or "I'm not on campus", and hides the trip home while the student is away. After the
+  block's last class starts, a fresh position away from campus skips the trip home (ordinary
+  skip). Rules in DECISIONS 2026-12-08 and 2026-12-09. No native change. Founders review the
+  wording.
 - **Blocked on founders:** P2-1 reliability stats (needs ~3 weeks of logged data, about end of
   December), P2-3 exam mode (sample exam timetable), P2-9 planner (hosting, budget, 30-address
   test), Maestro flows (the user must be added to the `kvm` group for an Android emulator).
@@ -54,7 +56,7 @@ _Last updated: 2026-12-09_
 | — | Sign off the last-bus warning defaults (DECISIONS 2026-12-08): 30–120 min window, sent 15 min before leave-by, Android "Leave alerts" / iOS not time-sensitive, wording "Still on campus? …", no off switch | P2-4 done |
 | — | Sign off the weather buffer defaults (DECISIONS 2026-12-08): ≥ 60 % likelihood; +10/25/50 % of each walk for rain/snow/freezing; fixed after first alert; 18 h staleness; wording. Optional: on/off setting, "prefer less walking" | P2-5 done |
 | — | About screen attributions: OpenStreetMap ("© OpenStreetMap contributors", ODbL) and "Data Source: Environment and Climate Change Canada" with the licence link | Next store build |
-| — | Privacy policy and both store privacy forms: live re-planning sends position to our server (DECISIONS 2026-12-07), and location is checked before every class (2026-12-08) | Any store submission |
+| — | Privacy policy and both store privacy forms: live re-planning sends position to our server (DECISIONS 2026-12-07), location is checked between classes and can skip the trip home (2026-12-08, 2026-12-09) | Any store submission |
 | H1 | Domain; uptime monitor (two checks, SERVICES "Uptime monitor"); Postgres Developer → Basic before launch | Ops alerts, store URLs |
 | H2 | Who enrols with Apple and Google, individual or organisation | Store accounts, Play 14-day closed test |
 | H3 | Confirm the bundle ID before any store registration (interim `dev.rodeanazari.bustle`); iOS waits on Apple enrolment | iOS builds, TestFlight |
@@ -88,8 +90,8 @@ _Last updated: 2026-12-09_
 
 ## Next steps
 
-1. Ask the founder to try "next class from where you are" before a later class, once from a
-   stop near campus and once with "I'm not on campus".
+1. Founder to try on the phone: at home between classes (bus to the next class, no trip home
+   shown), and at home after the last class started (trip home skipped, with the note).
 2. Watch on real days: a last-bus warning on a late evening, the weather note on a wet morning,
    the planned bus and "Where's my bus" during a trip, overnight `feed-health` log lines.
 3. §5.6 cases still needing live data (`replay.test.ts` todos): a holiday (record 2026-12-25 if

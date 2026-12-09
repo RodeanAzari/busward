@@ -5,8 +5,10 @@ import { academicCalendar } from '../campus/calendar';
 import {
   ALREADY_THERE_WALK_MIN,
   alreadyThere,
+  awayFromCampus,
   laterClassNow,
   nextTripView,
+  returnToSkipWhenAway,
   walkToBuilding,
   WALK_HINT_MARGIN_MIN,
 } from './next-class';
@@ -50,11 +52,20 @@ const args = (now: number, over: Partial<Parameters<typeof laterClassNow>[0]> = 
 });
 
 describe('laterClassNow: when the card is offered', () => {
-  it('offers a later class of a block inside its window: 90 min before until its start', () => {
-    expect(laterClassNow(args(at('10:29')))).toBeNull(); // window opens 10:30
-    expect(laterClassNow(args(at('10:30')))?.id).toBe(ids.b);
+  it('offers a later class from the start of its block’s first class until its own start', () => {
+    expect(laterClassNow(args(at('09:29')))).toBeNull(); // A is next: it has its own commute
+    expect(laterClassNow(args(at('09:30')))?.id).toBe(ids.b); // window opens with A
     expect(laterClassNow(args(at('11:59')))?.id).toBe(ids.b);
     expect(laterClassNow(args(at('12:00')))).toBeNull(); // B has started; C is next
+  });
+
+  it('offers a class hours away once the block has begun (founder report 2026-12-09)', () => {
+    // At home at 11:50 with the 15:00 class still to come: the 2026-12-08 window (90 min) left
+    // Today showing only the trip home until 13:30.
+    const late = cls(ids.b, 15, 16, 'SSC');
+    const over = { items: [A, late], homeGapMin: 300, commuteItemIds: new Set([ids.a]) };
+    expect(laterClassNow(args(at('11:50'), over))?.id).toBe(ids.b);
+    expect(laterClassNow(args(at('09:29'), over))).toBeNull();
   });
 
   it('never offers the first class of a block (it has its own commute)', () => {
@@ -109,6 +120,55 @@ describe('laterClassNow: when the card is offered', () => {
   });
 });
 
+describe('returnToSkipWhenAway: the trip home of a student who is not on campus', () => {
+  // Block 1 (A 9:30, B 12:00) goes home after B; Block 2 (C 17:00) after C.
+  const home = (item: ScheduleItem, canSkip = true) => ({
+    id: 'plan-1',
+    kind: 'return' as const,
+    item,
+    canSkip,
+  });
+  const ask = (now: number, commute: Parameters<typeof returnToSkipWhenAway>[0]['commute']) =>
+    returnToSkipWhenAway({ ...args(now), commute });
+
+  it('skips only once every class of the block has started: earlier, the student may go in', () => {
+    expect(ask(at('11:50'), home(B))).toBeNull(); // B still to come
+    expect(ask(at('11:59'), home(B))).toBeNull();
+    expect(ask(at('12:00'), home(B))).toBe('plan-1');
+    expect(ask(at('16:30'), home(B))).toBe('plan-1');
+  });
+
+  it('looks at the block of the trip home, not the day: C’s trip waits for C', () => {
+    expect(ask(at('16:59'), home(C))).toBeNull();
+    expect(ask(at('17:00'), home(C))).toBe('plan-1');
+  });
+
+  it('a class inside a longer one counts: the block’s last class to start decides', () => {
+    // A 9:30–13:00 holds B 11:00–12:00; B starts last though A ends last (A gets the trip home).
+    const long = cls(ids.a, 9.5, 13);
+    const inner = cls(ids.b, 11, 12, 'SSC');
+    const commute = home(long);
+    const over = { items: [long, inner, C] };
+    expect(returnToSkipWhenAway({ ...args(at('10:59'), over), commute })).toBeNull();
+    expect(returnToSkipWhenAway({ ...args(at('11:00'), over), commute })).toBe('plan-1');
+  });
+
+  it('never touches an outbound trip, one that can no longer be skipped, or before loading', () => {
+    expect(ask(at('13:00'), { ...home(B), kind: 'outbound' })).toBeNull();
+    expect(ask(at('13:00'), home(B, false))).toBeNull(); // "leave now" already sent
+    expect(ask(at('13:00'), null)).toBeNull();
+    expect(ask(at('13:00'), { ...home(B), item: null })).toBeNull(); // class deleted
+    expect(
+      returnToSkipWhenAway({ ...args(at('13:00'), { items: undefined }), commute: home(B) }),
+    ).toBeNull();
+  });
+
+  it('a class no longer on today (skipped) has no block: nothing is skipped', () => {
+    const skips: Skip[] = [{ date: DATE, item_id: ids.b }];
+    expect(returnToSkipWhenAway({ ...args(at('13:00'), { skips }), commute: home(B) })).toBeNull();
+  });
+});
+
 describe('already there', () => {
   // Natural Science (43.010172, -81.273174, the NATSCI stop) and two points due north.
   const NS = { lat: 43.010172, lon: -81.273174 };
@@ -119,6 +179,16 @@ describe('already there', () => {
     expect(alreadyThere(walkToBuilding(north(600), NS))).toBe(true);
     expect(walkToBuilding(north(620), NS)).toBe(11);
     expect(alreadyThere(walkToBuilding(north(620), NS))).toBe(false);
+  });
+
+  it('away from campus means past that walk from every building, never with no buildings', () => {
+    const far = { lat: NS.lat + 0.03, lon: NS.lon }; // about 3.3 km north
+    const campus = [NS, north(2000)];
+    expect(awayFromCampus(far, campus)).toBe(true);
+    expect(awayFromCampus(north(1500), campus)).toBe(false); // 500 m from the second building
+    expect(awayFromCampus(north(620), [NS])).toBe(true);
+    expect(awayFromCampus(north(600), [NS])).toBe(false);
+    expect(awayFromCampus(far, [])).toBe(false);
   });
 });
 
