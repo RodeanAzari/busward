@@ -236,6 +236,10 @@ _Last updated: 2026-12-08_
 - Daily planning runs at 03:00 for that calendar date, so a class starting 00:00–03:00 is
   planned only after it starts (found 2026-12-02; unlikely on Western's timetable). Plan the
   next day's early items in the previous night's run if this ever matters.
+- A commute already being monitored when a new feed version comes into force keeps its old
+  trip_ids (re-planning never overwrites it), so it loses live data and runs on the timetable,
+  labelled as such, until it ends (`feed-swap.test.ts`). A swap only happens at the 03:30
+  refresh or a server start, so this needs a deploy during a commute on a switch day.
 - A skipped return trip has no undo yet; it is planned again if its block changes.
 - `pnpm audit` reports 3 moderate advisories, all in dev-only tools (esbuild via drizzle-kit,
   minimatch via @expo/fingerprint). CI fails only on high
@@ -254,8 +258,11 @@ _Last updated: 2026-12-08_
    intent-send-save ordering; run the on-device accessibility checks (`docs/ACCESSIBILITY.md`).
 4. **M8 robustness:** more samples when available (Chrome's PDF, Safari on iPhone, other
    students' timetables); large text on the import preview.
-5. **§5.6 cases still `it.todo` in `replay.test.ts`:** a holiday (record Dec 25 if the machine
-   is on), DST days (2027-03-14, 2027-11-07) and a static feed swap mid-day.
+5. **§5.6 cases with live data still `it.todo` in `replay.test.ts`:** a holiday (record Dec 25
+   if the machine is on), DST days (2027-03-14, 2027-11-07), and a swap between two real zips
+   (archive LTC's next zip, due before 2027-02-07, and capture on both sides of the switch).
+   Without live data these are covered: `plan-dst.test.ts`, `plan-device-holidays.test.ts`,
+   `feed-swap.test.ts` (its earlier version is the real zip with trip_ids renumbered).
 6. **Later:** Maestro flows; About links (H7); after a building is picked in
    the manual form, focus could move to Room (left out: unreliable while the sheet closes on iOS).
 7. **Phase 2 map (P2-8):** dev-only Map tab with the planned bus (2026-12-08). Next: see the planned bus
