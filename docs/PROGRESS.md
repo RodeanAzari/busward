@@ -25,10 +25,11 @@ _Last updated: 2026-12-08_
     server plans without weather).
   - Feed ops check `GET /v1/health/feeds` for the uptime monitor (15 min down, quiet
     02:00–05:30, founder sign-off).
-- **In progress:** "next class from where you are" (founder request 2026-12-08): before a class
-  that is not the first of its block, Today offers the bus from the student's nearby stops
-  (computed on the phone; only stop IDs sent) or an "I'm not on campus" button. Founder chose
-  the while-using version and widened location checks to the window before every class.
+- **Built, PR open:** "next class from where you are" (founder decisions 2026-12-08): in the
+  90 min before a class that is not the first of its block, Today offers the bus from nearby
+  stops (computed on the phone; only stop IDs sent, nothing stored) or "I'm not on campus"
+  (`POST /v1/schedule-items/:id/next-trip`; rules in DECISIONS 2026-12-08). No native change.
+  Founders review the card's wording.
 - **Blocked on founders:** P2-1 reliability stats (needs ~3 weeks of logged data, about end of
   December), P2-3 exam mode (sample exam timetable), P2-9 planner (hosting, budget, 30-address
   test), Maestro flows (the user must be added to the `kvm` group for an Android emulator).

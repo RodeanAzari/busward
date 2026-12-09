@@ -104,13 +104,13 @@ function parsedOption(o: StoredOption): TodayOption {
 const REPORTED_ROW_STATES: readonly string[] = [...ACTIVE_STATES, 'DONE', 'EXPIRED'];
 
 /** The live data in force now, and why there is none (§5.5: same staleness rule as the poller). */
-interface LiveNow {
+export interface LiveNow {
   index: LiveIndex;
   asOf: string | null;
   reason: ScheduledReason;
 }
 
-function forecastOf(o: WatchOption, live: LiveNow): TodayForecast {
+export function forecastOf(o: WatchOption, live: LiveNow): TodayForecast {
   const f = forecast(o, live.index);
   const times = {
     trip_id: o.legs[0]?.tripId ?? '',
@@ -225,17 +225,27 @@ function monitorView(
   };
 }
 
-export function todayRoutes(app: FastifyInstance, deps: TodayDeps): void {
+/**
+ * The live data in force at `now` (§5.5: the poller's staleness rule), indexed once per feed.
+ * Also used by POST /v1/schedule-items/:id/next-trip.
+ */
+export function liveSource(
+  currentTripUpdates: () => TripUpdatesFeed | null,
+): (now: Temporal.Instant) => LiveNow {
   let cache: { feed: TripUpdatesFeed; index: LiveIndex } | null = null;
-  function liveNow(now: Temporal.Instant): LiveNow {
-    const feed = deps.currentTripUpdates();
+  return (now) => {
+    const feed = currentTripUpdates();
     if (feed === null) return { index: NO_LIVE, asOf: null, reason: 'feed_unavailable' };
     if (Math.floor(now.since(feed.timestamp).total('seconds')) > STALE_AFTER_SECONDS) {
       return { index: NO_LIVE, asOf: null, reason: 'feed_stale' };
     }
     if (cache?.feed !== feed) cache = { feed, index: indexLive(feed) };
     return { index: cache.index, asOf: feed.timestamp.toString(), reason: 'no_live_data' };
-  }
+  };
+}
+
+export function todayRoutes(app: FastifyInstance, deps: TodayDeps): void {
+  const liveNow = liveSource(deps.currentTripUpdates);
 
   app.get('/v1/today', async (request) => {
     const now = deps.clock();

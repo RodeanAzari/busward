@@ -22,6 +22,7 @@ import { exportRoutes } from './api/export.ts';
 import { feedbackRoutes } from './api/feedback.ts';
 import { mapRoutes } from './api/map.ts';
 import { missedRoutes, type MissedDeps } from './api/missed.ts';
+import { nextTripRoutes, type NextTripDeps } from './api/next-trip.ts';
 import { placeRoutes } from './api/places.ts';
 import { positionRoutes } from './api/position.ts';
 import { createRateLimiter, type LimitName } from './api/rate-limit.ts';
@@ -51,6 +52,8 @@ export interface AppDeps extends ApiDeps, MissedDeps {
   timetables: DeparturesDeps['timetables'];
   /** The usable London forecast for the weather buffer (feeds/weather.ts); omitted: none. */
   currentWeather?: TodayDeps['currentWeather'];
+  /** Each building's candidate stops, for POST /v1/schedule-items/:id/next-trip; unset: 503. */
+  campusStops?: NextTripDeps['campusStops'];
   /** Called after a successful change to a device's schedule, places or settings (re-plan). */
   onUserDataChanged?: (deviceId: string) => void;
   /** Folder holding the map files from `pnpm map:tiles`; unset, the map routes answer 404. */
@@ -60,9 +63,9 @@ export interface AppDeps extends ApiDeps, MissedDeps {
   logger?: FastifyServerOptions['logger'];
 }
 
-/** Routes whose writes change what the planner sees. */
+/** Routes whose writes change what the planner sees (next-trip only reads). */
 const PLAN_INPUT_ROUTE =
-  /^\/v1\/((settings|pause|places|schedule-items|skips)(\/|$)|plans\/:id\/skip$)/;
+  /^\/v1\/(?!schedule-items\/:id\/next-trip$)((settings|pause|places|schedule-items|skips)(\/|$)|plans\/:id\/skip$)/;
 
 /** Routes under this prefix count against the `map` per-IP limit instead of `ip`. */
 const MAP_ROUTE_PREFIX = '/v1/map/';
@@ -173,6 +176,11 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       await authed.register((strict, _opts, done) => {
         strict.addHook('onRequest', rateLimit('position', 'device'));
         positionRoutes(strict, deps);
+        done();
+      });
+      await authed.register((strict, _opts, done) => {
+        strict.addHook('onRequest', rateLimit('nextTrip', 'device'));
+        nextTripRoutes(strict, deps);
         done();
       });
     });

@@ -33,6 +33,11 @@ export const LIMITS = {
    * 2026-12-07). The monitor reads positions every 30 s, so more would be no use.
    */
   position: { max: 6, windowMs: 60_000 },
+  /**
+   * POST /v1/schedule-items/:id/next-trip, per device, as for positions (founder decision
+   * 2026-12-08). The app asks at most once a minute while Today is open, plus button taps.
+   */
+  nextTrip: { max: 6, windowMs: 60_000 },
 } as const satisfies Record<string, Limit>;
 
 export type LimitName = keyof typeof LIMITS;

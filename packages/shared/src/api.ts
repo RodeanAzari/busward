@@ -390,6 +390,65 @@ export const TodayResponse = z.object({
 });
 export type TodayResponse = z.infer<typeof TodayResponse>;
 
+/** At most this many origin stops in one request (the app sends up to 8 nearby stops). */
+export const NEXT_TRIP_MAX_STOPS = 10;
+/** Origin walks longer than this are refused: "Stops near me" reaches 1 km, a 17 min walk. */
+export const NEXT_TRIP_MAX_WALK_MIN = 20;
+
+/**
+ * POST /v1/schedule-items/:id/next-trip (founder decision 2026-12-08): the buses that get the
+ * student to that class today, from where they are now. The phone sends either the stops near
+ * it, each with the walk to it, worked out on the phone (never coordinates), or "home" for the
+ * device's home stops. Nothing in the request is stored or logged.
+ */
+export const NextTripRequest = z.discriminatedUnion('from', [
+  z.strictObject({ from: z.literal('home') }),
+  z.strictObject({
+    from: z.literal('nearby'),
+    stops: z
+      .array(
+        z.strictObject({
+          stop_id: z.string().min(1).max(100),
+          walk_minutes: z.int().min(0).max(NEXT_TRIP_MAX_WALK_MIN),
+        }),
+      )
+      .min(1)
+      .max(NEXT_TRIP_MAX_STOPS),
+  }),
+]);
+export type NextTripRequest = z.infer<typeof NextTripRequest>;
+
+/** One way to get to the class: the timetabled option, its forecast now, minutes late (≥ 0). */
+const NextTripChoice = z.object({
+  option: TodayOption,
+  forecast: TodayForecast,
+  minutes_late: z.number().int().nonnegative(),
+});
+export type NextTripChoice = z.infer<typeof NextTripChoice>;
+
+/**
+ * The answer to NextTripRequest. `primary`: the latest bus that still gets there by
+ * `target_at` (class start − arrive buffer), or, when none does, the one arriving soonest
+ * before the class ends (then `minutes_late` > 0). `backup`: the next bus after it.
+ * `walk_instead_minutes`: §5.2 step 6, from the primary's boarding stop. `status` "no_route":
+ * no bus still to come gets there before the class ends. Errors: 404 not_found (not this
+ * device's class), 409 not_today (not on today's plan: calendar, skip or pause),
+ * 409 outside_window, 409 no_home_stop, 503 no_timetable.
+ */
+export const NextTripResponse = z.object({
+  item_id: z.uuid(),
+  as_of: z.iso.datetime(),
+  /** Header time of the Trip Updates feed used; null when none was (stale or unavailable). */
+  realtime_as_of: z.string().nullable(),
+  class_start_at: z.iso.datetime(),
+  target_at: z.iso.datetime(),
+  status: z.enum(['planned', 'no_route']),
+  primary: NextTripChoice.nullable(),
+  backup: NextTripChoice.nullable(),
+  walk_instead_minutes: z.number().int().nullable(),
+});
+export type NextTripResponse = z.infer<typeof NextTripResponse>;
+
 /** GET /v1/departures?stop_id= (CLAUDE.md §7.2). A stop ID as in the GTFS feed. */
 export const DeparturesQuery = z.strictObject({
   stop_id: z.string().min(1).max(100),

@@ -98,7 +98,8 @@ export function localTimeToPlanSecs(date: Temporal.PlainDate, localSecs: number)
   return at.since(serviceDayOrigin(date)).total('seconds');
 }
 
-function planned(date: Temporal.PlainDate, o: Option): PlannedOption {
+/** A search option with its times as instants on `date`. */
+export function planned(date: Temporal.PlainDate, o: Option): PlannedOption {
   return {
     ...o,
     legs: o.legs.map((l) => ({
@@ -125,7 +126,8 @@ function returnStops(tt: Timetable, homes: readonly StopWalk[]): StopWalk[] {
   return [...walk].map(([stopId, walkMin]) => ({ stopId, walkMin }));
 }
 
-function walkHint(
+/** §5.2 step 6: "or walk: N min" when walking is within WALK_HINT_MARGIN_SECS of the bus. */
+export function walkHint(
   tt: Timetable,
   primary: Option,
   building: LatLon | undefined,

@@ -57,6 +57,7 @@ export function apiApp(
     currentTripUpdates,
     currentVehiclePositions,
     timetables: createTimetables(pool),
+    campusStops: createCampusStops(),
     ...(onUserDataChanged === undefined ? {} : { onUserDataChanged }),
     pool,
     clock,
