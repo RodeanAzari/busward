@@ -19,6 +19,7 @@ import { strings } from '../../strings';
 import { fill } from '../../strings/format';
 import { lightTheme as theme } from '../../theme/tokens';
 import { FeedbackPrompt } from '../../today/FeedbackPrompt';
+import { NextClassCard } from '../../today/NextClassCard';
 import { alertsForTrips, routesToWatch, stopsToWatch } from '../../today/alerts';
 import {
   BusStatus,
@@ -172,6 +173,8 @@ function TodayContent(props: {
         />
       )}
       {skipError !== undefined && <ErrorText>{skipError}</ErrorText>}
+
+      <NextClassCard today={today} now={now} active={active} />
 
       <AlertsOffCard />
 

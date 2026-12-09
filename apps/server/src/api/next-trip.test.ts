@@ -34,7 +34,7 @@ const FEED = decodeTripUpdates(
   ),
 );
 const at = (hms: string) =>
-  `${Temporal.ZonedDateTime.from(`2026-11-30T${hms}[America/Toronto]`).toInstant().toString()}`;
+  Temporal.ZonedDateTime.from(`2026-11-30T${hms}[America/Toronto]`).toInstant().toString();
 const clockOf = (iso: string | undefined) =>
   iso === undefined
     ? undefined
@@ -99,7 +99,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
     async function addItem(item: ScheduleItemInput, d = dev): Promise<string> {
       const res = await call('POST', '/v1/schedule-items', item, d);
       expect(res.statusCode).toBe(201);
-      return (res.json() as { id: string }).id;
+      return res.json<{ id: string }>().id;
     }
     const errorCode = (body: string) => ErrorResponse.parse(JSON.parse(body)).error.code;
 

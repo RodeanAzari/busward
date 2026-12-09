@@ -32,11 +32,7 @@ export function transitDate(at: Temporal.Instant): Temporal.PlainDate {
 
 /** A Toronto wall-clock time (seconds after midnight) on a date, as an instant. */
 export function localTimeToInstant(date: Temporal.PlainDate, localSecs: number): Temporal.Instant {
-  return date
-    .toPlainDateTime()
-    .add({ seconds: localSecs })
-    .toZonedDateTime(TRANSIT_TZ)
-    .toInstant();
+  return date.toPlainDateTime().add({ seconds: localSecs }).toZonedDateTime(TRANSIT_TZ).toInstant();
 }
 
 /**

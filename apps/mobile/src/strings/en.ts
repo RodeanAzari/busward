@@ -524,6 +524,27 @@ const enStrings = {
       walk: 'Walking takes about {minutes} min door to door.',
       done: 'Back to today',
     },
+    // Founder decision 2026-12-08: the bus to a later class of a campus block, from where the
+    // student is. Never says they skipped anything; it only offers the bus.
+    nextClass: {
+      sectionTitle: 'Next class',
+      tag: '{label} · {time}',
+      intro: 'Not on campus? See which bus gets you to {label} at {time}.',
+      notOnCampus: 'I’m not on campus',
+      notOnCampusHint: 'Shows the bus to this class',
+      finding: 'Finding your bus…',
+      fromNearby: 'Planned from the bus stops near you.',
+      fromHome: 'Planned from your home stop.',
+      useLocation: 'Plan from where I am',
+      useLocationHint: 'Your phone may ask for your location',
+      privacy:
+        'Your location stays on your phone. Only the bus stops near you are sent, to plan the trip.',
+      late: 'You’d be about {minutes} min late for class',
+      noBus: 'No bus gets you to {label} before it ends.',
+      walk: 'Walking takes about {minutes} min.',
+      error: 'Could not find your bus right now. Try again.',
+      retry: 'Try again',
+    },
   },
   // ---- End of M7 Today.
   // ---- M7 Schedule, Stops and Settings tabs (16-schedule, 10-stops, 11-settings). The skip
