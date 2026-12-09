@@ -43,3 +43,5 @@ google-services.json
 
 # Map tiles and fonts made by `pnpm map:tiles` (served by the server, never committed)
 data/map/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
