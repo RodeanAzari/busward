@@ -29,7 +29,7 @@ import { scheduleItemRoutes } from './api/schedule-items.ts';
 import { settingsRoutes } from './api/settings.ts';
 import { skipRoutes } from './api/skips.ts';
 import { stopRoutes } from './api/stops.ts';
-import { todayRoutes } from './api/today.ts';
+import { todayRoutes, type TodayDeps } from './api/today.ts';
 import { vehicleRoutes, type VehicleDeps } from './api/vehicle.ts';
 
 export interface AppDeps extends ApiDeps, MissedDeps {
@@ -49,6 +49,8 @@ export interface AppDeps extends ApiDeps, MissedDeps {
   currentVehiclePositions: VehicleDeps['currentVehiclePositions'];
   /** Per-date timetables of the static version in force (shared with the planner). */
   timetables: DeparturesDeps['timetables'];
+  /** The usable London forecast for the weather buffer (feeds/weather.ts); omitted: none. */
+  currentWeather?: TodayDeps['currentWeather'];
   /** Called after a successful change to a device's schedule, places or settings (re-plan). */
   onUserDataChanged?: (deviceId: string) => void;
   /** Folder holding the map files from `pnpm map:tiles`; unset, the map routes answer 404. */

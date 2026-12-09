@@ -3,7 +3,7 @@
   "source": {
     "fixture": "ltc/2026-11-30",
     "captured_at": "2026-11-30T23:47:14Z",
-    "generated_at": "2026-12-07T17:09:18.168856934Z"
+    "generated_at": "2026-12-09T02:14:58.604521973Z"
   },
   "anchor": "2026-11-30T23:47:14Z",
   "places": {
@@ -195,7 +195,8 @@
                 }
               }
             },
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -284,7 +285,8 @@
               ]
             },
             "monitor": null,
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           }
         ]
       },
@@ -668,7 +670,8 @@
                 }
               }
             },
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -757,7 +760,8 @@
               ]
             },
             "monitor": null,
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           }
         ]
       },
@@ -1141,7 +1145,8 @@
                 }
               }
             },
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -1230,7 +1235,8 @@
               ]
             },
             "monitor": null,
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           }
         ]
       },
@@ -1614,7 +1620,8 @@
                 }
               }
             },
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -1703,7 +1710,8 @@
               ]
             },
             "monitor": null,
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           }
         ]
       },
@@ -2087,7 +2095,8 @@
                 }
               }
             },
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -2176,7 +2185,8 @@
               ]
             },
             "monitor": null,
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           }
         ]
       },
@@ -2560,7 +2570,8 @@
                 }
               }
             },
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -2649,7 +2660,8 @@
               ]
             },
             "monitor": null,
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           }
         ]
       },
@@ -3033,7 +3045,8 @@
                 }
               }
             },
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -3122,7 +3135,8 @@
               ]
             },
             "monitor": null,
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           }
         ]
       },
@@ -3518,7 +3532,8 @@
                 }
               }
             },
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -3607,7 +3622,8 @@
               ]
             },
             "monitor": null,
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           }
         ]
       },
@@ -4003,7 +4019,8 @@
                 }
               }
             },
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -4092,7 +4109,8 @@
               ]
             },
             "monitor": null,
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           }
         ]
       },
@@ -4488,7 +4506,8 @@
                 }
               }
             },
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -4577,7 +4596,8 @@
               ]
             },
             "monitor": null,
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           }
         ]
       },
@@ -4949,7 +4969,8 @@
                 }
               }
             },
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           },
           {
             "id": "00000000-0000-4000-8000-000000000003",
@@ -5038,7 +5059,8 @@
               ]
             },
             "monitor": null,
-            "position_walk_min": null
+            "position_walk_min": null,
+            "weather": null
           }
         ]
       },

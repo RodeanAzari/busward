@@ -337,6 +337,7 @@ Chosen for two developers plus Claude Code moving fast. Change only with founder
 | Transit | `gtfs-realtime-bindings` for protobuf; our own GTFS loader in `packages/gtfs` |
 | Push | Expo Push Service (wraps APNs and FCM), called over HTTP with `fetch` (no SDK; DECISIONS 2026-11-25) |
 | Hosting | One always-on container (poller needs a long-running process; not serverless). Prefer a Canadian region. |
+| Weather | Environment and Climate Change Canada open data: London's hourly forecast as JSON from MSC GeoMet, fetched by the server only (P2-5; founder decision 2026-12-08; `docs/SERVICES.md`) |
 | Errors | Sentry (or equivalent) with PII scrubbing on; nothing else third-party |
 | Tests | Vitest; Maestro for 2–3 end-to-end mobile flows |
 | CI | GitHub Actions: typecheck, lint, test on every PR |

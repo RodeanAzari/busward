@@ -13,6 +13,7 @@ import { missed as missedStep, type StepInput, type StepResult } from '@bustle/g
 import { alternativeFinder } from '@bustle/gtfs/plan';
 import { stepWithPosition, type PositionContext } from '@bustle/gtfs/position';
 import { INITIAL_RETURN_STATE, stepReturn } from '@bustle/gtfs/return-alert';
+import { commuteBuffer, stepWithWeather, type WeatherForecast } from '@bustle/gtfs/weather';
 import type { FeedIndex } from '@bustle/gtfs/timetable';
 import { transitDate, type Clock } from '@bustle/shared';
 import type pg from 'pg';
@@ -48,6 +49,11 @@ export interface MonitorDeps {
   clock: Clock;
   /** The latest Trip Updates as a LiveIndex, or NO_LIVE when there is none or it is stale. */
   live: () => LiveIndex;
+  /**
+   * The usable London forecast, or null (none, stale, or weather not polled in this process):
+   * then no weather buffer (gtfs/weather.ts). Omitted: never any.
+   */
+  weather?: () => WeatherForecast | null;
   log: MonitorLog;
 }
 
@@ -78,6 +84,7 @@ export function namesFrom(index: FeedIndex | undefined): Names {
 }
 
 export function createMonitor(deps: MonitorDeps): Monitor {
+  const weather = deps.weather ?? (() => null);
   const locks = new Map<string, Promise<unknown>>();
 
   /** Run `fn` after anything already running for this plan. */
@@ -146,6 +153,7 @@ export function createMonitor(deps: MonitorDeps): Monitor {
         building: c.buildingCode,
         classStartAt: c.watch.classStartAt,
         now,
+        weather: r.state.told?.weather ?? null,
       });
       await deps.notifier.send({
         planId: c.id,
@@ -248,8 +256,12 @@ export function createMonitor(deps: MonitorDeps): Monitor {
         try {
           await locked(c.id, async () => {
             const { input, names, positions } = await inputFor(c, now, live);
-            // With the student's position when the phone sent one (position.ts).
-            const r = stepWithPosition(c.state, c.watch, input, positions);
+            // With the weather buffer (weather.ts) and the student's position when the phone
+            // sent one (position.ts).
+            const buffer = commuteBuffer(c.state, c.watch, weather(), live, now);
+            const r = stepWithWeather(c.state, c.watch, input, buffer, (s, w, i) =>
+              stepWithPosition(s, w, i, positions),
+            );
             if (r.message !== null) summary.messages++;
             if (!(await apply(c, r, now, names))) summary.conflicts++;
           });
@@ -278,15 +290,17 @@ export function createMonitor(deps: MonitorDeps): Monitor {
         const now = deps.clock();
         const c = await loadOne(deps.pool, deviceId, planId);
         if (c === null) return { status: 'not_found' };
-        const { input, names } = await inputFor(c, now, deps.live());
-        const r = missedStep(c.state, c.watch, input);
+        const live = deps.live();
+        const { input, names } = await inputFor(c, now, live);
+        const buffer = commuteBuffer(c.state, c.watch, weather(), live, now);
+        const r = stepWithWeather(c.state, c.watch, input, buffer, missedStep);
         if (!(await apply(c, r, now, names))) return { status: 'conflict' };
         const leg = r.watch.primary.legs[0];
         return {
           status: 'ok',
           state: r.state.phase,
           leaveAt: (leg?.departAt ?? now)
-            .subtract({ minutes: r.watch.primary.from.walkMin })
+            .subtract({ minutes: r.watch.primary.from.walkMin + (buffer?.homeMin ?? 0) })
             .toString(),
         };
       });

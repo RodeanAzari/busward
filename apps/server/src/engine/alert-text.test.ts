@@ -82,6 +82,25 @@ describe('alertText (CLAUDE.md §5.3 examples)', () => {
     });
   });
 
+  it('heads-up with a weather buffer says why it is earlier (P2-5), lock-screen safe', () => {
+    const snow = { precip: 'snow', homeMin: 1, campusMin: 1 } as const;
+    expect(alertText(msg({}), { ...ctx('08:23'), weather: snow }).body).toBe(
+      'Route 2 at 8:38 from Dundas at Adelaide WB · on time · arrive NS 9:07 · +2 min walking for snow',
+    );
+    const ice = { precip: 'freezing', homeMin: 2, campusMin: 0 } as const;
+    expect(alertText(msg({}), { ...ctx('08:23'), weather: ice }).body).toMatch(
+      / · \+2 min walking for freezing rain$/,
+    );
+    // Later alerts do not repeat it (the buffer is fixed from the heads-up on).
+    const leave = alertText(msg({ kind: 'leave_now', urgent: true }), {
+      ...ctx('08:33'),
+      weather: snow,
+    });
+    expect(leave.body).not.toContain('walking for');
+    // None without a buffer.
+    expect(alertText(msg({}), { ...ctx('08:23'), weather: null }).body).not.toContain('walking');
+  });
+
   it('says a backup that arrives after the class start is late', () => {
     const late = fc('2394465', '09:03', '09:30');
     expect(alertText(msg({ kind: 'leave_now', backup: late }), ctx('08:33')).body).toContain(

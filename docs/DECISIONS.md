@@ -2045,3 +2045,57 @@ No new setting, column or migration.
   skipped and its boundary, quiet hours ignored, no too-late guard, sent before the class ends,
   TTL, skips, pause and its boundary, later block, SKIPPED return, channel, iOS level, digest's
   key, notifier flag, scheduled label) were each caught.
+
+## 2026-12-08 (Weather buffer, P2-5: ECCC open data)
+
+- **Source (founder decision 2026-12-08):** Environment and Climate Change Canada's open
+  weather data, free, no account or key. The server reads the city page for London (`on-137`)
+  as JSON from MSC GeoMet's OGC API:
+  `https://api.weather.gc.ca/collections/citypageweather-realtime/items/on-137?f=json&lang=en`
+  (checked 2026-12-08: 34 kB, 24 hourly forecasts with a likelihood of precipitation, condition
+  wording and icon code). The collection is labelled "[experimental]"; the same data exists as
+  XML on the Datamart (`dd.weather.gc.ca/today/citypage_weather/ON/{HH}/`), which would need an
+  XML parser (a new dependency), so JSON was chosen. The app never calls ECCC.
+- **Licence:** "Environment and Climate Change Canada Data Services End-use Licence" (v2.1.1,
+  August 2026; eccc-msc.github.io/open-data/licence/readme_en/): worldwide, royalty-free,
+  commercial use allowed; attribution required ("Data Source: Environment and Climate Change
+  Canada", with a link to the licence where possible); no ECCC names, logos or implied
+  endorsement; "as is". Attribution goes in About before the next store build (SERVICES).
+- **Polling (§4.1 etiquette):** every 30 min (ECCC says the city page is updated at least
+  hourly); 48 requests a day, far under ECCC's usage policy threshold (about one per second).
+  The endpoint sends no ETag or Last-Modified, so plain GETs; a forecast with the same issue time
+  as the one held is ignored. The poller's User-Agent (with the contact from `POLLER_CONTACT`),
+  15 s timeout, 16 MiB body cap; backoff after errors 1 h, then 2 h. Kept in memory only; a
+  restart fetches again (weather is optional). Polled only in the polling process.
+- **Rule (defaults; founders to sign off):** an hour counts when ECCC's likelihood is at least
+  60 % (its "Medium" and "High"; "Low" runs to 40 %) and the wording names rain, snow or freezing
+  rain (worst named wins: "rain showers or flurries" is snow, "Risk of freezing drizzle" is
+  freezing). Each forecast hour covers [hour, hour + 1 h). The walk to the stop
+  ([leave_at, departure]) and the campus walk (the last `to.walkMin` minutes before door
+  arrival) each take the worst kind among the hours they overlap and get
+  ceil(walk × 10 % rain / 25 % snow / 50 % freezing) extra minutes: a 4 min walk gets +1 in rain
+  or snow, +2 in freezing rain; a 10 min walk +1, +3, +5. Assumptions, no user data yet:
+  walking slows modestly in rain (and people wait to put on gear), more in snow and slush, and
+  much more on ice; percentages scale with the walk so long walks get more. Tune from feedback
+  taps.
+- **Where it applies:** in the live monitor, not daily planning. From when monitoring starts
+  (60 min before leave) until the first alert, the buffer follows the latest forecast; once an
+  alert has gone out it is stored in the commute's monitor state (`told.weather`) and fixed for
+  the rest of that commute, including after a bus switch, "I missed it" and a restart. A forecast
+  that changes between polls therefore never moves a leave time the student was told (§5.4: no
+  churn). A fresh trip position replaces the walk to the stop as before (position.ts), so the
+  home part of the buffer then gives way to the measured walk (never shorter than the walk told).
+  The stored plan never carries the buffer.
+- **Degraded:** no forecast, one issued more than 18 h ago (the overnight gap between ECCC
+  issues plus one missed issue), hours it does not cover, or a page that fails to parse mean no
+  buffer. Never blocks or delays planning or alerts. Logged at warn (poll failures, and once
+  when the forecast stops being usable), counts and ages only. `/v1/health/feeds` does not report
+  weather: it pages a person, and weather is optional.
+- **What the student sees:** the heads-up ends "· +2 min walking for snow" (lock-screen safe; the
+  one alert that first gives the leave time); Today and the trip screen say "Leave time includes
+  about 2 min more walking for snow" while the monitor is running. `GET /v1/today` gains an
+  optional `weather: { precip, extra_min }` per outbound commute.
+- **Not done:** "prefer less walking in bad weather" when choosing the bus. The bus is chosen at
+  03:00 and the monitor only switches when one breaks; preferring a shorter walk needs the
+  forecast in daily planning and a re-plan when it changes. Trips home and the last-bus warning
+  get no buffer. No on/off setting (a new stored setting needs founder approval).

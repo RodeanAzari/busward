@@ -3,12 +3,19 @@
 // code. All wording lives in STRINGS so it can be translated later (§8).
 
 import type { Forecast, Message, Phase, UpdateReason } from '@bustle/gtfs/monitor';
+import type { Precip, WeatherBuffer } from '@bustle/gtfs/weather';
 
 export interface Names {
   /** Route short name as riders know it, e.g. "2" for route_id "02". */
   route(routeId: string): string;
   stop(stopId: string): string;
 }
+
+const STRINGS_PRECIP: Record<Precip, string> = {
+  rain: 'rain',
+  snow: 'snow',
+  freezing: 'freezing rain',
+};
 
 export const STRINGS = {
   route: (r: string) => `Route ${r}`,
@@ -37,6 +44,9 @@ export const STRINGS = {
     missed: () => `Next bus`,
     moved: (bus: string) => `Change: ${bus}`,
   } satisfies Record<UpdateReason, (bus: string) => string>,
+  /** Why the leave time is earlier (P2-5): the walking minutes the forecast added. */
+  weather: (min: number, precip: Precip) =>
+    `+${String(min)} min walking for ${STRINGS_PRECIP[precip]}`,
   noRoute: 'No bus gets you there on time',
   noRouteBody: (bus: string, why: string) => `${bus}: ${why}. Open the app for options.`,
   why: {
@@ -57,6 +67,11 @@ export interface AlertContext {
   building: string;
   classStartAt: Temporal.Instant;
   now: Temporal.Instant;
+  /**
+   * The commute's weather buffer (gtfs/weather.ts). Named on the heads-up, the alert that first
+   * gives the leave time (the buffer is fixed from then on); later alerts keep it unsaid.
+   */
+  weather?: WeatherBuffer | null;
 }
 
 export interface AlertText {
@@ -138,6 +153,8 @@ export function alertText(m: Message, ctx: AlertContext): AlertText {
   }
   const f = m.trip;
   const from = names.stop(f.option.from.stopId);
+  const w = ctx.weather ?? null;
+  const weather = w === null ? [] : [STRINGS.weather(w.homeMin + w.campusMin, w.precip)];
   // A backup without live data says so (§5.5; founder answer to Q39, 2026-12-03).
   const backup = m.backup
     ? STRINGS.backup(
@@ -151,7 +168,7 @@ export function alertText(m: Message, ctx: AlertContext): AlertText {
     case 'heads_up':
       return {
         title: STRINGS.leaveIn(Math.max(0, minutesUntil(ctx.now, f.leaveAt))),
-        body: [`${bus(f, names)} from ${from}`, status(f), arrive(f)].join(' · '),
+        body: [`${bus(f, names)} from ${from}`, status(f), arrive(f), ...weather].join(' · '),
       };
     case 'leave_now':
       return {

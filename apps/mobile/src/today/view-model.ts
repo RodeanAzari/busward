@@ -1,6 +1,12 @@
 import type { AcademicCalendar } from '@bustle/campus/calendar';
 import { calendarDay, keptOn } from '@bustle/campus/class-days';
-import type { ScheduleItem, TodayForecast, TodayOption, TodayResponse } from '@bustle/shared';
+import type {
+  ScheduleItem,
+  TodayForecast,
+  TodayOption,
+  TodayResponse,
+  TodayWeather,
+} from '@bustle/shared';
 import { occursOn } from '../schedule/week';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
@@ -48,6 +54,11 @@ export interface CommuteView {
    * (founder decision 2026-12-07); null when the server used none, or is older than that.
    */
   readonly positionWalkMin: number | null;
+  /**
+   * Walking minutes the server added for rain or snow in the forecast (P2-5), already in the
+   * monitor's times; null when none, before the monitor starts, and for trips home.
+   */
+  readonly weather: TodayWeather | null;
   /** Return trips: the buses home after `bus`. */
   readonly laterBuses: readonly TodayOption[];
   readonly lastBus: TodayOption | null;
@@ -157,6 +168,7 @@ export function viewCommute(
     feed: feed === undefined ? null : feed === null ? 'not_live' : 'live',
     walkInsteadMinutes: c.walk_instead_minutes,
     positionWalkMin: c.kind === 'outbound' ? (c.position_walk_min ?? null) : null,
+    weather: c.kind === 'outbound' ? (c.weather ?? null) : null,
     laterBuses: buses.slice(1).filter((o) => o !== c.last_bus),
     lastBus: c.last_bus,
     canSkip: SKIPPABLE.has(c.state) && status !== 'finished',
@@ -261,6 +273,15 @@ export function leaveCountdown(
   if (minutes <= 0) return { label: s.countdown.leave, value: s.countdown.now, unit: '' };
   if (minutes < 60) return { label: s.countdown.leaveIn, value: String(minutes), unit: s.min };
   return { label: s.countdown.leaveAt, value: formatClock(leaveAt), unit: meridiemOf(leaveAt) };
+}
+
+/** "Leave time includes +2 min walking for snow"; null without a weather buffer. */
+export function weatherText(w: TodayWeather | null): string | null {
+  if (w === null) return null;
+  return fill(strings.today.weather, {
+    minutes: w.extra_min,
+    precip: strings.today.precip[w.precip],
+  });
 }
 
 /**

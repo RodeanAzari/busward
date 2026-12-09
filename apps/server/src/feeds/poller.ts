@@ -42,7 +42,15 @@ export interface PollerDeps<T extends PolledFeed> {
   log: PollerLog;
   /** Called once per new feed (not on 304). A throw is logged; polling continues. */
   onFeed: (feed: T) => Promise<void>;
+  /** Poll interval and backoff cap for a slower source (weather); default 30 s and 5 min. */
+  delays?: PollDelays;
 }
+
+export interface PollDelays {
+  intervalMs: number;
+  maxBackoffMs: number;
+}
+const LTC_DELAYS: PollDelays = { intervalMs: MIN_POLL_INTERVAL_MS, maxBackoffMs: MAX_BACKOFF_MS };
 
 export interface PollerState<T extends PolledFeed> {
   latest: T | null;
@@ -69,10 +77,13 @@ export function isStale(state: PollerState<PolledFeed>, clock: Clock): boolean {
   return age === null || age > STALE_AFTER_SECONDS;
 }
 
-/** Delay before the next poll: 30 s normally, doubling per consecutive error up to 5 min. */
-export function nextDelayMs(consecutiveErrors: number): number {
-  if (consecutiveErrors === 0) return MIN_POLL_INTERVAL_MS;
-  return Math.min(MAX_BACKOFF_MS, MIN_POLL_INTERVAL_MS * 2 ** consecutiveErrors);
+/**
+ * Delay before the next poll: the interval (30 s) normally, doubling per consecutive error up to
+ * the cap (5 min).
+ */
+export function nextDelayMs(consecutiveErrors: number, delays: PollDelays = LTC_DELAYS): number {
+  if (consecutiveErrors === 0) return delays.intervalMs;
+  return Math.min(delays.maxBackoffMs, delays.intervalMs * 2 ** consecutiveErrors);
 }
 
 /** One poll. Mutates `state` and returns the delay before the next one. Never throws. */
@@ -80,6 +91,7 @@ export async function pollOnce<T extends PolledFeed>(
   state: PollerState<T>,
   deps: PollerDeps<T>,
 ): Promise<number> {
+  const delay = (errors: number) => nextDelayMs(errors, deps.delays);
   const headers: Record<string, string> = { 'User-Agent': deps.userAgent };
   if (state.etag !== null) headers['If-None-Match'] = state.etag;
   if (state.lastModified !== null) headers['If-Modified-Since'] = state.lastModified;
@@ -92,7 +104,7 @@ export async function pollOnce<T extends PolledFeed>(
     });
     if (res.status === 304) {
       state.consecutiveErrors = 0;
-      return nextDelayMs(0);
+      return delay(0);
     }
     if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
     feed = deps.decode(await readBodyCapped(res, MAX_RT_BODY_BYTES));
@@ -102,18 +114,18 @@ export async function pollOnce<T extends PolledFeed>(
     ) {
       // Same or older snapshot (e.g. a cache without conditional GET support): nothing new.
       state.consecutiveErrors = 0;
-      return nextDelayMs(0);
+      return delay(0);
     }
     state.etag = res.headers.get('etag');
     state.lastModified = res.headers.get('last-modified');
   } catch (err) {
     state.consecutiveErrors++;
-    const delay = nextDelayMs(state.consecutiveErrors);
+    const retryInMs = delay(state.consecutiveErrors);
     deps.log.warn(
-      { err, consecutiveErrors: state.consecutiveErrors, retryInMs: delay },
+      { err, consecutiveErrors: state.consecutiveErrors, retryInMs },
       `${deps.name} poll failed`,
     );
-    return delay;
+    return retryInMs;
   }
 
   state.latest = feed;
@@ -126,7 +138,7 @@ export async function pollOnce<T extends PolledFeed>(
   } catch (err) {
     deps.log.warn({ err }, `${deps.name} handler failed`);
   }
-  return nextDelayMs(0);
+  return delay(0);
 }
 
 /** Poll until `signal` aborts. */
