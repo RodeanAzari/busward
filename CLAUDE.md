@@ -65,8 +65,6 @@ automatically). A reference like "CLAUDE.md §5.5" in code or docs means §5.5 o
 
 ## Hardware and environment (WSL2 on Windows)
 
-- Use the Linux Node in `~/.local/node` (Node 26, pnpm 12), never the Windows Node under
-  `/mnt/c`: prefix commands with `export PATH="$HOME/.local/node/bin:$PATH"`.
 - Docker runs from WSL (restart WSL if it stops responding). `pnpm db:up` starts Postgres on
   port 5433; tests use `TEST_DATABASE_URL`. Copy `.env.example` to `.env` (git-ignored; a
   worktree needs its own copy).

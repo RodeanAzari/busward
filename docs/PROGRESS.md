@@ -62,7 +62,6 @@ _Last updated: 2026-12-09_
 | H5 | Check every row of `data/campus/buildings.json` (41, unverified), then rerun `pnpm campus:walks`; walk the biggest path-vs-estimate gaps (DECISIONS 2026-12-07) and add overrides | M2 |
 | — | Security review founder items (`docs/SECURITY_REVIEW.md`): 2FA on GitHub, Expo, Firebase; Expo enhanced push security; a backup restore test; database TLS and role rights | Store submission |
 | — | Wording reviews: Today calendar reasons (#71), manual form building row (#70), feedback card (#75), "Where's my bus" rows; sign off the M5 defaults, the `skips` table and intent-send-save ordering | Launch polish |
-| — | Add the Node PATH line to `~/.bashrc` | Convenience |
 | Q | Remaining open questions (`OPEN_QUESTIONS.md`) | Various |
 
 ## Known issues
