@@ -61,29 +61,31 @@ function warn(error: unknown) {
   if (__DEV__) console.warn('Next class trip failed', error instanceof Error ? error.name : '');
 }
 
-export function useNextClass(today: TodayResponse, now: number, active: boolean) {
+export function useNextClass(today: TodayResponse | undefined, now: number, active: boolean) {
   const items = useScheduleItems().data?.items;
   const skips = useSkips().data?.skips;
   const settings = useSettings().data;
   const stops = useStops().data?.stops;
   const demo = useDemoActive();
   const commuteItemIds = useMemo(
-    () => new Set(today.commutes.filter((c) => c.kind === 'outbound').map((c) => c.item_id)),
+    () =>
+      new Set((today?.commutes ?? []).filter((c) => c.kind === 'outbound').map((c) => c.item_id)),
     [today],
   );
   // Recomputed each minute with `now`; only the id is used to restart.
-  const item = demo
-    ? null
-    : laterClassNow({
-        items,
-        skips,
-        homeGapMin: settings?.home_gap_min,
-        pausedUntil: settings?.paused_until,
-        calendar: academicCalendar,
-        date: today.date,
-        commuteItemIds,
-        now,
-      });
+  const item =
+    demo || today === undefined
+      ? null
+      : laterClassNow({
+          items,
+          skips,
+          homeGapMin: settings?.home_gap_min,
+          pausedUntil: settings?.paused_until,
+          calendar: academicCalendar,
+          date: today.date,
+          commuteItemIds,
+          now,
+        });
   const [state, setState] = useState<NextClassState>({ kind: 'idle' });
   const [permission, setPermission] = useState<LocationPermission | null>(null);
   const lastSource = useRef<Source | null>(null);

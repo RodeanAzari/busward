@@ -850,6 +850,13 @@ const enStrings = {
     busMarkerPrevious: 'Your bus, on its previous trip',
     wheresMyBusLink: "Where's my bus?",
     wheresMyBusLinkHint: 'Shows how many stops away your bus is and when it leaves your stop',
+    // How far the bus is (founder decision 2026-12-09), under the map. Founders review the wording.
+    busDistance: 'Bus is {distance} from you',
+    busStopNext: 'your stop is next',
+    busStopsAway: '{count} stops from your stop',
+    metres: '{m} m',
+    kilometres: '{km} km',
+    busNotYet: 'Your bus shows here from 20 min before you leave',
   },
   // "Where's my bus" (08; Phase 2, development builds only, 2026-12-08). Founders review the
   // wording.

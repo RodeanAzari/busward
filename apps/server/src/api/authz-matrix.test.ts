@@ -303,6 +303,27 @@ const MATRIX: Record<string, Row> = {
       expect(res.payload).not.toContain(bPlanId);
     },
   },
+  'POST /v1/trips/vehicle': {
+    // Public LTC data for a leg A names itself: it reads no device's rows, so it cannot reveal
+    // or change B's. It still requires a device, and writes nothing for A either.
+    attempt: async ({ app, pool, a }) => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/v1/trips/vehicle',
+        headers: a.headers,
+        payload: {
+          trip_id: 'NOSUCHTRIP',
+          service_date: '2026-11-25',
+          from_stop_id: STOP_A,
+          to_stop_id: STOP_B,
+        },
+      });
+      // This suite archives no static zip, so there is no timetable to look the trip up in.
+      expect(res.statusCode).toBe(503);
+      const rows = await pool.query('select 1 from commute_plans where device_id = $1', [a.id]);
+      expect(rows.rows).toHaveLength(0);
+    },
+  },
   'GET /v1/stops': {
     // Shared transit data, not device data; it still requires a device.
     attempt: async ({ app, a }) => {

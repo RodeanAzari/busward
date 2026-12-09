@@ -38,6 +38,12 @@ export const LIMITS = {
    * 2026-12-08). The app asks at most once a minute while Today is open, plus button taps.
    */
   nextTrip: { max: 6, windowMs: 60_000 },
+  /**
+   * POST /v1/trips/vehicle, per device: the Map tab polls it every 30 s for up to two buses (the
+   * next bus home and the bus to the next class; founder decision 2026-12-09), so 4 a minute,
+   * with room for retries and reopening the tab.
+   */
+  tripVehicle: { max: 12, windowMs: 60_000 },
 } as const satisfies Record<string, Limit>;
 
 export type LimitName = keyof typeof LIMITS;
