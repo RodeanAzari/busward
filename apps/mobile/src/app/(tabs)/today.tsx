@@ -25,6 +25,7 @@ import {
   ErrorText,
   Note,
   PositionWalk,
+  WeatherNote,
   ServiceAlerts,
   useConfirmSkip,
   useStopName,
@@ -310,6 +311,7 @@ function NextCommute(props: {
         {skipButton}
       </View>
       <PositionWalk minutes={view.positionWalkMin} />
+      <WeatherNote weather={view.weather} />
       {view.kind === 'outbound' && view.walkInsteadMinutes !== null && (
         <Note>{fill(s.walkInstead, { minutes: view.walkInsteadMinutes })}</Note>
       )}

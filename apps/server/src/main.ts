@@ -24,12 +24,20 @@ import { createMonitor } from './engine/monitor-loop.ts';
 import { indexLive, NO_LIVE, type LiveIndex } from '@bustle/gtfs/live';
 import { isStale } from './feeds/poller.ts';
 import { createCampusStops } from './engine/campus-stops.ts';
+import {
+  createWeatherSource,
+  decodeWeather,
+  ECCC_CITYPAGE_LONDON,
+  WEATHER_DELAYS,
+  type WeatherFeed,
+} from './feeds/weather.ts';
 
 const config = loadConfig(process.env);
 const pool = createPool(config.DATABASE_URL);
 const tripUpdatesState = initialPollerState<TripUpdatesFeed>();
 const alertsState = initialPollerState<AlertsFeed>();
 const vehiclesState = initialPollerState<VehiclePositionsFeed>();
+const weatherState = initialPollerState<WeatherFeed>();
 
 // Planning runs in every process for on-change re-plans; the nightly run is in the polling one.
 const plannerDeps = {
@@ -78,6 +86,20 @@ const feedHealth = createFeedHealth({
 });
 const FEED_HEALTH_CHECK_MS = 60_000;
 
+// P2-5: the London forecast for the weather buffer; null (no buffer) until polled, or if stale.
+const currentWeather = createWeatherSource({
+  latest: () => weatherState.latest,
+  clock: systemClock,
+  log: {
+    info: (obj, msg) => {
+      app.log.info({ worker: 'weather', ...obj }, msg);
+    },
+    warn: (obj, msg) => {
+      app.log.warn({ worker: 'weather', ...obj }, msg);
+    },
+  },
+});
+
 const app = buildApp({
   onUserDataChanged: (deviceId) => {
     planner.replan(deviceId).catch((err: unknown) => {
@@ -95,6 +117,7 @@ const app = buildApp({
   currentTripUpdates: () => tripUpdatesState.latest,
   currentVehiclePositions: () => vehiclesState.latest,
   timetables: plannerDeps.timetables,
+  currentWeather,
   monitor: { missed: (deviceId, planId) => monitor.missed(deviceId, planId) },
   trustFlyClientIp: config.TRUST_FLY_CLIENT_IP,
   ...(config.MAP_DATA_DIR === undefined ? {} : { mapDataDir: config.MAP_DATA_DIR }),
@@ -124,6 +147,7 @@ const monitor = createMonitor({
   ...plannerDeps,
   notifier,
   live: currentLive,
+  weather: currentWeather,
   log: app.log.child({ worker: 'monitor' }),
 });
 const MONITOR_TICK_MS = 30_000;
@@ -184,6 +208,23 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
         url: LTC_FEEDS.vehiclePositions,
         decode: decodeVehiclePositions,
         onFeed: () => Promise.resolve(),
+      },
+      stopPolling.signal,
+      sleepUnlessStopped,
+    ).catch(crash),
+  );
+  // P2-5: ECCC's London forecast (feeds/weather.ts); optional, so a failure only logs.
+  pollers.push(
+    runPoller(
+      weatherState,
+      {
+        ...common,
+        log: app.log.child({ worker: 'weather' }),
+        name: 'weather',
+        url: ECCC_CITYPAGE_LONDON,
+        decode: decodeWeather,
+        onFeed: () => Promise.resolve(),
+        delays: WEATHER_DELAYS,
       },
       stopPolling.signal,
       sleepUnlessStopped,

@@ -2,6 +2,7 @@
 // quiet hours and the per-commute and per-day caps (CLAUDE.md §5.4).
 
 import type { LiveIndex } from './live.ts';
+import type { WeatherBuffer } from './weather.ts';
 import {
   firstTrip,
   type BrokenReason,
@@ -52,6 +53,11 @@ export interface MonitorState {
      * when it came from the set walk minutes. Set by `stepWithPosition` (position.ts).
      */
     readonly positionWalkMin?: number | null;
+    /**
+     * The weather buffer behind that alert, fixed for the rest of the commute; null or absent
+     * when there was none. Set by `stepWithWeather` (weather.ts).
+     */
+    readonly weather?: WeatherBuffer | null;
   } | null;
   /**
    * The bus (first trip) a re-plan trigger fired for on the last poll, waiting for a second

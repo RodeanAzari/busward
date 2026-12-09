@@ -20,6 +20,7 @@ _Last updated: 2026-12-08_
 | Fly.io | Hosting: one always-on machine (`shared-cpu-1x`, 1 GB) in Toronto (`yyz`) running API, poller and engine; Managed Postgres in `yyz` (backups in AWS `ca-central-1`) | Founder's Fly account, Pay As You Go, 2FA on | `DATABASE_URL`, `POLLER_CONTACT`, `EXPO_ACCESS_TOKEN` as Fly secrets only | Deployed 2026-12-04 as app `bustle-api` (`https://bustle-api.fly.dev`), Postgres cluster `bustle-db`; deploy with `fly deploy --app bustle-api --ha=false`; config in `fly.toml` + `Dockerfile`. Postgres starts on the Developer plan (US$4, 5 GB cap, daily backup only); move to Basic (US$38, point-in-time restore) before public launch |
 | OpenStreetMap (Geofabrik extract) + Valhalla in Docker, local and offline | `pnpm campus:walks`: walking minutes building → campus stop, written to `data/campus/building-stop-walks.json` (DECISIONS 2026-12-07). Nothing is called at runtime and no user data is sent | No account; Geofabrik download and the `ghcr.io/valhalla/valhalla-scripted` image on the developer's machine | None | Used 2026-12-07. ODbL attribution needed in About |
 | Docker + PostgreSQL (local) | Development database | Founder's machine | `.env` (git-ignored) | Active |
+| ECCC open weather data (MSC GeoMet) | Weather buffer (P2-5, DECISIONS 2026-12-08): the hourly forecast for London, read by the server every 30 min from `https://api.weather.gc.ca/collections/citypageweather-realtime/items/on-137?f=json&lang=en` (JSON; collection labelled experimental). The request is one fixed URL with our User-Agent: nothing about any user is sent. Kept in memory only | No account, no key. Licence: Environment and Climate Change Canada Data Services End-use Licence (free, commercial use allowed, attribution required, no ECCC marks or implied endorsement) | None (User-Agent contact from `POLLER_CONTACT`) | Built 2026-12-08, not deployed. If the endpoint moves or its format changes, the server logs `weather poll failed` and plans without weather |
 | Map tiles and fonts (self-hosted) | Map tab (P2-8): OpenStreetMap vector tiles for London (Protomaps build, ODbL) and Noto Sans glyphs (OFL), served by our API from `MAP_DATA_DIR` | No account: `pnpm map:tiles` downloads them on a developer machine from `build.protomaps.com` and `protomaps.github.io`; the app talks only to our API (DECISIONS 2026-12-07) | None | Script and routes built 2026-12-07; not on Fly yet (development builds only) |
 
 ## Being set up
@@ -82,3 +83,8 @@ Ask the founder before doing any of these registrations (bundle ID becomes perma
       registrar (§10.4).
 - [ ] **Branch protection** on `main` in bustle-v2, CI required to merge (§10.4).
 - [ ] Every service above that receives user data is named in the privacy policy (§9).
+- [ ] **ECCC attribution** in About (licence requirement, once the weather buffer ships): "Weather
+      data source: Environment and Climate Change Canada", linking the licence
+      (eccc-msc.github.io/open-data/licence/readme_en/). No ECCC logo, nothing implying
+      endorsement. ECCC receives no user data, so the privacy policy needs no new recipient; it
+      may say that weather comes from ECCC.

@@ -25,7 +25,8 @@
     "./progress": "./src/progress.ts",
     "./shape": "./src/shape.ts",
     "./return-alert": "./src/return-alert.ts",
-    "./last-bus": "./src/last-bus.ts"
+    "./last-bus": "./src/last-bus.ts",
+    "./weather": "./src/weather.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."

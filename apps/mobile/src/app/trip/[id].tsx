@@ -15,6 +15,7 @@ import {
   ErrorText,
   Note,
   PositionWalk,
+  WeatherNote,
   useConfirmSkip,
   useStopName,
 } from '../../today/parts';
@@ -141,6 +142,7 @@ export default function Trip() {
           </View>
           <BusStatus live={bus.live} />
           <PositionWalk minutes={view.positionWalkMin} />
+          <WeatherNote weather={view.weather} />
           <Card>
             <Timeline items={tripTimeline(view, bus, stopName)} />
           </Card>

@@ -20,6 +20,15 @@ Real LTC data cut down to a few routes. Never hand-written or hand-edited (CLAUD
 | `ltc/2026-11-30` | 02, 13 | 10 consecutive snapshots from Monday 2026-11-30 18:47 Toronto. **Trip IDs match** the static (the 2026-11-29 schedule, now in force): use it for joins and replays. Has timed waits (layovers) where LTC sets an untracked trip's departure to the timetabled arrival (02 at ARGYMAL1/ARGYMAL2), and early predictions at ordinary stops. |
 | `ltc/2026-12-01-late` | 02 | 72 consecutive snapshots (about 30 s apart) from Tuesday 2026-12-01 23:44:57 to Wednesday 00:20:57 Toronto. **Trip IDs match** the static (the 2026-11-29 schedule). Every live trip has `start_date` 20261201 (the Tuesday service day), before and after midnight; trips starting after midnight have `start_time` past 24:00:00. Has trips crossing midnight (2314270) and timed wholly past 24:00:00 (2314235, 5–9 min late), and stale updates left at the start of a trip after the bus has passed (2314270, seqs 1–8). |
 
+## `weather/`
+
+ECCC city pages (`eccc-citypage-<identifier>.json`) fetched 2026-12-08 21:00 Toronto from MSC
+GeoMet's OGC API (`https://api.weather.gc.ca/collections/citypageweather-realtime/items/<id>?f=json&lang=en`),
+saved unedited. `on-137` is London (dry). `on-158` (Wunnummin Lake: snow from 17:00Z, "Risk of
+freezing drizzle" from 18:00Z) and `bc-62` (White Rock: rain at 100 %) have the same format and
+give real precipitation wording. sha256: `de9779a6…` on-137, `181ca4b8…` on-158, `190e5c4c…`
+bc-62. The endpoint has no history: capture new pages on a day with the weather you need.
+
 ## Making a new set
 
 ```

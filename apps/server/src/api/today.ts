@@ -3,6 +3,7 @@ import { indexLive, NO_LIVE, type LiveIndex } from '@bustle/gtfs/live';
 import { forecast, type WatchOption } from '@bustle/gtfs/monitor';
 import { effectiveWatch, positionWalkMin, type PositionContext } from '@bustle/gtfs/position';
 import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
+import { bufferedWatch, commuteBuffer, type WeatherForecast } from '@bustle/gtfs/weather';
 import {
   TodayResponse,
   transitDate,
@@ -10,6 +11,7 @@ import {
   type TodayForecast,
   type TodayMonitor,
   type TodayOption,
+  type TodayWeather,
 } from '@bustle/shared';
 import { z } from 'zod';
 import {
@@ -28,6 +30,8 @@ export interface TodayDeps extends ApiDeps {
   currentTripUpdates: () => TripUpdatesFeed | null;
   /** For stop positions, to turn a trip position into a walk (gtfs/position.ts). */
   timetables: Timetables;
+  /** The usable London forecast (feeds/weather.ts), as the monitor sees it; omitted: none. */
+  currentWeather?: (() => WeatherForecast | null) | undefined;
 }
 
 /** The planner's option as stored in commute_plans.plan (Temporal values serialised). */
@@ -157,18 +161,26 @@ function positionOf(r: Row): PositionContext['position'] {
 
 type StopAt = PositionContext['stopAt'];
 
+interface MonitorView {
+  view: TodayMonitor | null;
+  positionWalkMin: number | null;
+  weather: TodayWeather | null;
+}
+
 /**
- * The monitor's view of an outbound commute it has started on, null otherwise; and the walk
- * from the student's fresh position to the boarding stop, null without one.
+ * The monitor's view of an outbound commute it has started on, null otherwise; the walk from
+ * the student's fresh position to the boarding stop, null without one; and the weather buffer
+ * the monitor's next tick uses, null without one or before monitoring starts.
  */
 function monitorView(
   r: Row,
   live: () => LiveNow,
   now: Temporal.Instant,
   stopAt: StopAt | null,
-): { view: TodayMonitor | null; positionWalkMin: number | null } {
+  weather: WeatherForecast | null,
+): MonitorView {
   if (r.kind !== 'outbound' || !REPORTED_ROW_STATES.includes(r.state)) {
-    return { view: null, positionWalkMin: null };
+    return { view: null, positionWalkMin: null, weather: null };
   }
   // The state in force, resolving a pending intent exactly as the monitor's loader does.
   const { state, plan } = inForce(r);
@@ -178,11 +190,20 @@ function monitorView(
     position === null || stopAt === null ? null : { position, stopAt };
   const watch = { primary: plan.primary, backup: plan.backup?.option ?? null };
   const positionWalk = ctx === null ? null : positionWalkMin(ctx, watch, now, l.index);
-  if (state.phase === 'PLANNED') return { view: null, positionWalkMin: positionWalk };
-  // The walks the monitor's next tick uses: from the position where one applies.
-  const used = ctx === null ? watch : effectiveWatch(state, watch, ctx, now, l.index);
+  if (state.phase === 'PLANNED') {
+    return { view: null, positionWalkMin: positionWalk, weather: null };
+  }
+  // The walks the monitor's next tick uses: with the weather buffer (gtfs/weather.ts), and from
+  // the position where one applies.
+  const buffer = commuteBuffer(state, watch, weather, l.index, now);
+  const buffered = bufferedWatch(watch, buffer);
+  const used = ctx === null ? buffered : effectiveWatch(state, buffered, ctx, now, l.index);
   return {
     positionWalkMin: positionWalk,
+    weather:
+      buffer === null
+        ? null
+        : { precip: buffer.precip, extra_min: buffer.homeMin + buffer.campusMin },
     view: {
       phase: state.phase,
       told:
@@ -229,6 +250,7 @@ export function todayRoutes(app: FastifyInstance, deps: TodayDeps): void {
         where p.device_id = $1 and p.service_date = $2 order by p.target_at, p.kind`,
       [deviceIdOf(request), date],
     );
+    const weather = deps.currentWeather?.() ?? null;
     // Indexed at most once per request, and only if some commute is being monitored.
     let live: LiveNow | null = null;
     const liveOnce = () => (live ??= liveNow(now));
@@ -244,7 +266,7 @@ export function todayRoutes(app: FastifyInstance, deps: TodayDeps): void {
       times: 'scheduled',
       campus_data: 'stand_in',
       commutes: res.rows.map((r) => {
-        const m = monitorView(r, liveOnce, now, stopAt);
+        const m = monitorView(r, liveOnce, now, stopAt, weather);
         return {
           id: r.id,
           item_id: r.item_id,
@@ -263,6 +285,7 @@ export function todayRoutes(app: FastifyInstance, deps: TodayDeps): void {
           last_bus: r.plan.lastBus === undefined ? null : option(r.plan.lastBus),
           monitor: m.view,
           position_walk_min: m.positionWalkMin,
+          weather: m.weather,
         };
       }),
     });

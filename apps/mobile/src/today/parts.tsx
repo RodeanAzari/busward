@@ -13,7 +13,7 @@ import { pageAt, type ServiceAlert } from './alerts';
 import { departureStatus, type LiveInfo } from './live';
 import { skipErrorMessage } from './messages';
 import { liveWords, type StopName } from './trip';
-import { positionWalkText, routeName, type CommuteView } from './view-model';
+import { positionWalkText, routeName, weatherText, type CommuteView } from './view-model';
 
 // Pieces shared by Today, trip detail and the missed-bus screen. Built from src/components and
 // the theme tokens only.
@@ -110,6 +110,12 @@ export function Note({ children }: { children: string }) {
 /** "You're about 6 min from your stop", when the server used a position the phone sent. */
 export function PositionWalk({ minutes }: { minutes: number | null }) {
   const text = positionWalkText(minutes);
+  return text === null ? null : <Note>{text}</Note>;
+}
+
+/** Why the leave time is earlier: rain or snow in the forecast (P2-5). */
+export function WeatherNote({ weather }: { weather: CommuteView['weather'] }) {
+  const text = weatherText(weather);
   return text === null ? null : <Note>{text}</Note>;
 }
 

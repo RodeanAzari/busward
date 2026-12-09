@@ -336,6 +336,13 @@ export const TodayMonitor = z.object({
 });
 export type TodayMonitor = z.infer<typeof TodayMonitor>;
 
+/** Why the walks are longer today: what the forecast expects, and the minutes added in all. */
+export const TodayWeather = z.object({
+  precip: z.enum(['rain', 'snow', 'freezing']),
+  extra_min: z.number().int().positive(),
+});
+export type TodayWeather = z.infer<typeof TodayWeather>;
+
 /**
  * GET /v1/today (CLAUDE.md §7.2): today's commutes (Toronto date) in time order. The plan
  * fields (`leave_at`, `primary`, `backup`, …) are timetabled, and `times` says so. Live data is
@@ -372,6 +379,12 @@ export const TodayResponse = z.object({
        * optional so answers from servers before it still parse.
        */
       position_walk_min: z.number().int().nonnegative().nullable().optional(),
+      /**
+       * Outbound commutes being monitored: the walking minutes added for precipitation in the
+       * forecast (P2-5), already in the monitor's leave and arrival times; null without any.
+       * Added 2026-12-08; optional so answers from servers before it still parse.
+       */
+      weather: TodayWeather.nullable().optional(),
     }),
   ),
 });

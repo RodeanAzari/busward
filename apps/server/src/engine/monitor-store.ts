@@ -81,6 +81,15 @@ const StoredState = z.object({
       departAt: instant.nullable().default(null),
       // Absent in states saved before positions existed (2026-12-07), and when not from one.
       positionWalkMin: z.number().nullable().default(null),
+      // Absent in states saved before the weather buffer existed (2026-12-08), null without one.
+      weather: z
+        .object({
+          precip: z.enum(['rain', 'snow', 'freezing']),
+          homeMin: z.number().int().nonnegative(),
+          campusMin: z.number().int().nonnegative(),
+        })
+        .nullable()
+        .default(null),
     })
     .nullable(),
   // Absent in states saved before the two-poll confirmation existed.

@@ -513,6 +513,9 @@ const enStrings = {
     // From the position the phone sent during the trip window ("about": an estimate).
     positionWalk: 'You’re about {minutes} min from your stop',
     positionAtStop: 'You’re at your stop, or very close',
+    // P2-5: why the leave time is earlier ("about": the extra is an estimate).
+    weather: 'Leave time includes about {minutes} min more walking for {precip}',
+    precip: { rain: 'rain', snow: 'snow', freezing: 'freezing rain' },
     missed: {
       newPlan: 'New plan',
       take: 'No problem. Take the {time}.',

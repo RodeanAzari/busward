@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { NO_LIVE, type LiveIndex } from '@bustle/gtfs/live';
+import type { WeatherForecast } from '@bustle/gtfs/weather';
 import { MissedResponse, TodayResponse } from '@bustle/shared';
 import { buildApp } from '../app.ts';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
@@ -58,6 +59,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
     const newMonitor = (
       notifier: Pick<Notifier, 'send' | 'pushesSentToday'> = newNotifier(),
       campusStops: CampusStops = standInCampusStops(),
+      weather?: () => WeatherForecast | null,
     ) =>
       createMonitor({
         pool,
@@ -67,6 +69,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
         clock: clock.clock,
         live: () => live,
         log: silent,
+        ...(weather === undefined ? {} : { weather }),
       });
 
     beforeAll(async () => {
@@ -181,6 +184,28 @@ describe.skipIf(testDatabaseUrl === undefined)(
         { kind: 'leave_now', sequence: 0, status: 'sent' },
       ]);
       expect((await outbound())?.state).toBe('DONE');
+    });
+
+    it('snow in the forecast (P2-5): a minute earlier, says why, and stays fixed after a restart', async () => {
+      // Hours as ECCC gives them (UTC hour starts, likelihood %), snow all morning.
+      const snow: WeatherForecast = {
+        issuedAt: Temporal.Instant.from('2026-12-01T10:00:00Z'),
+        hours: ['12', '13', '14', '15'].map((h) => ({
+          at: Temporal.Instant.from(`2026-12-01T${h}:00:00Z`),
+          precip: 'snow' as const,
+          chancePct: 80,
+        })),
+      };
+      const withSnow = newMonitor(undefined, undefined, () => snow);
+      // Walk 4 → 5 min: leave_at 8:42 (13:42Z), heads-up 13:32Z.
+      expect(await ticks('12:30:00', '13:35:00', withSnow)).toEqual(['13:32:00 Leave in 10 min']);
+      expect(push.sent[0]?.body).toMatch(/ · \+\d+ min walking for snow$/);
+      const c = await outbound();
+      expect(c?.weather).toMatchObject({ precip: 'snow' });
+      expect(c?.monitor?.forecast.primary.leave_at).toBe('2026-12-01T13:42:00Z');
+      // A new process with no forecast at all: the buffer told to the student stands.
+      expect(await ticks('13:35:30', '14:00:00', newMonitor())).toEqual(['13:42:00 Leave now']);
+      expect(push.sent[1]?.body).not.toContain('walking for');
     });
 
     it('a restart mid-commute resumes from the database: no repeat, nothing missed', async () => {
