@@ -164,6 +164,8 @@ pnpm campus:walks / map:tiles              Valhalla walk times / map tiles and f
   it scans 0 commits.
 - If `/today`, departures, alerts or alert wording change, rerun `pnpm demo:generate`; a test
   fails when the committed demo data is stale.
+- Docs-only changes still need `pnpm test`: `apps/mobile/src/about/about.test.ts` reads the
+  disclaimer from `docs/SPEC.md` §11 (moving it broke main once, #104).
 - Dependabot PR #3 (react 19.3.1) must not be merged: Expo SDK 58 pins 19.3.0.
 
 ## Coding standards
