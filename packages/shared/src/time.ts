@@ -36,23 +36,22 @@ export function localTimeToInstant(date: Temporal.PlainDate, localSecs: number):
 }
 
 /**
- * How long before a class's start the phone may check where the student is and ask for the
- * bus to it (founder decision 2026-12-08, "next class from here"; reasoning in DECISIONS):
- * from this many minutes before the start until the start.
- */
-export const NEXT_TRIP_WINDOW_MIN = 90;
-
-/**
- * The window before a class, shared by server and app so both agree on its edges: from
- * NEXT_TRIP_WINDOW_MIN before the start (inclusive) to the start (exclusive). `date` is the
- * class's Toronto date; `startSecs` its local start, seconds after midnight.
+ * When the phone may check where the student is and ask for the bus to a later class of a
+ * campus block ("next class from here"): from the start of the block's first class until this
+ * class starts (founder decisions 2026-12-08 and 2026-12-09; reasoning in DECISIONS). Shared by
+ * server and app so both agree on its edges: opens inclusive, closes exclusive. `date` is the
+ * classes' Toronto date; `blockStartSecs` and `startSecs` are local starts, seconds after
+ * midnight, of the block's first class and of this class.
  */
 export function nextTripWindow(
   date: Temporal.PlainDate,
+  blockStartSecs: number,
   startSecs: number,
 ): { opensAt: Temporal.Instant; closesAt: Temporal.Instant } {
-  const closesAt = localTimeToInstant(date, startSecs);
-  return { opensAt: closesAt.subtract({ minutes: NEXT_TRIP_WINDOW_MIN }), closesAt };
+  return {
+    opensAt: localTimeToInstant(date, blockStartSecs),
+    closesAt: localTimeToInstant(date, startSecs),
+  };
 }
 
 /** Whether `now` is inside a window from `nextTripWindow`. */

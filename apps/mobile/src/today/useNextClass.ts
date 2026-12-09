@@ -21,13 +21,14 @@ import { setLocationPermission } from '../location/TripLocation';
 import { locateForNearMe, nearestStops } from '../stops/near';
 import {
   alreadyThere,
+  awayFromCampus,
   laterClassNow,
   nextTripView,
   walkToBuilding,
   type NextTripView,
 } from './next-class';
 
-// "Next class from here" on Today (founder decision 2026-12-08). Wires next-class.ts (tested)
+// "Next class from here" on Today (founder decisions 2026-12-08, 2026-12-09). Wires next-class.ts (tested)
 // to the platform. A position is read once per check, used on the phone to decide "already
 // there" and to rank nearby stops, then dropped: it is never put in state, a log or the query
 // cache, and only stop ids with walk minutes are sent (api/next-trip.ts). Location is used only
@@ -42,10 +43,13 @@ export type NextClassState =
   | { kind: 'finding' }
   /** Near the class building already: nothing is shown. */
   | { kind: 'there' }
-  | { kind: 'trip'; view: NextTripView }
+  /** `away`: off campus by position, or the student said so; Today then hides the trip home. */
+  | { kind: 'trip'; view: NextTripView; away: boolean }
   | { kind: 'error' };
 
 type Source = 'auto' | 'button' | 'ask';
+
+const campus = buildings.map((b) => ({ lat: b.lat, lon: b.lon }));
 
 const buildingAt = (code: string) => {
   const b = buildings.find((x) => x.code.toUpperCase() === code.toUpperCase());
@@ -131,7 +135,9 @@ export function useNextClass(today: TodayResponse, now: number, active: boolean)
         return;
       }
       const r = await getNextTrip(api, cls.id, body ?? { from: 'home' });
-      done({ kind: 'trip', view: nextTripView(r, body === null ? 'home' : 'nearby', walk) });
+      // A tap on "I'm not on campus" is taken at its word; the automatic check goes by position.
+      const away = source !== 'auto' || (here !== null && awayFromCampus(here, campus));
+      done({ kind: 'trip', view: nextTripView(r, body === null ? 'home' : 'nearby', walk), away });
     })().catch((error: unknown) => {
       warn(error);
       // Outside the window or no longer on today's plan: show nothing until the next check.
@@ -168,6 +174,8 @@ export function useNextClass(today: TodayResponse, now: number, active: boolean)
   return {
     item,
     state,
+    /** Off campus while a later class's bus is shown: the trip home is hidden. */
+    away: item !== null && state.kind === 'trip' && state.away,
     /** Location could still be asked for: offer "Plan from where I am". */
     canAskLocation: permission === 'undetermined' || permission === 'denied',
     notOnCampus: () => {

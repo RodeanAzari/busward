@@ -213,10 +213,11 @@ describe.skipIf(testDatabaseUrl === undefined)(
       });
     });
 
-    it('answers inside the window only: 90 min before the start until the start', async () => {
+    it('answers inside the window only: from the block’s first class until this class', async () => {
+      // One block (default 180 min home gap): 17:30, 19:50, 20:00 and 21:00.
       const cases: [string, number][] = [
-        ['18:19:59', 409],
-        ['18:20:00', 200],
+        ['17:29:59', 409],
+        ['17:30:00', 200],
         ['19:49:59', 200],
         ['19:50:00', 409],
       ];
@@ -227,9 +228,12 @@ describe.skipIf(testDatabaseUrl === undefined)(
         expect([time, res.statusCode]).toEqual([time, status]);
         if (status === 409) expect(errorCode(res.body)).toBe('outside_window');
       }
-      now = Temporal.Instant.from(at('19:29:59')); // the 21:00 class's window opens 19:30
-      const res = await nextTrip(ids.evening, { from: 'home' });
-      expect(errorCode(res.body)).toBe('outside_window');
+      // Hours before the 21:00 class, once the block has begun: a student who stayed home.
+      now = Temporal.Instant.from(at('17:45:00'));
+      expect((await nextTrip(ids.evening, { from: 'home' })).statusCode).toBe(200);
+      // The block's first class has its own commute: never answered here.
+      now = Temporal.Instant.from(at('17:00:00'));
+      expect(errorCode((await nextTrip(ids.first, { from: 'home' })).body)).toBe('outside_window');
     });
 
     it('refuses a class that is not on today', async () => {
@@ -251,6 +255,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
 
     it('needs a home stop to plan from home', async () => {
       const d = await createDevice(app);
+      await addItem(monday({}), d); // the block's first class: the 19:50 one is a later class
       const id = await addItem(monday({ start_secs: hm(19, 50), end_secs: hm(20, 40) }), d);
       const res = await nextTrip(id, { from: 'home' }, d);
       expect(res.statusCode).toBe(409);
@@ -339,6 +344,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
 
     it('is rate limited per device', async () => {
       const d = await createDevice(app);
+      await addItem(monday({}), d); // the block's first class: the 19:50 one is a later class
       const id = await addItem(monday({ start_secs: hm(19, 50), end_secs: hm(20, 40) }), d);
       const statuses: number[] = [];
       for (let i = 0; i < 7; i++) {

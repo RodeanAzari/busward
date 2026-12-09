@@ -1,4 +1,3 @@
-import type { TodayResponse } from '@bustle/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -9,7 +8,7 @@ import { lightTheme as theme } from '../theme/tokens';
 import type { NextTripView } from './next-class';
 import { BusStatus, ErrorText, Note, useStopName } from './parts';
 import { formatClock, formatSecsOfDay } from './time';
-import { useNextClass } from './useNextClass';
+import type { useNextClass } from './useNextClass';
 import { backupText, leaveCountdown, routeName } from './view-model';
 
 const s = strings.today.nextClass;
@@ -21,8 +20,8 @@ const t = strings.today;
  * outside the window before that class, for the first class of a block, near the building, and
  * in demo mode.
  */
-export function NextClassCard(props: { today: TodayResponse; now: number; active: boolean }) {
-  const next = useNextClass(props.today, props.now, props.active);
+export function NextClassCard(props: { next: ReturnType<typeof useNextClass>; now: number }) {
+  const { next } = props;
   const stopName = useStopName();
   const { item, state } = next;
   if (item === null || state.kind === 'there') return null;
