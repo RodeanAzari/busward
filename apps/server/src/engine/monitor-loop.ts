@@ -19,6 +19,7 @@ import type pg from 'pg';
 import type { Notifier } from '../notify/notifier.ts';
 import { alertText, offersMissed, type Names } from './alert-text.ts';
 import type { CampusStops } from './campus-stops.ts';
+import { loadDueLastBus, tickLastBus, type LastBusDeps } from './last-bus-loop.ts';
 import {
   deleteEndedPositions,
   loadDue,
@@ -199,16 +200,24 @@ export function createMonitor(deps: MonitorDeps): Monitor {
     };
   }
 
+  const lastBusDeps: LastBusDeps = {
+    notifier: deps.notifier,
+    names: async (date) => namesFrom((await deps.timetables.forDate(date))?.timetable.index),
+  };
+
   return {
     async tick() {
       const now = deps.clock();
       const live = deps.live();
-      const [due, returns] = await Promise.all([
+      // A return still PLANNED when loaded gets its digest this tick and the last-bus warning
+      // (which needs DONE or EXPIRED) no earlier than the next.
+      const [due, returns, lastBuses] = await Promise.all([
         loadDue(deps.pool, now),
         loadDueReturns(deps.pool, now),
+        loadDueLastBus(deps.pool, now),
       ]);
       const summary: TickSummary = {
-        commutes: due.length + returns.length,
+        commutes: due.length + returns.length + lastBuses.length,
         messages: 0,
         conflicts: 0,
         errors: 0,
@@ -223,6 +232,16 @@ export function createMonitor(deps: MonitorDeps): Monitor {
         } catch (err) {
           summary.errors++;
           deps.log.error({ err, planId: c.id }, 'monitor: trip home failed');
+        }
+      }
+      for (const c of lastBuses) {
+        try {
+          await locked(c.id, async () => {
+            if (await tickLastBus(lastBusDeps, c, now, live)) summary.messages++;
+          });
+        } catch (err) {
+          summary.errors++;
+          deps.log.error({ err, planId: c.id }, 'monitor: last-bus warning failed');
         }
       }
       for (const c of due) {

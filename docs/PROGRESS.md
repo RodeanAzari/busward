@@ -69,6 +69,14 @@ _Last updated: 2026-12-08_
   line follows GTFS shapes (table `shapes`, migration 0008; `trip.shape` in the vehicle answer,
   else the stop line); the server fills shapes for already-loaded versions from the archive at
   start; a bad shapes.txt only drops the shapes.
+- **Last-bus warning (P2-4, 2026-12-08, not deployed):** one push "Last bus home · Still on
+  campus? Route 2 at 1:08 from Natural Science (scheduled) — leave by 1:04", 15 min before the
+  leave-by, when the last bus leaves 30–120 min after the day's last class; Android "Leave
+  alerts" channel, iOS not time-sensitive; key `(plan, 'return', 1)`, no new setting or
+  migration (`packages/gtfs/src/last-bus.ts`, `apps/server/src/engine/last-bus-*.ts`). Rules and
+  the data behind them: DECISIONS 2026-12-08. Needs a deploy; the Leave alerts channel
+  description in the app changed (it now names the last bus; heads-up has always gone to the
+  digests channel).
 - **Security review (2026-12-07):** first draft of `docs/SECURITY_REVIEW.md` (#77). Fixed and
   deployed the same day: per-IP rate limits now key on `Fly-Client-IP` behind Fly
   (`TRUST_FLY_CLIENT_IP` in `fly.toml`; never set it on a server not behind Fly's proxy) and
@@ -176,6 +184,7 @@ _Last updated: 2026-12-08_
 | — | Add the Node PATH line to `~/.bashrc` | Convenience only |
 | — | Fix GitHub billing (Settings → Billing and plans): Actions jobs have not started since 2026-12-08; PRs are merged on local checks meanwhile (DECISIONS 2026-12-08) | Green CI on PRs |
 | — | A project contact email for the poller's `User-Agent` (§4.1); a founder's Gmail is in use temporarily (SERVICES checklist) | Public launch |
+| — | Sign off the last-bus warning defaults (DECISIONS 2026-12-08): late day = last bus leaves 30–120 min after the last class; sent 15 min before leave-by; "Leave alerts" channel on Android, not time-sensitive on iOS; wording "Still on campus? …"; no off switch other than quiet hours, pause or skipping the trip home (a toggle would be a new setting) | P2-4 done |
 | H1 | Domain (hosting chosen: Fly.io Toronto, deployed at `https://bustle-api.fly.dev` 2026-12-04, poller and static feed live); uptime monitor (two checks, see SERVICES "Uptime monitor"); Postgres Developer → Basic before launch | Ops alerts (§5.5), store URLs |
 | H2 | Who enrols with Apple and Google, as an individual or an organisation | Store accounts, Play 14-day closed test |
 | H3 | Interim bundle ID `dev.rodeanazari.bustle`: **ask the founder before any Apple/Google store registration or upload**. Android development build done and installed (2026-12-04). iOS: founders chose to wait; needs Apple enrolment (US$99/yr; individual recommended) and a confirmed bundle ID before the first App Store Connect record | iOS builds, TestFlight |
@@ -236,18 +245,20 @@ _Last updated: 2026-12-08_
 
 1. **Preview build (only when the founders ask; they test on the development build for now):**
    check on a phone: import, push, leave alerts still vibrate (then decide on blocking `VIBRATE`).
-2. **Founders:** the open items in `docs/SECURITY_REVIEW.md` (2FA on GitHub, Expo and Firebase;
+2. **Last-bus warning:** deploy, then watch for one on a late evening (the founder's phone
+   needs a class ending within about two hours of its last bus home).
+3. **Founders:** the open items in `docs/SECURITY_REVIEW.md` (2FA on GitHub, Expo and Firebase;
    Expo enhanced push security; a backup restore test; database TLS and role rights); H1 (domain, uptime monitor), H2, H5 building check, H7; the wording of the
    Today calendar reasons (#71), the manual form's building row (#70) and the feedback card
    (#75); try "I missed it" on a real leave-now notification (#74); sign off the M5 defaults, the `skips` table and the
    intent-send-save ordering; run the on-device accessibility checks (`docs/ACCESSIBILITY.md`).
-3. **M8 robustness:** more samples when available (Chrome's PDF, Safari on iPhone, other
+4. **M8 robustness:** more samples when available (Chrome's PDF, Safari on iPhone, other
    students' timetables); large text on the import preview.
-4. **§5.6 cases still `it.todo` in `replay.test.ts`:** a holiday (record Dec 25 if the machine
+5. **§5.6 cases still `it.todo` in `replay.test.ts`:** a holiday (record Dec 25 if the machine
    is on), DST days (2027-03-14, 2027-11-07) and a static feed swap mid-day.
-5. **Later:** Maestro flows; About links (H7); after a building is picked in
+6. **Later:** Maestro flows; About links (H7); after a building is picked in
    the manual form, focus could move to Room (left out: unreliable while the sheet closes on iOS).
-6. **Phase 2 map (P2-8):** dev-only Map tab with the planned bus (2026-12-08). Next: see the planned bus
+7. **Phase 2 map (P2-8):** dev-only Map tab with the planned bus (2026-12-08). Next: see the planned bus
    on the phone during a real trip, with "Where's my bus", the previous-trip bus and the street
    path. Before the planner (P2-9): ask the founders about
    hosting, the budget and the 30-address test.

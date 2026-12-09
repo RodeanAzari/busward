@@ -21,6 +21,11 @@ export interface Notification {
   data?: Record<string, unknown>;
   /** "Leave now": time-sensitive on iOS, the high-importance channel on Android. */
   timeSensitive: boolean;
+  /**
+   * The Android "Leave alerts" channel without iOS time-sensitive: the last-bus warning, which
+   * is a leave alert but not "leave now" (§5.4; DECISIONS 2026-12-08).
+   */
+  leaveChannel?: boolean;
   /** Show the app's "I missed it" button (§5.3); the monitor decides (alert-text.ts offersMissed). */
   missedAction?: boolean;
   ttlSecs?: number;
@@ -87,7 +92,7 @@ export function toExpoMessage(n: Notification, token: string): ExpoMessage {
     ttl: n.ttlSecs ?? (n.timeSensitive ? LEAVE_NOW_TTL_SECS : DEFAULT_TTL_SECS),
     priority: 'high',
     sound: 'default',
-    channelId: n.timeSensitive ? LEAVE_CHANNEL : DIGEST_CHANNEL,
+    channelId: n.timeSensitive || n.leaveChannel === true ? LEAVE_CHANNEL : DIGEST_CHANNEL,
     interruptionLevel: n.timeSensitive ? 'time-sensitive' : 'active',
     // §5.4 "replace, don't stack": one slot per plan on both platforms.
     collapseId: collapse,
