@@ -12,6 +12,7 @@ function setup(max = 3, windowMs = 60_000) {
     feedback: limit,
     position: limit,
     nextTrip: limit,
+    tripVehicle: limit,
   };
   const limiter = createRateLimiter(() => Temporal.Instant.fromEpochMilliseconds(ms), limits);
   return {

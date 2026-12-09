@@ -31,7 +31,7 @@ import { settingsRoutes } from './api/settings.ts';
 import { skipRoutes } from './api/skips.ts';
 import { stopRoutes } from './api/stops.ts';
 import { todayRoutes, type TodayDeps } from './api/today.ts';
-import { vehicleRoutes, type VehicleDeps } from './api/vehicle.ts';
+import { tripVehicleRoutes, vehicleRoutes, type VehicleDeps } from './api/vehicle.ts';
 
 export interface AppDeps extends ApiDeps, MissedDeps {
   /** Resolves true when the database answers; may throw. */
@@ -181,6 +181,11 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       await authed.register((strict, _opts, done) => {
         strict.addHook('onRequest', rateLimit('nextTrip', 'device'));
         nextTripRoutes(strict, deps);
+        done();
+      });
+      await authed.register((strict, _opts, done) => {
+        strict.addHook('onRequest', rateLimit('tripVehicle', 'device'));
+        tripVehicleRoutes(strict, deps);
         done();
       });
     });

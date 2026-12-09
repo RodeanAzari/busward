@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { directOptions, searchOptions, transferOptions, type Option } from './search.ts';
+import { directOptions, legOnTrip, searchOptions, transferOptions, type Option } from './search.ts';
 import { parseStaticZip } from './static.ts';
 import { indexFeed, timetableOn } from './timetable.ts';
 
@@ -187,5 +187,56 @@ describe('transferOptions (same route)', () => {
       { stopId: 'NATSCI', walkMin: 3 },
     );
     expect(o).toEqual([]);
+  });
+});
+
+describe('legOnTrip (a ride on one named trip, for the map; real stop_times)', () => {
+  it('builds the same leg the search finds for that trip', () => {
+    // 2314240: DUNDADE2 seq 37 at 8:38:00, NATSCI seq 59 at 9:04:00 (stop_times.txt).
+    const l = legOnTrip(monday, '2314240', date('2026-11-30'), 'DUNDADE2', 'NATSCI');
+    expect(l).toEqual(
+      directOptions(
+        monday,
+        { stopId: 'DUNDADE2', walkMin: 0 },
+        { stopId: 'NATSCI', walkMin: 0 },
+      ).find((o) => o.legs[0].tripId === '2314240')?.legs[0],
+    );
+    expect(l).toMatchObject({ routeId: '02', fromSeq: 37, toSeq: 59, departSecs: hms(8, 38) });
+  });
+
+  it('is null for stops in the wrong order, a stop the trip does not call at, or another trip', () => {
+    const mon = date('2026-11-30');
+    expect(legOnTrip(monday, '2314240', mon, 'NATSCI', 'DUNDADE2')).toBeNull();
+    // BONADUND is seq 1 (boarding and alighting allowed): before DUNDADE2, so not a ride.
+    expect(legOnTrip(monday, '2314240', mon, 'DUNDADE2', 'BONADUND')).toBeNull();
+    expect(legOnTrip(monday, '2314240', mon, 'BONADUND', 'DUNDADE2')).not.toBeNull();
+    expect(legOnTrip(monday, '2314240', mon, 'DUNDADE2', 'DUNDADE2')).toBeNull();
+    expect(legOnTrip(monday, '2314240', mon, 'DUNDADE2', 'WHOKMANB')).toBeNull();
+    expect(legOnTrip(monday, '2314240', mon, 'NOSUCHSTOP', 'NATSCI')).toBeNull();
+    expect(legOnTrip(monday, 'NOSUCHTRIP', mon, 'DUNDADE2', 'NATSCI')).toBeNull();
+  });
+
+  it('is null on a service date the trip does not run, or one this timetable does not hold', () => {
+    // Service 2 runs weekdays only; Monday's timetable holds Sunday's and Monday's trips.
+    expect(legOnTrip(monday, '2314240', date('2026-11-29'), 'DUNDADE2', 'NATSCI')).toBeNull();
+    expect(legOnTrip(monday, '2314240', date('2026-12-01'), 'DUNDADE2', 'NATSCI')).toBeNull();
+  });
+
+  it('respects pickup_type and drop_off_type 1', () => {
+    // 2314954 ends at SOUTERNE seq 8 with drop_off_type 1; 2314828 starts there with
+    // pickup_type 1 (stop_times.txt).
+    const mon = date('2026-11-30');
+    expect(legOnTrip(monday, '2314954', mon, 'JALNBRA1', 'ERNEJAL1')).not.toBeNull();
+    expect(legOnTrip(monday, '2314954', mon, 'JALNBRA1', 'SOUTERNE')).toBeNull();
+    expect(legOnTrip(monday, '2314828', mon, 'JALNERN3', 'JALNBEE2')).not.toBeNull();
+    expect(legOnTrip(monday, '2314828', mon, 'SOUTERNE', 'JALNBEE2')).toBeNull();
+  });
+
+  it("finds the previous service day's trip running after midnight", () => {
+    // 2314952 (service 2) runs at 25:18–25:25 on Monday's service date, i.e. early Tuesday.
+    const tuesday = timetableOn(index, date('2026-12-01'));
+    const l = legOnTrip(tuesday, '2314952', date('2026-11-30'), 'WHOKMASB', 'ERNEMUR1');
+    expect(l).toMatchObject({ serviceDate: date('2026-11-30'), fromSeq: 1, toSeq: 11 });
+    expect(l?.departSecs).toBe(hms(1, 18));
   });
 });

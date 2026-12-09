@@ -12,11 +12,17 @@ import type { FastifyInstance } from 'fastify';
 import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
 import type { VehiclePositionsFeed } from '@bustle/gtfs/rt-vehicles';
 import { stopProgress } from '@bustle/gtfs/progress';
-import { legPath, vehicleForLeg } from '@bustle/gtfs/vehicle';
-import { PlanVehicleResponse } from '@bustle/shared';
+import { legOnTrip, type Leg } from '@bustle/gtfs/search';
+import { legPath, vehicleForLeg, type LegRef } from '@bustle/gtfs/vehicle';
+import {
+  PlanVehicleResponse,
+  transitDate,
+  TripVehicleRequest,
+  TripVehicleResponse,
+} from '@bustle/shared';
 import { z } from 'zod';
 import { inForce, PENDING_SENT_SQL } from '../engine/monitor-store.ts';
-import type { Timetables } from '../engine/timetables.ts';
+import type { DayTimetable, Timetables } from '../engine/timetables.ts';
 import { deviceIdOf } from './auth.ts';
 import type { ApiDeps } from './deps.ts';
 import { ApiError, parseRequest } from './errors.ts';
@@ -52,11 +58,11 @@ export function vehicleRoutes(app: FastifyInstance, deps: VehicleDeps): void {
     const row = res.rows[0];
     if (row === undefined) throw new ApiError(404, 'not_found', 'Plan not found');
 
-    const base = { plan_id: id, as_of: now.toString() };
     // Return trips and no-route commutes have no single planned bus.
     if (row.kind !== 'outbound' || row.plan?.status !== 'PLANNED') {
       return PlanVehicleResponse.parse({
-        ...base,
+        plan_id: id,
+        as_of: now.toString(),
         trip: null,
         vehicle: null,
         reason: 'no_trip',
@@ -68,68 +74,97 @@ export function vehicleRoutes(app: FastifyInstance, deps: VehicleDeps): void {
     if (leg === undefined) throw new Error('planned commute has no legs');
 
     const day = await deps.timetables.forDate(leg.serviceDate);
-    const tt = day?.timetable ?? null;
-    const path = tt === null ? null : legPath(tt, leg);
-    const shape =
-      day === null ? null : await legShape(deps.pool, day.version.id, day.timetable, leg);
-    const tripUpdates = deps.currentTripUpdates();
-    const v = vehicleForLeg(
-      leg,
-      { tripUpdates, vehicles: deps.currentVehiclePositions() },
-      now,
-      tt,
-    );
-    const onTrip = v.kind === 'live' && v.onTrip === 'this_trip';
-    const progress = tt === null ? null : stopProgress(tt, leg, tripUpdates, now, onTrip);
-    return PlanVehicleResponse.parse({
-      ...base,
-      trip: {
-        trip_id: leg.tripId,
-        route_id: leg.routeId,
-        route_short_name: tt?.index.routes.get(leg.routeId)?.shortName ?? null,
-        service_date: leg.serviceDate.toString(),
-        from_stop_id: leg.fromStopId,
-        to_stop_id: leg.toStopId,
-        path: (path ?? []).map((p) => ({ stop_id: p.stopId, lat: p.lat, lon: p.lon })),
-        shape,
-      },
-      vehicle:
-        v.kind === 'live'
-          ? {
-              lat: v.lat,
-              lon: v.lon,
-              bearing: v.bearing,
-              recorded_at: v.recordedAt.toString(),
-              age_seconds: v.ageSecs,
-              status: v.onTrip === 'this_trip' ? 'on_this_trip' : 'finishing_previous_trip',
-            }
-          : null,
-      reason: v.kind === 'live' ? null : v.reason,
-      progress:
-        progress === null
-          ? null
-          : {
-              boarding: progress.boarding,
-              departure:
-                progress.departure === null
-                  ? null
-                  : {
-                      at: progress.departure.at.toString(),
-                      scheduled_at: progress.departure.scheduledAt.toString(),
-                      live: progress.departure.live,
-                    },
-              stops_away: progress.stopsAway,
-              next_stop_id: progress.nextStopId,
-              stops:
-                progress.stops?.map((st) => ({
-                  stop_id: st.stopId,
-                  stop_sequence: st.stopSequence,
-                  state: st.state,
-                  at: st.at?.toString() ?? null,
-                  live: st.live,
-                  role: st.role,
-                })) ?? null,
-            },
-    });
+    return PlanVehicleResponse.parse({ plan_id: id, ...(await legVehicle(deps, leg, day, now)) });
   });
+}
+
+/**
+ * POST /v1/trips/vehicle (founder decision 2026-12-09, Map tab): the same answer as the plan
+ * route, for a leg the phone names instead of a stored plan's first bus (the next bus home, the
+ * bus to the next class). Polled every 30 s while the Map tab is open, so it has its own
+ * per-device limit (app.ts). The leg is rebuilt from the timetable, never trusted from the
+ * client: the trip must run on that service date and serve the stops in that order. Only today's
+ * transit date or the day before (a trip still running after midnight). Privacy: the body says
+ * which bus a student takes, so nothing is stored or logged; the schema refuses any other field.
+ */
+export function tripVehicleRoutes(app: FastifyInstance, deps: VehicleDeps): void {
+  app.post('/v1/trips/vehicle', async (request) => {
+    const body = parseRequest(TripVehicleRequest, request.body);
+    const now = deps.clock();
+    const today = transitDate(now);
+    const date = Temporal.PlainDate.from(body.service_date);
+    const notFound = () => new ApiError(404, 'trip_not_found', 'No such trip on that date');
+    if (!date.equals(today) && !date.equals(today.subtract({ days: 1 }))) throw notFound();
+    const day = await deps.timetables.forDate(date);
+    if (day === null) throw new ApiError(503, 'no_timetable', 'No timetable for that date');
+    const leg = legOnTrip(day.timetable, body.trip_id, date, body.from_stop_id, body.to_stop_id);
+    if (leg === null) throw notFound();
+    return TripVehicleResponse.parse(await legVehicle(deps, leg, day, now));
+  });
+}
+
+/** The bus, path, shape and stop progress of one leg: the body of both vehicle routes. */
+async function legVehicle(
+  deps: VehicleDeps,
+  leg: LegRef & Pick<Leg, 'routeId' | 'toStopId'>,
+  day: DayTimetable | null,
+  now: Temporal.Instant,
+): Promise<TripVehicleResponse> {
+  const tt = day?.timetable ?? null;
+  const path = tt === null ? null : legPath(tt, leg);
+  const shape = day === null ? null : await legShape(deps.pool, day.version.id, day.timetable, leg);
+  const tripUpdates = deps.currentTripUpdates();
+  const v = vehicleForLeg(leg, { tripUpdates, vehicles: deps.currentVehiclePositions() }, now, tt);
+  const onTrip = v.kind === 'live' && v.onTrip === 'this_trip';
+  const progress = tt === null ? null : stopProgress(tt, leg, tripUpdates, now, onTrip);
+  return {
+    as_of: now.toString(),
+    trip: {
+      trip_id: leg.tripId,
+      route_id: leg.routeId,
+      route_short_name: tt?.index.routes.get(leg.routeId)?.shortName ?? null,
+      service_date: leg.serviceDate.toString(),
+      from_stop_id: leg.fromStopId,
+      to_stop_id: leg.toStopId,
+      path: (path ?? []).map((p) => ({ stop_id: p.stopId, lat: p.lat, lon: p.lon })),
+      shape,
+    },
+    vehicle:
+      v.kind === 'live'
+        ? {
+            lat: v.lat,
+            lon: v.lon,
+            bearing: v.bearing,
+            recorded_at: v.recordedAt.toString(),
+            age_seconds: v.ageSecs,
+            status: v.onTrip === 'this_trip' ? 'on_this_trip' : 'finishing_previous_trip',
+          }
+        : null,
+    reason: v.kind === 'live' ? null : v.reason,
+    progress:
+      progress === null
+        ? null
+        : {
+            boarding: progress.boarding,
+            departure:
+              progress.departure === null
+                ? null
+                : {
+                    at: progress.departure.at.toString(),
+                    scheduled_at: progress.departure.scheduledAt.toString(),
+                    live: progress.departure.live,
+                  },
+            stops_away: progress.stopsAway,
+            next_stop_id: progress.nextStopId,
+            stops:
+              progress.stops?.map((st) => ({
+                stop_id: st.stopId,
+                stop_sequence: st.stopSequence,
+                state: st.state,
+                at: st.at?.toString() ?? null,
+                live: st.live,
+                role: st.role,
+              })) ?? null,
+          },
+  };
 }

@@ -87,6 +87,27 @@ function option(legs: readonly [Leg] | readonly [Leg, Leg], from: StopWalk, to: 
 const boardings = (tt: Timetable, stopId: string) =>
   (tt.visits.get(stopId) ?? []).filter((v) => canBoard(v.stopTime));
 
+/**
+ * The ride on one named trip (as run on `serviceDate`) from `fromStopId` to `toStopId`, under
+ * the same rules as the search: board where pickup is allowed, alight at a later call where
+ * drop-off is allowed (a looping trip: the first such boarding). Null if the timetable does not
+ * run the trip on that service date or the trip does not serve the pair in that order.
+ */
+export function legOnTrip(
+  tt: Timetable,
+  tripId: string,
+  serviceDate: Temporal.PlainDate,
+  fromStopId: string,
+  toStopId: string,
+): Leg | null {
+  for (const v of boardings(tt, fromStopId)) {
+    if (v.trip.trip.tripId !== tripId || !v.trip.serviceDate.equals(serviceDate)) continue;
+    const j = alightIndex(v, toStopId);
+    if (j >= 0) return leg(v, j);
+  }
+  return null;
+}
+
 /** One option per boarding at `from`: trips that later call at `to` and let riders off. */
 export function directOptions(tt: Timetable, from: StopWalk, to: StopWalk): Option[] {
   const out: Option[] = [];
