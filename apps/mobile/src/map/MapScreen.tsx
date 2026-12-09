@@ -15,16 +15,15 @@ import { buildings } from '../campus/buildings';
 import { Button } from '../components/Button';
 import { appConfig } from '../config';
 import { getLocationPermission } from '../location/native';
-import { activeTripWindow } from '../location/trip-window';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import { lightTheme as theme } from '../theme/tokens';
 import { useNow, useScreenActive } from '../today/useActive';
-import { busGeoJson, busText, busView, pathGeoJson } from './bus';
+import { busGeoJson } from './bus';
 import { CAMPUS_ZOOM, initialView, MAP_BOUNDS, MAX_ZOOM, MIN_ZOOM, type LngLat } from './area';
 import { mapStops, stopsGeoJson } from './markers';
 import { buildMapStyle } from './style';
-import { usePlanVehicle } from './usePlanVehicle';
+import { useMapTrip } from './useMapTrip';
 import { wheresMyBusRoute } from './wheres-my-bus';
 
 const s = strings.map;
@@ -33,11 +32,12 @@ const campusPoints: LngLat[] = buildings.map((b) => [b.lon, b.lat]);
 
 /**
  * 19-map (P2-8; development builds only): a self-hosted OpenStreetMap map of London around
- * campus with the student's home stops and today's campus stops. During a commute's trip window
- * (20 min before leaving until arrival) it also shows the planned bus: its route from boarding to
- * alighting and LTC's live position, refreshed every 30 s while the tab is on screen, or "No live
- * position" in words. The phone's own position is shown only if location is already allowed;
- * this screen never asks (CLAUDE.md §8).
+ * campus with the student's home stops and today's campus stops. It also shows the one trip the
+ * student takes next (founder decision 2026-12-09; next-trip.ts): its route whenever there is
+ * one, and from 20 min before leaving until arrival LTC's live position, refreshed every 30 s
+ * while the tab is on screen, or "No live position" in words, with how far the bus is. The
+ * phone's own position is shown and used (on the phone only) only if location is already
+ * allowed; this screen never asks (CLAUDE.md §8).
  */
 export function MapScreen() {
   const active = useScreenActive();
@@ -46,8 +46,6 @@ export function MapScreen() {
   const today = useToday(active);
   // Ticks the bus's "updated … ago" and opens or closes the trip window.
   const now = useNow(active, 10_000);
-  const planId = activeTripWindow(today.data, now)?.planId ?? null;
-  const vehicle = usePlanVehicle(planId, active);
   const [showMe, setShowMe] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -89,17 +87,11 @@ export function MapScreen() {
     [marked],
   );
 
-  const bus = planId === null ? null : busView(vehicle.data, vehicle.dataUpdatedAt, now);
-  // No answer at all (e.g. offline) during a trip window: still say there is no live position.
-  const busLines =
-    bus !== null
-      ? busText(bus)
-      : planId !== null && vehicle.isError
-        ? { title: s.busMarker, detail: s.busNoPosition }
-        : null;
-  const route = useMemo(
-    () => pathGeoJson(planId === null ? undefined : vehicle.data),
-    [planId, vehicle.data],
+  const { planId, busLines, distance, bus, route, fit, fitKey } = useMapTrip(
+    today.data,
+    now,
+    active,
+    showMe,
   );
 
   const stopsLabel =
@@ -109,8 +101,11 @@ export function MapScreen() {
           count: String(marked.length),
           names: marked.map((m) => m.name).join(', '),
         });
-  const label =
-    busLines === null ? stopsLabel : `${stopsLabel}. ${busLines.title}: ${busLines.detail}`;
+  const busLabel =
+    busLines === null
+      ? null
+      : `${busLines.title}: ${busLines.detail}${distance === null ? '' : `. ${distance}`}`;
+  const label = busLabel === null ? stopsLabel : `${stopsLabel}. ${busLabel}`;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -154,11 +149,19 @@ export function MapScreen() {
             }}
           >
             <Camera
-              key={start.kind === 'bounds' ? start.bounds.join(',') : 'campus'}
+              key={
+                fit !== null && fitKey !== null
+                  ? fitKey
+                  : start.kind === 'bounds'
+                    ? start.bounds.join(',')
+                    : 'campus'
+              }
               initialViewState={
-                start.kind === 'centre'
-                  ? { center: [...start.centre], zoom: CAMPUS_ZOOM }
-                  : { bounds: [...start.bounds], padding: PADDING }
+                fit !== null
+                  ? { bounds: [...fit], padding: PADDING }
+                  : start.kind === 'centre'
+                    ? { center: [...start.centre], zoom: CAMPUS_ZOOM }
+                    : { bounds: [...start.bounds], padding: PADDING }
               }
               minZoom={MIN_ZOOM}
               maxZoom={MAX_ZOOM}
@@ -244,6 +247,7 @@ export function MapScreen() {
           <View style={styles.busText} accessible accessibilityLiveRegion="polite">
             <Text style={styles.busTitle}>{busLines.title}</Text>
             <Text style={styles.busDetail}>{busLines.detail}</Text>
+            {distance !== null && <Text style={styles.busDistance}>{distance}</Text>}
           </View>
           {planId !== null && (
             <Button
@@ -304,4 +308,5 @@ const styles = StyleSheet.create({
   busText: { gap: 2 },
   busTitle: { ...theme.type.rowTitle, color: c.ink },
   busDetail: { ...theme.type.secondary, color: c.muted },
+  busDistance: { ...theme.type.bodyMedium, color: c.ink },
 });

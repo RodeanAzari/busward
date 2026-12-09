@@ -2181,3 +2181,20 @@ so Bustle won't send your trip home today." Like any skipped trip home it has no
 the 4:37 trip home is still sent if the student never goes in and never opens the app after
 the last class starts. SPEC §2.4, §7.2, §9 principle 3 and "What we hold", and the glossary are
 updated; the privacy policy and both store forms must say this before any store submission.
+
+**2026-12-09: The Map tab shows the next trip, its route all day, and how far the bus is
+(founder decisions).** The founder: "On the map mode, it should show you the route that you will
+be taking on the bus. It should also show you where the bus is relative to you." The map showed
+the route and bus only for a trip to campus, only from 20 min before leaving until arrival.
+Decisions: (1) **one trip at a time, the one taken next**, as Today's top card: the "next class"
+bus when Today offers one, else the next commute's bus (to campus or the next bus home; the trip
+home stays hidden while the student is away, as on Today); (2) **the route shows whenever there
+is such a trip; the live bus from 20 min before leaving until arrival** (polled every 30 s only
+then); (3) **the map fits the student, the bus and the boarding stop** (without a live bus: the
+route and the student), refitting only when a bus appears, the position arrives or the trip
+changes, and **one line says how far the bus is**: "Bus is 1.4 km from you · 3 stops from your
+stop" (straight line; stops only while the bus is on the student's trip). The phone's position
+is used on the phone only. The trip home and the next-class bus have no single stored planned
+bus, so the phone names its bus to the new `POST /v1/trips/vehicle` (public LTC ids in the body;
+the server writes and logs nothing). Multi-leg trips show their first leg only, as before.
+

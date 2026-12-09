@@ -1,4 +1,4 @@
-import type { PlanVehicleResponse } from '@bustle/shared';
+import type { TripVehicleResponse } from '@bustle/shared';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import type { LngLat } from './area';
@@ -31,7 +31,7 @@ export type BusView =
  * keeps counting between refreshes without comparing the phone's clock with the server's.
  */
 export function busView(
-  answer: PlanVehicleResponse | undefined,
+  answer: TripVehicleResponse | undefined,
   receivedAt: number,
   now: number,
 ): BusView | null {
@@ -69,7 +69,7 @@ export function busText(view: BusView): { title: string; detail: string } {
  * one, else straight lines between the stops the bus calls at.
  */
 export function pathGeoJson(
-  answer: PlanVehicleResponse | undefined,
+  answer: TripVehicleResponse | undefined,
 ): GeoJSON.FeatureCollection<GeoJSON.LineString> {
   const trip = answer?.trip;
   const path = trip?.shape ?? trip?.path ?? [];
