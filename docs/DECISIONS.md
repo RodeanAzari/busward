@@ -1985,3 +1985,63 @@ alerts are unchanged.
 real-time feed has not advanced for 15 minutes, not at §5.5's 120 s stale mark (the engine
 already falls back to labelled timetable times at 120 s), and not between 02:00 and 05:30
 Toronto. CLAUDE.md §5.5's "Raise an ops alert" on a stale feed now points here.
+
+**2026-12-08: Last-bus warning (BUILD_PLAN P2-4, F7; founder approved building it, defaults
+await sign-off).** On a late day the student gets one push before tonight's last bus home
+leaves: title "Last bus home", body "Still on campus? Route 2 at 1:08 from Natural Science
+(scheduled) — leave by 1:04" ("(on time)", "(4 min late)" when live, §5.5). Pure decision in
+`packages/gtfs/src/last-bus.ts` (`stepLastBus`), text in `apps/server/src/engine/last-bus-text.ts`,
+loading and sending in `apps/server/src/engine/last-bus-loop.ts`, called from the monitor tick.
+No new setting, column or migration.
+- **When it is a late day (defaults):** the last bus's scheduled leave-by (departure − walk to
+  the stop − 1 min, as §5.3) is **30 to 120 minutes** after the block's last class ends. Judged on
+  the timetable only, so live data cannot flip it. Under 30 min, the trip-home digest (10 min
+  before the class ends) already says "last bus … leave by …" (`LAST_BUS_WARN_SECS`), so a second
+  push would follow within minutes. Measured on the real 2026-11-29 zip (throwaway script, the
+  planner's own last bus, direct or one transfer): 87 home stops (every 9th boarding stop
+  0.8–5 km from campus) × NSC, SSC and Huron. Weekday last buses leave campus 22:00–01:30 (one
+  peak-only pair at 18:xx), Saturday 21:00–01:30, Sunday 19:00–23:59. Share of pairs warned:
+  weekday classes ending 14:00–20:00 0%, 21:00 1%, 22:00 22% (a 90-minute limit: 7%; 150: 37%);
+  Saturday 21:00 13%, 22:00 30%; Sunday 19:00 10%, 21:00 67%, 22:00 56% (and 22% have no bus at
+  all, 22% are covered by the digest). So an afternoon class never triggers it; a late evening
+  class or exam does when the student's last bus is near.
+- **When it fires:** at the first poll from 15 minutes before the leave-by time, live-adjusted
+  (a bus predicted late moves it later, an early one earlier), never before the class has ended,
+  and never after the leave-by time (server down, or the bus already went: no late warning).
+- **A last bus that will not come is never pointed to:** at that moment a cancelled, skipped,
+  gone-early or broken-transfer last bus is reported as such ("Route 2 at 1:08 from Natural
+  Science is cancelled. Open the app for options.") with no leave-by. The judgement uses one poll,
+  like the other alerts; a cancellation known earlier is not sent earlier.
+- **§5.4:** the key is `(plan, 'return', 1)` in `notification_log` (the digest is sequence 0),
+  inserted before sending and checked when loading, so a restart or a second process never sends
+  it twice; nothing else is stored, every rule is re-read from Postgres each tick (§7.1). A
+  failed send is not retried (as every alert). It shares the commute's collapse key, so it
+  replaces the digest on the lock screen. A return commute has at most two pushes, under the
+  four-per-commute cap; the 12-per-day cap holds it (logged `suppressed`/`cap`). Quiet hours hold
+  it unless the class itself ended inside them (the digest's rule). TTL: until the leave-by
+  time, at least 60 s and at most 15 min. No course name ever.
+- **Who gets it:** return commutes in DONE (digest sent or held) or EXPIRED (digest missed); not
+  SKIPPED ("not taking the bus home"), not when the day or the block's last class is skipped
+  (skipping a block writes a skip per class), not while paused, and only the day's last return
+  (only the last block can strand the student).
+- **Channel:** Android "Leave alerts" (high importance): it is a leave alert about something
+  that strands the student, not a digest or anything promotional, so it belongs with leave
+  alerts and is not lost if a student mutes "Updates and service alerts". iOS interruption
+  level `active`, not time-sensitive: §5.4 reserves time-sensitive for "leave now". New
+  notifier flag `leaveChannel`.
+- **Known limits:** a student who went home earlier still gets it (hence "Still on campus?");
+  there is no way to turn it off except quiet hours, pause or skipping the trip home, because a
+  toggle would be a new stored setting (founder approval). If the digest was held or missed and
+  the last bus is under 30 min away, neither push names it.
+- **Verified:** 23 pure tests on the real route 2 last bus (1:08 after midnight; boundaries,
+  live late/early, broken, quiet hours, cap, both DST changeovers measured in real minutes),
+  7 text tests, 3 channel tests, 14 Postgres tests through the monitor tick on real route 13
+  (restart, failed send, server down, skip today, block skipped, return skipped, pause and its
+  last day, quiet hours, cap, cancelled, two late blocks, class moved earlier), and 5 on the
+  matched late-night capture `ltc/2026-12-01-late` (the 00:17 route 2 bus as if it were the last:
+  sent 04:58:27Z on time; a real one-snapshot +18 min glitch delays it one poll and never
+  misleads; first seen after the scheduled leave-by with the bus 2 min late, still sent). 21
+  injected bugs (both window edges, lead sign, delay sign, live data in the late-day rule, cap
+  skipped and its boundary, quiet hours ignored, no too-late guard, sent before the class ends,
+  TTL, skips, pause and its boundary, later block, SKIPPED return, channel, iOS level, digest's
+  key, notifier flag, scheduled label) were each caught.

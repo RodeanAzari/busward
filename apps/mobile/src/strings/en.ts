@@ -115,7 +115,7 @@ const enStrings = {
     channels: {
       leaveAlerts: {
         name: 'Leave alerts',
-        description: 'Heads-up and leave now, before each trip',
+        description: 'Leave now before each trip, and the last bus home',
       },
       digests: {
         name: 'Updates and service alerts',

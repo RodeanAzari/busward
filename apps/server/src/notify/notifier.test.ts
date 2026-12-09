@@ -40,6 +40,41 @@ describe('toExpoMessage: the "I missed it" category', () => {
   });
 });
 
+// §5.4 channels: only "leave now" is time-sensitive on iOS; the last-bus warning shares the
+// Android "Leave alerts" channel (leaveChannel) without it; everything else is a digest.
+describe('toExpoMessage: channel and interruption level', () => {
+  const ids = { id: 'device-1', planId: '7f1c2a9e-4b3d-4c5e-8f6a-1b2c3d4e5f60' };
+  const to = 'ExponentPushToken[x]';
+  const pick = (n: Notification) => {
+    const m = toExpoMessage(n, to);
+    return [m.channelId, m.interruptionLevel, m.ttl];
+  };
+
+  it('leave now: leave-alerts, time-sensitive', () => {
+    expect(pick(leaveNow(ids))).toEqual(['leave-alerts', 'time-sensitive', 120]);
+  });
+  it('last-bus warning: leave-alerts, active, its own TTL', () => {
+    const n = leaveNow(ids, {
+      kind: 'return',
+      sequence: 1,
+      timeSensitive: false,
+      leaveChannel: true,
+      ttlSecs: 300,
+    });
+    expect(pick(n)).toEqual(['leave-alerts', 'active', 300]);
+  });
+  it('digest (trip home, heads-up): digests, active, 15 min', () => {
+    expect(pick(leaveNow(ids, { kind: 'return', timeSensitive: false }))).toEqual([
+      'digests',
+      'active',
+      900,
+    ]);
+    expect(
+      pick(leaveNow(ids, { kind: 'return', timeSensitive: false, leaveChannel: false }))[0],
+    ).toBe('digests');
+  });
+});
+
 describe.skipIf(testDatabaseUrl === undefined)(
   'notifier send (Postgres)',
   { timeout: 30_000 },
