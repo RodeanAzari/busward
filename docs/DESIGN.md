@@ -147,7 +147,7 @@ Phase 1 is the launch build. "Later parts" must not appear at launch.
 | 08 | `08-wheres-my-bus` | 2 | "Riders reported" card (P2 full-bus reports) |
 | 09 | `09-missed-bus` | 1 | "Where's the 8:55?" (P2) |
 | 10 | `10-stops` | 1 | Reliability and "often full" notes, "Report a full bus", "Where's my bus?" (P2) |
-| 11 | `11-settings` | 1 | Food and coffee toggle, night-before summary, insights (P2); Ride mode (P3) |
+| 11 | `11-settings` | 1 | Food and coffee toggle, insights (P2); the night-before summary toggle is not built (dropped 2026-12-08); Ride mode (P3) |
 | 12 | `12-insights` | 2 | Measured times and the Ride mode prompt (P3) |
 | 13 | `13-coffee-list` | 2 | Sponsored row and deal tag (after F15) |
 | 14 | `14-trip-with-coffee` | 2 | — |

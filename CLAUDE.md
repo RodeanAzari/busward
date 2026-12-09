@@ -105,7 +105,7 @@ three phases so the launch build stays small and collects no location on our ser
 | F4 | Smart route planning | Home stop → class building, direct or one transfer | Address-to-address trip planner: any address, leave now / leave at / arrive by; preferences (§2.7) | |
 | F5 | Campus building navigation | Building codes → nearest stop + walking minutes | Walking route from the stop to the building (hand off to the phone's maps app first; in-app map later) | |
 | F6 | Personalized commuting | User-set walk time and buffers | Remembers choices made in the app (skips, backups taken, preferred route) | Learns walking speed and habits from Ride mode |
-| F7 | Notifications and alerts | Heads-up, leave now, updates for delays, cancellations, broken transfers | Night-before summary, last-bus warning | On-trip alerts: "transfer here", "get off next stop" |
+| F7 | Notifications and alerts | Heads-up, leave now, updates for delays, cancellations, broken transfers | Last-bus warning (night-before summary dropped, founder decision 2026-12-08) | On-trip alerts: "transfer here", "get off next stop" |
 | F8 | Missed-bus recovery | Automatic re-plan when the bus is late or cancelled; backup bus; **"I missed it" button** | Alternative stops and walking connections | Detects a missed bus automatically |
 | F9 | Return-trip planning | From the class schedule | | Timed to typical behaviour |
 | F10 | Weather-aware routing | | Rain/snow time buffer; prefer less walking in bad weather | |
@@ -211,8 +211,7 @@ deals and banner ads are allowed only as §2.6 describes.
 - Meal prompts: the gap between classes is at least 40 minutes and overlaps 11:30–13:30 or
   17:00–19:30.
 - Not during exam-mode trips, not when the student is already running late, not in quiet hours.
-- If the planned bus leaves too little slack, offer the earlier bus instead, at the night-before
-  summary or the heads-up: "Take the 8:34 to fit in a coffee." Never offer mid-walk with no slack.
+- If the planned bus leaves too little slack, offer the earlier bus instead, at the heads-up: "Take the 8:34 to fit in a coffee." Never offer mid-walk with no slack.
 
 **Wording must stay honest**
 - "Adds about 3 min to your walk and about 6 min to order. You'd arrive 5 min before class."
@@ -579,7 +578,7 @@ notifications are sent.
 | Situation | Behaviour |
 |---|---|
 | No live prediction for this trip | Use schedule. Append "scheduled time, no live data". |
-| Feed stale (> 120 s) | Same as above for everyone. Raise an ops alert. |
+| Feed stale (> 120 s) | Same as above for everyone. Ops alert once down 15 min (`GET /v1/health/feeds`, quiet 02:00–05:30; DECISIONS 2026-12-08). |
 | Feed down > 15 min | Banner in app. Keep sending schedule-based alerts, clearly labelled. |
 | Static feed fails validation | Keep the previous version. Ops alert. |
 | Our server is down | Nothing is sent. Uptime is therefore a launch requirement: health check, auto-restart, external uptime monitor. |

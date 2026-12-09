@@ -254,7 +254,7 @@ answers change (§12.4). Items marked with a gate do not start until the gate is
 | P2-1 | Reliability stats and reliability-weighted bus choice | F2, F12 | parts of `07-trip`, `10-stops` | At least three weeks of logged observations |
 | P2-2 | Full-bus reports and warnings | F11 | `10-stops` | Check §4.1 item 6 first: if the feed has occupancy, use it |
 | P2-3 | Exam mode | F13 | not designed | Sample exam timetables |
-| P2-4 | Night-before summary, last-bus warning | F7 | — | |
+| P2-4 | Last-bus warning (night-before summary dropped: DECISIONS 2026-12-08) | F7 | — | |
 | P2-5 | Weather buffer | F10 | — | |
 | P2-6 | Commute insights from alerts and feedback | F12 | `12-insights` | Trip history retention added to the privacy policy |
 | P2-7 | Share an arrival link | F14 | not designed | §10.5 share-link rules |

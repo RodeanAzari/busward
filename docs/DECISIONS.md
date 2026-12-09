@@ -1972,3 +1972,16 @@ protection still requires the CI check (CLAUDE.md §10.4). `pnpm audit` is not p
 run; it is run by hand when a PR changes dependencies. This is temporary: once a founder fixes
 billing (GitHub → Settings → Billing and plans), PRs go back to needing green CI and this
 entry is closed.
+
+**2026-12-08: No night-before summary (founder decision).** Asked whether the Phase 2
+night-before summary (F7: one evening push with tomorrow's first commute and anything unusual)
+should be on or off by default, the founder chose not to build it. Dropped from CLAUDE.md §2.4
+(F7), §2.5 (the earlier-bus coffee offer is made at the heads-up only), BUILD_PLAN P2-4 (now the
+last-bus warning only) and DESIGN.md (the toggle on `11-settings` is not built). The morning
+alerts are unchanged.
+
+**2026-12-08: Feed ops alert thresholds (founder sign-off).** The founder accepted the
+`GET /v1/health/feeds` thresholds from the entry above: the uptime monitor is alerted when the
+real-time feed has not advanced for 15 minutes, not at §5.5's 120 s stale mark (the engine
+already falls back to labelled timetable times at 120 s), and not between 02:00 and 05:30
+Toronto. CLAUDE.md §5.5's "Raise an ops alert" on a stale feed now points here.
