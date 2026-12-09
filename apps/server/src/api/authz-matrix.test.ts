@@ -191,6 +191,25 @@ const MATRIX: Record<string, Row> = {
       expect(res.statusCode).toBe(404);
     },
   },
+  'POST /v1/schedule-items/:id/next-trip': {
+    // A cannot learn B's class (building, time) or plan to it: B's class looks like one that
+    // does not exist, whether A asks from home or from stops.
+    url: ({ bItemId }) => `/v1/schedule-items/${bItemId}/next-trip`,
+    attempt: async ({ app, a, bItemId }) => {
+      for (const payload of [
+        { from: 'home' },
+        { from: 'nearby', stops: [{ stop_id: STOP_A, walk_minutes: 3 }] },
+      ]) {
+        const res = await app.inject({
+          method: 'POST',
+          url: `/v1/schedule-items/${bItemId}/next-trip`,
+          headers: a.headers,
+          payload,
+        });
+        expect(res.statusCode).toBe(404);
+      }
+    },
+  },
   'POST /v1/plans/:id/skip': {
     url: ({ bPlanId }) => `/v1/plans/${bPlanId}/skip`,
     attempt: async ({ app, a, bPlanId }) => {

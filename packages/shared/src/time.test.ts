@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { serviceDayOrigin, serviceTimeToInstant, transitDate } from './time.ts';
+import {
+  inNextTripWindow,
+  nextTripWindow,
+  serviceDayOrigin,
+  serviceTimeToInstant,
+  transitDate,
+} from './time.ts';
 
 const date = (s: string) => Temporal.PlainDate.from(s);
 const local = (i: Temporal.Instant) => i.toZonedDateTimeISO('America/Toronto').toString();
@@ -57,5 +63,25 @@ describe('transitDate', () => {
     expect(transitDate(Temporal.Instant.from('2026-11-26T05:00:00Z')).toString()).toBe(
       '2026-11-26',
     );
+  });
+});
+
+describe('nextTripWindow (founder decision 2026-12-08)', () => {
+  it('opens 90 min before the class (inclusive) and closes at its start (exclusive)', () => {
+    const w = nextTripWindow(date('2026-11-30'), hms(9, 30));
+    expect(local(w.opensAt)).toBe('2026-11-30T08:00:00-05:00[America/Toronto]');
+    expect(local(w.closesAt)).toBe('2026-11-30T09:30:00-05:00[America/Toronto]');
+    const by = (i: Temporal.Instant, s: number) => i.add({ seconds: s });
+    expect(inNextTripWindow(w, by(w.opensAt, -1))).toBe(false);
+    expect(inNextTripWindow(w, w.opensAt)).toBe(true);
+    expect(inNextTripWindow(w, by(w.closesAt, -1))).toBe(true);
+    expect(inNextTripWindow(w, w.closesAt)).toBe(false);
+  });
+
+  it('counts 90 real minutes across the spring-forward change (2027-03-14)', () => {
+    // 03:30 EDT is 07:30Z; 90 min before is 06:00Z (01:00 EST on the wall clock).
+    const w = nextTripWindow(date('2027-03-14'), hms(3, 30));
+    expect(w.closesAt.toString()).toBe('2027-03-14T07:30:00Z');
+    expect(w.opensAt.toString()).toBe('2027-03-14T06:00:00Z');
   });
 });

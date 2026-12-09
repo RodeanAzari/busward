@@ -29,3 +29,42 @@ export function serviceTimeToInstant(date: Temporal.PlainDate, seconds: number):
 export function transitDate(at: Temporal.Instant): Temporal.PlainDate {
   return at.toZonedDateTimeISO(TRANSIT_TZ).toPlainDate();
 }
+
+/** A Toronto wall-clock time (seconds after midnight) on a date, as an instant. */
+export function localTimeToInstant(date: Temporal.PlainDate, localSecs: number): Temporal.Instant {
+  return date
+    .toPlainDateTime()
+    .add({ seconds: localSecs })
+    .toZonedDateTime(TRANSIT_TZ)
+    .toInstant();
+}
+
+/**
+ * How long before a class's start the phone may check where the student is and ask for the
+ * bus to it (founder decision 2026-12-08, "next class from here"; reasoning in DECISIONS):
+ * from this many minutes before the start until the start.
+ */
+export const NEXT_TRIP_WINDOW_MIN = 90;
+
+/**
+ * The window before a class, shared by server and app so both agree on its edges: from
+ * NEXT_TRIP_WINDOW_MIN before the start (inclusive) to the start (exclusive). `date` is the
+ * class's Toronto date; `startSecs` its local start, seconds after midnight.
+ */
+export function nextTripWindow(
+  date: Temporal.PlainDate,
+  startSecs: number,
+): { opensAt: Temporal.Instant; closesAt: Temporal.Instant } {
+  const closesAt = localTimeToInstant(date, startSecs);
+  return { opensAt: closesAt.subtract({ minutes: NEXT_TRIP_WINDOW_MIN }), closesAt };
+}
+
+/** Whether `now` is inside a window from `nextTripWindow`. */
+export function inNextTripWindow(
+  w: { opensAt: Temporal.Instant; closesAt: Temporal.Instant },
+  now: Temporal.Instant,
+): boolean {
+  return (
+    Temporal.Instant.compare(now, w.opensAt) >= 0 && Temporal.Instant.compare(now, w.closesAt) < 0
+  );
+}

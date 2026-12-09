@@ -144,6 +144,19 @@ async function loadInputs(
 }
 
 /**
+ * The device's items that happen on `date` (§5.2 step 1: calendar, skips and pause, as the
+ * planner applies them), with its settings and home stops. `settings` undefined: no row.
+ */
+export async function itemsToday(
+  pool: pg.Pool,
+  deviceId: string,
+  date: Temporal.PlainDate,
+): Promise<Pick<PlanInputs, 'settings' | 'places' | 'items'>> {
+  const { settings, places, items, overrides } = await loadInputs(pool, deviceId, date);
+  return { settings, places, items: itemsOn(date, items, standInCalendar(items), overrides) };
+}
+
+/**
  * The ids of the items in the campus block that `firstItemId` starts on `date` (§5.2 step 2),
  * with the device's current schedule, settings and skips. Just that item if it no longer
  * starts a block (the schedule changed since planning).

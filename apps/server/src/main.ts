@@ -117,6 +117,7 @@ const app = buildApp({
   currentTripUpdates: () => tripUpdatesState.latest,
   currentVehiclePositions: () => vehiclesState.latest,
   timetables: plannerDeps.timetables,
+  campusStops: plannerDeps.campusStops,
   currentWeather,
   monitor: { missed: (deviceId, planId) => monitor.missed(deviceId, planId) },
   trustFlyClientIp: config.TRUST_FLY_CLIENT_IP,
