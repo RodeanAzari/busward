@@ -4,7 +4,7 @@ Where the build stands and what to do next. Keep it ≤ 150 lines (CLAUDE.md "Ke
 docs lean"); rewrite at the end of every session. History lives in git and `DECISIONS.md`;
 measurements in `docs/measurements.md`.
 
-_Last updated: 2026-12-08_
+_Last updated: 2026-12-09_
 
 ## Current state
 
@@ -25,11 +25,11 @@ _Last updated: 2026-12-08_
     server plans without weather).
   - Feed ops check `GET /v1/health/feeds` for the uptime monitor (15 min down, quiet
     02:00–05:30, founder sign-off).
-- **Built, PR open:** "next class from where you are" (founder decisions 2026-12-08): in the
-  90 min before a class that is not the first of its block, Today offers the bus from nearby
-  stops (computed on the phone; only stop IDs sent, nothing stored) or "I'm not on campus"
-  (`POST /v1/schedule-items/:id/next-trip`; rules in DECISIONS 2026-12-08). No native change.
-  Founders review the card's wording.
+- **"Next class from where you are"** (#103, merged and deployed 2026-12-09; founder decisions
+  2026-12-08): in the 90 min before a class that is not the first of its block, Today offers
+  the bus from nearby stops (computed on the phone; only stop IDs sent, nothing stored) or
+  "I'm not on campus" (`POST /v1/schedule-items/:id/next-trip`; rules in DECISIONS
+  2026-12-08). No native change. Not yet tried on the phone; founders review the card's wording.
 - **Blocked on founders:** P2-1 reliability stats (needs ~3 weeks of logged data, about end of
   December), P2-3 exam mode (sample exam timetable), P2-9 planner (hosting, budget, 30-address
   test), Maestro flows (the user must be added to the `kvm` group for an Android emulator).
@@ -79,7 +79,8 @@ _Last updated: 2026-12-08_
 - Daily planning runs at 03:00 for that date, so a class starting 00:00–03:00 is planned only
   after it starts (unlikely on Western's timetable).
 - A skipped return trip has no undo; it is planned again if its block changes.
-- `monitor.ts` and `monitor-store.ts` are over the ~300-line guideline; split when next changed.
+- `apps/server/src/engine/monitor-store.ts` (444 lines) is over the ~300-line guideline; split
+  when next changed.
 - Mobile, still unchecked on a device: permission prompts, channels, keyboard over the stop
   search, large text, screen readers, Hermes `Intl` time zones, tab icons and the 16 KB
   page-size check. `SYSTEM_ALERT_WINDOW` and storage permissions are blocked in config but no
@@ -88,8 +89,8 @@ _Last updated: 2026-12-08_
 
 ## Next steps
 
-1. Merge "next class from where you are" when its PR is ready (local checks), deploy, and ask
-   the founder to try it before a later class while off campus.
+1. Ask the founder to try "next class from where you are" before a later class, once from a
+   stop near campus and once with "I'm not on campus".
 2. Watch on real days: a last-bus warning on a late evening, the weather note on a wet morning,
    the planned bus and "Where's my bus" during a trip, overnight `feed-health` log lines.
 3. §5.6 cases still needing live data (`replay.test.ts` todos): a holiday (record 2026-12-25 if
