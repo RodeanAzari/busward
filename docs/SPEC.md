@@ -129,7 +129,10 @@ need to know where the student is during a trip. They are delivered through Ride
     on Android, which requires Play's background-location declaration and review. Never make
     "Always" a condition for any other feature.
 - **Only around trips.** Collect location only inside a window around a planned or started
-  trip (from 20 minutes before the leave time until arrival). Never all day.
+  trip (from 20 minutes before the leave time until arrival). Never all day. The phone may
+  also check where the student is in the 90 minutes before each class starts, while the app is
+  open (founder decision 2026-12-08, "next class from here"): those coordinates stay on the
+  phone, and only nearby stop IDs with walking minutes go to the server, which stores nothing.
 - **Screens:** permission explainer; walking to the stop; on the bus (stops remaining, "alert
   me one stop before"); arrived (door-to-door time, "how full was the bus?", what was learned).
 - **If the student will miss the bus,** switch to the backup automatically and say so.
@@ -561,6 +564,7 @@ All durable state is in Postgres so a restart loses nothing.
 | POST | `/plans/:id/skip` | Skip one commute |
 | POST | `/plans/:id/missed` | "I missed it": promote the backup or re-plan from now |
 | POST | `/plans/:id/position` | Latest position inside the commute's trip window; the monitor re-plans from it (first Ride mode slice, "While using" only; DECISIONS 2026-12-07) |
+| POST | `/schedule-items/:id/next-trip` | Buses to one of today's classes from nearby stops (IDs and walk minutes from the phone) or the home stops, inside the 90 min before it; stores nothing (DECISIONS 2026-12-08) |
 | POST | `/pause` | Pause until date |
 | POST | `/feedback` | "Was this alert right?" |
 | POST | `/reports/full-bus` | Crowd report (Phase 2) |
@@ -621,7 +625,11 @@ have the final policy reviewed.
 3. **Location is used for trips, explained first, and never for ads.** Launch: optional,
    foreground only, coordinates stay on the device. From Phase 2 the live map and planner use
    location while the app is open. Ride mode (§2.4) is on by default once location is granted
-   and collects only inside a window around a trip. "Always" access is an optional upgrade the
+   and collects only inside a window around a trip. Before each class (the 90 minutes before
+   it starts, app open) the phone may check where the student is to offer the bus to that
+   class; coordinates stay on the phone and the server receives only nearby stop IDs with
+   walking minutes, kept for no longer than the request (founder decision 2026-12-08).
+   "Always" access is an optional upgrade the
    student chooses; nothing else depends on it. Every level is explained in plain words before
    the system prompt, and the app stays usable if the student declines.
 4. **Purpose-bound.** Data is used only to compute and send that user's alerts and to produce
@@ -648,6 +656,7 @@ have the final policy reviewed.
 | Trip history (per trip: planned vs outcome) — Phase 2 | Personal insights (F12) | 12 months; the user can clear it at any time |
 | In-app choices (skips, backups taken) — Phase 2 | Personalisation (F6) | Same as device |
 | Location during trip windows (Ride mode) — Phase 3 | Boarding detection, on-trip alerts, missed-bus detection, better bus positions | Raw points deleted within 24 h; only anonymous bus observations are kept |
+| Stops near the student before a class ("next class from here", 2026-12-08) | Offer the bus to a later class from where the student is | Coordinates never leave the phone; the stop IDs and walking minutes sent are used for the request and not stored or logged |
 | Current position for map and planner — Phase 2 | Show the student on the map; plan from where they are | Used for the request and not stored |
 | Planner addresses — Phase 2 | Resolve a typed address to a place | Sent to the geocoding provider; not stored on our server; recents stay on the device |
 | Learned walking speed and habits — Phase 3 | Personalisation (F6) | On the device where possible; any server copy until deletion |
@@ -1049,7 +1058,8 @@ degraded-mode labelling, delete my data, demo mode.
 - **Dwell:** time spent queuing and ordering at a coffee or food stop.
 - **Ride mode:** the on-trip mode that follows the student from door to class (Phase 3).
 - **Trip window:** the only period in which location may be collected: from 20 minutes before
-  the leave time until arrival.
+  the leave time until arrival, and the 90 minutes before each class starts (checked on the
+  phone only; the server gets nearby stop IDs, never coordinates; founder decision 2026-12-08).
 
 ---
 

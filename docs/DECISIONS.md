@@ -2112,3 +2112,49 @@ commands, known failure modes, coding standards, a one-screen privacy/security s
 testing rules, plus a new rule: CLAUDE.md ≤ 250 lines and PROGRESS.md ≤ 150, trimmed at the end
 of every session that edits them. Measurement detail moved from PROGRESS.md to
 `docs/measurements.md`. Sizes: CLAUDE.md 1,208 → 225 lines, PROGRESS.md 282 → 99.
+
+**2026-12-08: Next class from here (founder decisions).** The founder: "the app should know from
+my location whether I am at class or whether I decided to skip and am at home or somewhere else,
+and based on the time, tell me what bus to take to make it to the next class, instead of just
+assuming I made it." Two founder decisions: (1) build the "while using" version first, plus a
+button: no background location, no new push (there is no push for a later class of a block;
+none was added); (2) location may be checked in a window before every class, not only around
+the first commute of a block, on the promise that coordinates stay on the phone, the server gets
+only nearby stop IDs with walking minutes worked out on the phone, and nothing is stored or
+logged. How it works:
+- **Server:** `POST /v1/schedule-items/:id/next-trip` takes `{from: 'home'}` or
+  `{from: 'nearby', stops: [{stop_id, walk_minutes}]}` (1–10 stops, walks 0–20 whole minutes,
+  strict: a `lat`/`lon` anywhere is a 400). 404 for another device's class, 409 `not_today`
+  (calendar, skip or pause, as the planner applies them), 409 `outside_window`, 409
+  `no_home_stop`, 503 `no_timetable`; its own per-device limit (6 a minute). It writes no row and
+  logs no line of its own (even "asked from nearby stops" says where a student was not);
+  Fastify's access log still records the path with the class id, as for every route. It is
+  excluded from the "re-plan after a write" hook. Engine `packages/gtfs/src/next-trip.ts`: the
+  §5.2 search from the origin stops to the class building's stops, keeping only buses the student
+  can still catch (the monitor's `viable`, on the live forecast), then the §5.2 choice made on the
+  forecast times: primary = latest arriving by class start − arrive buffer, backup = next other
+  bus; when none arrives in time, the soonest arrival before the class ends with its minutes
+  late; none: `no_route`. The walk hint is §5.2 step 6 from the boarding stop.
+- **Window: from 90 min before the class starts until it starts** (`NEXT_TRIP_WINDOW_MIN`,
+  shared by app and server). Long enough for the longest trips to campus (route 02 from Argyle
+  Mall is about 45 min on the bus; with walks and the 10 min buffer the leave time is 60–75 min
+  before class), and the same 90 min as the planner's MAX_EARLY limit; short enough that a
+  9:30–10:20 class followed by 12:00 opens the 12:00 window only at 10:30.
+- **App:** Today shows a "Next class" section only when the next class today (planner rules,
+  with the student's skips, pause and home gap) is not the first of its block, has no commute of
+  its own, and now is inside its window; never in demo mode. If location is already granted the
+  phone reads one position (as "Stops near me": balanced accuracy, 10 s, last known fallback),
+  never prompting. **"Already there": the §4.5 walk from the position to the class building is
+  10 min or less** (the 600 m radius of a building's own stops, 600 × 1.3 ÷ 80 = 9.75): then
+  nothing is shown. Otherwise the 8 nearest stops within 1 km are sent and the bus is shown
+  (leave countdown, route and time, boarding stop, arrival, live or scheduled pill, backup or
+  minutes late, "Or walk: N min" when the phone's own walk to the building is within 5 min of the
+  bus door to door). Without location: "Not on campus? See which bus gets you to {class} at
+  {time}." and the button "I'm not on campus", which plans from the home stops (or from the
+  position if location is granted); after a home answer, "Plan from where I am" may ask for
+  location, with the "Stops near me" privacy line. The app never says the student skipped
+  anything. Refreshed every 60 s while shown. Position, stops and answers live in component state
+  only (not the query cache), and nothing new is stored on the phone.
+- **Privacy docs:** SPEC §2.4 "Only around trips", §9 principle 3 and "What we hold", and the
+  glossary "Trip window" say this. Before any store submission the privacy policy and both store
+  forms must mention it (PROGRESS "Waiting on founders").
