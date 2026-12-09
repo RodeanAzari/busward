@@ -1,7 +1,7 @@
 # Decisions
 
 Dated, one entry each, newest last. Add to this file whenever a founder decides something or a
-**VERIFY** item in `CLAUDE.md` is resolved. "Founder decision" means a founder chose it;
+**VERIFY** item in `docs/SPEC.md` is resolved. "Founder decision" means a founder chose it;
 "Default" means it was proposed during planning and nobody has objected yet (these are also
 listed in `OPEN_QUESTIONS.md` for confirmation).
 
@@ -2099,3 +2099,16 @@ No new setting, column or migration.
   03:00 and the monitor only switches when one breaks; preferring a shorter walk needs the
   forecast in daily planning and a re-plan when it changes. Trips home and the last-bus warning
   get no buffer. No on/off setting (a new stored setting needs founder approval).
+
+**2026-12-08: CLAUDE.md split; always-loaded docs kept lean (founder request).** CLAUDE.md
+(1,208 lines) and docs/PROGRESS.md (282 lines) load into every request. The detailed spec moved
+to `docs/SPEC.md` with the same section numbers (renamed with `git mv`, so its history follows),
+which is not imported; references like "CLAUDE.md §5.5" across the code and docs now mean that
+section of SPEC.md, as CLAUDE.md says, so the ~280 existing references were left as they are.
+The founder's request named the file `docs/buildplan.md`; it is `docs/SPEC.md` instead because
+`docs/BUILD_PLAN.md` (the milestones) already exists and two near-identical names would be
+confused. CLAUDE.md keeps the working rules, environment, build targets, stack, layout and
+commands, known failure modes, coding standards, a one-screen privacy/security summary and the
+testing rules, plus a new rule: CLAUDE.md ≤ 250 lines and PROGRESS.md ≤ 150, trimmed at the end
+of every session that edits them. Measurement detail moved from PROGRESS.md to
+`docs/measurements.md`. Sizes: CLAUDE.md 1,208 → 225 lines, PROGRESS.md 282 → 99.
