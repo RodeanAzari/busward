@@ -18,8 +18,10 @@ _Last updated: 2026-12-09_
   founder. Not yet tried on a real trip: "I missed it" on a leave-now, the feedback card, live
   re-planning from position, stops near me, the planned bus on the Map tab, "Where's my bus".
 - **Phase 2 built (2026-12-07/08, all deployed):**
-  - P2-8 map (dev-only tab): planned bus with GTFS-shape route line, the bus finishing its
-    previous trip, "Where's my bus" with stops away and the stop list.
+  - P2-8 map (dev-only tab): the one trip taken next (next-class bus, else the next commute,
+    including the bus home; DECISIONS 2026-12-09), its GTFS-shape route all day, the live bus
+    from 20 min before leaving, zoom to the student, bus and stop, "Bus is 1.4 km from you · 3
+    stops from your stop"; `POST /v1/trips/vehicle`; "Where's my bus" for trips to campus.
   - P2-4 last-bus warning (night-before summary dropped by the founder).
   - P2-5 weather buffer from ECCC (GeoMet collection is labelled experimental; on failure the
     server plans without weather).
@@ -91,7 +93,8 @@ _Last updated: 2026-12-09_
 ## Next steps
 
 1. Founder to try on the phone: at home between classes (bus to the next class, no trip home
-   shown), and at home after the last class started (trip home skipped, with the note).
+   shown), and at home after the last class started (trip home skipped, with the note). Map
+   tab: the next trip's route, then the bus and the distance line from 20 min before leaving.
 2. Watch on real days: a last-bus warning on a late evening, the weather note on a wet morning,
    the planned bus and "Where's my bus" during a trip, overnight `feed-health` log lines.
 3. §5.6 cases still needing live data (`replay.test.ts` todos): a holiday (record 2026-12-25 if
