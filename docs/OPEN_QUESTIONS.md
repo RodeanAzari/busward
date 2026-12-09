@@ -23,7 +23,7 @@ Things a Claude session cannot settle alone. Move an item to `DECISIONS.md` when
 | Q34 | Detours are only found at monitor time: the 03:00 plan can pick a stop LTC is skipping all day (2026-11-30: DUNDWEL2 skipped on every route 02 trip all evening). Should planning read current LTC alerts / skipped stops and avoid them? | Phase 1 polish or Phase 2 | Today the student gets one "No bus gets you there" message at monitor start |
 | Q40 | The Draft My Schedule PDF sample has no building or room for any class. Is there another export (list view, "class details", Student Center "My Class Schedule") that shows locations? If not, the import preview asks the student to pick a building for each course once | M8 | The parser can read course, component, term, days and times from the grid; building is what the planner needs |
 
-## To verify in the build (replace the VERIFY notes in CLAUDE.md as you go)
+## To verify in the build (replace the VERIFY notes in docs/SPEC.md as you go)
 
 - LTC feeds: the nine questions in §4.1 (HTTPS, update interval, trip ID matching, time
   fields, cancellations, occupancy, alert entities, past-midnight times, static refresh).

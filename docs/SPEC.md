@@ -1,59 +1,19 @@
-# CLAUDE.md — Bustle (working name)
+# Bustle spec (product and engineering)
 
-A zero-touch commute alarm for Western University students in London, Ontario.
-The student imports their class schedule once and picks a home bus stop. From then on the app
-pushes "leave at 8:41 for the 8:49 Route 2" before each trip to campus, adjusted by London
-Transit (LTC) live data. No daily interaction is needed.
+The full specification, moved out of `CLAUDE.md` on 2026-12-08 so it is not loaded on every
+turn. Section numbers are unchanged: a reference like "CLAUDE.md §5.5" anywhere in the code or
+docs means §5.5 of this file. Read the sections your task touches; `CLAUDE.md` keeps the rules
+every session needs. Where it says **VERIFY**, the fact was not confirmed when written; confirm
+it, record the answer in `DECISIONS.md` and edit this file.
 
-This file is the source of truth for any Claude Code session working in this repo. Read it
-fully before writing code. Where it says **VERIFY**, the fact was not confirmed when this file
-was last revised (2026-11-18); confirm it, then replace the note with what you found.
-
-**Read in this order:** this file → `docs/PROGRESS.md` (where the build stands and what to do
-next) → `docs/BUILD_PLAN.md` (what to build next and how to know
-it is done) → `docs/DESIGN.md` and `design/` (what it looks like) → `docs/OPEN_QUESTIONS.md`
-(what is blocked on a human).
-
-"Bustle" is the current pick, pending a trademark and app store check (Bustle is also an
-established online media brand). Do not put "Western", "UWO", "Mustangs", "LTC" or "London
-Transit" in the app name, icon or bundle ID (see §11 Legal and branding).
+"Bustle" is the current pick, pending a trademark and app store check. Do not put "Western",
+"UWO", "Mustangs", "LTC" or "London Transit" in the app name, icon or bundle ID (§11).
 
 ---
 
 ## 1. How to work in this repo
 
-- The founders own all product, privacy and store decisions. You build; they decide.
-- **Build in phase order.** Work through `docs/BUILD_PLAN.md` one milestone at a time. The
-  designs show the whole product across three phases; do not build a later-phase feature
-  because a screen for it exists (§16 says which parts of each screen belong to which phase).
-- **Ask before you:** add a paid service, add a dependency over ~50 kB or with native code,
-  collect any new data field, change anything in §9 Privacy or §10 Security, change store
-  listing text, or delete data/migrations.
-- **Never:** ask users for Western credentials, scrape anything behind Western's login, commit
-  secrets, invent the shape of LTC data (capture real fixtures instead), use LTC or Western
-  logos, or add third-party analytics, ad-network or tracking SDKs. (Directly sold partner
-  placements and banners are allowed under §2.6.)
-- **Update `docs/PROGRESS.md` at the end of every session** (and at each milestone checkpoint).
-  Keep only what a future session needs: the current milestone and state, environment
-  gotchas, what is waiting on founders, known issues, and the next steps in order. Rewrite it;
-  don't append a log. Remove anything finished or no longer true. History belongs in git and
-  `docs/DECISIONS.md`.
-- Keep `docs/DECISIONS.md` (dated, one paragraph each) and `docs/OPEN_QUESTIONS.md` current. Keep
-  `docs/SERVICES.md` (outside services and accounts, and what to change before store
-  submission) current in the same PR that adds or changes a service.
-  When you resolve a **VERIFY** item, record the answer in DECISIONS.md and edit this file.
-- "Done" means: typecheck, lint and tests pass; new logic has tests; no new warnings; the
-  change is described in the PR in plain language. Never report work as done without running
-  the checks.
-- Prefer small PRs, one concern each. Conventional Commits (`feat:`, `fix:`, `chore:` …).
-- **Keep 2–3 sessions building in parallel** (founder decision 2026-11-25). The lead session
-  hands independent parts of the build to agents in separate git worktrees, each on its own
-  branch, then reviews and merges their work. Pick parts that touch different files (a pure
-  package module, one API route, one migration) so merges stay simple. Use a single session only
-  when there is a reason, for example one change everything else depends on, or nothing
-  independent left to hand out; say why in `docs/PROGRESS.md`.
-- If a requirement here conflicts with what a founder says in the session, the founder wins;
-  note the change in DECISIONS.md.
+Moved to `CLAUDE.md` ("Working rules").
 
 ---
 
@@ -323,65 +283,8 @@ A general planner in the style students know from maps apps.
 
 ## 3. Tech stack
 
-Chosen for two developers plus Claude Code moving fast. Change only with founder approval.
-
-| Layer | Choice |
-|---|---|
-| Language | TypeScript, `strict: true`, everywhere |
-| Repo | pnpm workspaces monorepo |
-| Mobile | Expo (latest stable SDK; SDK 58 / React Native 0.88 at time of writing), Expo Router, EAS Build + Submit |
-| Mobile libs | `expo-notifications`, `expo-secure-store`, `expo-document-picker`, `expo-location` (while-in-use, plus optional background for Ride mode; see §2.4), MapLibre (`@maplibre/maplibre-react-native`) with OpenStreetMap tiles and an OSM-based geocoder via our server (founder decision 2026-12-07; `docs/MAPS_PROVIDERS.md`), an on-device text-recognition module (**VERIFY** choice), TanStack Query, Zustand, zod |
-| Server | Node (current LTS), Fastify, zod, pino |
-| Database | PostgreSQL, Drizzle ORM + drizzle-kit migrations |
-| Jobs | pg-boss (Postgres-backed queue; no Redis) |
-| Transit | `gtfs-realtime-bindings` for protobuf; our own GTFS loader in `packages/gtfs` |
-| Push | Expo Push Service (wraps APNs and FCM), called over HTTP with `fetch` (no SDK; DECISIONS 2026-11-25) |
-| Hosting | One always-on container (poller needs a long-running process; not serverless). Prefer a Canadian region. |
-| Weather | Environment and Climate Change Canada open data: London's hourly forecast as JSON from MSC GeoMet, fetched by the server only (P2-5; founder decision 2026-12-08; `docs/SERVICES.md`) |
-| Errors | Sentry (or equivalent) with PII scrubbing on; nothing else third-party |
-| Tests | Vitest; Maestro for 2–3 end-to-end mobile flows |
-| CI | GitHub Actions: typecheck, lint, test on every PR |
-
-Notes:
-- Remote push does not work in Expo Go. Use EAS development builds from day 1.
-- Before using any Expo/React Native API, check the current docs for the installed SDK.
-  These move quickly and training knowledge may be stale.
-
-### 3.1 Repo layout
-
-```
-apps/
-  mobile/          Expo app
-  server/          Fastify API + workers (poller, planner, notifier)
-packages/
-  shared/          zod schemas, API types, time utilities
-  gtfs/            GTFS static loader, trip search, RT merge (pure functions, heavily tested)
-  campus/          buildings, building→stop mapping, academic calendar (data + types)
-data/
-  fixtures/        captured real GTFS zips, RT snapshots and timetable samples (never hand-written)
-  campus/          buildings.json, academic-calendar.json, places.json (Phase 2)
-design/
-  screens/         26 reference screens as plain HTML (open index.html)
-  screenshots/     the same screens as PNG
-docs/
-  BUILD_PLAN.md  DESIGN.md  DECISIONS.md  OPEN_QUESTIONS.md
-  PRIVACY_POLICY.md  STORE_LISTING.md  REVIEW_NOTES.md  SECURITY_REVIEW.md   (written during the build)
-```
-
-### 3.2 Commands (update once scaffolded)
-
-```
-pnpm i                      install
-pnpm dev:server             API + workers with local Postgres
-pnpm dev:mobile             Expo Go over a tunnel (demo mode only until a development build exists)
-pnpm typecheck && pnpm lint && pnpm test     run before every commit
-pnpm db:generate / db:migrate                Drizzle migrations
-pnpm gtfs:refresh           download + load LTC static feed
-pnpm rt:capture             save raw live feed snapshots into data/captures (gitignored)
-pnpm fixtures:trim          cut captures down to a few routes into data/fixtures (committed)
-pnpm rt:replay <dir>        replay captured snapshots through the notifier at Nx speed
-pnpm demo:generate          regenerate apps/mobile/src/demo/demo-data.json (needs Postgres; commit it)
-```
+Moved to `CLAUDE.md` ("Stack", "Repo layout", "Commands"). §3.1 is the repo layout and §3.2
+the commands. Changing the stack needs founder approval.
 
 ---
 
@@ -700,45 +603,7 @@ Later phases add (design each when its milestone starts; names are indicative):
 
 ## 8. Coding standards
 
-**TypeScript**
-- `strict`, `noUncheckedIndexedAccess`, no `any`, no non-null `!` without a comment saying why.
-- Parse, don't cast: every external input (HTTP, feeds, files, storage) goes through zod.
-- Pure functions for all transit and time logic; side effects at the edges.
-- Named exports. Files under ~300 lines. No clever abstractions before the third use.
-
-**Time**
-- Store instants as UTC `timestamptz`. Store schedule times as local seconds-of-day + date.
-- One time library across the repo, wrapped in `packages/shared/time`. No bare `new Date()`
-  in engine code; inject a clock so tests and replay can control it.
-
-**Errors and logging**
-- Never swallow errors. Workers catch at the loop boundary, log, and continue.
-- pino structured logs. Log IDs and counts, never schedule contents, labels, tokens or secrets.
-
-**Database**
-- Migrations only via drizzle-kit. Never edit an applied migration. Every query parameterised.
-- Every user-owned table has `device_id` with `ON DELETE CASCADE`. A test proves that deleting
-  a device leaves zero rows referencing it.
-
-**Mobile**
-- Works offline for viewing today's last-known plan. Clear, non-blocking error states.
-- Accessibility is a launch requirement: screen-reader labels on every control, Dynamic Type /
-  font scaling without clipping, contrast ≥ 4.5:1, touch targets ≥ 44 pt, no colour-only meaning,
-  reduced-motion respected.
-- Follow `docs/DESIGN.md`: one set of theme tokens and shared components, never per-screen
-  colours or font sizes. Launch ships the light theme that is designed. Build on tokens so a
-  dark theme can follow, but do not invent a dark palette without founder approval.
-- All user-facing strings in a strings file, ready for translation.
-- No hardcoded route numbers, stop IDs or building codes in code. Data only.
-- Ask for each permission at the moment it is needed, after explaining why, never at launch.
-
-**Testing**
-- Engine and parsers: tests first, ≥ 90% line coverage. API: happy path + validation + auth per route.
-- Mobile: unit tests for parsing and formatting; Maestro flows for onboarding, add class, delete data.
-
-**Dependencies**
-- Prefer Expo first-party modules. Pin versions. Run `pnpm audit` in CI; enable automated
-  dependency update PRs. No dependency that phones home.
+Moved to `CLAUDE.md` ("Coding standards").
 
 ---
 

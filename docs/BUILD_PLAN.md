@@ -1,7 +1,7 @@
 # Bustle build plan
 
-The ordered work for a Claude Code session. `CLAUDE.md` says what the product is and the rules
-it must follow; this file says what to build next and how to know it is done.
+The ordered work for a Claude Code session. `CLAUDE.md` holds the working rules and
+`docs/SPEC.md` the full product and engineering spec (§ numbers refer to it); this file says what to build next and how to know it is done.
 `docs/DESIGN.md` and `design/` show what it looks like.
 
 Section references like §5.3 point into `CLAUDE.md`. Screen references like `06-today` point to
@@ -76,7 +76,7 @@ Done when
 
 Tasks
 - Fetch the four LTC feeds and answer every question in the §4.1 VERIFY list. Write the answers
-  to `docs/DECISIONS.md` and replace the VERIFY notes in `CLAUDE.md`.
+  to `docs/DECISIONS.md` and replace the VERIFY notes in `docs/SPEC.md`.
 - `pnpm rt:capture`: save real static zips and real-time snapshots into `data/fixtures/`.
 - GTFS static loader in `packages/gtfs` with validation and versioning (§4.2, §4.3).
 - Poller following the §4.1 polling rules; in-memory real-time state; staleness detection.
