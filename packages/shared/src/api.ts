@@ -631,6 +631,24 @@ export const PlanVehicleResponse = z.object({
 });
 export type PlanVehicleResponse = z.infer<typeof PlanVehicleResponse>;
 
+/**
+ * POST /v1/trips/vehicle (Map tab, founder decision 2026-12-09): the route and live bus for one
+ * bus the phone is showing (the next bus home, or the bus to a later class), named by its first
+ * leg. Public LTC identifiers only; the phone's position is never sent. In the body, not the
+ * URL: which bus a student takes is theirs (§7.2).
+ */
+export const TripVehicleRequest = z.strictObject({
+  trip_id: z.string().min(1).max(100),
+  service_date: IsoDate,
+  from_stop_id: z.string().min(1).max(100),
+  to_stop_id: z.string().min(1).max(100),
+});
+export type TripVehicleRequest = z.infer<typeof TripVehicleRequest>;
+
+/** The answer to TripVehicleRequest: as GET /v1/plans/:id/vehicle, without a plan. */
+export const TripVehicleResponse = PlanVehicleResponse.omit({ plan_id: true });
+export type TripVehicleResponse = z.infer<typeof TripVehicleResponse>;
+
 const Instant = z.iso.datetime();
 
 /**
