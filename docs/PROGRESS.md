@@ -1,10 +1,32 @@
 # Progress
 
+## Founders: iOS testing and the bundle ID (to decide with co-founder, 2026-12-16)
+
+The app cannot run on an iPhone yet. Expo Go will likely crash: it lacks MapLibre (untested).
+A simulator build needs a Mac and cannot test push. The real route is an EAS development build
+on an iPhone, as on Android; it needs no Mac, but needs these first:
+
+1. **Apple Developer Program as an organisation (H2, decided).** Apple requires a registered
+   legal entity (not a sole proprietorship or trade name), a D-U-N-S number (free from Dun &
+   Bradstreet, not instant), a public website on the company's own domain, and an enroller with
+   signing authority. Google Play organisation accounts also need a D-U-N-S number and avoid
+   Play's 14-day closed test.
+2. **Bundle ID (H3), recommended:** the company domain reversed plus the app, e.g. `bustleapp.ca`
+   → `ca.bustleapp.app` or `ca.bustleapp.bustle`. Pick the domain first (also H1, Q3). Reasons:
+   the ID can never change once registered with Apple or Google, even after an account transfer;
+   the interim `dev.rodeanazari.bustle` would tie a personal domain to the company app forever;
+   users never see the ID, so "bustle" in it is harmless if the name changes (Q1). Use lowercase
+   letters, digits and dots only (Android forbids hyphens); no "western", "uwo", "ltc" or
+   "london transit" (SPEC §11).
+3. **Then (Claude):** change `APP_ID` in `apps/mobile/app.config.ts`, new Android dev build,
+   register the iPhone (`eas device:create`), `eas build --profile development --platform ios`
+   (a founder signs in to Apple once in the terminal).
+
 Where the build stands and what to do next. Keep it ≤ 150 lines (CLAUDE.md "Keep always-loaded
 docs lean"); rewrite at the end of every session. History lives in git and `DECISIONS.md`;
 measurements in `docs/measurements.md`.
 
-_Last updated: 2026-12-09_
+_Last updated: 2026-12-16_
 
 ## Current state
 
@@ -60,8 +82,8 @@ _Last updated: 2026-12-09_
 | — | About screen attributions: OpenStreetMap ("© OpenStreetMap contributors", ODbL) and "Data Source: Environment and Climate Change Canada" with the licence link | Next store build |
 | — | Privacy policy and both store privacy forms: live re-planning sends position to our server (DECISIONS 2026-12-07), location is checked between classes and can skip the trip home (2026-12-08, 2026-12-09) | Any store submission |
 | H1 | Domain; uptime monitor (two checks, SERVICES "Uptime monitor"); Postgres Developer → Basic before launch | Ops alerts, store URLs |
-| H2 | Who enrols with Apple and Google, individual or organisation | Store accounts, Play 14-day closed test |
-| H3 | Confirm the bundle ID before any store registration (interim `dev.rodeanazari.bustle`); iOS waits on Apple enrolment | iOS builds, TestFlight |
+| H2 | Enrol with Apple and Google as an organisation (decided 2026-12-16): legal entity, D-U-N-S, website (see top) | Store accounts, iOS builds |
+| H3 | Confirm the bundle ID before any store registration (interim `dev.rodeanazari.bustle`; recommendation at top); iOS waits on Apple enrolment | iOS builds, TestFlight |
 | H4 | More timetable samples: Chrome's PDF, Safari on iPhone, other students | M8 robustness |
 | H5 | Check every row of `data/campus/buildings.json` (41, unverified), then rerun `pnpm campus:walks`; walk the biggest path-vs-estimate gaps (DECISIONS 2026-12-07) and add overrides | M2 |
 | — | Security review founder items (`docs/SECURITY_REVIEW.md`): 2FA on GitHub, Expo, Firebase; Expo enhanced push security; a backup restore test; database TLS and role rights | Store submission |

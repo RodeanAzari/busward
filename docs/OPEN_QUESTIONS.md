@@ -7,7 +7,6 @@ Things a Claude session cannot settle alone. Move an item to `DECISIONS.md` when
 | # | Question | Needed by | Notes |
 |---|---|---|---|
 | Q1 | Is the name "Bustle" final? | M0 (bundle ID), M10 (listing) | Bustle is an established media brand; check trademarks and both stores. A co-founder's feature list used "Campus Transit", which sits close to LTC's official app, "Transit" |
-| Q2 | Who enrols in the Apple and Google programmes, as an individual or an organisation? | M0 | Decides the seller name shown, and whether Play's 14-day closed test applies |
 | Q3 | Hosting provider and region; domain | M0 | Canadian region preferred |
 | Q4 | Confirm the stack (Expo, TypeScript, Fastify, Postgres) | M0 | Change it now or not at all |
 | Q6 | Who writes and reviews the privacy policy and terms? | M9 | Not legal advice in this repo; have it reviewed |

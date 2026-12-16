@@ -2198,3 +2198,9 @@ is used on the phone only. The trip home and the next-class bus have no single s
 bus, so the phone names its bus to the new `POST /v1/trips/vehicle` (public LTC ids in the body;
 the server writes and logs nothing). Multi-leg trips show their first leg only, as before.
 
+**2026-12-16: Apple and Google enrolment as an organisation (founder decision, H2, Q2).** The
+company, not a founder personally, enrols in the Apple Developer Program and Google Play
+Console. The stores show the company as seller, and Play's 14-day closed test for new personal
+accounts does not apply. Needs a registered legal entity, a D-U-N-S number and a website on the
+company's domain. The bundle ID (H3) is still open; the recommendation (company domain
+reversed) is in `PROGRESS.md`. iOS builds wait on this enrolment.
