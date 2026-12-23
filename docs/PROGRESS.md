@@ -1,5 +1,26 @@
 # Progress
 
+## Start here: merge the launch gaps (2026-12-23)
+
+The founder approved these on 2026-12-23. All are built on branches; **none is merged or
+deployed**. Merge in this order, with main merged in and checks rerun each time (CLAUDE.md
+"Merging"); PRs are open for all but the server ones.
+
+| Order | Branch (worktree) | What | State |
+|---|---|---|---|
+| 1 | `chore/secret-scan-hook`, `docs/store-listing`, `docs/handoff-2026-12-23` (stacked, `bustle-wt-docs`) | Commit hook, store text draft, these docs | See the PRs |
+| 2 | `feat/store-build-setup` (`bustle-wt-native`) | Icon, splash, iOS settings, `production` profile, Sentry | All checks pass; Android development build `efa7d4f9-662c-437b-b00d-b6874793ad13` finished |
+| 3 | `feat/new-term-prompt` → `feat/feedback-notification-buttons` → `feat/about-credits` (stacked, `bustle-wt-mobile`) | Term prompt, two feedback buttons, credits and full-bus line | All checks pass; reviewed. Fix one comment: `rule.ts` says NewTermCard.tsx, the file is NewTerm.tsx |
+| 4 | `feat/detour-aware-planning` → `feat/feed-swap-mid-commute` (stacked, `bustle-wt-server`, local only) | Plans avoid stops LTC is skipping (Q34); a commute keeps live data across a feed swap | First committed, second in progress at handoff. **Not yet reviewed.** The report and DECISIONS text are in the last commit's message |
+
+Then: deploy the server (4 needs it), run `pnpm i` and move the main checkout, and ask the founder
+to install the new build (icon and splash; the new JavaScript also runs on the old build, because
+development never loads Sentry). Classes resume 2027-01-04 and the term reminder is due 2027-01-02
+at 11:00, but only on a phone that has opened the app with this code, so merge 3 before then.
+
+Traps: other projects' tests also run on this machine. At load above about 40, full runs time out
+even with `--maxWorkers=4`; the same tests pass in under 2 min with `--maxWorkers=6` at load 8.
+
 ## Founders: iOS testing and the bundle ID (to decide with co-founder, 2026-12-16)
 
 The app cannot run on an iPhone yet. Expo Go will likely crash: it lacks MapLibre (untested).
@@ -26,7 +47,7 @@ Where the build stands and what to do next. Keep it ≤ 150 lines (CLAUDE.md "Ke
 docs lean"); rewrite at the end of every session. History lives in git and `DECISIONS.md`;
 measurements in `docs/measurements.md`.
 
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-23_
 
 ## Current state
 
@@ -79,7 +100,9 @@ _Last updated: 2026-12-16_
 | — | A project contact email for the poller's `User-Agent` (a founder's Gmail is in use) | Public launch |
 | — | Sign off the last-bus warning defaults (DECISIONS 2026-12-08): 30–120 min window, sent 15 min before leave-by, Android "Leave alerts" / iOS not time-sensitive, wording "Still on campus? …", no off switch | P2-4 done |
 | — | Sign off the weather buffer defaults (DECISIONS 2026-12-08): ≥ 60 % likelihood; +10/25/50 % of each walk for rain/snow/freezing; fixed after first alert; 18 h staleness; wording. Optional: on/off setting, "prefer less walking" | P2-5 done |
-| — | About screen attributions: OpenStreetMap ("© OpenStreetMap contributors", ODbL) and "Data Source: Environment and Climate Change Canada" with the licence link | Next store build |
+| — | Open a Sentry account: choose the data region (permanent), turn on "Prevent Storing of IP Addresses", give Claude the DSN, organisation and project names (SERVICES) | Crash reports in release builds |
+| — | Confirm the app icon; review the new wording (new-term card, "Bus was full", "Bus never came", credits, full-bus line: DECISIONS 2026-12-23) and whether summer term should prompt | Next store build |
+| — | Approve `docs/STORE_LISTING.md`, above all calling data "linked to the user" on Apple's form | Store submission |
 | — | Privacy policy and both store privacy forms: live re-planning sends position to our server (DECISIONS 2026-12-07), location is checked between classes and can skip the trip home (2026-12-08, 2026-12-09) | Any store submission |
 | H1 | Domain; uptime monitor (two checks, SERVICES "Uptime monitor"); Postgres Developer → Basic before launch | Ops alerts, store URLs |
 | H2 | Enrol with Apple and Google as an organisation (decided 2026-12-16): legal entity, D-U-N-S, website (see top) | Store accounts, iOS builds |
@@ -119,9 +142,9 @@ _Last updated: 2026-12-16_
    tab: the next trip's route, then the bus and the distance line from 20 min before leaving.
 2. Watch on real days: a last-bus warning on a late evening, the weather note on a wet morning,
    the planned bus and "Where's my bus" during a trip, overnight `feed-health` log lines.
-3. §5.6 cases still needing live data (`replay.test.ts` todos): a holiday (record 2026-12-25 if
-   the machine is on), DST days 2027-03-14 and 2027-11-07, a swap between two real zips.
+3. §5.6 cases still needing live data (`replay.test.ts` todos): DST days 2027-03-14 and 2027-11-07, a swap between two real zips.
 4. Maestro flows (onboarding, add class, delete data) once the emulator can run.
 5. Preview build only when the founders ask: check import, push, and leave-alert vibration.
-6. Later: About links (H7); M8 robustness with new samples; P2-2 full-bus warnings after a
+6. Reliability stats (P2-1) next, once launch gaps are merged and about 3 weeks are logged.
+7. Later: About links (H7); M8 robustness with new samples; P2-2 full-bus warnings after a
    morning-peak occupancy capture.
