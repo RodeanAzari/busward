@@ -14,15 +14,17 @@ export interface ChannelDefinition {
 const ch = strings.notifications.channels;
 
 export const LEAVE_ALERTS_CHANNEL = 'leave-alerts';
+export const UPDATES_CHANNEL = 'digests';
 
 /**
  * Android channels (CLAUDE.md §5.4): "Leave alerts" at high importance for heads-up and leave
- * now, and a default-importance channel for everything else the server sends. They must exist
- * before the permission prompt (Android 13+) and before the first push arrives.
+ * now, and a default-importance channel for everything else (what the server sends, and the
+ * phone's own new-term reminder). They must exist before the permission prompt (Android 13+) and
+ * before the first push arrives.
  */
 export const channels: readonly ChannelDefinition[] = [
   { id: LEAVE_ALERTS_CHANNEL, ...ch.leaveAlerts, importance: 'high' },
-  { id: 'digests', ...ch.digests, importance: 'default' },
+  { id: UPDATES_CHANNEL, ...ch.digests, importance: 'default' },
 ];
 
 export type Permission = 'undetermined' | 'granted' | 'denied';

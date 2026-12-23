@@ -21,11 +21,12 @@ export interface ResponseLike {
 const Data = z.looseObject({ plan_id: z.uuid() });
 
 /**
- * What a local notification needs for the button to work like the server's push: the category,
- * and the plan id in data where `missedPlanFrom` reads it (demo mode's test alert).
+ * What demo mode's test alert needs for its buttons to work like the server's push: the
+ * category, and the plan id in data where `missedPlanFrom` reads it. `demo` marks it as the
+ * demo's, so its feedback buttons never reach the server (feedback-action.ts).
  */
 export function missedButtonContent(planId: string) {
-  return { categoryIdentifier: LEAVE_NOW_CATEGORY, data: { plan_id: planId } };
+  return { categoryIdentifier: LEAVE_NOW_CATEGORY, data: { plan_id: planId, demo: true } };
 }
 
 /** The plan to report as missed, or null when the response is not a valid "I missed it". */
@@ -45,19 +46,30 @@ export interface MissedActionDeps {
 }
 
 /**
- * Returns the handler for both a response received while running and the one a cold start
- * reads back. The same response can arrive through both, so each is handled once: keyed on the
- * notification's id and delivery time plus the action.
+ * True the first time a response is seen, false after. The same response can arrive twice (read
+ * back at a cold start, and through the listener): keyed on the notification's id and delivery
+ * time plus the action.
  */
-export function createMissedActionHandler(deps: MissedActionDeps) {
+export function createOnce(): (response: ResponseLike) => boolean {
   const handled = new Set<string>();
-  return (response: ResponseLike): void => {
-    const planId = missedPlanFrom(response);
-    if (planId === null) return;
+  return (response) => {
     const n = response.notification;
     const key = `${n.request.identifier}|${String(n.date)}|${response.actionIdentifier}`;
-    if (handled.has(key)) return;
+    if (handled.has(key)) return false;
     handled.add(key);
+    return true;
+  };
+}
+
+/**
+ * Returns the handler for both a response received while running and the one a cold start
+ * reads back; each response is handled once.
+ */
+export function createMissedActionHandler(deps: MissedActionDeps) {
+  const firstTime = createOnce();
+  return (response: ResponseLike): void => {
+    const planId = missedPlanFrom(response);
+    if (planId === null || !firstTime(response)) return;
     deps.report(planId).then(
       () => {
         deps.reported(planId);

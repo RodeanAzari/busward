@@ -14,7 +14,9 @@ import { backfillShapes, currentFeedVersion } from './feeds/static-loader.ts';
 import { dbArchive, refreshStaticFeed } from './feeds/static-refresh.ts';
 import { runDaily } from './jobs/daily.ts';
 import { enforceRetention } from './jobs/retention.ts';
+import { carryOverCommutes } from './engine/carry-over.ts';
 import { createPlanner } from './engine/planner.ts';
+import { createServedTimetable } from './engine/served-timetable.ts';
 import { createTimetables } from './engine/timetables.ts';
 import { transitDate } from '@bustle/shared';
 import { systemClock } from '@bustle/shared';
@@ -39,6 +41,10 @@ const alertsState = initialPollerState<AlertsFeed>();
 const vehiclesState = initialPollerState<VehiclePositionsFeed>();
 const weatherState = initialPollerState<WeatherFeed>();
 
+/** The latest Trip Updates, or null when there are none or they are stale (§5.5). */
+const freshTripUpdates = () =>
+  isStale(tripUpdatesState, systemClock) ? null : tripUpdatesState.latest;
+
 // Planning runs in every process for on-change re-plans; the nightly run is in the polling one.
 const plannerDeps = {
   pool,
@@ -54,6 +60,8 @@ const plannerDeps = {
     }
   }),
   clock: systemClock,
+  // §5.2 step 4: avoid stops LTC is skipping today; no fresh feed (§5.5) plans as before.
+  servedTimetable: createServedTimetable(freshTripUpdates),
 };
 const planner = createPlanner(plannerDeps, {
   info: (obj, msg) => {
@@ -138,8 +146,8 @@ const RECEIPT_CHECK_MS = 5 * 60_000;
 // §5.3: live data for the monitor, indexed once per new feed; the schedule when stale (§5.5).
 let liveCache: { feed: TripUpdatesFeed; index: LiveIndex } | null = null;
 function currentLive(): LiveIndex {
-  const feed = tripUpdatesState.latest;
-  if (feed === null || isStale(tripUpdatesState, systemClock)) return NO_LIVE;
+  const feed = freshTripUpdates();
+  if (feed === null) return NO_LIVE;
   if (liveCache?.feed !== feed) liveCache = { feed, index: indexLive(feed) };
   return liveCache.index;
 }
@@ -255,8 +263,10 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
         'shapes.txt rejected; feed loaded without shapes (map draws stop lines)',
       );
     }
-    // §4.1: trip IDs change between versions, so today's plans must be rebuilt.
+    // §4.1: trip IDs change between versions, so commutes under way are moved to the new ids and
+    // the rest of today's plans are rebuilt.
     if (result.status === 'loaded' && result.activeVersionChanged) {
+      await carryOverCommutes({ ...plannerDeps, log });
       await planner.planAll(transitDate(systemClock()));
     }
   };
@@ -293,6 +303,8 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
       'plan all devices',
       Temporal.PlainTime.from('03:00'),
       async () => {
+        // Null: no fresh feed at 03:00, so skipped stops could not be avoided (§5.2 step 4).
+        log.info({ liveTrips: freshTripUpdates()?.trips.length ?? null }, 'nightly planning');
         await planner.planAll(transitDate(systemClock()));
       },
       { clock: systemClock, log, sleep: sleepUnlessStopped },

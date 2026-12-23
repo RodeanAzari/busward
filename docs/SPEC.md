@@ -349,7 +349,10 @@ Polling rules:
   Archive every zip fetched (it cannot be downloaded again once replaced). Keep every loaded
   version and pick the active one per service date from `feed_info` start/end dates; never
   drop the version covering today because a newer one arrived. When the active version
-  changes, re-plan all future commutes because trip IDs change.
+  changes, re-plan all future commutes because trip IDs change. A commute already being monitored
+  is not re-planned: its stored trip IDs are translated to the trips with the same route, service
+  date, stops and scheduled times, if every leg has exactly one match; otherwise it runs on the
+  timetable until it ends.
 
 ### 4.2 GTFS rules that are easy to get wrong
 
@@ -431,6 +434,10 @@ static feed changes.
    - **Direct:** trips serving home stop then campus stop today.
    - **One transfer:** trip A from home stop to transfer stop X, trip B from X (or a stop within
      150 m of X) to the campus stop, with at least 4 minutes between A's arrival and B's departure.
+   - Do not board or alight where a fresh Trip Updates feed marks that trip's stop `SKIPPED` (or
+     the trip `CANCELED`). If that leaves no route, or there is no fresh feed, plan on the
+     timetable alone; the commute is then monitored as usual. Service alerts are not used here:
+     they also name stops that are served.
    - Door-to-door arrival = bus arrival + campus walk minutes.
 5. Choose:
    - **Primary:** the latest departure whose door-to-door arrival ≤ `target_arrival`.

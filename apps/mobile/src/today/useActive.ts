@@ -2,9 +2,8 @@ import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-/** True while this screen is focused and the app is in the foreground. */
-export function useScreenActive(): boolean {
-  const focused = useIsFocused();
+/** True while the app is in the foreground, whichever screen is open. */
+export function useForeground(): boolean {
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
@@ -14,6 +13,13 @@ export function useScreenActive(): boolean {
       sub.remove();
     };
   }, []);
+  return foreground;
+}
+
+/** True while this screen is focused and the app is in the foreground. */
+export function useScreenActive(): boolean {
+  const focused = useIsFocused();
+  const foreground = useForeground();
   return focused && foreground;
 }
 

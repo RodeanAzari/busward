@@ -2,7 +2,7 @@ import type { TodayResponse } from '@bustle/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AppState, Linking, StyleSheet, Text } from 'react-native';
+import { Linking, StyleSheet, Text } from 'react-native';
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 import { api, demoMode, queryClient } from '../api/instance';
@@ -13,7 +13,7 @@ import { SectionLabel } from '../components/TabScreen';
 import { useDemoActive } from '../demo/ui';
 import { strings } from '../strings';
 import { lightTheme as theme } from '../theme/tokens';
-import { useNow } from '../today/useActive';
+import { useForeground, useNow } from '../today/useActive';
 import {
   onSwitch,
   sendingAllowed,
@@ -69,19 +69,6 @@ export function useLocationConsent() {
     void locationPref.load();
   }, []);
   return { permission, pref };
-}
-
-function useForeground(): boolean {
-  const [foreground, setForeground] = useState(AppState.currentState === 'active');
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (state) => {
-      setForeground(state === 'active');
-    });
-    return () => {
-      sub.remove();
-    };
-  }, []);
-  return foreground;
 }
 
 // ---- Sending.

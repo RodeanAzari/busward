@@ -97,6 +97,8 @@ const enStrings = {
       exampleLeaveKind: 'Leave now',
       exampleLeaveTitle: 'Leave now',
       exampleLeaveBody: 'How long until your bus, and a backup bus.',
+      // Required by the spec (§14 "Full buses"); founders review the wording.
+      fullBuses: 'Bustle can’t tell when a bus is full, so one may sometimes drive past your stop.',
       allow: 'Allow notifications',
       asking: 'Waiting for your answer…',
       notNow: "Not now. I'll check the app myself.",
@@ -119,12 +121,16 @@ const enStrings = {
       },
       digests: {
         name: 'Updates and service alerts',
-        description: 'The trip home and service alerts for your routes',
+        description:
+          'The trip home, service alerts for your routes, and a reminder before a new term',
       },
     },
     actions: {
-      // The button on the leave-now notification (CLAUDE.md §5.3).
+      // The buttons on the leave-now notification (CLAUDE.md §5.3, §2.4 item 12). Short: Android
+      // puts all three on one line. Founders review the wording of the last two.
       missed: 'I missed it',
+      bus_full: 'Bus was full',
+      bus_never_came: 'Bus never came',
     },
     test: {
       title: 'Bustle test alert',
@@ -550,6 +556,17 @@ const enStrings = {
     },
   },
   // ---- End of M7 Today.
+  // New term, no timetable yet (src/new-term): the card on Today and the one notification. Not
+  // designed; founders review the wording. A question, since a student may take no classes in
+  // the term (summer).
+  newTerm: {
+    title: 'New term, new timetable',
+    body: 'Taking classes in {term}? They start {date}. Import your new timetable to keep getting leave alerts.',
+    bodyStarted:
+      'Taking classes in {term}? They started {date}. Import your new timetable to keep getting leave alerts.',
+    import: 'Import timetable',
+    importHint: 'Opens the timetable import, where you can also type your classes in',
+  },
   // ---- M7 Schedule, Stops and Settings tabs (16-schedule, 10-stops, 11-settings). The skip
   // and pause sheets, quiet hours, export, delete confirmation and About are not designed
   // (DESIGN.md "Needed for launch but not designed"); founders review the wording.
@@ -723,6 +740,14 @@ const enStrings = {
     privacyHint: 'Opens the privacy policy in your browser',
     support: 'Support',
     supportHint: 'Opens Bustle support',
+    // The credits are the sources' own words (ODbL attribution; ECCC End-use Licence).
+    credits: 'Map and weather data',
+    osm: '© OpenStreetMap contributors',
+    osmDetail: 'Map data and walking times, under the Open Database License',
+    osmHint: 'Opens OpenStreetMap’s copyright page in your browser',
+    eccc: 'Data Source: Environment and Climate Change Canada',
+    ecccDetail: 'Weather forecasts, under its End-use Licence',
+    ecccHint: 'Opens the licence in your browser',
     openFailed: 'Could not open the link.',
   },
   // Notifications turned off in the phone's settings (CLAUDE.md §5.5: one gentle prompt).

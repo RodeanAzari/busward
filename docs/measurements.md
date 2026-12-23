@@ -44,3 +44,22 @@ CRUSHED_STANDING_ROOM_ONLY 1. `occupancy_percentage` comes in 20 % steps. Crowde
 Share of students warned (last bus leave-by 30–120 min after the last class): weekday class
 ending 21:00 1 %, 22:00 22 %; Saturday 21:00 13 %, 22:00 30 %; Sunday 19:00 10 %, 21:00 67 %,
 22:00 56 %. Weekday last buses leave campus 22:00–01:30; Sunday 19:00–23:59.
+
+## Skipped stops, alerts and the overnight feed (2026-12-23)
+
+- **Overnight feed (two snapshots, 03:32 and 03:33 Toronto, 2026-12-23):** the Trip Updates and
+  Alerts headers advanced 30 s, so the feed is live at that hour (03:00 itself not captured; one
+  night only). Trip Updates listed 893 trips of that service date, 05:29 to 02:00, none with a
+  vehicle; 889 had `SKIPPED` stops (1,547 in all). The timetable has 3,099 trips that day: only
+  changed trips are listed. All 893 matched it by `trip_id`, and 46,190 of 46,194 stops matched by
+  sequence and `stop_id`. Of 29 route and stop pairs with a skip, 26 were skipped by every
+  timetabled trip calling there (exceptions 02 and 10 at HIGBDUN2, 04 at OXFOHIG3).
+- **Alerts are not evidence of a closed stop** (committed fixtures, 2026-11-24 to 12-02; for each
+  route and stop an active alert names, trips skipping / trips serving it, summed over the ten
+  sets): `NO_SERVICE` 1,222 / 106; header "STOP CLOSURE" with another effect 616 / 0; `DETOUR`
+  603 / 358; `REDUCED_SERVICE` 103 / 2,102. `DETOUR` alerts name replacement stops (02 at
+  HIGBDUN2, TEGEDUN2), and an open-ended closure outlives the closure: at 17:03 on 2026-12-02 all
+  29 listed route 02 trips served DUNDWEL2 with alert 62235 still active.
+- **Skips can end during the day.** Same trips and stops, 14:59 to 17:15 on 2026-12-02 (route
+  02): 78 stayed skipped, 37 became served (DUNDWEL2, WELLDUN3). Route 13, 14:00 to 16:54: 336
+  stayed skipped, none became served, 46 were newly skipped.

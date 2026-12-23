@@ -163,6 +163,7 @@ export default function TurnOnAlerts() {
       />
       <Example kind={s.exampleUpdateKind} title={s.exampleUpdateTitle} body={s.exampleUpdateBody} />
       <Example kind={s.exampleLeaveKind} title={s.exampleLeaveTitle} body={s.exampleLeaveBody} />
+      <Text style={styles.limit}>{s.fullBuses}</Text>
     </OnboardingScreen>
   );
 }
@@ -187,6 +188,7 @@ const styles = StyleSheet.create({
   kind: { ...theme.type.label, color: c.chipInk },
   exampleTitle: { ...theme.type.rowTitle, color: c.ink },
   exampleBody: { ...theme.type.secondary, color: c.muted },
+  limit: { ...theme.type.body, color: c.ink },
   note: { ...theme.type.secondary, color: c.muted, textAlign: 'center' },
   error: { ...theme.type.body, color: c.warn, textAlign: 'center' },
 });
