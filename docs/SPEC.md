@@ -69,9 +69,9 @@ three phases so the launch build stays small and collects no location on our ser
 | F8 | Missed-bus recovery | Automatic re-plan when the bus is late or cancelled; backup bus; **"I missed it" button** | Alternative stops and walking connections | Detects a missed bus automatically |
 | F9 | Return-trip planning | From the class schedule | | Timed to typical behaviour |
 | F10 | Weather-aware routing | | Rain/snow time buffer; prefer less walking in bad weather | |
-| F11 | Crowdsourced bus tracking | | One-tap "bus was full / passed me" reports | Location contributed while riding |
+| F11 | Crowdsourced bus tracking (Phase 2 part dropped, founder 2026-12-23) | | One-tap "bus was full / passed me" reports | Location contributed while riding |
 | F12 | Commute and attendance insights | | Insights from alerts and feedback taps (on-time vs late counts, usual leave times) | Measured door-to-door times and late-arrival trends |
-| F13 | Examination mode | | Yes: separate schedule, bigger buffer, most reliable route | |
+| F13 | Examination mode (Phase 2 part dropped, founder 2026-12-23) | | Yes: separate schedule, bigger buffer, most reliable route | |
 | F14 | Social commute coordination | | Share an arrival-time link | Friends see each other's planned arrivals and coordinate |
 | F15 | Coffee and food stops | | "Want to grab a coffee / a bite?" with nearby options ranked by added time, added to the trip (§2.5) | Ranked from the student's actual position |
 

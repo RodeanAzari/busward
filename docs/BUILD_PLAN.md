@@ -251,9 +251,9 @@ answers change (§12.4). Items marked with a gate do not start until the gate is
 
 | # | Item | Features | Screens | Gate |
 |---|---|---|---|---|
-| P2-1 | Reliability stats and reliability-weighted bus choice | F2, F12 | parts of `07-trip`, `10-stops` | At least three weeks of logged observations |
-| P2-2 | Full-bus reports and warnings | F11 | `10-stops` | Check §4.1 item 6 first: if the feed has occupancy, use it |
-| P2-3 | Exam mode | F13 | not designed | Sample exam timetables |
+| P2-1 | **Next (founder, 2026-12-23; may start before M10).** Reliability stats and reliability-weighted bus choice | F2, F12 | parts of `07-trip`, `10-stops` | At least three weeks of logged observations |
+| ~~P2-2~~ | **Dropped 2026-12-23 (founder).** Full-bus reports and warnings | F11 | `10-stops` | Check §4.1 item 6 first: if the feed has occupancy, use it |
+| ~~P2-3~~ | **Dropped 2026-12-23 (founder).** Exam mode | F13 | not designed | Sample exam timetables |
 | P2-4 | Last-bus warning (night-before summary dropped: DECISIONS 2026-12-08). **Server built 2026-12-08** (DECISIONS 2026-12-08 "Last-bus warning"); defaults await founder sign-off | F7 | — (push only) | |
 | P2-5 | Weather buffer (ECCC open data, founder decision 2026-12-08). **Built 2026-12-08** (DECISIONS 2026-12-08 "Weather buffer"): extra walking minutes when rain or snow is forecast, applied in the live monitor; defaults await founder sign-off; "prefer less walking" left out | F10 | — (a line on Today and the heads-up) | |
 | P2-6 | Commute insights from alerts and feedback | F12 | `12-insights` | Trip history retention added to the privacy policy |
