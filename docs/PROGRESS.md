@@ -4,14 +4,14 @@
 
 The founder approved these on 2026-12-23. All are built on branches; **none is merged or
 deployed**. Merge in this order, with main merged in and checks rerun each time (CLAUDE.md
-"Merging"); PRs are open for all but the server ones.
+"Merging"); PRs #114–#122.
 
 | Order | Branch (worktree) | What | State |
 |---|---|---|---|
 | 1 | `chore/secret-scan-hook`, `docs/store-listing`, `docs/handoff-2026-12-23` (stacked, `bustle-wt-docs`) | Commit hook, store text draft, these docs | See the PRs |
 | 2 | `feat/store-build-setup` (`bustle-wt-native`) | Icon, splash, iOS settings, `production` profile, Sentry | All checks pass; Android development build `efa7d4f9-662c-437b-b00d-b6874793ad13` finished |
 | 3 | `feat/new-term-prompt` → `feat/feedback-notification-buttons` → `feat/about-credits` (stacked, `bustle-wt-mobile`) | Term prompt, two feedback buttons, credits and full-bus line | All checks pass; reviewed. Fix one comment: `rule.ts` says NewTermCard.tsx, the file is NewTerm.tsx |
-| 4 | `feat/detour-aware-planning` → `feat/feed-swap-mid-commute` (stacked, `bustle-wt-server`, local only) | Plans avoid stops LTC is skipping (Q34); a commute keeps live data across a feed swap | First committed, second in progress at handoff. **Not yet reviewed.** The report and DECISIONS text are in the last commit's message |
+| 4 | `feat/detour-aware-planning` → `feat/feed-swap-mid-commute` (stacked, `bustle-wt-server`) | Plans avoid stops LTC is skipping (Q34); a commute keeps live data across a feed swap | All checks pass. **Not yet reviewed.** Report and DECISIONS paragraphs (add them) are in the body of `5d93579`; on merge remove the first Known issue below. After deploying, check `liveTrips` on the "nightly planning" log line: null means no fresh feed at 03:00 |
 
 Then: deploy the server (4 needs it), run `pnpm i` and move the main checkout, and ask the founder
 to install the new build (icon and splash; the new JavaScript also runs on the old build, because
