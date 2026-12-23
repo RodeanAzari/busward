@@ -19,7 +19,6 @@ Things a Claude session cannot settle alone. Move an item to `DECISIONS.md` when
 | Q13 | Ask the Registrar (through the USC) for a per-term timetable file? | Any time | Would make a course picker possible and reduce reliance on uploads |
 | Q14 | Talk to 20–30 off-campus students about what makes them miss buses | Before Phase 2 | Decides the order of Phase 2 |
 | Q31 | No branch protection on bustle-v2 `main`: GitHub needs Pro (about US$4/month) or a public repo for protection/rulesets on a private personal repo (§10.4 "CI must pass to merge"). Upgrade? | Now | Until then, only PRs merged after green CI |
-| Q34 | Detours are only found at monitor time: the 03:00 plan can pick a stop LTC is skipping all day (2026-11-30: DUNDWEL2 skipped on every route 02 trip all evening). Should planning read current LTC alerts / skipped stops and avoid them? | Phase 1 polish or Phase 2 | Today the student gets one "No bus gets you there" message at monitor start |
 | Q40 | The Draft My Schedule PDF sample has no building or room for any class. Is there another export (list view, "class details", Student Center "My Class Schedule") that shows locations? If not, the import preview asks the student to pick a building for each course once | M8 | The parser can read course, component, term, days and times from the grid; building is what the planner needs |
 
 ## To verify in the build (replace the VERIFY notes in docs/SPEC.md as you go)
