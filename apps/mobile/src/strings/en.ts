@@ -119,7 +119,8 @@ const enStrings = {
       },
       digests: {
         name: 'Updates and service alerts',
-        description: 'The trip home and service alerts for your routes',
+        description:
+          'The trip home, service alerts for your routes, and a reminder before a new term',
       },
     },
     actions: {
@@ -550,6 +551,17 @@ const enStrings = {
     },
   },
   // ---- End of M7 Today.
+  // New term, no timetable yet (src/new-term): the card on Today and the one notification. Not
+  // designed; founders review the wording. A question, since a student may take no classes in
+  // the term (summer).
+  newTerm: {
+    title: 'New term, new timetable',
+    body: 'Taking classes in {term}? They start {date}. Import your new timetable to keep getting leave alerts.',
+    bodyStarted:
+      'Taking classes in {term}? They started {date}. Import your new timetable to keep getting leave alerts.',
+    import: 'Import timetable',
+    importHint: 'Opens the timetable import, where you can also type your classes in',
+  },
   // ---- M7 Schedule, Stops and Settings tabs (16-schedule, 10-stops, 11-settings). The skip
   // and pause sheets, quiet hours, export, delete confirmation and About are not designed
   // (DESIGN.md "Needed for launch but not designed"); founders review the wording.

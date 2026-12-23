@@ -53,6 +53,7 @@ them and add no touchables of their own.
 | 05 Turn on alerts | Example alerts read as one sentence each | Buttons | Scrolls | — | Notes and errors announced; Allow busy while asking |
 | Class entry / edit | Every field labelled with error and hint; day chips are checkboxes with full day names; am/pm are a radio group | Chips 44 × 44 | Fields grow; am/pm wraps under the field | Errors in words, 2 px warn border | Form and server errors announced; Save busy |
 | Today | Header; hero read as one sentence; "Your bus" status pill in words; later rows as buttons | Buttons, rows | Hero stacks; actions wrap | Live / scheduled / late in words | Countdown not announced; bus problems announced once; "as of" offline line is an alert |
+| New-term card (Today) | Title and sentence read together, title a header; one button with a hint that typing classes in is possible there | Button | Text wraps | Words | Not announced: it is there when Today opens |
 | Trip detail | Leave time read as "Leave at 8:41"; timeline rows read time, step and detail | Back is 44 × 44; buttons | Leave time capped at 2× (`heroNumeralMaxFontScale`); timeline column widens | Timeline dots backed by step titles | Bus problems announced; "I missed it" busy |
 | Missed bus | Header, timeline | Buttons | Scrolls | Words | Bus problems announced |
 | Schedule | Day chips are a radio group read as "Monday, 3 classes"; class rows are buttons | Chips, rows | Chips and actions wrap | Skipped and "not this week" in words | Errors announced |
