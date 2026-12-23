@@ -121,6 +121,8 @@ The timetable file itself never leaves the phone.
 
 ## What the privacy policy must cover
 
+Drafted 2026-12-23 in `site/privacy.html`, with `site/delete-my-data.html` and `site/support.html`.
+
 The table above, plus: who runs Bustle and how to reach them; that data is stored in Canada
 (Fly.io, Toronto; backups in AWS Montreal) and by Sentry in the region chosen when the account is
 opened; Expo, Apple and Google deliver the alerts; how to export and delete; and the date of the

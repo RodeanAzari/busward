@@ -1,0 +1,67 @@
+/* Shared by the public pages. Colours from docs/DESIGN.md ("Grape"). */
+body {
+  margin: 0;
+  background: #f7f3ff;
+  color: #1e1433;
+  font:
+    1rem/1.6 system-ui,
+    sans-serif;
+}
+main,
+header,
+footer {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+}
+h1 {
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+h2 {
+  margin-top: 2.25rem;
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+h3 {
+  margin-bottom: 0.25rem;
+  font-size: 1.05rem;
+}
+h3 + p {
+  margin-top: 0;
+}
+a {
+  color: #6d28d9;
+}
+nav a {
+  display: inline-block;
+  padding: 0.6rem 1rem 0.6rem 0;
+}
+li {
+  margin-bottom: 0.4rem;
+}
+.table {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+th,
+td {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #e2d6fa;
+  text-align: left;
+  vertical-align: top;
+}
+footer {
+  color: #5b5170;
+  font-size: 0.875rem;
+}
+/* A blank the founders must fill in before publishing. */
+mark {
+  background: #fce7f3;
+  color: #831843;
+  font-weight: 600;
+}

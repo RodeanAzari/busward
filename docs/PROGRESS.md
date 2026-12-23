@@ -5,15 +5,16 @@
 The launch gaps (#114–#122) are merged and deployed (Fly version 19). The founder tried the app
 changes on the phone and approved them. **Next, in this order (founder, 2026-12-23):**
 
-1. **Small launch work Claude can do now:** draft the privacy policy, support and data-deletion
-   pages (facts in `docs/STORE_LISTING.md`; founders review, domain still open).
-2. **Reliability stats (P2-1),** allowed before M10. Data: `rt_observations` (SPEC §4.4), logged
+1. **Reliability stats (P2-1),** allowed before M10. Data: `rt_observations` (SPEC §4.4), logged
    in production since about 2026-12-04, so mostly exams and winter break: measure how many
    observations each route, stop, time and weekday type has before choosing a minimum to show,
    and never show a figure without enough data. API: `GET /reliability` (SPEC §7.2; no user data in
    the URL). Screens: `07-trip` card, `10-stops` note (DESIGN.md). Then the weighted bus choice.
-3. **Waiting on a founder:** Maestro flows (`sudo usermod -aG kvm $USER`, then restart WSL);
+2. **Waiting on a founder:** Maestro flows (`sudo usermod -aG kvm $USER`, then restart WSL);
    checking a real crash reaches Sentry (account); iOS build (Apple account).
+
+The privacy policy, deletion and support pages are drafted in `site/` (plain HTML, not hosted).
+Blanks for the founders are marked `<mark>[…]</mark>`; none may be left when the pages go live.
 
 **Do not build** full-bus reports (P2-2) or exam mode (P2-3): dropped by the founder.
 
@@ -48,8 +49,6 @@ on an iPhone, as on Android; it needs no Mac, but needs these first:
 Where the build stands and what to do next. Keep it ≤ 150 lines (CLAUDE.md "Keep always-loaded
 docs lean"); rewrite at the end of every session. History lives in git and `DECISIONS.md`;
 measurements in `docs/measurements.md`.
-
-_Last updated: 2026-12-23_
 
 ## Current state
 
@@ -90,7 +89,7 @@ _Last updated: 2026-12-23_
 - **Static feed in force:** "2026 November_20261111". LTC's next zip is expected before
   2027-02-07; the server archives every zip it downloads.
 - **GitHub Actions** won't start jobs (billing, since 2026-12-08): merge on local checks.
-- **Dependabot:** #42, #44, #110, #111, #113 (dev tools) open; #3 must not be merged.
+- **Dependabot:** #42, #44, #110, #111, #113 (dev tools) open; #123 (React) must not be merged.
 - Retention runs nightly at 04:00 in the polling process (needs `POLLER_CONTACT`).
 
 ## Waiting on founders
@@ -104,7 +103,8 @@ _Last updated: 2026-12-23_
 | — | Open a Sentry account: choose the data region (permanent), turn on "Prevent Storing of IP Addresses", give Claude the DSN, organisation and project names (SERVICES) | Crash reports in release builds |
 | — | Should the new-term prompt also appear for summer term? It does now | — |
 | — | Approve `docs/STORE_LISTING.md`, above all calling data "linked to the user" on Apple's form | Store submission |
-| — | Privacy policy and both store privacy forms: live re-planning sends position to our server (DECISIONS 2026-12-07), location is checked between classes and can skip the trip home (2026-12-08, 2026-12-09) | Any store submission |
+| H7 | Review the three pages in `site/` (then a lawyer, Q6) and fill the blanks: legal name, privacy contact, email, mailing address, Sentry region and plan. Confirm four promises the drafts make: support emails deleted within 12 months; privacy requests answered in 30 days; changes announced in the app; deletion by emailed device ID (someone must run it) | Any store submission |
+| — | SPEC §9 says a setting keeps course names on the phone only. It was never built and the policy does not mention it: build it or drop it from the spec? | Policy matching the spec |
 | H1 | Domain; uptime monitor (two checks, SERVICES "Uptime monitor"); Postgres Developer → Basic before launch | Ops alerts, store URLs |
 | H2 | Enrol with Apple and Google as an organisation (decided 2026-12-16): legal entity, D-U-N-S, website (see top) | Store accounts, iOS builds |
 | H3 | Confirm the bundle ID before any store registration (interim `dev.rodeanazari.bustle`; recommendation at top); iOS waits on Apple enrolment | iOS builds, TestFlight |

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bustle privacy policy</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Pages">
+        <a href="privacy.html">Privacy policy</a>
+        <a href="delete-my-data.html">Delete my data</a>
+        <a href="support.html">Support</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Bustle privacy policy</h1>
+      <p>Last changed: <mark>[DATE PUBLISHED]</mark></p>
+      <p>
+        Bustle is a phone app that tells students at Western University in London, Ontario, when to
+        leave for the bus to class. It is run by <mark>[LEGAL NAME]</mark> ("we").
+      </p>
+
+      <h2>In short</h2>
+      <ul>
+        <li>
+          There is no account. We don't ask for your name, email, phone number, student number or
+          Western login.
+        </li>
+        <li>
+          We store your class times and your bus stop so we can send your alerts. We store the stop,
+          not your home address.
+        </li>
+        <li>Location is optional and is used only while the app is open.</li>
+        <li>We don't sell your data, show ads or track you across other apps and websites.</li>
+        <li>You can export or delete your data in the app, without asking us.</li>
+      </ul>
+
+      <h2>What we store on our server</h2>
+      <p>
+        When you set up Bustle, our server gives your phone a random device ID. Everything in this
+        table is stored under that ID. Together it can say a lot about your week, so we treat it as
+        personal information even though your name is not on it.
+      </p>
+      <div class="table" tabindex="0" role="region" aria-label="What we store on our server">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">What</th>
+              <th scope="col">Why</th>
+              <th scope="col">How long</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Random device ID, a scrambled (hashed) copy of your phone's secret key, whether it
+                is an iPhone or Android phone, the app version, and when the app was first and last
+                used
+              </td>
+              <td>To recognise your phone and keep others out of your data</td>
+              <td>Until you delete it, or 180 days after the app last contacts us</td>
+            </tr>
+            <tr>
+              <td>Push token: the address Apple or Google uses to reach the app on your phone</td>
+              <td>To send your alerts</td>
+              <td>Same, or until we are told it no longer works</td>
+            </tr>
+            <tr>
+              <td>
+                Your classes: course code or the name you typed, building, room, days, times and
+                dates
+              </td>
+              <td>To work out which bus you need</td>
+              <td>Same, or 30 days after the class's last date</td>
+            </tr>
+            <tr>
+              <td>Your home bus stops, any names you give them, and your walking time to each</td>
+              <td>To work out when you should leave</td>
+              <td>Until you delete them, or 180 days after the app last contacts us</td>
+            </tr>
+            <tr>
+              <td>Your settings, and the classes or days you skip</td>
+              <td>To send alerts the way you want them</td>
+              <td>Same</td>
+            </tr>
+            <tr>
+              <td>Your planned trips, and a record of which alerts were sent and when</td>
+              <td>To send each alert once and to find faults</td>
+              <td>30 days</td>
+            </tr>
+            <tr>
+              <td>Your answers to "Was this alert right?"</td>
+              <td>To make alerts more accurate</td>
+              <td>12 months. After 30 days we remove the link to your device ID</td>
+            </tr>
+            <tr>
+              <td>Your latest position during a trip, if you allow it</td>
+              <td>To re-plan the trip from where you are</td>
+              <td>Deleted when the trip ends. A nightly check deletes any older than 24 hours</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Time limits are applied by a job that runs once a night, so something can stay up to a day
+        past its limit. Deleted data can remain in our database backups for up to 30 days.
+      </p>
+
+      <h2>Your location</h2>
+      <p>
+        Bustle works without your location. If you allow it, Bustle uses it only while the app is
+        open on your screen, never in the background, and only in these ways:
+      </p>
+      <ul>
+        <li>
+          <strong>Finding stops near you.</strong> Your phone does this itself. Your location is not
+          sent to us.
+        </li>
+        <li>
+          <strong>During a trip to campus,</strong> if you turn on "Use my location on trips". From
+          20 minutes before you should leave until you are due to arrive, the app sends us your
+          position so we can change your leave time or bus. We keep only the latest one.
+        </li>
+        <li>
+          <strong>Between classes.</strong> Your phone checks where you are to offer a bus to your
+          next class. We receive a list of nearby bus stops and the walking time to each, not your
+          position. We use the list to answer and don't store it.
+        </li>
+        <li>
+          <strong>After your last class starts.</strong> If your phone finds you are already away
+          from campus, it asks us to skip your trip home. We store that the trip was skipped, not
+          where you were.
+        </li>
+      </ul>
+      <p>
+        You can turn off "Use my location on trips" in Bustle's Settings, or turn off location for
+        Bustle altogether in your phone's settings.
+      </p>
+
+      <h2>What stays on your phone</h2>
+      <ul>
+        <li>
+          The timetable file you import. Your phone reads it, and only the classes you confirm are
+          sent to us.
+        </li>
+        <li>The secret key that identifies your phone, kept in your phone's secure storage.</li>
+      </ul>
+
+      <h2>Crash reports</h2>
+      <p>
+        If the app crashes, it sends a report to Sentry, a company that collects crash reports for
+        us. The report holds the error, the place in our code where it happened, the app version,
+        and your phone's model and system version. It also carries a random ID made by Sentry's
+        software, which is not your Bustle device ID. The app is set up to leave out your classes,
+        stops, location and device ID. Reports are kept for
+        <mark>[30 OR 90 DAYS, DEPENDING ON THE SENTRY PLAN]</mark>.
+      </p>
+
+      <h2>Technical logs</h2>
+      <p>
+        Our server keeps a log of the requests it receives and any errors, so we can fix problems.
+        Log lines can include random IDs, such as your device ID, and the bus stop a request asked
+        about. They don't include your classes, your position or your push token. Our hosting
+        company keeps them for 7 days.
+      </p>
+      <p>
+        Like any internet service, our server and hosting company see the IP address your phone
+        connects from. We hold it in memory for a short time to block excessive requests, and we
+        don't store it with your data.
+      </p>
+
+      <h2>Who else handles your data</h2>
+      <p>
+        These companies handle data for us so the app can work. We don't give your data to anyone
+        else, unless the law requires it.
+      </p>
+      <div class="table" tabindex="0" role="region" aria-label="Companies that handle data for us">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Company</th>
+              <th scope="col">What it handles</th>
+              <th scope="col">Where</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Fly.io</td>
+              <td>Runs our server and database, so it holds everything in the first table</td>
+              <td>
+                Toronto, Canada. Backups are stored in Canada, in Amazon Web Services' Montreal
+                region
+              </td>
+            </tr>
+            <tr>
+              <td>Expo</td>
+              <td>
+                Passes alerts on to Apple and Google: your push token and the text of the alert
+              </td>
+              <td>United States</td>
+            </tr>
+            <tr>
+              <td>Apple or Google</td>
+              <td>Delivers the alert to your phone</td>
+              <td>Their own servers, which may be outside Canada</td>
+            </tr>
+            <tr>
+              <td>Sentry</td>
+              <td>Crash reports</td>
+              <td><mark>[UNITED STATES OR GERMANY]</mark></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The text of an alert can include a time, a route and a bus stop. It includes your course
+        code only if you turn on "Class names on lock screen".
+      </p>
+      <p>
+        Data handled outside Canada is subject to the laws of that country, and its courts, police
+        and security agencies may be able to get access to it.
+      </p>
+      <p>
+        Bus times come from London Transit Commission and weather from Environment and Climate
+        Change Canada. We download from them and send them nothing about you.
+      </p>
+
+      <h2>How we protect it</h2>
+      <p>
+        The app connects to our server only over encrypted connections (HTTPS). Each phone has its
+        own secret key, and our server gives a phone only its own data. We store the key in a form
+        that can't be turned back into the original.
+      </p>
+
+      <h2>Your choices and rights</h2>
+      <ul>
+        <li><strong>See your data:</strong> in the app, go to Settings, then "Export my data".</li>
+        <li>
+          <strong>Correct it:</strong> change your classes, stops and settings in the app at any
+          time.
+        </li>
+        <li>
+          <strong>Delete it:</strong> in the app, go to Settings, then "Delete my data".
+          <a href="delete-my-data.html">More about deleting your data</a>.
+        </li>
+        <li>
+          <strong>Change your mind:</strong> you can turn off notifications or location in your
+          phone's settings. Without notifications, Bustle can't alert you, but you can still open it
+          to see your buses.
+        </li>
+        <li>
+          <strong>Ask us:</strong> write to us with any question, request or complaint about your
+          privacy. We answer within 30 days.
+        </li>
+      </ul>
+      <p>
+        If you are not satisfied with our answer, you can complain to the
+        <a href="https://www.priv.gc.ca/">Office of the Privacy Commissioner of Canada</a>.
+      </p>
+
+      <h2>If you write to us</h2>
+      <p>
+        We receive your email address and whatever you put in the message. We use them only to
+        answer you, and delete them within <mark>[12 MONTHS: FOUNDERS TO CONFIRM]</mark>.
+      </p>
+
+      <h2>Age</h2>
+      <p>Bustle is made for university students. It is not aimed at children.</p>
+
+      <h2>Changes to this policy</h2>
+      <p>
+        If we start collecting something new or using your data in a new way, we will update this
+        page and tell you in the app before it takes effect.
+      </p>
+
+      <h2>Contact</h2>
+      <p>The person responsible for privacy at Bustle is <mark>[NAME OR TITLE]</mark>.</p>
+      <p>Email: <mark>[CONTACT EMAIL]</mark><br />Address: <mark>[MAILING ADDRESS]</mark></p>
+    </main>
+    <footer>
+      <p>
+        Bustle is not affiliated with or endorsed by London Transit Commission or Western
+        University. Transit data provided by London Transit Commission under its Open Data Terms of
+        Use:
+        <a href="https://www.londontransit.ca/open-data/"
+          >https://www.londontransit.ca/open-data/</a
+        >
+      </p>
+    </footer>
+  </body>
+</html>
