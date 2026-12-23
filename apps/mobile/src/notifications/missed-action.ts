@@ -21,11 +21,12 @@ export interface ResponseLike {
 const Data = z.looseObject({ plan_id: z.uuid() });
 
 /**
- * What a local notification needs for the button to work like the server's push: the category,
- * and the plan id in data where `missedPlanFrom` reads it (demo mode's test alert).
+ * What demo mode's test alert needs for its buttons to work like the server's push: the
+ * category, and the plan id in data where `missedPlanFrom` reads it. `demo` marks it as the
+ * demo's, so its feedback buttons never reach the server (feedback-action.ts).
  */
 export function missedButtonContent(planId: string) {
-  return { categoryIdentifier: LEAVE_NOW_CATEGORY, data: { plan_id: planId } };
+  return { categoryIdentifier: LEAVE_NOW_CATEGORY, data: { plan_id: planId, demo: true } };
 }
 
 /** The plan to report as missed, or null when the response is not a valid "I missed it". */

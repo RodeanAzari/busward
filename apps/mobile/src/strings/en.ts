@@ -124,8 +124,11 @@ const enStrings = {
       },
     },
     actions: {
-      // The button on the leave-now notification (CLAUDE.md §5.3).
+      // The buttons on the leave-now notification (CLAUDE.md §5.3, §2.4 item 12). Short: Android
+      // puts all three on one line. Founders review the wording of the last two.
       missed: 'I missed it',
+      bus_full: 'Bus was full',
+      bus_never_came: 'Bus never came',
     },
     test: {
       title: 'Bustle test alert',

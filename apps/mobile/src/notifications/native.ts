@@ -4,7 +4,8 @@ import { Platform as RNPlatform } from 'react-native';
 import { NEW_TERM_REMINDER_ID, reminderContent } from '../new-term/reminder';
 import type { TermReminder } from '../new-term/rule';
 import { strings } from '../strings';
-import { LEAVE_NOW_CATEGORY, MISSED_ACTION, missedButtonContent } from './missed-action';
+import { leaveNowActions } from './feedback-action';
+import { LEAVE_NOW_CATEGORY, missedButtonContent } from './missed-action';
 import {
   channels,
   LEAVE_ALERTS_CHANNEL,
@@ -51,19 +52,17 @@ export async function ensureChannels(): Promise<void> {
 }
 
 /**
- * The leave-now category with its "I missed it" button (§5.3). The server names it on leave-now
- * pushes and on updates sent after them (apps/server/src/engine/alert-text.ts offersMissed);
- * demo mode's test alert names it too. The button opens the app, so the response always reaches JS (with the app
+ * The leave-now category with its buttons: "I missed it" (§5.3) and two answers to "Was this
+ * alert right?" (feedback-action.ts). The server names it on leave-now pushes and on updates
+ * sent after them (apps/server/src/engine/alert-text.ts offersMissed); demo mode's test alert
+ * names it too. Each button opens the app, so the response always reaches JS (with the app
  * killed, an action that stays in the background never does) and the student sees the re-plan.
  */
 export async function ensureCategories(): Promise<void> {
-  await Notifications.setNotificationCategoryAsync(LEAVE_NOW_CATEGORY, [
-    {
-      identifier: MISSED_ACTION,
-      buttonTitle: strings.notifications.actions.missed,
-      options: { opensAppToForeground: true },
-    },
-  ]);
+  await Notifications.setNotificationCategoryAsync(
+    LEAVE_NOW_CATEGORY,
+    leaveNowActions().map((a) => ({ ...a, options: { opensAppToForeground: true } })),
+  );
 }
 
 /**
@@ -107,7 +106,7 @@ export async function expoPushToken(projectId: string): Promise<string> {
 
 /**
  * A local notification, shown at once, on the Leave alerts channel so it looks like one. With
- * `missed`, it carries the "I missed it" button for that plan, as the server's push would.
+ * `missed`, it carries the leave-now buttons for that plan, as the server's push would.
  */
 export async function sendLocalAlert(
   text: { title: string; body: string },
