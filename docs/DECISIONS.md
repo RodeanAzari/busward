@@ -2246,3 +2246,34 @@ and "Data Source: Environment and Climate Change Canada", linking the End-use Li
 address (`https://eccc-msc.github.io/open-data/en/licence/`; the address recorded on 2026-12-08 is
 gone). Onboarding's alerts step says Bustle can't tell when a bus is full and one may drive past
 (SPEC §14). Founders review the wording.
+
+**2026-12-23: Planning avoids stops LTC is skipping; Q34.** Planning, nightly
+and on change, first uses the day's timetable without boarding or alighting
+where a fresh Trip Updates feed (120 s rule) marks that trip's stop SKIPPED,
+or the trip CANCELED, on that service date. If nothing is left the ordinary
+plan stands, so the commute is still monitored; with no fresh feed planning
+is unchanged. Service alerts are not used: in the committed fixtures the
+stops named by NO_SERVICE alerts were skipped by 1222 trips and served by
+106, by DETOUR alerts 603 and 358, and the DUNDWEL2 closure alert was still
+active when buses served the stop again on 2026-12-02. A capture at 03:32 on
+2026-12-23 showed the feed live, already listing the day's 893 changed trips
+with 1547 skipped stops (docs/measurements.md; fixture
+ltc/2026-12-23-night). 03:00 itself has not been observed.
+
+**2026-12-23: Feed swap during a commute.** When a new static version comes
+into force, commutes the monitor has started on are moved to its trip_ids
+instead of falling back to the timetable: each stored leg must match exactly
+one trip with the same route, service date, stops and scheduled departure
+and arrival. The plan, the bus the student was told, the bus being confirmed
+and a pending intent move together under the monitor's optimistic lock, and
+feed_version_id follows, so the swap itself sends nothing. If any leg has no
+match or several, the commute is left as it was and runs on the timetable,
+labelled. Trips home already announced are moved too, for the last-bus
+warning.
+
+**2026-12-23: Full-bus reports and exam mode dropped; what comes next (founder decision).** The
+founder said to forget P2-2 (full-bus reports and warnings, F11) and P2-3 (exam mode, F13): build
+neither unless a founder asks again. Exams typed in by hand still work as they do today, and the
+"Bus was full" answer to "Was this alert right?" stays. Next are the remaining small launch items
+and reliability stats (P2-1), which may start before launch. The founder tried the combined app
+on the phone and said it looks good; that is taken as approval of the icon and the new wording.
