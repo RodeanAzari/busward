@@ -15,6 +15,7 @@
     "./trim": "./src/trim.ts",
     "./geo": "./src/geo.ts",
     "./timetable": "./src/timetable.ts",
+    "./same-ride": "./src/same-ride.ts",
     "./search": "./src/search.ts",
     "./skipped-stops": "./src/skipped-stops.ts",
     "./choose": "./src/choose.ts",
