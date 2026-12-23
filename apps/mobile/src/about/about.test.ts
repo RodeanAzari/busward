@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { en } from '../strings/en';
-import { aboutLinks, aboutLinksConfig, appVersion, LTC_OPEN_DATA_URL } from './about';
+import { aboutCredits, aboutLinks, aboutLinksConfig, appVersion, LTC_OPEN_DATA_URL } from './about';
 
 describe('About text (docs/SPEC.md §11)', () => {
   it('carries the independence disclaimer word for word, as the spec (docs/SPEC.md §11) states it', () => {
@@ -66,6 +66,38 @@ describe('aboutLinks', () => {
     expect(() => aboutLinks({ supportUrl: 'http://example.test/help' })).toThrow();
     expect(() => aboutLinks({ supportUrl: 'javascript:alert(1)' })).toThrow();
     expect(() => aboutLinks({ supportUrl: 'not an address' })).toThrow();
+  });
+});
+
+describe('data credits (§11 and CLAUDE.md "Legal one-liners": attributions owed)', () => {
+  it('credits OpenStreetMap in its own words, linking its copyright page', () => {
+    expect(en.about.osm).toBe('© OpenStreetMap contributors');
+    expect(aboutCredits.find((l) => l.kind === 'osm')?.url).toBe(
+      'https://www.openstreetmap.org/copyright',
+    );
+  });
+
+  it('credits ECCC with the statement its End-use Licence asks for, linking the licence', () => {
+    expect(en.about.eccc).toBe('Data Source: Environment and Climate Change Canada');
+    expect(aboutCredits.find((l) => l.kind === 'eccc')?.url).toBe(
+      'https://eccc-msc.github.io/open-data/en/licence/',
+    );
+  });
+
+  it('the About screen shows them', () => {
+    const screen = readFileSync(new URL('../app/about.tsx', import.meta.url), 'utf8');
+    expect(screen).toMatch(/aboutCredits\.map\(/);
+  });
+});
+
+describe('full buses (docs/SPEC.md §14: "Say so in onboarding")', () => {
+  it('the alerts step says we cannot see a full bus and it may drive past', () => {
+    expect(en.onboarding.alerts.fullBuses).toMatch(/can’t tell when a bus is full.*drive past/);
+    const screen = readFileSync(
+      new URL('../app/(onboarding)/turn-on-alerts.tsx', import.meta.url),
+      'utf8',
+    );
+    expect(screen).toContain('{s.fullBuses}');
   });
 });
 
