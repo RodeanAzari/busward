@@ -1,25 +1,27 @@
 # Progress
 
-## Start here: merge the launch gaps (2026-12-23)
+## Start here (2026-12-23)
 
-The founder approved these on 2026-12-23. All are built on branches; **none is merged or
-deployed**. Merge in this order, with main merged in and checks rerun each time (CLAUDE.md
-"Merging"); PRs #114–#122.
+The launch gaps (#114–#122) are merged and deployed (Fly version 19). The founder tried the app
+changes on the phone and approved them. **Next, in this order (founder, 2026-12-23):**
 
-| Order | Branch (worktree) | What | State |
-|---|---|---|---|
-| 1 | `chore/secret-scan-hook`, `docs/store-listing`, `docs/handoff-2026-12-23` (stacked, `bustle-wt-docs`) | Commit hook, store text draft, these docs | See the PRs |
-| 2 | `feat/store-build-setup` (`bustle-wt-native`) | Icon, splash, iOS settings, `production` profile, Sentry | All checks pass; Android development build `efa7d4f9-662c-437b-b00d-b6874793ad13` finished |
-| 3 | `feat/new-term-prompt` → `feat/feedback-notification-buttons` → `feat/about-credits` (stacked, `bustle-wt-mobile`) | Term prompt, two feedback buttons, credits and full-bus line | All checks pass; reviewed. Fix one comment: `rule.ts` says NewTermCard.tsx, the file is NewTerm.tsx |
-| 4 | `feat/detour-aware-planning` → `feat/feed-swap-mid-commute` (stacked, `bustle-wt-server`) | Plans avoid stops LTC is skipping (Q34); a commute keeps live data across a feed swap | All checks pass. **Not yet reviewed.** Report and DECISIONS paragraphs (add them) are in the body of `5d93579`; on merge remove the first Known issue below. After deploying, check `liveTrips` on the "nightly planning" log line: null means no fresh feed at 03:00 |
+1. **Small launch work Claude can do now:** draft the privacy policy, support and data-deletion
+   pages (facts in `docs/STORE_LISTING.md`; founders review, domain still open).
+2. **Reliability stats (P2-1),** allowed before M10. Data: `rt_observations` (SPEC §4.4), logged
+   in production since about 2026-12-04, so mostly exams and winter break: measure how many
+   observations each route, stop, time and weekday type has before choosing a minimum to show,
+   and never show a figure without enough data. API: `GET /reliability` (SPEC §7.2; no user data in
+   the URL). Screens: `07-trip` card, `10-stops` note (DESIGN.md). Then the weighted bus choice.
+3. **Waiting on a founder:** Maestro flows (`sudo usermod -aG kvm $USER`, then restart WSL);
+   checking a real crash reaches Sentry (account); iOS build (Apple account).
 
-Then: deploy the server (4 needs it), run `pnpm i` and move the main checkout, and ask the founder
-to install the new build (icon and splash; the new JavaScript also runs on the old build, because
-development never loads Sentry). Classes resume 2027-01-04 and the term reminder is due 2027-01-02
-at 11:00, but only on a phone that has opened the app with this code, so merge 3 before then.
+**Do not build** full-bus reports (P2-2) or exam mode (P2-3): dropped by the founder.
 
-Traps: other projects' tests also run on this machine. At load above about 40, full runs time out
-even with `--maxWorkers=4`; the same tests pass in under 2 min with `--maxWorkers=6` at load 8.
+Watch: the "nightly planning" log line's `liveTrips` (null means no fresh feed at 03:00, so detours
+were not avoided); the new-term reminder on the founder's phone, 2027-01-02 at 11:00.
+
+Trap: other projects' tests also run on this machine. At load above about 20, database tests time
+out ("transaction is aborted" is the follow-on error); rerun those files alone.
 
 ## Founders: iOS testing and the bundle ID (to decide with co-founder, 2026-12-16)
 
@@ -56,7 +58,7 @@ _Last updated: 2026-12-23_
   founder's Android phone; M9 export, retention, demo mode, About and accessibility pass built
   (on-device accessibility checks still to run). M2 campus data is wired in but
   `/today` reports `campus_data: "stand_in"` until a founder verifies the buildings (H5).
-- **On the phone (Android development build `e9989f68…`, with expo-location and MapLibre):**
+- **On the phone (Android development build `efa7d4f9…`, with icon and Sentry):**
   onboarding, classes, Today with alerts, test push, timetable import all confirmed by the
   founder. Not yet tried on a real trip: "I missed it" on a leave-now, the feedback card, live
   re-planning from position, stops near me, the planned bus on the Map tab, "Where's my bus".
@@ -77,8 +79,7 @@ _Last updated: 2026-12-23_
   block's last class starts, a fresh position away from campus skips the trip home (ordinary
   skip). Rules in DECISIONS 2026-12-08 and 2026-12-09. No native change. Founders review the
   wording.
-- **Blocked on founders:** P2-1 reliability stats (needs ~3 weeks of logged data, about end of
-  December), P2-3 exam mode (sample exam timetable), P2-9 planner (hosting, budget, 30-address
+- **Blocked on founders:** P2-9 planner (hosting, budget, 30-address
   test), Maestro flows (the user must be added to the `kvm` group for an Android emulator).
 
 ## Operating notes
@@ -89,7 +90,7 @@ _Last updated: 2026-12-23_
 - **Static feed in force:** "2026 November_20261111". LTC's next zip is expected before
   2027-02-07; the server archives every zip it downloads.
 - **GitHub Actions** won't start jobs (billing, since 2026-12-08): merge on local checks.
-- **Dependabot:** #42–#44 (dev tools) open; #3 must not be merged.
+- **Dependabot:** #42, #44, #110, #111, #113 (dev tools) open; #3 must not be merged.
 - Retention runs nightly at 04:00 in the polling process (needs `POLLER_CONTACT`).
 
 ## Waiting on founders
@@ -101,7 +102,7 @@ _Last updated: 2026-12-23_
 | — | Sign off the last-bus warning defaults (DECISIONS 2026-12-08): 30–120 min window, sent 15 min before leave-by, Android "Leave alerts" / iOS not time-sensitive, wording "Still on campus? …", no off switch | P2-4 done |
 | — | Sign off the weather buffer defaults (DECISIONS 2026-12-08): ≥ 60 % likelihood; +10/25/50 % of each walk for rain/snow/freezing; fixed after first alert; 18 h staleness; wording. Optional: on/off setting, "prefer less walking" | P2-5 done |
 | — | Open a Sentry account: choose the data region (permanent), turn on "Prevent Storing of IP Addresses", give Claude the DSN, organisation and project names (SERVICES) | Crash reports in release builds |
-| — | Confirm the app icon; review the new wording (new-term card, "Bus was full", "Bus never came", credits, full-bus line: DECISIONS 2026-12-23) and whether summer term should prompt | Next store build |
+| — | Should the new-term prompt also appear for summer term? It does now | — |
 | — | Approve `docs/STORE_LISTING.md`, above all calling data "linked to the user" on Apple's form | Store submission |
 | — | Privacy policy and both store privacy forms: live re-planning sends position to our server (DECISIONS 2026-12-07), location is checked between classes and can skip the trip home (2026-12-08, 2026-12-09) | Any store submission |
 | H1 | Domain; uptime monitor (two checks, SERVICES "Uptime monitor"); Postgres Developer → Basic before launch | Ops alerts, store URLs |
@@ -115,8 +116,8 @@ _Last updated: 2026-12-23_
 
 ## Known issues
 
-- A commute already being monitored when a new feed version comes into force keeps its old
-  trip_ids, so it runs on the timetable (labelled) until it ends (`feed-swap.test.ts`).
+- A feed swap moves monitored commutes to the new trip_ids only when every leg has one match;
+  otherwise, or if the server dies in between, they run on the timetable (labelled).
 - After a crash between send and save, the `state` column lags by one tick; a skip or re-plan
   landing between load and send delays that alert one tick.
 - One-snapshot glitches need a second poll before a re-plan, but can still move a heads-up,
@@ -145,6 +146,4 @@ _Last updated: 2026-12-23_
 3. §5.6 cases still needing live data (`replay.test.ts` todos): DST days 2027-03-14 and 2027-11-07, a swap between two real zips.
 4. Maestro flows (onboarding, add class, delete data) once the emulator can run.
 5. Preview build only when the founders ask: check import, push, and leave-alert vibration.
-6. Reliability stats (P2-1) next, once launch gaps are merged and about 3 weeks are logged.
-7. Later: About links (H7); M8 robustness with new samples; P2-2 full-bus warnings after a
-   morning-peak occupancy capture.
+6. Later: About links (H7); M8 robustness with new samples.
