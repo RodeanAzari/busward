@@ -349,7 +349,10 @@ Polling rules:
   Archive every zip fetched (it cannot be downloaded again once replaced). Keep every loaded
   version and pick the active one per service date from `feed_info` start/end dates; never
   drop the version covering today because a newer one arrived. When the active version
-  changes, re-plan all future commutes because trip IDs change.
+  changes, re-plan all future commutes because trip IDs change. A commute already being monitored
+  is not re-planned: its stored trip IDs are translated to the trips with the same route, service
+  date, stops and scheduled times, if every leg has exactly one match; otherwise it runs on the
+  timetable until it ends.
 
 ### 4.2 GTFS rules that are easy to get wrong
 

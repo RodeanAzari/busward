@@ -14,6 +14,7 @@ import { backfillShapes, currentFeedVersion } from './feeds/static-loader.ts';
 import { dbArchive, refreshStaticFeed } from './feeds/static-refresh.ts';
 import { runDaily } from './jobs/daily.ts';
 import { enforceRetention } from './jobs/retention.ts';
+import { carryOverCommutes } from './engine/carry-over.ts';
 import { createPlanner } from './engine/planner.ts';
 import { createServedTimetable } from './engine/served-timetable.ts';
 import { createTimetables } from './engine/timetables.ts';
@@ -262,8 +263,10 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
         'shapes.txt rejected; feed loaded without shapes (map draws stop lines)',
       );
     }
-    // §4.1: trip IDs change between versions, so today's plans must be rebuilt.
+    // §4.1: trip IDs change between versions, so commutes under way are moved to the new ids and
+    // the rest of today's plans are rebuilt.
     if (result.status === 'loaded' && result.activeVersionChanged) {
+      await carryOverCommutes({ ...plannerDeps, log });
       await planner.planAll(transitDate(systemClock()));
     }
   };
