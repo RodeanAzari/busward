@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuse a commit that contains a secret (SPEC §10.4: scan before commit and in CI). `pnpm i`
+# turns this hook on (package.json "prepare"). Needs gitleaks 8.19 or later on the PATH.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed, so this commit cannot be checked for secrets." >&2
+  echo "Install the binary from https://github.com/gitleaks/gitleaks/releases and commit again." >&2
+  exit 1
+fi
+exec gitleaks git --staged --pre-commit --redact --no-banner --log-level warn --verbose .
