@@ -5,7 +5,7 @@ before the first submission to Apple or Google. Update this file in the same PR 
 removes or reconfigures a service. Never write passwords, tokens, keys or account emails here:
 say where a secret lives, not what it is.
 
-_Last updated: 2026-12-08_
+_Last updated: 2026-12-23_
 
 ## In use now
 
@@ -27,8 +27,10 @@ _Last updated: 2026-12-08_
 
 | Service | What for | Account / where | Secrets | Next step |
 |---|---|---|---|---|
+| Sentry | Crash reports from release builds of the app (founder decision 2026-12-23). Crash details, app version, OS and phone model only: `apps/mobile/src/crash/` drops everything else, and nothing is sent from development builds | **No account yet.** A founder opens it and picks the data region, which cannot be changed later. Then set EAS environment variables for `production` and `preview`: `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` | `SENTRY_AUTH_TOKEN` (source map upload) as a sensitive EAS variable only. The DSN is not secret | Code is in; the app reports nothing until `SENTRY_DSN` is set. In Sentry's project settings also turn on "Prevent Storing of IP Addresses" (SPEC §9) and keep data scrubbing on. After the first release build, crash it on purpose once and check what arrives |
 | Expo development build (Android) | Run the app on a real phone, receive push | EAS, profile `development` in `apps/mobile/eas.json` (`expo-dev-client`, approved 2026-12-03) | As above | First build: `eas build --profile development --platform android` (lets EAS create the Android keystore); then a server the phone can reach (H1 or a temporary tunnel) |
 | Expo preview build (Android) | Let testers run the app without a dev server or this PC | EAS, profile `preview` in `apps/mobile/eas.json`: JavaScript bundled in, API `https://bustle-api.fly.dev` set in the profile (public URL, not a secret), internal distribution (an APK link) | As above | `eas build --profile preview --platform android`. Same package as the development build, so installing one replaces the other on a phone. Not yet built |
+| Store build | The file each store takes (Android App Bundle; iOS once enrolled) | EAS, profile `production` in `apps/mobile/eas.json`; EAS gives each build a new number | As above | Not before the founders confirm the bundle ID (H3) and the store accounts exist (H2) |
 
 ## Needed later (not yet chosen or not yet opened)
 
@@ -36,7 +38,6 @@ _Last updated: 2026-12-08_
 |---|---|---|---|
 | Domain | API URL, privacy policy, support page, data deletion page, `security.txt` | H1 | Store submission |
 | Uptime monitor | Alert when the server is down or a feed needs a person (§5.5). Any free monitor that alerts on a non-200 status will do; it needs no account with us and receives no user data. Set up **two** HTTP checks (DECISIONS 2026-12-08): (1) `GET https://bustle-api.fly.dev/v1/health` every 1 min, alert on non-200 or no answer for 2 checks in a row (server down); (2) `GET https://bustle-api.fly.dev/v1/health/feeds` every 5 min, alert on non-200 for 2 checks in a row. A 503 from (2) names the failing check in its body, e.g. `{"status":"unhealthy","realtime":"down","static":"ok"}`; see the table under this one. Change the host when the domain (H1) arrives | H1 | Launch |
-| Error tracking (Sentry or equivalent, PII scrubbing on) | Crash and error reports (§3) | Founders | Launch |
 | Apple Developer Program (US$99/year) | iOS builds, TestFlight, App Store; APNs key for push | H2 (individual or organisation) | Any iOS device build |
 | Google Play Console (US$25 once) | Play closed test (14 days, 12+ testers if a personal account), production | H2 | Android store testing; start early because of the 14-day clock |
 | Expo access token (enhanced push security) | Only our server can send to our push tokens (§10.4); server env `EXPO_ACCESS_TOKEN` | Turn on in Expo settings | Before real users |

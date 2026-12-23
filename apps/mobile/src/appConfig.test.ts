@@ -4,10 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import config, {
   APP_ID,
+  crashExtraFrom,
   EAS_PROJECT_ID,
   extraFrom,
   LOCATION_PLUGIN,
   PRIVACY_API_TYPES,
+  sentryPluginFrom,
 } from '../app.config';
 import { projectIdFrom } from './notifications/setup';
 import { lightTheme } from './theme/tokens';
@@ -244,5 +246,37 @@ describe('extraFrom', () => {
   it('rejects plain HTTP and anything that is not a URL', () => {
     expect(() => extraFrom('http://api.example.test')).toThrow(/https/);
     expect(() => extraFrom('api.example.test')).toThrow(/not a valid URL/);
+  });
+});
+
+describe('Sentry (founder decision 2026-12-23)', () => {
+  const DSN = 'https://abc123@o1.ingest.de.sentry.io/42';
+
+  it('has no DSN unless the build sets one, and refuses a malformed one', () => {
+    expect(crashExtraFrom(undefined)).toEqual({});
+    expect(crashExtraFrom('')).toEqual({});
+    expect(crashExtraFrom(DSN)).toEqual({ sentryDsn: DSN });
+    expect(() => crashExtraFrom('http://abc123@o1.ingest.de.sentry.io/42')).toThrow(/https/);
+    expect(() => crashExtraFrom('https://o1.ingest.de.sentry.io/42')).toThrow(/DSN/);
+  });
+
+  it('uploads source maps only when the token, organisation and project are all set', () => {
+    const env = { SENTRY_AUTH_TOKEN: 'token', SENTRY_ORG: 'org', SENTRY_PROJECT: 'app' };
+    expect(sentryPluginFrom(env)).toEqual({
+      organization: 'org',
+      project: 'app',
+      disableAutoUpload: false,
+    });
+    for (const missing of Object.keys(env))
+      expect(sentryPluginFrom({ ...env, [missing]: undefined })).toEqual({
+        disableAutoUpload: true,
+      });
+  });
+
+  it('never puts the upload token in the config, which ships in the app', () => {
+    vi.stubEnv('SENTRY_AUTH_TOKEN', 'very-secret-token');
+    vi.stubEnv('SENTRY_ORG', 'org');
+    vi.stubEnv('SENTRY_PROJECT', 'app');
+    expect(JSON.stringify(config())).not.toContain('very-secret-token');
   });
 });

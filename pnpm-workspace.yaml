@@ -3,6 +3,8 @@ packages:
   - packages/*
 allowBuilds:
   esbuild: false
+  # The binary comes as a prebuilt package (@sentry/cli-linux-x64 …); its install script is not needed.
+  '@sentry/cli': false
 # react-dom comes in as an optional peer of Expo's web runtime; keep it on the version Expo SDK 58
 # bundles (expo/bundledNativeModules.json) so it matches react 19.3.0.
 # cross-spawn 7.0.x: critical advisory GHSA-ghv9-86vm-4v8m (2026-12-01; Windows batch files). Dev

@@ -32,6 +32,33 @@ export function extraFrom(value: string | undefined): { apiBaseUrl?: string } {
 }
 
 /**
+ * Crash reporting (Sentry, founder decision 2026-12-23), all set at build time as EAS environment
+ * variables. SENTRY_DSN says where reports go; it can only send, so it is not a secret. Unset, the
+ * app reports nothing. Development builds never report (src/crash/options.ts).
+ */
+export function crashExtraFrom(dsn: string | undefined): { sentryDsn?: string } {
+  if (dsn === undefined || dsn === '') return {};
+  if (!/^https:\/\/[^/@\s]+@[^/@\s]+\/\d+$/.test(dsn))
+    throw new Error('SENTRY_DSN is not a valid https:// DSN');
+  return { sentryDsn: dsn };
+}
+
+/**
+ * The build uploads source maps only when it has SENTRY_AUTH_TOKEN (a secret, read from the
+ * environment by Sentry's scripts, never written here) and the organisation and project.
+ * Otherwise the upload is off, so builds work before Sentry is set up.
+ */
+export function sentryPluginFrom(env: {
+  SENTRY_AUTH_TOKEN?: string | undefined;
+  SENTRY_ORG?: string | undefined;
+  SENTRY_PROJECT?: string | undefined;
+}): { organization?: string; project?: string; disableAutoUpload: boolean } {
+  const { SENTRY_AUTH_TOKEN: token, SENTRY_ORG: organization, SENTRY_PROJECT: project } = env;
+  if (!token || !organization || !project) return { disableAutoUpload: true };
+  return { organization, project, disableAutoUpload: false };
+}
+
+/**
  * Apple's required-reason APIs (§12.0), gathered from the manifests of the libraries we ship
  * (React Native, expo-notifications, expo-file-system): Apple does not read the manifest of a
  * library linked statically. appConfig.test.ts fails when a library declares one missing here.
@@ -148,9 +175,18 @@ export default function config(): ExpoConfig {
       ['expo-build-properties', { android: { usesCleartextTraffic: false } }],
       ['expo-location', LOCATION_PLUGIN],
       ['@maplibre/maplibre-react-native', MAPLIBRE_PLUGIN],
+      [
+        '@sentry/react-native',
+        sentryPluginFrom({
+          SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
+          SENTRY_ORG: process.env.SENTRY_ORG,
+          SENTRY_PROJECT: process.env.SENTRY_PROJECT,
+        }),
+      ],
     ],
     extra: {
       ...extraFrom(process.env.BUSTLE_API_URL),
+      ...crashExtraFrom(process.env.SENTRY_DSN),
       eas: { projectId: EAS_PROJECT_ID },
     },
   };
