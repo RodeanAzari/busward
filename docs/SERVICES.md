@@ -84,8 +84,8 @@ Ask the founder before doing any of these registrations (bundle ID becomes perma
       registrar (§10.4).
 - [ ] **Branch protection** on `main` in bustle-v2, CI required to merge (§10.4).
 - [ ] Every service above that receives user data is named in the privacy policy (§9).
-- [ ] **ECCC attribution** in About (licence requirement, once the weather buffer ships): "Weather
-      data source: Environment and Climate Change Canada", linking the licence
-      (eccc-msc.github.io/open-data/licence/readme_en/). No ECCC logo, nothing implying
+- [x] **ECCC attribution** in About (licence requirement): "Data Source: Environment and Climate
+      Change Canada", linking the licence (https://eccc-msc.github.io/open-data/en/licence/; the
+      older …/licence/readme_en/ address is gone, seen 2026-12-23). No ECCC logo, nothing implying
       endorsement. ECCC receives no user data, so the privacy policy needs no new recipient; it
       may say that weather comes from ECCC.

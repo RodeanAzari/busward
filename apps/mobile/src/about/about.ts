@@ -5,6 +5,16 @@ import { z } from 'zod';
 /** CLAUDE.md §11: the LTC open data page, named in the disclaimer and linked from About. */
 export const LTC_OPEN_DATA_URL = 'https://www.londontransit.ca/open-data/';
 
+/** Data credits our sources require, always shown: OpenStreetMap (ODbL) and ECCC's weather. */
+export const aboutCredits = [
+  { kind: 'osm', url: 'https://www.openstreetmap.org/copyright' },
+  // ECCC Data Services End-use Licence, version 2.1.1 (page found 2026-12-23; the older
+  // …/open-data/licence/readme_en/ address is gone).
+  { kind: 'eccc', url: 'https://eccc-msc.github.io/open-data/en/licence/' },
+] as const;
+
+export type AboutCreditKind = (typeof aboutCredits)[number]['kind'];
+
 export interface AboutLinksConfig {
   /** HTTPS page holding the privacy policy (CLAUDE.md §9 principle 6, §11). */
   privacyPolicyUrl?: string;

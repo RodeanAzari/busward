@@ -3,7 +3,7 @@ import { localTimeToInstant, transitDate, type ScheduleItem } from '@bustle/shar
 
 // When to ask for the next term's timetable (docs/SPEC.md §14 "Term boundaries: prompt users to
 // re-import"). A student's classes end with their term, so without a new timetable the alerts
-// stop without a word. Pure rules; the card is NewTermCard.tsx, the reminder reminder.ts.
+// stop without a word. Pure rules; the card is NewTerm.tsx, the reminder reminder.ts.
 // Dates are America/Toronto calendar dates, whatever zone the phone is in (§4.2).
 
 /** Today asks from this many days before the term's first class day… */

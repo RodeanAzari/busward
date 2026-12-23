@@ -97,6 +97,8 @@ const enStrings = {
       exampleLeaveKind: 'Leave now',
       exampleLeaveTitle: 'Leave now',
       exampleLeaveBody: 'How long until your bus, and a backup bus.',
+      // Required by the spec (§14 "Full buses"); founders review the wording.
+      fullBuses: 'Bustle can’t tell when a bus is full, so one may sometimes drive past your stop.',
       allow: 'Allow notifications',
       asking: 'Waiting for your answer…',
       notNow: "Not now. I'll check the app myself.",
@@ -738,6 +740,14 @@ const enStrings = {
     privacyHint: 'Opens the privacy policy in your browser',
     support: 'Support',
     supportHint: 'Opens Bustle support',
+    // The credits are the sources' own words (ODbL attribution; ECCC End-use Licence).
+    credits: 'Map and weather data',
+    osm: '© OpenStreetMap contributors',
+    osmDetail: 'Map data and walking times, under the Open Database License',
+    osmHint: 'Opens OpenStreetMap’s copyright page in your browser',
+    eccc: 'Data Source: Environment and Climate Change Canada',
+    ecccDetail: 'Weather forecasts, under its End-use Licence',
+    ecccHint: 'Opens the licence in your browser',
     openFailed: 'Could not open the link.',
   },
   // Notifications turned off in the phone's settings (CLAUDE.md §5.5: one gentle prompt).
