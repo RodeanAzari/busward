@@ -16,6 +16,7 @@
     "./geo": "./src/geo.ts",
     "./timetable": "./src/timetable.ts",
     "./search": "./src/search.ts",
+    "./skipped-stops": "./src/skipped-stops.ts",
     "./choose": "./src/choose.ts",
     "./day": "./src/day.ts",
     "./plan": "./src/plan.ts",

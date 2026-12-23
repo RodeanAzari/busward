@@ -431,6 +431,10 @@ static feed changes.
    - **Direct:** trips serving home stop then campus stop today.
    - **One transfer:** trip A from home stop to transfer stop X, trip B from X (or a stop within
      150 m of X) to the campus stop, with at least 4 minutes between A's arrival and B's departure.
+   - Do not board or alight where a fresh Trip Updates feed marks that trip's stop `SKIPPED` (or
+     the trip `CANCELED`). If that leaves no route, or there is no fresh feed, plan on the
+     timetable alone; the commute is then monitored as usual. Service alerts are not used here:
+     they also name stops that are served.
    - Door-to-door arrival = bus arrival + campus walk minutes.
 5. Choose:
    - **Primary:** the latest departure whose door-to-door arrival ≤ `target_arrival`.
