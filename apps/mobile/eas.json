@@ -27,6 +27,13 @@
       "env": {
         "BUSTLE_API_URL": "https://bustle-api.fly.dev"
       }
+    },
+    "production": {
+      "environment": "production",
+      "autoIncrement": true,
+      "env": {
+        "BUSTLE_API_URL": "https://bustle-api.fly.dev"
+      }
     }
   }
 }
