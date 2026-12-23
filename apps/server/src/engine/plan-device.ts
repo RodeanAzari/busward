@@ -12,7 +12,8 @@ import {
   type DayOverrides,
   type ScheduleItem,
 } from '@bustle/gtfs/day';
-import { planDay, type Commute } from '@bustle/gtfs/plan';
+import { planDay, type Commute, type PlanDayInput } from '@bustle/gtfs/plan';
+import type { Timetable } from '@bustle/gtfs/timetable';
 import type { Clock } from '@bustle/shared';
 import type pg from 'pg';
 import { inTransaction } from '../api/deps.ts';
@@ -25,6 +26,8 @@ export interface PlanDeps {
   /** Each building's candidate stops for the feed version in force (§4.5). */
   campusStops: CampusStops;
   clock: Clock;
+  /** The day's timetable without stops LTC is skipping (served-timetable.ts); omitted: as is. */
+  servedTimetable?: (tt: Timetable) => Timetable;
 }
 
 export type PlanOutcome =
@@ -201,7 +204,7 @@ export async function planDevice(
   if (day === null) return { status: 'no_static_feed' };
 
   const stopsFor = deps.campusStops.forIndex(day.timetable.index);
-  const result = planDay(day.timetable, {
+  const input: PlanDayInput = {
     items: scheduleItems,
     calendar: standInCalendar(scheduleItems),
     overrides,
@@ -214,7 +217,8 @@ export async function planDevice(
       }),
     ),
     settings: { arriveBufferMin: s.arrive_buffer_min, homeGapMin: s.home_gap_min },
-  });
+  };
+  const result = planDay(day.timetable, input, deps.servedTimetable?.(day.timetable));
 
   const now = deps.clock().toString();
   await inTransaction(deps.pool, async (client) => {

@@ -1,0 +1,87 @@
+{
+  "note": "Cut from real LTC captures by pnpm fixtures:trim. Do not edit by hand; re-run the trim.",
+  "routes": [
+    "02",
+    "13"
+  ],
+  "static": {
+    "source_sha256": "22d69ea78ddcd039c33e63ba2f272bbff1996226767442c50ac35cdefa308f98",
+    "sha256": "32a3fec262f39e7bc826915ad89781a42211070a0042a9e5db6f445d4682d79d",
+    "rows": {
+      "routes.txt": {
+        "kept": 2,
+        "total": 38
+      },
+      "trips.txt": {
+        "kept": 1565,
+        "total": 14500
+      },
+      "stop_times.txt": {
+        "kept": 82413,
+        "total": 619098
+      },
+      "stops.txt": {
+        "kept": 287,
+        "total": 1947
+      },
+      "shapes.txt": {
+        "kept": 7335,
+        "total": 49567
+      },
+      "transfers.txt": {
+        "kept": 2,
+        "total": 9
+      },
+      "agency.txt": {
+        "kept": 1,
+        "total": 1
+      },
+      "calendar.txt": {
+        "kept": 12,
+        "total": 12
+      },
+      "calendar_dates.txt": {
+        "kept": 137,
+        "total": 137
+      },
+      "feed_info.txt": {
+        "kept": 1,
+        "total": 1
+      }
+    }
+  },
+  "realtime": [
+    {
+      "captured": "2026-12-23T08-32-39Z",
+      "feeds": [
+        {
+          "feed": "tripUpdates",
+          "source_sha256": "9ce7f4873ee72e26b45408fee3d271eea610396673327dce0248d3543a1463c3",
+          "sha256": "5b748c303ab148ac5dcf93d964987251e2a8c3d3f6c932b11a3ab6da97899de3",
+          "entities": {
+            "kept": 202,
+            "total": 893
+          }
+        },
+        {
+          "feed": "vehiclePositions",
+          "source_sha256": "0784295bd6eca16ba45d5a3efc5a54dbf47450ef3fffa1510acd5724e8619a54",
+          "sha256": "0784295bd6eca16ba45d5a3efc5a54dbf47450ef3fffa1510acd5724e8619a54",
+          "entities": {
+            "kept": 0,
+            "total": 0
+          }
+        },
+        {
+          "feed": "alerts",
+          "source_sha256": "805b100dd811b5a8581ba1578d156beaed3b5127dcaa0c467a7de83ee1358e92",
+          "sha256": "69a7ace3744bfed809d67f2f9a872b8cdeb4ae678fe6fd067f3e4bb13aa38c8c",
+          "entities": {
+            "kept": 8,
+            "total": 32
+          }
+        }
+      ]
+    }
+  ]
+}

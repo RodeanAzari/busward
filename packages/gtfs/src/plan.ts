@@ -212,14 +212,26 @@ export function alternativeFinder(
  * share it across students): the day's items (term, closures, skips, pause), campus
  * blocks, then an outbound plan for each block's first item and a return after its last.
  * When nothing can get there the result is NO_ROUTE, never an exception.
+ *
+ * `served` is the same timetable without the stops LTC says are skipped (skipped-stops.ts). Each
+ * commute is planned on it first. If that leaves no route the ordinary plan stands: a detour can
+ * end before the trip (DUNDWEL2 reopened during 2026-12-02), and only a planned commute is
+ * monitored, so NO_ROUTE would silence the "No bus gets you there" alert (§5.2 step 7).
  */
-export function planDay(tt: Timetable, input: PlanDayInput): DayPlan {
+export function planDay(tt: Timetable, input: PlanDayInput, served: Timetable = tt): DayPlan {
   const items = itemsOn(tt.date, input.items, input.calendar, input.overrides);
   const blocks = campusBlocks(items, input.settings.homeGapMin);
   if (blocks.length === 0) return { date: tt.date, commutes: [] };
+  const preferServed = <C extends Commute>(plan: (on: Timetable) => C): C => {
+    const c = plan(served);
+    return c.status === 'NO_ROUTE' && served !== tt ? plan(tt) : c;
+  };
   const commutes: Commute[] = [];
   for (const b of blocks) {
-    commutes.push(planOutbound(tt, input, b.first), planReturn(tt, input, b.last));
+    commutes.push(
+      preferServed((on) => planOutbound(on, input, b.first)),
+      preferServed((on) => planReturn(on, input, b.last)),
+    );
   }
   return { date: tt.date, commutes };
 }
