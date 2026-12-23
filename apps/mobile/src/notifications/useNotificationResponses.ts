@@ -2,12 +2,14 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { api, queryClient } from '../api/instance';
 import { todayKeys } from '../api/today';
+import { createNewTermTapHandler } from '../new-term/reminder';
+import { routes } from '../onboarding/steps';
 import { missedRoute, tripRoute } from '../today/routes';
-import { createMissedActionHandler } from './missed-action';
+import { createMissedActionHandler, type ResponseLike } from './missed-action';
 import { listenForResponses } from './native';
 
 // Module scope, so the record of handled responses outlives a remount of the root layout.
-const handle = createMissedActionHandler({
+const missed = createMissedActionHandler({
   report: (planId) => api.reportMissed(planId),
   reported: (planId) => {
     void queryClient.invalidateQueries({ queryKey: todayKeys.today });
@@ -24,11 +26,22 @@ const handle = createMissedActionHandler({
   },
 });
 
+const newTerm = createNewTermTapHandler(() => {
+  router.push(routes.importTimetable);
+});
+
+/** Each handler acts only on its own responses and ignores the rest. */
+function handle(response: ResponseLike): void {
+  missed(response);
+  newTerm(response);
+}
+
 /**
- * "I missed it" tapped on a leave-now notification (§5.3): report it, then show the re-plan.
- * `ready`: the navigator is mounted, so a cold start can navigate.
+ * What a tapped notification does: "I missed it" on a leave-now (§5.3) reports it, then shows
+ * the re-plan; the new-term reminder opens the timetable import. `ready`: the navigator is
+ * mounted, so a cold start can navigate.
  */
-export function useMissedAction(ready: boolean): void {
+export function useNotificationResponses(ready: boolean): void {
   useEffect(() => {
     if (!ready) return;
     const subscription = listenForResponses(handle);

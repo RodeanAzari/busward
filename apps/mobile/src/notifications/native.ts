@@ -1,6 +1,8 @@
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform as RNPlatform } from 'react-native';
+import { NEW_TERM_REMINDER_ID, reminderContent } from '../new-term/reminder';
+import type { TermReminder } from '../new-term/rule';
 import { strings } from '../strings';
 import { LEAVE_NOW_CATEGORY, MISSED_ACTION, missedButtonContent } from './missed-action';
 import {
@@ -8,6 +10,7 @@ import {
   LEAVE_ALERTS_CHANNEL,
   permissionFrom,
   projectIdFrom,
+  UPDATES_CHANNEL,
   type Permission,
 } from './setup';
 
@@ -124,4 +127,27 @@ export async function sendLocalAlert(
 /** Onboarding's test alert (05). */
 export function sendTestAlert(): Promise<void> {
   return sendLocalAlert(strings.notifications.test);
+}
+
+/**
+ * The new-term reminder (new-term/reminder.ts), on the updates channel. Scheduling under the
+ * same identifier replaces the one already there, on both systems. Android may show it a few
+ * minutes late: exact alarms need a permission this does not ask for.
+ */
+export async function scheduleNewTermReminder(reminder: TermReminder): Promise<void> {
+  await ensureChannels();
+  await Notifications.scheduleNotificationAsync({
+    identifier: NEW_TERM_REMINDER_ID,
+    content: reminderContent(reminder),
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: reminder.at,
+      channelId: UPDATES_CHANNEL,
+    },
+  });
+}
+
+/** Does nothing when none is scheduled. */
+export function cancelNewTermReminder(): Promise<void> {
+  return Notifications.cancelScheduledNotificationAsync(NEW_TERM_REMINDER_ID);
 }
