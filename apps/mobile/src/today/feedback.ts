@@ -87,7 +87,7 @@ export function createFeedbackMemory(storage: FeedbackStorage) {
   const store = createStore<FeedbackMemoryState>()(() => ({ handled: null }));
   let list: string[] = [];
   let loading: Promise<void> | null = null;
-  return {
+  const memory = {
     store,
     /** Reads storage the first time it is called; later calls do nothing. */
     load(): Promise<void> {
@@ -109,6 +109,15 @@ export function createFeedbackMemory(storage: FeedbackStorage) {
       store.setState({ handled: new Set(list) });
       return storage.write(JSON.stringify(list));
     },
+    /**
+     * `remember` for an answer given outside the card (a notification button), when storage may
+     * not have been read yet. If it cannot be read, nothing is written: that would drop the
+     * plans stored there. The card stays hidden this session either way.
+     */
+    async rememberOnceLoaded(planId: string): Promise<void> {
+      await memory.load();
+      if (store.getState().handled !== null) await memory.remember(planId);
+    },
     /** "Delete my data" (§9): forget every plan, in memory and in storage. */
     clear(): Promise<void> {
       list = [];
@@ -116,6 +125,7 @@ export function createFeedbackMemory(storage: FeedbackStorage) {
       return storage.clear();
     },
   };
+  return memory;
 }
 
 export type FeedbackMemory = ReturnType<typeof createFeedbackMemory>;

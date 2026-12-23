@@ -32,6 +32,61 @@ export function extraFrom(value: string | undefined): { apiBaseUrl?: string } {
 }
 
 /**
+ * Crash reporting (Sentry, founder decision 2026-12-23), all set at build time as EAS environment
+ * variables. SENTRY_DSN says where reports go; it can only send, so it is not a secret. Unset, the
+ * app reports nothing. Development builds never report (src/crash/options.ts).
+ */
+export function crashExtraFrom(dsn: string | undefined): { sentryDsn?: string } {
+  if (dsn === undefined || dsn === '') return {};
+  if (!/^https:\/\/[^/@\s]+@[^/@\s]+\/\d+$/.test(dsn))
+    throw new Error('SENTRY_DSN is not a valid https:// DSN');
+  return { sentryDsn: dsn };
+}
+
+/**
+ * The build uploads source maps only when it has SENTRY_AUTH_TOKEN (a secret, read from the
+ * environment by Sentry's scripts, never written here) and the organisation and project.
+ * Otherwise the upload is off, so builds work before Sentry is set up.
+ */
+export function sentryPluginFrom(env: {
+  SENTRY_AUTH_TOKEN?: string | undefined;
+  SENTRY_ORG?: string | undefined;
+  SENTRY_PROJECT?: string | undefined;
+}): { organization?: string; project?: string; disableAutoUpload: boolean } {
+  const { SENTRY_AUTH_TOKEN: token, SENTRY_ORG: organization, SENTRY_PROJECT: project } = env;
+  if (!token || !organization || !project) return { disableAutoUpload: true };
+  return { organization, project, disableAutoUpload: false };
+}
+
+/**
+ * Apple's required-reason APIs (§12.0), gathered from the manifests of the libraries we ship
+ * (React Native, expo-notifications, expo-file-system): Apple does not read the manifest of a
+ * library linked statically. appConfig.test.ts fails when a library declares one missing here.
+ */
+export const PRIVACY_API_TYPES = [
+  {
+    NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
+    NSPrivacyAccessedAPITypeReasons: ['CA92.1'],
+  },
+  {
+    NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryFileTimestamp',
+    NSPrivacyAccessedAPITypeReasons: ['0A2A.1', '3B52.1', 'C617.1'],
+  },
+  {
+    NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryDiskSpace',
+    NSPrivacyAccessedAPITypeReasons: ['E174.1', '85F4.1'],
+  },
+  {
+    NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategorySystemBootTime',
+    NSPrivacyAccessedAPITypeReasons: ['35F9.1'],
+  },
+];
+
+/** `accent` and `bg` in src/theme/tokens.ts (a test keeps them equal). */
+const ACCENT = '#6D28D9';
+const PAGE = '#F7F3FF';
+
+/**
  * Live re-planning on trips, "While using" only (founder decision 2026-12-07). Android gets fine
  * and coarse location from the library; iOS gets only the when-in-use purpose string. No
  * "Always", no background modes, no foreground service, no motion or temporary full-accuracy
@@ -65,15 +120,30 @@ export default function config(): ExpoConfig {
     version: '0.1.0',
     platforms: ['ios', 'android'],
     orientation: 'portrait',
+    // Drawn from design/icon/*.svg.
+    icon: './assets/icon.png',
     // userInterfaceStyle is left at Expo's default, light; the app has only a light theme.
     ios: {
       bundleIdentifier: APP_ID,
       supportsTablet: false,
+      // "Leave now" pushes are time-sensitive (§5.4); iOS ignores the level without this.
+      entitlements: { 'com.apple.developer.usernotifications.time-sensitive': true },
+      // Only standard HTTPS encryption (§12.2 export compliance).
+      config: { usesNonExemptEncryption: false },
+      privacyManifests: {
+        NSPrivacyTracking: false,
+        NSPrivacyAccessedAPITypes: PRIVACY_API_TYPES,
+      },
       // App Transport Security is left at its default (HTTPS only): no NSAppTransportSecurity.
     },
     android: {
       package: APP_ID,
       allowBackup: false,
+      adaptiveIcon: {
+        foregroundImage: './assets/adaptive-foreground.png',
+        monochromeImage: './assets/adaptive-monochrome.png',
+        backgroundColor: ACCENT,
+      },
       // Firebase config for Android push (FCM), from the Firebase project "Bustle". Not in git:
       // EAS builds get it from the file variable GOOGLE_SERVICES_JSON (a path); local builds
       // read ./google-services.json. The FCM V1 key is separate and lives in EAS credentials only.
@@ -93,15 +163,31 @@ export default function config(): ExpoConfig {
     },
     plugins: [
       'expo-router',
-      'expo-splash-screen',
+      [
+        'expo-splash-screen',
+        { image: './assets/splash.png', imageWidth: 200, backgroundColor: PAGE },
+      ],
       // Adds only the iOS push entitlement (aps-environment). No background remote notifications,
       // no sounds. Android permissions come from the library: POST_NOTIFICATIONS and
       // RECEIVE_BOOT_COMPLETED (DECISIONS.md 2026-11-25, M6 onboarding).
-      'expo-notifications',
+      // The icon and colour are Android's status-bar icon.
+      ['expo-notifications', { icon: './assets/notification.png', color: ACCENT }],
       ['expo-build-properties', { android: { usesCleartextTraffic: false } }],
       ['expo-location', LOCATION_PLUGIN],
       ['@maplibre/maplibre-react-native', MAPLIBRE_PLUGIN],
+      [
+        '@sentry/react-native',
+        sentryPluginFrom({
+          SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
+          SENTRY_ORG: process.env.SENTRY_ORG,
+          SENTRY_PROJECT: process.env.SENTRY_PROJECT,
+        }),
+      ],
     ],
-    extra: { ...extraFrom(process.env.BUSTLE_API_URL), eas: { projectId: EAS_PROJECT_ID } },
+    extra: {
+      ...extraFrom(process.env.BUSTLE_API_URL),
+      ...crashExtraFrom(process.env.SENTRY_DSN),
+      eas: { projectId: EAS_PROJECT_ID },
+    },
   };
 }

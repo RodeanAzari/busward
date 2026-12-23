@@ -2,15 +2,94 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import config, { APP_ID, EAS_PROJECT_ID, extraFrom, LOCATION_PLUGIN } from '../app.config';
+import config, {
+  APP_ID,
+  crashExtraFrom,
+  EAS_PROJECT_ID,
+  extraFrom,
+  LOCATION_PLUGIN,
+  PRIVACY_API_TYPES,
+  sentryPluginFrom,
+} from '../app.config';
 import { projectIdFrom } from './notifications/setup';
+import { lightTheme } from './theme/tokens';
 
 afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+/** Width, height and colour type from a PNG's header (RFC 2083: 2 = RGB, 6 = RGB + alpha). */
+function png(path: string) {
+  const b = readFileSync(new URL(`../${path}`, import.meta.url));
+  expect(b.subarray(1, 4).toString('latin1')).toBe('PNG');
+  return { width: b.readUInt32BE(16), height: b.readUInt32BE(20), colourType: b[25] };
+}
+
 describe('app.config.ts', () => {
   const c = config();
+  const pluginOptions = (name: string): unknown =>
+    c.plugins?.flatMap((p) => (Array.isArray(p) && p[0] === name ? [p[1] as unknown] : []))[0];
+
+  it('has icons in the sizes the stores and Android need (§12.1)', () => {
+    // Apple rejects an app icon with an alpha channel.
+    expect(c.icon).toBe('./assets/icon.png');
+    expect(png('assets/icon.png')).toEqual({ width: 1024, height: 1024, colourType: 2 });
+    const layers = c.android?.adaptiveIcon;
+    for (const layer of [layers?.foregroundImage, layers?.monochromeImage])
+      expect(png(layer ?? '')).toEqual({ width: 1024, height: 1024, colourType: 6 });
+    // The status-bar icon is drawn from its alpha channel alone.
+    expect(png('assets/notification.png')).toEqual({ width: 96, height: 96, colourType: 6 });
+  });
+
+  it('starts on the page colour, with the brand colour behind the icon (DESIGN.md)', () => {
+    expect(pluginOptions('expo-splash-screen')).toEqual({
+      image: './assets/splash.png',
+      imageWidth: 200,
+      backgroundColor: lightTheme.colours.bg,
+    });
+    expect(c.android?.adaptiveIcon?.backgroundColor).toBe(lightTheme.colours.accent);
+  });
+
+  it('may send time-sensitive "Leave now" pushes on iOS (§5.4, §12.2)', () => {
+    expect(c.ios?.entitlements).toEqual({
+      'com.apple.developer.usernotifications.time-sensitive': true,
+    });
+  });
+
+  it('declares only standard encryption, and no tracking (§12.2)', () => {
+    expect(c.ios?.config?.usesNonExemptEncryption).toBe(false);
+    expect(c.ios?.privacyManifests?.NSPrivacyTracking).toBe(false);
+  });
+
+  it("covers every required-reason API our libraries' own manifests declare (§12.0)", () => {
+    const ours = new Set(
+      PRIVACY_API_TYPES.flatMap((t) =>
+        t.NSPrivacyAccessedAPITypeReasons.map((r) => `${t.NSPrivacyAccessedAPIType} ${r}`),
+      ),
+    );
+    const deps = Object.keys(
+      (
+        JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+          dependencies: Record<string, string>;
+        }
+      ).dependencies,
+    );
+    const declared = new Set<string>();
+    for (const dep of deps) {
+      const root = fileURLToPath(new URL(`../node_modules/${dep}`, import.meta.url));
+      for (const file of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
+        if (!file.endsWith('PrivacyInfo.xcprivacy')) continue;
+        const xml = readFileSync(join(root, file), 'utf8');
+        for (const entry of xml.split('NSPrivacyAccessedAPIType</key>').slice(1)) {
+          const type = /<string>(NSPrivacyAccessedAPICategory\w+)<\/string>/.exec(entry)?.[1];
+          for (const [, reason] of entry.matchAll(/<string>([0-9A-F]{4}\.\d)<\/string>/g))
+            declared.add(`${type ?? '?'} ${reason ?? '?'}`);
+        }
+      }
+    }
+    expect(declared.size).toBeGreaterThan(0);
+    expect([...declared].filter((d) => !ours.has(d))).toEqual([]);
+  });
 
   it('uses one bundle ID for both platforms (DECISIONS 2026-11-26 "Bundle ID")', () => {
     expect(APP_ID).toBe('dev.rodeanazari.bustle');
@@ -68,6 +147,21 @@ describe('app.config.ts', () => {
     expect(c.ios?.infoPlist?.UIBackgroundModes).toBeUndefined();
   });
 
+  it('builds store releases without the dev client, on the deployed API, with a new number each', () => {
+    const eas = JSON.parse(readFileSync(new URL('../eas.json', import.meta.url), 'utf8')) as {
+      cli: { appVersionSource: string };
+      build: Record<string, Record<string, unknown> & { env?: Record<string, string> }>;
+    };
+    const production = eas.build.production;
+    expect(production?.developmentClient).toBeUndefined();
+    expect(production?.distribution).toBeUndefined(); // "internal" builds cannot go to a store
+    expect(production?.autoIncrement).toBe(true);
+    expect(eas.cli.appVersionSource).toBe('remote');
+    expect(extraFrom(production?.env?.BUSTLE_API_URL)).toEqual({
+      apiBaseUrl: 'https://bustle-api.fly.dev',
+    });
+  });
+
   it('bakes the deployed HTTPS API into preview builds, which run without a dev server', () => {
     const eas = JSON.parse(readFileSync(new URL('../eas.json', import.meta.url), 'utf8')) as {
       build: Record<string, { developmentClient?: boolean; env?: Record<string, string> }>;
@@ -86,8 +180,11 @@ describe('app.config.ts', () => {
     ]);
   });
 
-  it('adds expo-notifications without options: no background remote notifications (§12.0)', () => {
-    expect(c.plugins).toContain('expo-notifications');
+  it('sets only the icon of expo-notifications: no background remote notifications (§12.0)', () => {
+    expect(pluginOptions('expo-notifications')).toEqual({
+      icon: './assets/notification.png',
+      color: lightTheme.colours.accent,
+    });
   });
 
   it('reads the Firebase file from EAS when set, else the local git-ignored copy', () => {
@@ -149,5 +246,37 @@ describe('extraFrom', () => {
   it('rejects plain HTTP and anything that is not a URL', () => {
     expect(() => extraFrom('http://api.example.test')).toThrow(/https/);
     expect(() => extraFrom('api.example.test')).toThrow(/not a valid URL/);
+  });
+});
+
+describe('Sentry (founder decision 2026-12-23)', () => {
+  const DSN = 'https://abc123@o1.ingest.de.sentry.io/42';
+
+  it('has no DSN unless the build sets one, and refuses a malformed one', () => {
+    expect(crashExtraFrom(undefined)).toEqual({});
+    expect(crashExtraFrom('')).toEqual({});
+    expect(crashExtraFrom(DSN)).toEqual({ sentryDsn: DSN });
+    expect(() => crashExtraFrom('http://abc123@o1.ingest.de.sentry.io/42')).toThrow(/https/);
+    expect(() => crashExtraFrom('https://o1.ingest.de.sentry.io/42')).toThrow(/DSN/);
+  });
+
+  it('uploads source maps only when the token, organisation and project are all set', () => {
+    const env = { SENTRY_AUTH_TOKEN: 'token', SENTRY_ORG: 'org', SENTRY_PROJECT: 'app' };
+    expect(sentryPluginFrom(env)).toEqual({
+      organization: 'org',
+      project: 'app',
+      disableAutoUpload: false,
+    });
+    for (const missing of Object.keys(env))
+      expect(sentryPluginFrom({ ...env, [missing]: undefined })).toEqual({
+        disableAutoUpload: true,
+      });
+  });
+
+  it('never puts the upload token in the config, which ships in the app', () => {
+    vi.stubEnv('SENTRY_AUTH_TOKEN', 'very-secret-token');
+    vi.stubEnv('SENTRY_ORG', 'org');
+    vi.stubEnv('SENTRY_PROJECT', 'app');
+    expect(JSON.stringify(config())).not.toContain('very-secret-token');
   });
 });

@@ -15,6 +15,7 @@ import { formatDate } from '../../class-entry/dates';
 import { DemoPanel } from '../../demo/ui';
 import { useOfferTripLocation } from '../../location/TripLocation';
 import { AlertsOffCard } from '../../notifications/AlertsOff';
+import { NewTermCard } from '../../new-term/NewTerm';
 import { strings } from '../../strings';
 import { fill } from '../../strings/format';
 import { lightTheme as theme } from '../../theme/tokens';
@@ -182,6 +183,8 @@ function TodayContent(props: {
 
       <NextClassCard next={nextClass} now={now} />
       {skippedHome && <Note>{strings.today.nextClass.awaySkippedHome}</Note>}
+
+      <NewTermCard items={items} now={now} />
 
       <AlertsOffCard />
 

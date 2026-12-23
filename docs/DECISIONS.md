@@ -2204,3 +2204,45 @@ Console. The stores show the company as seller, and Play's 14-day closed test fo
 accounts does not apply. Needs a registered legal entity, a D-U-N-S number and a website on the
 company's domain. The bundle ID (H3) is still open; the recommendation (company domain
 reversed) is in `PROGRESS.md`. iOS builds wait on this enrolment.
+
+**2026-12-23: Launch gaps (founder approval).** The founder approved closing the gaps found in a
+review of the code: new-term prompt, app icon and splash, store build setup, feedback on the
+leave-now notification, credits and store text, the mid-commute timetable change, a secret scan
+before commits, and two additions, detour-aware planning (Q34) and Sentry crash reporting. The
+founder also dropped the 2026-12-25 live capture: it falls in the winter break, when nobody has
+class. The §5.6 holiday case therefore has no live-data replay; holidays stay covered by the
+timetable tests.
+
+**2026-12-23: Crash reporting (Sentry).** Release builds only, and only once `SENTRY_DSN` is set.
+Reports are rebuilt from an allowlist (error, stack, app version, OS, phone model) with ids,
+addresses, tokens and coordinates cut from messages; breadcrumbs, sessions, traces, logs,
+screenshots and replays are off. Native crash reports bypass the JavaScript scrubber, so they rely
+on the SDK options (no default personal data, no breadcrumbs), and they carry Sentry's own random
+install id. Version 8.28.1 is the line Expo SDK 58 names. Founders open the account and pick the
+data region, which is permanent (SERVICES "Being set up").
+
+**2026-12-23: App icon (default, founders to confirm).** A white bus front whose windscreen is a
+clock, on the brand purple, with SVG sources in `design/icon/`. It uses no LTC or Western mark. A
+new design needs a new build.
+
+**2026-12-23: New-term prompt.** Alerts stopped silently when a term's classes ended. From 14 days
+before to 14 days after a term's first class day (Toronto dates), Today asks a student with no
+class in that term to import the new timetable; exams and custom trips don't count. One local
+notification says the same two days before at 11:00 Toronto, on the updates channel. It is set for
+the first term the student lacks whose reminder time is ahead, so importing one term also arranges
+the reminder for the next. It is kept under one identifier, never prompts for permission, is not
+scheduled in the demo, and is cancelled by "Delete my data". The calendar comes from
+`GET /v1/campus/:id`, or the bundled copy when offline or newer. The app stores nothing new. Open
+for founders: wording, and whether summer should prompt.
+
+**2026-12-23: Feedback buttons on the leave-now alert.** "Bus was full" and "Bus never came" join
+"I missed it"; Android shows at most three buttons, and these are the answers known at the stop. A
+tap opens the trip at once and sends the answer through `POST /v1/feedback`. The plan is marked
+answered only when the server accepts, so after a failure Today's card still asks. Demo alerts are
+marked, and their feedback buttons do nothing outside the demo; a real alert's do nothing in it.
+
+**2026-12-23: Credits and full buses.** About credits OpenStreetMap, linking its copyright page,
+and "Data Source: Environment and Climate Change Canada", linking the End-use Licence at its new
+address (`https://eccc-msc.github.io/open-data/en/licence/`; the address recorded on 2026-12-08 is
+gone). Onboarding's alerts step says Bustle can't tell when a bus is full and one may drive past
+(SPEC §14). Founders review the wording.

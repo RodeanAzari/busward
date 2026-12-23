@@ -3,7 +3,14 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { aboutLinks, aboutLinksConfig, appVersion, type AboutLinkKind } from '../about/about';
+import {
+  aboutCredits,
+  aboutLinks,
+  aboutLinksConfig,
+  appVersion,
+  type AboutCreditKind,
+  type AboutLinkKind,
+} from '../about/about';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { ListGroup, ListRow } from '../components/ListRow';
@@ -14,20 +21,42 @@ import { lightTheme as theme } from '../theme/tokens';
 
 const s = strings.about;
 
-const linkText: Record<AboutLinkKind, { title: string; detail?: string; hint: string }> = {
+const linkText: Record<
+  AboutLinkKind | AboutCreditKind,
+  { title: string; detail?: string; hint: string }
+> = {
   openData: { title: s.openData, detail: s.openDataDetail, hint: s.openDataHint },
   privacy: { title: s.privacy, hint: s.privacyHint },
   support: { title: s.support, hint: s.supportHint },
+  osm: { title: s.osm, detail: s.osmDetail, hint: s.osmHint },
+  eccc: { title: s.eccc, detail: s.ecccDetail, hint: s.ecccHint },
 };
 
 /**
  * About (not designed; CLAUDE.md §11): the independence disclaimer, the estimates notice, the
- * version and links. Links open in the system browser or mail app, never a WebView (§10.2).
+ * version, links and data credits. Links open in the system browser or mail app, never a WebView (§10.2).
  * Privacy policy and support rows appear once configured in about/about.ts (H7).
  */
 export default function About() {
   const [openFailed, setOpenFailed] = useState(false);
   const version = appVersion(Constants);
+  const row = (link: { kind: AboutLinkKind | AboutCreditKind; url: string }) => {
+    const t = linkText[link.kind];
+    return (
+      <ListRow
+        key={link.kind}
+        title={t.title}
+        {...(t.detail !== undefined && { detail: t.detail })}
+        accessibilityHint={t.hint}
+        onPress={() => {
+          setOpenFailed(false);
+          Linking.openURL(link.url).catch(() => {
+            setOpenFailed(true);
+          });
+        }}
+      />
+    );
+  };
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -53,25 +82,9 @@ export default function About() {
           </ListGroup>
         )}
         <SectionLabel>{s.links}</SectionLabel>
-        <ListGroup>
-          {aboutLinks(aboutLinksConfig).map((link) => {
-            const t = linkText[link.kind];
-            return (
-              <ListRow
-                key={link.kind}
-                title={t.title}
-                {...(t.detail !== undefined && { detail: t.detail })}
-                accessibilityHint={t.hint}
-                onPress={() => {
-                  setOpenFailed(false);
-                  Linking.openURL(link.url).catch(() => {
-                    setOpenFailed(true);
-                  });
-                }}
-              />
-            );
-          })}
-        </ListGroup>
+        <ListGroup>{aboutLinks(aboutLinksConfig).map(row)}</ListGroup>
+        <SectionLabel>{s.credits}</SectionLabel>
+        <ListGroup>{aboutCredits.map(row)}</ListGroup>
         {openFailed && (
           <Text style={styles.error} accessibilityLiveRegion="polite">
             {s.openFailed}
