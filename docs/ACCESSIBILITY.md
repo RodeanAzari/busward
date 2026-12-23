@@ -82,6 +82,8 @@ Run each on one iPhone and one Android phone. Note anything that fails in `docs/
 - [ ] Skip and pause sheets: focus moves into the sheet; "Close" is reachable; focus returns
       after closing.
 - [ ] Delete my data and skip confirmations (system alerts) are read in full.
+- [ ] The leave-now notification's three buttons ("I missed it", "Bus was full", "Bus never came")
+      are read by name and not cut off, also at the largest text size.
 
 **Largest text sizes** (iOS Accessibility > Larger Text at maximum; Android Font size and
 Display size at maximum)

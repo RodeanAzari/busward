@@ -37,7 +37,7 @@ export default function RootLayout() {
     });
   }, []);
 
-  // The leave-now "I missed it" button (§5.3), registered before any push can need it.
+  // The leave-now buttons (§5.3), registered before any push can need it.
   useEffect(() => {
     ensureCategories().catch((e: unknown) => {
       if (__DEV__)
