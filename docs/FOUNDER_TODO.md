@@ -89,7 +89,7 @@ Claude's choices stand until you change them.
       minutes after class. No off switch.
 - [ ] **Weather:** walks get 10% longer for rain, 25% for snow and 50% for freezing rain, when
       the forecast says 60% or more.
-- [ ] **Reliability figures:** show how often a bus runs over 5 minutes late only for weekdays, by
+- [x] **Reliability figures** (approved 2026-12-24): show how often a bus runs over 5 minutes late only for weekdays, by
       hour, and only from 20 or more past trips on 10 or more days. Weekends wait for more data.
 - [ ] **New-term reminder:** also send it for summer term? It does now.
 - [ ] **Alert timing:** the heads-up, leave-now and update rules (`docs/DECISIONS.md`, 2026-11-25).

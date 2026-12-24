@@ -87,3 +87,12 @@ ending 21:00 1 %, 22:00 22 %; Saturday 21:00 13 %, 22:00 30 %; Sunday 19:00 10 %
 - **As a time estimate** the past helps little: median error 88 s against 108 s for the timetable.
 - "Late" is LTC's last prediction before the bus left, not a measured departure. January class
   weeks have not been measured; rerun after two of them.
+
+**Wording and earlier-bus rule** (same sample, groups with 20 or more observations; 10 weekdays from
+2026-12-07 to 12-18 against 12-21 to 12-23, and 7 weekdays against the next 6):
+
+- Smoothing with 10 typical trips gave the best or near-best Brier score both times (0.1013 against
+  0.1048 raw; 0.1182 against 0.1203). In the 7-day test, groups worded "1 in 10", "1 in 5", "1 in 3",
+  "about half" and "more than half" were then late 8, 16, 28, 47 and 77 % of the time.
+- Groups where at least 20 % of past buses were over 10 min late were 6 % of all groups. Their later
+  buses were over 10 min late 17 % of the time, against 2 to 3 % for the rest.

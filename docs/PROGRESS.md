@@ -5,20 +5,22 @@
 The launch gaps (#114–#122) are merged and deployed (Fly version 19). The founder tried the app
 changes on the phone and approved them. **Next, in this order (founder, 2026-12-23):**
 
-1. **Reliability stats (P2-1),** allowed before M10. Measured 2026-12-24 (`docs/measurements.md`):
-   weekday data is enough, weekend data is not. Proposed (founder sign-off in FOUNDER_TODO step 6):
-   share over 5 min late, by route, direction, stop and hour, weekdays only, from ≥ 20 observations
-   on ≥ 10 days, in rough words. API: `GET /reliability` (SPEC §7.2; no user data in the URL).
-   Screens: `07-trip` card, `10-stops` note (DESIGN.md). Then the weighted bus choice. Counting over
-   the whole table took 8–21 s in production, so compute nightly into a small table, not per request.
-   Recheck the figures after two January class weeks.
-2. **Waiting on a founder:** Maestro flows (`sudo usermod -aG kvm $USER`, then restart WSL);
+1. **Build reliability stats (P2-1).** The founder approved the rule on 2026-12-24. The design is
+   settled and tested on real data: DECISIONS 2026-12-24 "Reliability figures". No code yet. Order:
+   migration and nightly job, lookup in `/departures` and `/today`, words on `10-stops` rows and a
+   "This bus, lately" card on `07-trip`, then the earlier-bus advice. Recheck the figures after two
+   January class weeks.
+2. **Refresh `docs/SECURITY_REVIEW.md`** (a launch gate, last run 2026-12-07 at `19dc044`): check
+   whether F1-F4 are fixed, and cover location, the map and crash reports, added since.
+3. **Waiting on a founder:** Maestro flows (`sudo usermod -aG kvm $USER`, then restart WSL);
    checking a real crash reaches Sentry (account); iOS build (Apple account).
 
 The privacy policy, deletion and support pages are drafted in `site/` (plain HTML, not hosted).
 Blanks for the founders are marked `<mark>[…]</mark>`; none may be left when the pages go live.
 
-**Do not build** full-bus reports (P2-2) or exam mode (P2-3): dropped by the founder.
+**Do not build** full-bus reports (P2-2) or exam mode (P2-3): dropped by the founder. Everything
+else unbuilt needs a founder first: insights (P2-6) and arrival links (P2-7) store new user data;
+planner, coffee stops and ads wait on their gates (BUILD_PLAN).
 
 Watch: the "nightly planning" log line's `liveTrips` (null means no fresh feed at 03:00, so detours
 were not avoided); the new-term reminder on the founder's phone, 2027-01-02 at 11:00.

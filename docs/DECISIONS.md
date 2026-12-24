@@ -2277,3 +2277,29 @@ neither unless a founder asks again. Exams typed in by hand still work as they d
 "Bus was full" answer to "Was this alert right?" stays. Next are the remaining small launch items
 and reliability stats (P2-1), which may start before launch. The founder tried the combined app
 on the phone and said it looks good; that is taken as approval of the icon and the new wording.
+
+**2026-12-24: Reliability figures, the rule and the design (P2-1; founder approved the rule).** Show
+how often a bus runs over 5 minutes late on weekdays only, by route, direction, stop and hour, from
+at least 20 past trips on at least 10 days, in rough words. The rest below is Claude's design, tested
+on real data (docs/measurements.md, "Bus observations" and "Wording and earlier-bus rule"); not built.
+- **Table** `stop_reliability`, no user data, rebuilt nightly at 04:30 (and at startup when empty)
+  from the last 42 days of `rt_observations`. Not per request: a full count took 8-21 s in production.
+  Key: route, direction, stop, service-day hour (`scheduled_departure_secs / 3600`, may be 24 or
+  more). Holds only groups that meet the minimum: `late_share`, `weekdays`, `p80_late_min`.
+- **Direction** comes from the static `trips` row (`feed_version_id` + `trip_id`): LTC's live feed never
+  sends it. 87 of 2,855 route-stop pairs are served in both directions.
+- **Days left out,** when counting and when showing: Saturdays, Sundays, and dates where LTC's
+  `calendar_dates` removes a service (`exception_type` 2: 2026-12-25, 12-26, 12-31, 2027-01-01). The
+  academic calendar does not list those. Cancelled and skipped trips have no lateness and are not counted.
+- **Smoothing:** `(late + 10 x overall share) / (n + 10)`; raw shares overstate the high end.
+- **Words:** under 5 % "rarely", under 15 % "about 1 in 10", under 26 % "1 in 5", under 42 % "1 in 3",
+  under 60 % "about half", else "more than half".
+- **API:** nullable, optional fields on `GET /departures` and `GET /today` instead of SPEC §7.2's
+  `GET /reliability`: no extra request, and Today keeps it offline. Edit §7.2 in the same PR.
+- **Bus choice:** when, at the campus stop in that hour, at least 20 % of past buses were late enough to
+  miss class start, the trip screen says so and offers the plan's existing `safe` option (SPEC §5.2
+  step 5) while it can still be caught. Alerts and the primary bus do not change. Judged on the last
+  bus of a transfer trip only; a missed connection is not covered.
+- **Traps:** the pool's `query_timeout` is 5 s, so the nightly job must raise it for its own query and
+  set `statement_timeout`; production `work_mem` is 4 MB, so avoid `count(distinct service_date)`
+  (use `bit_count(bit_or(1 << day))`). Rerun `pnpm demo:generate` after changing the responses.
