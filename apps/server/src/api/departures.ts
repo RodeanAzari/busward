@@ -1,12 +1,15 @@
 import type { FastifyInstance } from 'fastify';
+import type pg from 'pg';
 import { departuresAt } from '@bustle/gtfs/departures';
 import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
 import { DeparturesQuery, DeparturesResponse, transitDate, type Clock } from '@bustle/shared';
 import type { Timetables } from '../engine/timetables.ts';
 import { STALE_AFTER_SECONDS } from '../feeds/poller.ts';
 import { ApiError, parseRequest } from './errors.ts';
+import { reliabilityFor } from './reliability.ts';
 
 export interface DeparturesDeps {
+  pool: pg.Pool;
   clock: Clock;
   timetables: Timetables;
   /** Latest Trip Updates feed from the poller; null if none received (or not polling). */
@@ -30,12 +33,24 @@ export function departureRoutes(app: FastifyInstance, deps: DeparturesDeps): voi
       latest !== null &&
       Math.floor(now.since(latest.timestamp).total('seconds')) > STALE_AFTER_SECONDS;
     const feed = latest !== null && !stale ? latest : null;
+    const departures = departuresAt(day.timetable, stopId, now, feed);
+    const reliability = await reliabilityFor(
+      deps.pool,
+      departures.map((d) => ({
+        feedVersionId: day.version.id,
+        tripId: d.tripId,
+        serviceDate: d.serviceDate.toString(),
+        stopId,
+        scheduledAt: d.scheduledAt.toString(),
+      })),
+      request.log,
+    );
     return DeparturesResponse.parse({
       stop_id: stopId,
       as_of: now.toString(),
       realtime: feed !== null ? 'live' : stale ? 'stale' : 'unavailable',
       realtime_as_of: feed?.timestamp.toString() ?? null,
-      departures: departuresAt(day.timetable, stopId, now, feed).map((d) => ({
+      departures: departures.map((d, i) => ({
         trip_id: d.tripId,
         route_id: d.routeId,
         route_short_name: d.routeShortName,
@@ -46,6 +61,7 @@ export function departureRoutes(app: FastifyInstance, deps: DeparturesDeps): voi
         time_source: d.timeSource,
         status: d.status,
         delay_minutes: d.delayMinutes,
+        reliability: reliability[i] ?? null,
       })),
     });
   });

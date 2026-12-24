@@ -579,7 +579,7 @@ All durable state is in Postgres so a restart loses nothing.
 | POST | `/feedback` | "Was this alert right?" |
 | POST | `/reports/full-bus` | Crowd report (Phase 2) |
 | GET | `/stops` | All stops (id, code, name, lat, lon), cacheable, for on-device search |
-| GET | `/departures?stop_id=` | Next departures, live where available |
+| GET | `/departures?stop_id=` | Next departures, live where available, each with how often its route has run over 5 min late at this stop in that hour (`reliability`; also on every leg of `/today`, which adds `often_late` to advise the earlier bus). Built 2026-12-24 instead of a `GET /reliability`; DECISIONS 2026-12-24 |
 | GET | `/alerts?routes=` | Current LTC alerts |
 | GET | `/campus/:id` | Buildings + academic calendar |
 | GET | `/status` | Feed freshness, static feed version |
@@ -594,7 +594,6 @@ Later phases add (design each when its milestone starts; names are indicative):
 
 | Phase | Path | Purpose |
 |---|---|---|
-| 2 | `GET /reliability?stop_id=&route=` | On-time history for a scheduled departure |
 | 2 | `GET /plans/:id/vehicle` | Live position of the planned bus and its route between boarding and alighting (map, "Where's my bus"; built 2026-12-08, plan id in the path, not a query string; DECISIONS 2026-12-08). Also stop progress: stops away, the departure from the student's stop and the stop list from the bus to the alighting stop (`progress`) |
 | 2 | `POST /trips/vehicle` | The same answer as `GET /plans/:id/vehicle` (minus `plan_id`) for a leg the phone names in the body (`trip_id`, `service_date`, `from_stop_id`, `to_stop_id`): the next bus home and the bus to the next class on the Map tab, polled every 30 s (built 2026-12-09; founder decision 2026-12-09). The leg is rebuilt from the timetable: 404 `trip_not_found` unless the trip runs on that date (today's transit date or the day before) and serves the stops in that order; 503 `no_timetable`. Own per-device limit, 12 a minute. Stores and logs nothing; unknown fields are refused |
 | 2 | `POST /planner/geocode`, `POST /planner/trips` | Address search (proxied to the provider) and trip options (§2.7) |

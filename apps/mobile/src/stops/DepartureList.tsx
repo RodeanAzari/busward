@@ -11,6 +11,7 @@ import { lightTheme as theme } from '../theme/tokens';
 import {
   departureInstant,
   departureLabel,
+  latelyNote,
   realtimeNote,
   routeName,
   routesOf,
@@ -24,8 +25,8 @@ const SHOWN = 6;
 
 /**
  * Next departures at one stop, each labelled live or scheduled in words (CLAUDE.md §5.5), then
- * LTC service alerts for the routes that serve it (§2.4 item 7). Reliability notes, "Where's my
- * bus?" and "Report a full bus" on 10-stops are Phase 2 and left out.
+ * LTC service alerts for the routes that serve it (§2.4 item 7). "Where's my bus?" and
+ * "Report a full bus" on 10-stops are left out.
  */
 export function DepartureList({ stopId }: { stopId: string }) {
   const departures = useDepartures(stopId);
@@ -83,10 +84,12 @@ function DepartureRow({ departure: d }: { departure: Departure }) {
   const status = departureLabel(d);
   const time = formatClock(torontoSecondsOfDay(departureInstant(d)));
   const route = routeName(d);
-  const label =
+  const lately = latelyNote(d);
+  const words =
     d.headsign === null
       ? fill(s.departureA11yNoHeadsign, { route, time, status: status.text })
       : fill(s.departureA11y, { route, headsign: d.headsign, time, status: status.text });
+  const label = lately === null ? words : `${words}, ${lately}`;
   return (
     <Card style={styles.row}>
       <View accessible accessibilityLabel={label} style={styles.rowInner}>
@@ -95,6 +98,7 @@ function DepartureRow({ departure: d }: { departure: Departure }) {
           <Text style={styles.time}>{time}</Text>
           {d.headsign !== null && <Text style={styles.note}>{d.headsign}</Text>}
           <Pill label={status.text} tone={status.tone} />
+          {lately !== null && <Text style={styles.note}>{lately}</Text>}
         </View>
       </View>
     </Card>

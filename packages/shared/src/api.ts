@@ -264,6 +264,18 @@ export const AlertsResponse = z.object({
 });
 export type AlertsResponse = z.infer<typeof AlertsResponse>;
 
+/**
+ * How buses of this route and direction have run at this stop in this hour, on past weekdays
+ * (P2-1; DECISIONS 2026-12-24 "Reliability figures").
+ */
+export const Reliability = z.object({
+  /** Share that left over 5 min late. Smoothed, and high values overstate: show rough words. */
+  late_share: z.number().min(0).max(1),
+  /** How many weekdays it was counted on. */
+  weekdays: z.number().int().positive(),
+});
+export type Reliability = z.infer<typeof Reliability>;
+
 const TodayLeg = z.object({
   trip_id: z.string(),
   route_id: z.string(),
@@ -272,6 +284,11 @@ const TodayLeg = z.object({
   to_stop_id: z.string(),
   depart_at: z.string(),
   arrive_at: z.string(),
+  /**
+   * At the boarding stop; null on weekends and holidays and where too few trips were seen.
+   * GET /v1/today only. Added 2026-12-24; optional so answers from servers before it still parse.
+   */
+  reliability: Reliability.nullable().optional(),
 });
 const TodayOption = z.object({
   kind: z.enum(['direct', 'transfer']),
@@ -385,6 +402,13 @@ export const TodayResponse = z.object({
        * Added 2026-12-08; optional so answers from servers before it still parse.
        */
       weather: TodayWeather.nullable().optional(),
+      /**
+       * Outbound, while the planned bus is the one being taken and `safe` is an earlier one: true
+       * when at least a fifth of past buses reached the campus stop in that hour late enough to
+       * miss the class's start. Left out when there is nothing to judge by. Changes no alert.
+       * Added 2026-12-24.
+       */
+      often_late: z.boolean().optional(),
     }),
   ),
 });
@@ -482,6 +506,11 @@ export const DeparturesResponse = z.object({
       time_source: z.enum(['live', 'scheduled']),
       status: z.enum(['scheduled', 'on_time', 'late', 'early', 'cancelled', 'skipped']),
       delay_minutes: z.number().int().nullable(),
+      /**
+       * Past lateness at this stop; null on weekends and holidays and where too few trips were
+       * seen. Added 2026-12-24; optional so answers from servers before it still parse.
+       */
+      reliability: Reliability.nullable().optional(),
     }),
   ),
 });

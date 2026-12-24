@@ -2,6 +2,7 @@ import type { DeparturesResponse } from '@bustle/shared';
 import { statusPillContent } from '../components/pill';
 import type { PillTone } from '../components/pill';
 import { strings } from '../strings';
+import { reliabilityNote } from '../today/reliability';
 import { torontoSecsOfDay } from '../today/time';
 
 // Departure rows on the Stops tab (10-stops). Every time says in words whether it is live or
@@ -27,6 +28,12 @@ export function departureLabel(d: Departure): { text: string; tone: PillTone } {
  */
 export function departureInstant(d: Departure): string {
   return d.status === 'cancelled' || d.status === 'skipped' ? d.scheduled_at : d.expected_at;
+}
+
+/** How this bus has run lately; null without a figure, and for a bus that is not coming. */
+export function latelyNote(d: Departure): string | null {
+  if (d.status === 'cancelled' || d.status === 'skipped') return null;
+  return reliabilityNote(d.reliability);
 }
 
 /** Seconds after local midnight in America/Toronto (CLAUDE.md §4.2) of an instant. */

@@ -3,7 +3,7 @@
   "source": {
     "fixture": "ltc/2026-11-30",
     "captured_at": "2026-11-30T23:47:14Z",
-    "generated_at": "2026-12-09T02:14:58.604521973Z"
+    "generated_at": "2026-12-24T23:23:39.232394043Z"
   },
   "anchor": "2026-11-30T23:47:14Z",
   "places": {
@@ -89,7 +89,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z"
+                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -106,7 +107,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z"
+                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -124,7 +126,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z"
+                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -149,7 +152,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z"
+                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -166,7 +170,8 @@
                       "from_stop_id": "DUNDADE2",
                       "to_stop_id": "ALUMHAL1",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z"
+                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "reliability": null
                     }
                   ]
                 },
@@ -222,7 +227,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T01:46:08Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -238,7 +244,8 @@
                     "from_stop_id": "DELAHAL2",
                     "to_stop_id": "KINGRICH",
                     "depart_at": "2026-12-01T01:41:09Z",
-                    "arrive_at": "2026-12-01T01:55:00Z"
+                    "arrive_at": "2026-12-01T01:55:00Z",
+                    "reliability": null
                   },
                   {
                     "trip_id": "2314157",
@@ -247,7 +254,8 @@
                     "from_stop_id": "KINGRICH",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:00:00Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -263,7 +271,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z"
+                    "arrive_at": "2026-12-01T02:29:00Z",
+                    "reliability": null
                   }
                 ]
               }
@@ -280,7 +289,8 @@
                   "from_stop_id": "WESTELG2",
                   "to_stop_id": "DUNDADE1",
                   "depart_at": "2026-12-01T06:10:08Z",
-                  "arrive_at": "2026-12-01T06:30:00Z"
+                  "arrive_at": "2026-12-01T06:30:00Z",
+                  "reliability": null
                 }
               ]
             },
@@ -307,7 +317,8 @@
               "expected_at": "2026-11-30T23:56:25Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 3
+              "delay_minutes": 3,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -319,7 +330,8 @@
               "expected_at": "2026-12-01T00:03:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -331,7 +343,8 @@
               "expected_at": "2026-12-01T00:27:02Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 9
+              "delay_minutes": 9,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -343,7 +356,8 @@
               "expected_at": "2026-12-01T00:33:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -355,7 +369,8 @@
               "expected_at": "2026-12-01T01:01:54Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 2
+              "delay_minutes": 2,
+              "reliability": null
             },
             {
               "trip_id": "2314228",
@@ -367,7 +382,8 @@
               "expected_at": "2026-12-01T01:13:00Z",
               "time_source": "scheduled",
               "status": "scheduled",
-              "delay_minutes": null
+              "delay_minutes": null,
+              "reliability": null
             }
           ]
         },
@@ -387,7 +403,8 @@
               "expected_at": "2026-11-30T23:58:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314224",
@@ -399,7 +416,8 @@
               "expected_at": "2026-12-01T00:06:51Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 24
+              "delay_minutes": 24,
+              "reliability": null
             },
             {
               "trip_id": "2314225",
@@ -411,7 +429,8 @@
               "expected_at": "2026-12-01T00:19:57Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 7
+              "delay_minutes": 7,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -423,7 +442,8 @@
               "expected_at": "2026-12-01T00:23:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -435,7 +455,8 @@
               "expected_at": "2026-12-01T00:51:02Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13
+              "delay_minutes": 13,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -447,7 +468,8 @@
               "expected_at": "2026-12-01T00:53:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             }
           ]
         }
@@ -564,7 +586,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z"
+                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -581,7 +604,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z"
+                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -599,7 +623,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z"
+                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -624,7 +649,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z"
+                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -641,7 +667,8 @@
                       "from_stop_id": "DUNDADE2",
                       "to_stop_id": "ALUMHAL1",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z"
+                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "reliability": null
                     }
                   ]
                 },
@@ -697,7 +724,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T01:46:08Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -713,7 +741,8 @@
                     "from_stop_id": "DELAHAL2",
                     "to_stop_id": "KINGRICH",
                     "depart_at": "2026-12-01T01:41:09Z",
-                    "arrive_at": "2026-12-01T01:55:00Z"
+                    "arrive_at": "2026-12-01T01:55:00Z",
+                    "reliability": null
                   },
                   {
                     "trip_id": "2314157",
@@ -722,7 +751,8 @@
                     "from_stop_id": "KINGRICH",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:00:00Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -738,7 +768,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z"
+                    "arrive_at": "2026-12-01T02:29:00Z",
+                    "reliability": null
                   }
                 ]
               }
@@ -755,7 +786,8 @@
                   "from_stop_id": "WESTELG2",
                   "to_stop_id": "DUNDADE1",
                   "depart_at": "2026-12-01T06:10:08Z",
-                  "arrive_at": "2026-12-01T06:30:00Z"
+                  "arrive_at": "2026-12-01T06:30:00Z",
+                  "reliability": null
                 }
               ]
             },
@@ -782,7 +814,8 @@
               "expected_at": "2026-11-30T23:56:25Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 3
+              "delay_minutes": 3,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -794,7 +827,8 @@
               "expected_at": "2026-12-01T00:03:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -806,7 +840,8 @@
               "expected_at": "2026-12-01T00:26:57Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 9
+              "delay_minutes": 9,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -818,7 +853,8 @@
               "expected_at": "2026-12-01T00:33:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -830,7 +866,8 @@
               "expected_at": "2026-12-01T01:01:54Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 2
+              "delay_minutes": 2,
+              "reliability": null
             },
             {
               "trip_id": "2314228",
@@ -842,7 +879,8 @@
               "expected_at": "2026-12-01T01:13:00Z",
               "time_source": "scheduled",
               "status": "scheduled",
-              "delay_minutes": null
+              "delay_minutes": null,
+              "reliability": null
             }
           ]
         },
@@ -862,7 +900,8 @@
               "expected_at": "2026-11-30T23:58:25Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314224",
@@ -874,7 +913,8 @@
               "expected_at": "2026-12-01T00:07:21Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 24
+              "delay_minutes": 24,
+              "reliability": null
             },
             {
               "trip_id": "2314225",
@@ -886,7 +926,8 @@
               "expected_at": "2026-12-01T00:19:57Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 7
+              "delay_minutes": 7,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -898,7 +939,8 @@
               "expected_at": "2026-12-01T00:23:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -910,7 +952,8 @@
               "expected_at": "2026-12-01T00:50:57Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13
+              "delay_minutes": 13,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -922,7 +965,8 @@
               "expected_at": "2026-12-01T00:53:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             }
           ]
         }
@@ -1039,7 +1083,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z"
+                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -1056,7 +1101,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z"
+                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -1074,7 +1120,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z"
+                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -1099,7 +1146,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z"
+                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -1116,7 +1164,8 @@
                       "from_stop_id": "DUNDADE2",
                       "to_stop_id": "ALUMHAL1",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z"
+                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "reliability": null
                     }
                   ]
                 },
@@ -1172,7 +1221,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T01:46:08Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -1188,7 +1238,8 @@
                     "from_stop_id": "DELAHAL2",
                     "to_stop_id": "KINGRICH",
                     "depart_at": "2026-12-01T01:41:09Z",
-                    "arrive_at": "2026-12-01T01:55:00Z"
+                    "arrive_at": "2026-12-01T01:55:00Z",
+                    "reliability": null
                   },
                   {
                     "trip_id": "2314157",
@@ -1197,7 +1248,8 @@
                     "from_stop_id": "KINGRICH",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:00:00Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -1213,7 +1265,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z"
+                    "arrive_at": "2026-12-01T02:29:00Z",
+                    "reliability": null
                   }
                 ]
               }
@@ -1230,7 +1283,8 @@
                   "from_stop_id": "WESTELG2",
                   "to_stop_id": "DUNDADE1",
                   "depart_at": "2026-12-01T06:10:08Z",
-                  "arrive_at": "2026-12-01T06:30:00Z"
+                  "arrive_at": "2026-12-01T06:30:00Z",
+                  "reliability": null
                 }
               ]
             },
@@ -1257,7 +1311,8 @@
               "expected_at": "2026-11-30T23:56:25Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 3
+              "delay_minutes": 3,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -1269,7 +1324,8 @@
               "expected_at": "2026-12-01T00:03:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -1281,7 +1337,8 @@
               "expected_at": "2026-12-01T00:27:17Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 9
+              "delay_minutes": 9,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -1293,7 +1350,8 @@
               "expected_at": "2026-12-01T00:33:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -1305,7 +1363,8 @@
               "expected_at": "2026-12-01T01:00:53Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 1
+              "delay_minutes": 1,
+              "reliability": null
             },
             {
               "trip_id": "2314228",
@@ -1317,7 +1376,8 @@
               "expected_at": "2026-12-01T01:13:00Z",
               "time_source": "scheduled",
               "status": "scheduled",
-              "delay_minutes": null
+              "delay_minutes": null,
+              "reliability": null
             }
           ]
         },
@@ -1337,7 +1397,8 @@
               "expected_at": "2026-11-30T23:58:56Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 1
+              "delay_minutes": 1,
+              "reliability": null
             },
             {
               "trip_id": "2314224",
@@ -1349,7 +1410,8 @@
               "expected_at": "2026-12-01T00:07:51Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 25
+              "delay_minutes": 25,
+              "reliability": null
             },
             {
               "trip_id": "2314225",
@@ -1361,7 +1423,8 @@
               "expected_at": "2026-12-01T00:19:57Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 7
+              "delay_minutes": 7,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -1373,7 +1436,8 @@
               "expected_at": "2026-12-01T00:23:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -1385,7 +1449,8 @@
               "expected_at": "2026-12-01T00:51:17Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13
+              "delay_minutes": 13,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -1397,7 +1462,8 @@
               "expected_at": "2026-12-01T00:53:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             }
           ]
         }
@@ -1514,7 +1580,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z"
+                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -1531,7 +1598,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z"
+                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -1549,7 +1617,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z"
+                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -1574,7 +1643,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z"
+                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -1591,7 +1661,8 @@
                       "from_stop_id": "DUNDADE2",
                       "to_stop_id": "ALUMHAL1",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z"
+                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "reliability": null
                     }
                   ]
                 },
@@ -1647,7 +1718,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T01:46:08Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -1663,7 +1735,8 @@
                     "from_stop_id": "DELAHAL2",
                     "to_stop_id": "KINGRICH",
                     "depart_at": "2026-12-01T01:41:09Z",
-                    "arrive_at": "2026-12-01T01:55:00Z"
+                    "arrive_at": "2026-12-01T01:55:00Z",
+                    "reliability": null
                   },
                   {
                     "trip_id": "2314157",
@@ -1672,7 +1745,8 @@
                     "from_stop_id": "KINGRICH",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:00:00Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -1688,7 +1762,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z"
+                    "arrive_at": "2026-12-01T02:29:00Z",
+                    "reliability": null
                   }
                 ]
               }
@@ -1705,7 +1780,8 @@
                   "from_stop_id": "WESTELG2",
                   "to_stop_id": "DUNDADE1",
                   "depart_at": "2026-12-01T06:10:08Z",
-                  "arrive_at": "2026-12-01T06:30:00Z"
+                  "arrive_at": "2026-12-01T06:30:00Z",
+                  "reliability": null
                 }
               ]
             },
@@ -1732,7 +1808,8 @@
               "expected_at": "2026-11-30T23:56:49Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 4
+              "delay_minutes": 4,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -1744,7 +1821,8 @@
               "expected_at": "2026-12-01T00:03:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -1756,7 +1834,8 @@
               "expected_at": "2026-12-01T00:26:34Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 9
+              "delay_minutes": 9,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -1768,7 +1847,8 @@
               "expected_at": "2026-12-01T00:33:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -1780,7 +1860,8 @@
               "expected_at": "2026-12-01T01:01:23Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 1
+              "delay_minutes": 1,
+              "reliability": null
             },
             {
               "trip_id": "2314228",
@@ -1792,7 +1873,8 @@
               "expected_at": "2026-12-01T01:13:00Z",
               "time_source": "scheduled",
               "status": "scheduled",
-              "delay_minutes": null
+              "delay_minutes": null,
+              "reliability": null
             }
           ]
         },
@@ -1812,7 +1894,8 @@
               "expected_at": "2026-11-30T23:59:28Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 1
+              "delay_minutes": 1,
+              "reliability": null
             },
             {
               "trip_id": "2314224",
@@ -1824,7 +1907,8 @@
               "expected_at": "2026-12-01T00:08:23Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 25
+              "delay_minutes": 25,
+              "reliability": null
             },
             {
               "trip_id": "2314225",
@@ -1836,7 +1920,8 @@
               "expected_at": "2026-12-01T00:20:21Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 7
+              "delay_minutes": 7,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -1848,7 +1933,8 @@
               "expected_at": "2026-12-01T00:23:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -1860,7 +1946,8 @@
               "expected_at": "2026-12-01T00:50:34Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13
+              "delay_minutes": 13,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -1872,7 +1959,8 @@
               "expected_at": "2026-12-01T00:53:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             }
           ]
         }
@@ -1989,7 +2077,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z"
+                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -2006,7 +2095,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z"
+                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -2024,7 +2114,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z"
+                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -2049,7 +2140,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z"
+                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -2066,7 +2158,8 @@
                       "from_stop_id": "DUNDADE2",
                       "to_stop_id": "ALUMHAL1",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z"
+                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "reliability": null
                     }
                   ]
                 },
@@ -2122,7 +2215,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T01:46:08Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -2138,7 +2232,8 @@
                     "from_stop_id": "DELAHAL2",
                     "to_stop_id": "KINGRICH",
                     "depart_at": "2026-12-01T01:41:09Z",
-                    "arrive_at": "2026-12-01T01:55:00Z"
+                    "arrive_at": "2026-12-01T01:55:00Z",
+                    "reliability": null
                   },
                   {
                     "trip_id": "2314157",
@@ -2147,7 +2242,8 @@
                     "from_stop_id": "KINGRICH",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:00:00Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -2163,7 +2259,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z"
+                    "arrive_at": "2026-12-01T02:29:00Z",
+                    "reliability": null
                   }
                 ]
               }
@@ -2180,7 +2277,8 @@
                   "from_stop_id": "WESTELG2",
                   "to_stop_id": "DUNDADE1",
                   "depart_at": "2026-12-01T06:10:08Z",
-                  "arrive_at": "2026-12-01T06:30:00Z"
+                  "arrive_at": "2026-12-01T06:30:00Z",
+                  "reliability": null
                 }
               ]
             },
@@ -2207,7 +2305,8 @@
               "expected_at": "2026-11-30T23:56:49Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 4
+              "delay_minutes": 4,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -2219,7 +2318,8 @@
               "expected_at": "2026-12-01T00:03:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -2231,7 +2331,8 @@
               "expected_at": "2026-12-01T00:25:56Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 8
+              "delay_minutes": 8,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -2243,7 +2344,8 @@
               "expected_at": "2026-12-01T00:33:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -2255,7 +2357,8 @@
               "expected_at": "2026-12-01T01:00:26Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314228",
@@ -2267,7 +2370,8 @@
               "expected_at": "2026-12-01T01:13:00Z",
               "time_source": "scheduled",
               "status": "scheduled",
-              "delay_minutes": null
+              "delay_minutes": null,
+              "reliability": null
             }
           ]
         },
@@ -2287,7 +2391,8 @@
               "expected_at": "2026-12-01T00:00:01Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 2
+              "delay_minutes": 2,
+              "reliability": null
             },
             {
               "trip_id": "2314224",
@@ -2299,7 +2404,8 @@
               "expected_at": "2026-12-01T00:09:01Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 26
+              "delay_minutes": 26,
+              "reliability": null
             },
             {
               "trip_id": "2314225",
@@ -2311,7 +2417,8 @@
               "expected_at": "2026-12-01T00:20:19Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 7
+              "delay_minutes": 7,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -2323,7 +2430,8 @@
               "expected_at": "2026-12-01T00:23:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -2335,7 +2443,8 @@
               "expected_at": "2026-12-01T00:49:56Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 12
+              "delay_minutes": 12,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -2347,7 +2456,8 @@
               "expected_at": "2026-12-01T00:53:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             }
           ]
         }
@@ -2464,7 +2574,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z"
+                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -2481,7 +2592,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z"
+                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -2499,7 +2611,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z"
+                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -2524,7 +2637,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z"
+                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -2541,7 +2655,8 @@
                       "from_stop_id": "DUNDADE2",
                       "to_stop_id": "ALUMHAL1",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z"
+                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "reliability": null
                     }
                   ]
                 },
@@ -2597,7 +2712,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T01:46:08Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -2613,7 +2729,8 @@
                     "from_stop_id": "DELAHAL2",
                     "to_stop_id": "KINGRICH",
                     "depart_at": "2026-12-01T01:41:09Z",
-                    "arrive_at": "2026-12-01T01:55:00Z"
+                    "arrive_at": "2026-12-01T01:55:00Z",
+                    "reliability": null
                   },
                   {
                     "trip_id": "2314157",
@@ -2622,7 +2739,8 @@
                     "from_stop_id": "KINGRICH",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:00:00Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -2638,7 +2756,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z"
+                    "arrive_at": "2026-12-01T02:29:00Z",
+                    "reliability": null
                   }
                 ]
               }
@@ -2655,7 +2774,8 @@
                   "from_stop_id": "WESTELG2",
                   "to_stop_id": "DUNDADE1",
                   "depart_at": "2026-12-01T06:10:08Z",
-                  "arrive_at": "2026-12-01T06:30:00Z"
+                  "arrive_at": "2026-12-01T06:30:00Z",
+                  "reliability": null
                 }
               ]
             },
@@ -2682,7 +2802,8 @@
               "expected_at": "2026-11-30T23:56:49Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 4
+              "delay_minutes": 4,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -2694,7 +2815,8 @@
               "expected_at": "2026-12-01T00:03:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -2706,7 +2828,8 @@
               "expected_at": "2026-12-01T00:26:31Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 9
+              "delay_minutes": 9,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -2718,7 +2841,8 @@
               "expected_at": "2026-12-01T00:33:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -2730,7 +2854,8 @@
               "expected_at": "2026-12-01T01:00:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314228",
@@ -2742,7 +2867,8 @@
               "expected_at": "2026-12-01T01:13:00Z",
               "time_source": "scheduled",
               "status": "scheduled",
-              "delay_minutes": null
+              "delay_minutes": null,
+              "reliability": null
             }
           ]
         },
@@ -2762,7 +2888,8 @@
               "expected_at": "2026-12-01T00:00:43Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 3
+              "delay_minutes": 3,
+              "reliability": null
             },
             {
               "trip_id": "2314224",
@@ -2774,7 +2901,8 @@
               "expected_at": "2026-12-01T00:09:31Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 26
+              "delay_minutes": 26,
+              "reliability": null
             },
             {
               "trip_id": "2314225",
@@ -2786,7 +2914,8 @@
               "expected_at": "2026-12-01T00:20:19Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 7
+              "delay_minutes": 7,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -2798,7 +2927,8 @@
               "expected_at": "2026-12-01T00:23:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -2810,7 +2940,8 @@
               "expected_at": "2026-12-01T00:50:54Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13
+              "delay_minutes": 13,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -2822,7 +2953,8 @@
               "expected_at": "2026-12-01T00:53:14Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             }
           ]
         }
@@ -2939,7 +3071,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z"
+                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -2956,7 +3089,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z"
+                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -2974,7 +3108,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z"
+                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -2999,7 +3134,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z"
+                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -3016,7 +3152,8 @@
                       "from_stop_id": "DUNDADE2",
                       "to_stop_id": "ALUMHAL1",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z"
+                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "reliability": null
                     }
                   ]
                 },
@@ -3072,7 +3209,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T01:46:08Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -3088,7 +3226,8 @@
                     "from_stop_id": "DELAHAL2",
                     "to_stop_id": "KINGRICH",
                     "depart_at": "2026-12-01T01:41:09Z",
-                    "arrive_at": "2026-12-01T01:55:00Z"
+                    "arrive_at": "2026-12-01T01:55:00Z",
+                    "reliability": null
                   },
                   {
                     "trip_id": "2314157",
@@ -3097,7 +3236,8 @@
                     "from_stop_id": "KINGRICH",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:00:00Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -3113,7 +3253,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z"
+                    "arrive_at": "2026-12-01T02:29:00Z",
+                    "reliability": null
                   }
                 ]
               }
@@ -3130,7 +3271,8 @@
                   "from_stop_id": "WESTELG2",
                   "to_stop_id": "DUNDADE1",
                   "depart_at": "2026-12-01T06:10:08Z",
-                  "arrive_at": "2026-12-01T06:30:00Z"
+                  "arrive_at": "2026-12-01T06:30:00Z",
+                  "reliability": null
                 }
               ]
             },
@@ -3157,7 +3299,8 @@
               "expected_at": "2026-11-30T23:56:30Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 4
+              "delay_minutes": 4,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -3169,7 +3312,8 @@
               "expected_at": "2026-12-01T00:03:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -3181,7 +3325,8 @@
               "expected_at": "2026-12-01T00:26:31Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 9
+              "delay_minutes": 9,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -3193,7 +3338,8 @@
               "expected_at": "2026-12-01T00:33:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -3205,7 +3351,8 @@
               "expected_at": "2026-12-01T01:00:05Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314228",
@@ -3217,7 +3364,8 @@
               "expected_at": "2026-12-01T01:13:00Z",
               "time_source": "scheduled",
               "status": "scheduled",
-              "delay_minutes": null
+              "delay_minutes": null,
+              "reliability": null
             }
           ]
         },
@@ -3237,7 +3385,8 @@
               "expected_at": "2026-12-01T00:01:13Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 3
+              "delay_minutes": 3,
+              "reliability": null
             },
             {
               "trip_id": "2314224",
@@ -3249,7 +3398,8 @@
               "expected_at": "2026-12-01T00:10:01Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 27
+              "delay_minutes": 27,
+              "reliability": null
             },
             {
               "trip_id": "2314225",
@@ -3261,7 +3411,8 @@
               "expected_at": "2026-12-01T00:20:00Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 7
+              "delay_minutes": 7,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -3273,7 +3424,8 @@
               "expected_at": "2026-12-01T00:23:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -3285,7 +3437,8 @@
               "expected_at": "2026-12-01T00:50:54Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13
+              "delay_minutes": 13,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -3297,7 +3450,8 @@
               "expected_at": "2026-12-01T00:53:14Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -3309,7 +3463,8 @@
               "expected_at": "2026-12-01T01:20:14Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             }
           ]
         }
@@ -3426,7 +3581,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z"
+                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -3443,7 +3599,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z"
+                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -3461,7 +3618,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z"
+                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -3486,7 +3644,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z"
+                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -3503,7 +3662,8 @@
                       "from_stop_id": "DUNDADE2",
                       "to_stop_id": "ALUMHAL1",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z"
+                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "reliability": null
                     }
                   ]
                 },
@@ -3559,7 +3719,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T01:46:08Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -3575,7 +3736,8 @@
                     "from_stop_id": "DELAHAL2",
                     "to_stop_id": "KINGRICH",
                     "depart_at": "2026-12-01T01:41:09Z",
-                    "arrive_at": "2026-12-01T01:55:00Z"
+                    "arrive_at": "2026-12-01T01:55:00Z",
+                    "reliability": null
                   },
                   {
                     "trip_id": "2314157",
@@ -3584,7 +3746,8 @@
                     "from_stop_id": "KINGRICH",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:00:00Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -3600,7 +3763,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z"
+                    "arrive_at": "2026-12-01T02:29:00Z",
+                    "reliability": null
                   }
                 ]
               }
@@ -3617,7 +3781,8 @@
                   "from_stop_id": "WESTELG2",
                   "to_stop_id": "DUNDADE1",
                   "depart_at": "2026-12-01T06:10:08Z",
-                  "arrive_at": "2026-12-01T06:30:00Z"
+                  "arrive_at": "2026-12-01T06:30:00Z",
+                  "reliability": null
                 }
               ]
             },
@@ -3644,7 +3809,8 @@
               "expected_at": "2026-11-30T23:56:37Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 4
+              "delay_minutes": 4,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -3656,7 +3822,8 @@
               "expected_at": "2026-12-01T00:03:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -3668,7 +3835,8 @@
               "expected_at": "2026-12-01T00:26:31Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 9
+              "delay_minutes": 9,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -3680,7 +3848,8 @@
               "expected_at": "2026-12-01T00:33:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -3692,7 +3861,8 @@
               "expected_at": "2026-12-01T01:00:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314228",
@@ -3704,7 +3874,8 @@
               "expected_at": "2026-12-01T01:13:00Z",
               "time_source": "scheduled",
               "status": "scheduled",
-              "delay_minutes": null
+              "delay_minutes": null,
+              "reliability": null
             }
           ]
         },
@@ -3724,7 +3895,8 @@
               "expected_at": "2026-12-01T00:01:43Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 4
+              "delay_minutes": 4,
+              "reliability": null
             },
             {
               "trip_id": "2314224",
@@ -3736,7 +3908,8 @@
               "expected_at": "2026-12-01T00:10:33Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 27
+              "delay_minutes": 27,
+              "reliability": null
             },
             {
               "trip_id": "2314225",
@@ -3748,7 +3921,8 @@
               "expected_at": "2026-12-01T00:20:07Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 7
+              "delay_minutes": 7,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -3760,7 +3934,8 @@
               "expected_at": "2026-12-01T00:23:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -3772,7 +3947,8 @@
               "expected_at": "2026-12-01T00:50:54Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13
+              "delay_minutes": 13,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -3784,7 +3960,8 @@
               "expected_at": "2026-12-01T00:53:14Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -3796,7 +3973,8 @@
               "expected_at": "2026-12-01T01:20:14Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             }
           ]
         }
@@ -3913,7 +4091,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z"
+                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -3930,7 +4109,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z"
+                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -3948,7 +4128,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z"
+                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -3973,7 +4154,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z"
+                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -3990,7 +4172,8 @@
                       "from_stop_id": "DUNDADE2",
                       "to_stop_id": "ALUMHAL1",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z"
+                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "reliability": null
                     }
                   ]
                 },
@@ -4046,7 +4229,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T01:46:08Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -4062,7 +4246,8 @@
                     "from_stop_id": "DELAHAL2",
                     "to_stop_id": "KINGRICH",
                     "depart_at": "2026-12-01T01:41:09Z",
-                    "arrive_at": "2026-12-01T01:55:00Z"
+                    "arrive_at": "2026-12-01T01:55:00Z",
+                    "reliability": null
                   },
                   {
                     "trip_id": "2314157",
@@ -4071,7 +4256,8 @@
                     "from_stop_id": "KINGRICH",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:00:00Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -4087,7 +4273,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z"
+                    "arrive_at": "2026-12-01T02:29:00Z",
+                    "reliability": null
                   }
                 ]
               }
@@ -4104,7 +4291,8 @@
                   "from_stop_id": "WESTELG2",
                   "to_stop_id": "DUNDADE1",
                   "depart_at": "2026-12-01T06:10:08Z",
-                  "arrive_at": "2026-12-01T06:30:00Z"
+                  "arrive_at": "2026-12-01T06:30:00Z",
+                  "reliability": null
                 }
               ]
             },
@@ -4131,7 +4319,8 @@
               "expected_at": "2026-11-30T23:56:37Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 4
+              "delay_minutes": 4,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -4143,7 +4332,8 @@
               "expected_at": "2026-12-01T00:03:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -4155,7 +4345,8 @@
               "expected_at": "2026-12-01T00:26:31Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 9
+              "delay_minutes": 9,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -4167,7 +4358,8 @@
               "expected_at": "2026-12-01T00:33:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -4179,7 +4371,8 @@
               "expected_at": "2026-12-01T01:00:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314228",
@@ -4191,7 +4384,8 @@
               "expected_at": "2026-12-01T01:13:00Z",
               "time_source": "scheduled",
               "status": "scheduled",
-              "delay_minutes": null
+              "delay_minutes": null,
+              "reliability": null
             }
           ]
         },
@@ -4211,7 +4405,8 @@
               "expected_at": "2026-12-01T00:01:43Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 4
+              "delay_minutes": 4,
+              "reliability": null
             },
             {
               "trip_id": "2314224",
@@ -4223,7 +4418,8 @@
               "expected_at": "2026-12-01T00:10:33Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 27
+              "delay_minutes": 27,
+              "reliability": null
             },
             {
               "trip_id": "2314225",
@@ -4235,7 +4431,8 @@
               "expected_at": "2026-12-01T00:20:07Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 7
+              "delay_minutes": 7,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -4247,7 +4444,8 @@
               "expected_at": "2026-12-01T00:23:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -4259,7 +4457,8 @@
               "expected_at": "2026-12-01T00:50:54Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13
+              "delay_minutes": 13,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -4271,7 +4470,8 @@
               "expected_at": "2026-12-01T00:53:14Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -4283,7 +4483,8 @@
               "expected_at": "2026-12-01T01:20:14Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             }
           ]
         }
@@ -4400,7 +4601,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z"
+                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -4417,7 +4619,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z"
+                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -4435,7 +4638,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z"
+                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -4460,7 +4664,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z"
+                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -4477,7 +4682,8 @@
                       "from_stop_id": "DUNDADE2",
                       "to_stop_id": "ALUMHAL1",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z"
+                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "reliability": null
                     }
                   ]
                 },
@@ -4533,7 +4739,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T01:46:08Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -4549,7 +4756,8 @@
                     "from_stop_id": "DELAHAL2",
                     "to_stop_id": "KINGRICH",
                     "depart_at": "2026-12-01T01:41:09Z",
-                    "arrive_at": "2026-12-01T01:55:00Z"
+                    "arrive_at": "2026-12-01T01:55:00Z",
+                    "reliability": null
                   },
                   {
                     "trip_id": "2314157",
@@ -4558,7 +4766,8 @@
                     "from_stop_id": "KINGRICH",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:00:00Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -4574,7 +4783,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z"
+                    "arrive_at": "2026-12-01T02:29:00Z",
+                    "reliability": null
                   }
                 ]
               }
@@ -4591,7 +4801,8 @@
                   "from_stop_id": "WESTELG2",
                   "to_stop_id": "DUNDADE1",
                   "depart_at": "2026-12-01T06:10:08Z",
-                  "arrive_at": "2026-12-01T06:30:00Z"
+                  "arrive_at": "2026-12-01T06:30:00Z",
+                  "reliability": null
                 }
               ]
             },
@@ -4618,7 +4829,8 @@
               "expected_at": "2026-11-30T23:56:28Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 3
+              "delay_minutes": 3,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -4630,7 +4842,8 @@
               "expected_at": "2026-12-01T00:03:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -4642,7 +4855,8 @@
               "expected_at": "2026-12-01T00:26:31Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 9
+              "delay_minutes": 9,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -4654,7 +4868,8 @@
               "expected_at": "2026-12-01T00:33:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -4666,7 +4881,8 @@
               "expected_at": "2026-12-01T01:00:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             }
           ]
         },
@@ -4686,7 +4902,8 @@
               "expected_at": "2026-12-01T00:02:41Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 5
+              "delay_minutes": 5,
+              "reliability": null
             },
             {
               "trip_id": "2314225",
@@ -4698,7 +4915,8 @@
               "expected_at": "2026-12-01T00:19:58Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 7
+              "delay_minutes": 7,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -4710,7 +4928,8 @@
               "expected_at": "2026-12-01T00:23:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -4722,7 +4941,8 @@
               "expected_at": "2026-12-01T00:50:54Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13
+              "delay_minutes": 13,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -4734,7 +4954,8 @@
               "expected_at": "2026-12-01T00:53:14Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -4746,7 +4967,8 @@
               "expected_at": "2026-12-01T01:20:14Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             }
           ]
         }
@@ -4863,7 +5085,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z"
+                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -4880,7 +5103,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z"
+                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -4898,7 +5122,8 @@
                   "from_stop_id": "DUNDADE2",
                   "to_stop_id": "ALUMHAL1",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z"
+                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "reliability": null
                 }
               ]
             },
@@ -4923,7 +5148,8 @@
                     "from_stop_id": "DUNDADE2",
                     "to_stop_id": "ALUMHAL1",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z"
+                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -4940,7 +5166,8 @@
                       "from_stop_id": "DUNDADE2",
                       "to_stop_id": "ALUMHAL1",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z"
+                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "reliability": null
                     }
                   ]
                 },
@@ -4996,7 +5223,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T01:46:08Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -5012,7 +5240,8 @@
                     "from_stop_id": "DELAHAL2",
                     "to_stop_id": "KINGRICH",
                     "depart_at": "2026-12-01T01:41:09Z",
-                    "arrive_at": "2026-12-01T01:55:00Z"
+                    "arrive_at": "2026-12-01T01:55:00Z",
+                    "reliability": null
                   },
                   {
                     "trip_id": "2314157",
@@ -5021,7 +5250,8 @@
                     "from_stop_id": "KINGRICH",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:00:00Z",
-                    "arrive_at": "2026-12-01T02:06:00Z"
+                    "arrive_at": "2026-12-01T02:06:00Z",
+                    "reliability": null
                   }
                 ]
               },
@@ -5037,7 +5267,8 @@
                     "from_stop_id": "WESTELG2",
                     "to_stop_id": "DUNDADE1",
                     "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z"
+                    "arrive_at": "2026-12-01T02:29:00Z",
+                    "reliability": null
                   }
                 ]
               }
@@ -5054,7 +5285,8 @@
                   "from_stop_id": "WESTELG2",
                   "to_stop_id": "DUNDADE1",
                   "depart_at": "2026-12-01T06:10:08Z",
-                  "arrive_at": "2026-12-01T06:30:00Z"
+                  "arrive_at": "2026-12-01T06:30:00Z",
+                  "reliability": null
                 }
               ]
             },
@@ -5081,7 +5313,8 @@
               "expected_at": "2026-11-30T23:56:50Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 4
+              "delay_minutes": 4,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -5093,7 +5326,8 @@
               "expected_at": "2026-12-01T00:03:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -5105,7 +5339,8 @@
               "expected_at": "2026-12-01T00:26:10Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 8
+              "delay_minutes": 8,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -5117,7 +5352,8 @@
               "expected_at": "2026-12-01T00:33:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -5129,7 +5365,8 @@
               "expected_at": "2026-12-01T01:00:00Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             }
           ]
         },
@@ -5149,7 +5386,8 @@
               "expected_at": "2026-12-01T00:03:13Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 5
+              "delay_minutes": 5,
+              "reliability": null
             },
             {
               "trip_id": "2314225",
@@ -5161,7 +5399,8 @@
               "expected_at": "2026-12-01T00:20:20Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 7
+              "delay_minutes": 7,
+              "reliability": null
             },
             {
               "trip_id": "2314261",
@@ -5173,7 +5412,8 @@
               "expected_at": "2026-12-01T00:23:08Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314226",
@@ -5185,7 +5425,8 @@
               "expected_at": "2026-12-01T00:50:33Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 12
+              "delay_minutes": 12,
+              "reliability": null
             },
             {
               "trip_id": "2314262",
@@ -5197,7 +5438,8 @@
               "expected_at": "2026-12-01T00:53:14Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             },
             {
               "trip_id": "2314263",
@@ -5209,7 +5451,8 @@
               "expected_at": "2026-12-01T01:20:14Z",
               "time_source": "live",
               "status": "on_time",
-              "delay_minutes": 0
+              "delay_minutes": 0,
+              "reliability": null
             }
           ]
         }

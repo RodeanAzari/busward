@@ -24,6 +24,7 @@ import type { Timetables } from '../engine/timetables.ts';
 import { STALE_AFTER_SECONDS } from '../feeds/poller.ts';
 import { deviceIdOf } from './auth.ts';
 import type { ApiDeps } from './deps.ts';
+import { addReliability } from './reliability.ts';
 
 export interface TodayDeps extends ApiDeps {
   /** Latest Trip Updates feed from the poller; null if none received (or not polling). */
@@ -33,6 +34,8 @@ export interface TodayDeps extends ApiDeps {
   /** The usable London forecast (feeds/weather.ts), as the monitor sees it; omitted: none. */
   currentWeather?: (() => WeatherForecast | null) | undefined;
 }
+
+type Commute = TodayResponse['commutes'][number];
 
 /** The planner's option as stored in commute_plans.plan (Temporal values serialised). */
 interface StoredOptionJson {
@@ -133,6 +136,8 @@ interface Row {
   target_at: Date;
   leave_at: Date | null;
   plan: StoredPlan;
+  feed_version_id: number;
+  class_start_secs: number;
   monitor: unknown;
   pending_sent: boolean;
   pos_lat: number | null;
@@ -252,10 +257,12 @@ export function todayRoutes(app: FastifyInstance, deps: TodayDeps): void {
     const date = transitDate(now).toString();
     const res = await deps.pool.query<Row>(
       `select p.id, p.item_id, p.kind, p.state, p.target_at, p.leave_at, p.plan, p.monitor,
+              p.feed_version_id, i.start_secs as class_start_secs,
               ${PENDING_SENT_SQL} as pending_sent,
               tp.lat as pos_lat, tp.lon as pos_lon, tp.accuracy_m as pos_accuracy_m,
               tp.recorded_at as pos_recorded_at
          from commute_plans p
+         join schedule_items i on i.id = p.item_id
          left join trip_positions tp on tp.plan_id = p.id
         where p.device_id = $1 and p.service_date = $2 order by p.target_at, p.kind`,
       [deviceIdOf(request), date],
@@ -271,33 +278,36 @@ export function todayRoutes(app: FastifyInstance, deps: TodayDeps): void {
       const stops = (await deps.timetables.forDate(transitDate(now)))?.timetable.index.stops;
       if (stops !== undefined) stopAt = (id) => stops.get(id);
     }
+    const sources = res.rows.map((r) => {
+      const m = monitorView(r, liveOnce, now, stopAt, weather);
+      const commute: Commute = {
+        id: r.id,
+        item_id: r.item_id,
+        kind: r.kind,
+        state: r.state,
+        target_at: iso(r.target_at),
+        leave_at: r.leave_at === null ? null : iso(r.leave_at),
+        primary: r.plan.primary === undefined ? null : option(r.plan.primary),
+        backup:
+          r.plan.backup == null
+            ? null
+            : { option: option(r.plan.backup.option), minutes_late: r.plan.backup.minutesLate },
+        safe: r.plan.safe == null ? null : option(r.plan.safe),
+        walk_instead_minutes: r.plan.walkInstead?.minutes ?? null,
+        next: (r.plan.next ?? []).map(option),
+        last_bus: r.plan.lastBus === undefined ? null : option(r.plan.lastBus),
+        monitor: m.view,
+        position_walk_min: m.positionWalkMin,
+        weather: m.weather,
+      };
+      return { commute, feedVersionId: r.feed_version_id, classStartSecs: r.class_start_secs };
+    });
+    await addReliability(deps.pool, date, sources, request.log);
     return TodayResponse.parse({
       date,
       times: 'scheduled',
       campus_data: 'stand_in',
-      commutes: res.rows.map((r) => {
-        const m = monitorView(r, liveOnce, now, stopAt, weather);
-        return {
-          id: r.id,
-          item_id: r.item_id,
-          kind: r.kind,
-          state: r.state,
-          target_at: iso(r.target_at),
-          leave_at: r.leave_at === null ? null : iso(r.leave_at),
-          primary: r.plan.primary === undefined ? null : option(r.plan.primary),
-          backup:
-            r.plan.backup == null
-              ? null
-              : { option: option(r.plan.backup.option), minutes_late: r.plan.backup.minutesLate },
-          safe: r.plan.safe == null ? null : option(r.plan.safe),
-          walk_instead_minutes: r.plan.walkInstead?.minutes ?? null,
-          next: (r.plan.next ?? []).map(option),
-          last_bus: r.plan.lastBus === undefined ? null : option(r.plan.lastBus),
-          monitor: m.view,
-          position_walk_min: m.positionWalkMin,
-          weather: m.weather,
-        };
-      }),
+      commutes: sources.map((s) => s.commute),
     });
   });
 }

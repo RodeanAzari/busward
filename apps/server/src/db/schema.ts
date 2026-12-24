@@ -202,6 +202,34 @@ export const rtObservations = pgTable(
   ],
 );
 
+/**
+ * How late buses have run, by route, direction, stop and hour (P2-1; DECISIONS 2026-12-24
+ * "Reliability figures"). No user data. Rebuilt whole every night from `rt_observations`
+ * (jobs/reliability.ts), which leaves out weekends, holidays and groups with too few trips, so a
+ * row here is always enough to show.
+ */
+export const stopReliability = pgTable(
+  'stop_reliability',
+  {
+    routeId: text('route_id').notNull(),
+    /** From the static trip: LTC's live feed never sends it. */
+    directionId: smallint('direction_id').notNull(),
+    stopId: text('stop_id').notNull(),
+    /** Service-day hour of the timetabled departure: 24 or more after midnight. */
+    hour: smallint('hour').notNull(),
+    /** Share of trips over 5 min late, smoothed towards the overall share. */
+    lateShare: doublePrecision('late_share').notNull(),
+    /** Weekdays with at least one of the trips counted. */
+    weekdays: smallint('weekdays').notNull(),
+    /** At least a fifth of the trips ran this many seconds late or more. */
+    p80LateSecs: integer('p80_late_secs').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.routeId, t.directionId, t.stopId, t.hour] }),
+    check('stop_reliability_late_share', sql`${t.lateShare} between 0 and 1`),
+  ],
+);
+
 // ---- User side (CLAUDE.md §7.3, §9). Every user-owned table has device_id referencing
 // devices with ON DELETE CASCADE, so deleting a device removes everything it owns (§8).
 

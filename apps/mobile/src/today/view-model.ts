@@ -59,6 +59,11 @@ export interface CommuteView {
    * monitor's times; null when none, before the monitor starts, and for trips home.
    */
   readonly weather: TodayWeather | null;
+  /**
+   * An earlier bus to suggest because the planned one has often been too late for class (P2-1),
+   * while it can still be caught; else null. Timetabled; alerts stay on the planned bus.
+   */
+  readonly earlierBus: ShownBus | null;
   /** Return trips: the buses home after `bus`. */
   readonly laterBuses: readonly TodayOption[];
   readonly lastBus: TodayOption | null;
@@ -141,6 +146,15 @@ function outboundBuses(c: Commute, item: ScheduleItem | null): Pick<CommuteView,
   };
 }
 
+/** The plan's `safe` bus, leaving earlier by any walking time added for the weather. */
+function earlierBus(c: Commute, status: CommuteStatus, now: number): ShownBus | null {
+  if (c.often_late !== true || c.safe === null || status !== 'upcoming') return null;
+  const bus = scheduledBus(c.safe);
+  const extraMs = (c.weather?.extra_min ?? 0) * 60_000;
+  const leaveAt = new Date(Date.parse(bus.leaveAt) - extraMs).toISOString();
+  return passed(leaveAt, now) ? null : { ...bus, leaveAt };
+}
+
 const isProblem = (b: ShownBus) => b.live.kind !== 'live' && b.live.kind !== 'scheduled';
 
 export function viewCommute(
@@ -169,6 +183,7 @@ export function viewCommute(
     walkInsteadMinutes: c.walk_instead_minutes,
     positionWalkMin: c.kind === 'outbound' ? (c.position_walk_min ?? null) : null,
     weather: c.kind === 'outbound' ? (c.weather ?? null) : null,
+    earlierBus: earlierBus(c, status, now),
     laterBuses: buses.slice(1).filter((o) => o !== c.last_bus),
     lastBus: c.last_bus,
     canSkip: SKIPPABLE.has(c.state) && status !== 'finished',
