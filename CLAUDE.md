@@ -11,7 +11,8 @@ automatically). A reference like "CLAUDE.md §5.5" in code or docs means §5.5 o
 
 **Read in this order:** this file → `docs/PROGRESS.md` (state and next steps) →
 `docs/BUILD_PLAN.md` (milestones and done-checks) → the `docs/SPEC.md` sections you need →
-`docs/DESIGN.md` and `design/` (looks) → `docs/OPEN_QUESTIONS.md` (blocked on a human).
+`docs/DESIGN.md` and `design/` (looks) → `docs/FOUNDER_TODO.md` and
+`docs/OPEN_QUESTIONS.md` (blocked on a human).
 
 ## Spec map (`docs/SPEC.md`)
 
