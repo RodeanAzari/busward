@@ -1,15 +1,17 @@
 # Progress
 
-## Start here (2026-12-23)
+## Start here (2026-12-24)
 
 The launch gaps (#114–#122) are merged and deployed (Fly version 19). The founder tried the app
 changes on the phone and approved them. **Next, in this order (founder, 2026-12-23):**
 
-1. **Reliability stats (P2-1),** allowed before M10. Data: `rt_observations` (SPEC §4.4), logged
-   in production since about 2026-12-04, so mostly exams and winter break: measure how many
-   observations each route, stop, time and weekday type has before choosing a minimum to show,
-   and never show a figure without enough data. API: `GET /reliability` (SPEC §7.2; no user data in
-   the URL). Screens: `07-trip` card, `10-stops` note (DESIGN.md). Then the weighted bus choice.
+1. **Reliability stats (P2-1),** allowed before M10. Measured 2026-12-24 (`docs/measurements.md`):
+   weekday data is enough, weekend data is not. Proposed (founder sign-off in FOUNDER_TODO step 6):
+   share over 5 min late, by route, direction, stop and hour, weekdays only, from ≥ 20 observations
+   on ≥ 10 days, in rough words. API: `GET /reliability` (SPEC §7.2; no user data in the URL).
+   Screens: `07-trip` card, `10-stops` note (DESIGN.md). Then the weighted bus choice. Counting over
+   the whole table took 8–21 s in production, so compute nightly into a small table, not per request.
+   Recheck the figures after two January class weeks.
 2. **Waiting on a founder:** Maestro flows (`sudo usermod -aG kvm $USER`, then restart WSL);
    checking a real crash reaches Sentry (account); iOS build (Apple account).
 
@@ -94,25 +96,8 @@ measurements in `docs/measurements.md`.
 
 ## Waiting on founders
 
-| # | Need | Blocks |
-|---|---|---|
-| — | Fix GitHub billing (Actions jobs don't start since 2026-12-08) | Green CI on PRs |
-| — | A project contact email for the poller's `User-Agent` (a founder's Gmail is in use) | Public launch |
-| — | Sign off the last-bus warning defaults (DECISIONS 2026-12-08): 30–120 min window, sent 15 min before leave-by, Android "Leave alerts" / iOS not time-sensitive, wording "Still on campus? …", no off switch | P2-4 done |
-| — | Sign off the weather buffer defaults (DECISIONS 2026-12-08): ≥ 60 % likelihood; +10/25/50 % of each walk for rain/snow/freezing; fixed after first alert; 18 h staleness; wording. Optional: on/off setting, "prefer less walking" | P2-5 done |
-| — | Open a Sentry account: choose the data region (permanent), turn on "Prevent Storing of IP Addresses", give Claude the DSN, organisation and project names (SERVICES) | Crash reports in release builds |
-| — | Should the new-term prompt also appear for summer term? It does now | — |
-| — | Approve `docs/STORE_LISTING.md`, above all calling data "linked to the user" on Apple's form | Store submission |
-| H7 | Review the three pages in `site/` (then a lawyer, Q6) and fill the blanks: legal name, privacy contact, email, mailing address, Sentry region and plan. Confirm four promises the drafts make: support emails deleted within 12 months; privacy requests answered in 30 days; changes announced in the app; deletion by emailed device ID (someone must run it) | Any store submission |
-| — | SPEC §9 says a setting keeps course names on the phone only. It was never built and the policy does not mention it: build it or drop it from the spec? | Policy matching the spec |
-| H1 | Domain; uptime monitor (two checks, SERVICES "Uptime monitor"); Postgres Developer → Basic before launch | Ops alerts, store URLs |
-| H2 | Enrol with Apple and Google as an organisation (decided 2026-12-16): legal entity, D-U-N-S, website (see top) | Store accounts, iOS builds |
-| H3 | Confirm the bundle ID before any store registration (interim `dev.rodeanazari.bustle`; recommendation at top); iOS waits on Apple enrolment | iOS builds, TestFlight |
-| H4 | More timetable samples: Chrome's PDF, Safari on iPhone, other students | M8 robustness |
-| H5 | Check every row of `data/campus/buildings.json` (41, unverified), then rerun `pnpm campus:walks`; walk the biggest path-vs-estimate gaps (DECISIONS 2026-12-07) and add overrides | M2 |
-| — | Security review founder items (`docs/SECURITY_REVIEW.md`): 2FA on GitHub, Expo, Firebase; Expo enhanced push security; a backup restore test; database TLS and role rights | Store submission |
-| — | Wording reviews: Today calendar reasons (#71), manual form building row (#70), feedback card (#75), "Where's my bus" rows; sign off the M5 defaults, the `skips` table and intent-send-save ordering | Launch polish |
-| Q | Remaining open questions (`OPEN_QUESTIONS.md`) | Various |
+`docs/FOUNDER_TODO.md` is the one list of everything only the founders can do, in order. Tick items
+there and do each step's **Then**. Background: `OPEN_QUESTIONS.md`, `SECURITY_REVIEW.md`.
 
 ## Known issues
 

@@ -63,3 +63,27 @@ ending 21:00 1 %, 22:00 22 %; Saturday 21:00 13 %, 22:00 30 %; Sunday 19:00 10 %
 - **Skips can end during the day.** Same trips and stops, 14:59 to 17:15 on 2026-12-02 (route
   02): 78 stayed skipped, 37 became served (DUNDWEL2, WELLDUN3). Route 13, 14:00 to 16:54: 336
   stayed skipped, none became served, 46 were newly skipped.
+
+## Bus observations logged in production (read 2026-12-24)
+
+`rt_observations`: 2.15 M rows, 303 MB (whole database 402 MB of 5 GB). From 2026-12-04, about
+129,000 rows per weekday, 92,000 per Saturday, 69,000 per Sunday; 1,953 stops on a weekday. Only
+2026-12-04 to 12-09 were class days; all of it is one static version.
+
+- **Observations per scheduled departure** (route, direction, stop, time; 2026-12-05 to 12-23):
+  weekday median 13, 94 % have 10 or more; Saturday and Sunday median 3.
+- **Per hour of the day instead** (sample below): weekday median 26, 85 % have 20 or more;
+  Saturday and Sunday median 6, none has 20.
+- **Lateness on weekdays:** median 1.5 min, 16 % over 5 min, 4 % over 10 min, the same in the last
+  class days and in exams (2026-12-23 was lower, 12 %). Over 5 min peaks at 31 % for 16:00–17:00;
+  by route it runs from 42 % (90) to 2 % (28).
+- **Does the past predict the future?** On a tenth of stops (204 stops, 213,842 rows), 2026-12-07 to
+  12-11 against 12-14 to 12-18, for "over 5 min late" (Brier score, lower is better): same hour
+  0.1265, same departure 0.1289, same route and stop 0.1364, one overall figure 0.1428. Against
+  12-21 to 12-23 the order is the same. So group by route, direction, stop and hour.
+- **How far off:** hours that were late 40–60 % of the time in the first week were late 41 % in the
+  second; 60–80 % became 54 %; 80–100 % became 72 %. High figures overstate, more so on few
+  observations, so show rough words or "about 1 in 3", not exact percentages.
+- **As a time estimate** the past helps little: median error 88 s against 108 s for the timetable.
+- "Late" is LTC's last prediction before the bus left, not a measured departure. January class
+  weeks have not been measured; rerun after two of them.
