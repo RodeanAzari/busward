@@ -57,8 +57,14 @@ describe('privacy policy time limits', () => {
   });
 });
 
+const pages = readdirSync(new URL('site/', root)).filter((f) => f.endsWith('.html'));
+/** Kept off the live site until the founders fill their blanks. */
+const heldBack = read('site/.assetsignore')
+  .split('\n')
+  .filter((line) => line !== '' && !line.startsWith('#'));
+const published = pages.filter((f) => !heldBack.includes(f));
+
 describe('every public page', () => {
-  const pages = readdirSync(new URL('site/', root)).filter((f) => f.endsWith('.html'));
   it.each(pages)('%s carries the independence disclaimer word for word (§11)', (file) => {
     const quoted = /"(Floki is not affiliated[\s\S]*?open-data\/)"/.exec(read('docs/SPEC.md'))?.[1];
     expect(quoted).toBeDefined();
@@ -98,7 +104,7 @@ describe('every public page', () => {
     const frame = (page: string) =>
       (read(`site/${page}`).match(/<(header|footer)>[\s\S]*?<\/\1>/g) ?? [])
         .join('\n')
-        .replace(/(href|src)="\/"/g, '$1="index.html"')
+        .replace(/href="\/(#[^"]*)?"/g, 'href="index.html$1"')
         .replace(/(href|src)="\//g, '$1="')
         .replace(/\s*([<>])\s*/g, '$1'); // Prettier wraps long lines differently
     expect(frame(file)).toContain('<footer>');
@@ -112,30 +118,37 @@ describe('the site as a whole', () => {
     const urls = [...css.matchAll(/url\('?([^')]*)'?\)/g)].map((m) => m[1] ?? '');
     expect(urls.length).toBeGreaterThan(0);
     for (const url of urls) expect(existsSync(new URL(`site/${url}`, root)), url).toBe(true);
-    expect(css + read('site/trip.js')).not.toMatch(/@import|https?:|\bfetch\(|localStorage|cookie/);
+    expect(css + read('site/cord.js')).not.toMatch(/@import|https?:|\bfetch\(|localStorage|cookie/);
   });
 
-  it('the sitemap lists every page except the 404 page', () => {
-    const listed = [
-      ...read('site/sitemap.xml').matchAll(/<loc>https:\/\/floki\.ca\/(.*?)<\/loc>/g),
-    ];
-    expect(listed.map((m) => m[1] || 'index.html').sort()).toEqual(
-      readdirSync(new URL('site/', root))
-        .filter((f) => f.endsWith('.html') && f !== '404.html')
-        .sort(),
+  // "[LEGAL NAME]" must never reach a reader, and a finished page must not be forgotten.
+  it('holds back exactly the pages that still have a blank to fill', () => {
+    expect(pages.filter((f) => read(`site/${f}`).includes('<mark>')).sort()).toEqual(
+      [...heldBack].sort(),
     );
   });
 
-  // The home page says its alerts are the app's own, word for word.
-  it('the alerts on the home page are the ones in the recorded evening', () => {
+  it.each(published)('%s does not link to a page that is not published', (file) => {
+    for (const page of heldBack) expect(read(`site/${file}`)).not.toContain(page);
+  });
+
+  it('the sitemap lists every published page except the 404 page', () => {
+    const listed = [
+      ...read('site/sitemap.xml').matchAll(/<loc>https:\/\/floki\.ca\/(.*?)<\/loc>/g),
+    ];
+    expect(listed.map((m) => (m[1] ? `${m[1]}.html` : 'index.html')).sort()).toEqual(
+      published.filter((f) => f !== '404.html').sort(),
+    );
+  });
+
+  // The home page says its first sign is a real alert from that evening, word for word.
+  it("the home page's first sign is the leave-now alert of the recorded evening", () => {
     const { messages } = JSON.parse(read('apps/mobile/src/demo/demo-data.json')) as {
-      messages: { title: string; body: string }[];
+      messages: { kind: string; title: string; body: string }[];
     };
-    const home = read('site/index.html');
-    expect(messages).toHaveLength(2);
-    for (const { title, body } of messages) {
-      expect(home).toContain(`data-title="${title}"`);
-      expect(home).toContain(`data-body="${body}"`);
-    }
+    const sign = /<div class="led"[^>]*>([\s\S]*?)<\/div>/.exec(read('site/index.html'))?.[1] ?? '';
+    const alert = messages.find((m) => m.kind === 'leave_now');
+    expect(alert).toBeDefined();
+    expect(text(sign)).toBe(`${alert?.title ?? ''} ${alert?.body ?? ''}`);
   });
 });

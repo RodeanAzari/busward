@@ -19,279 +19,225 @@
     <meta property="og:image" content="https://floki.ca/share.png" />
     <meta property="og:image:alt" content="Floki: know when to leave for the bus" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f7f3ff" />
+    <meta name="theme-color" content="#6d28d9" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="stylesheet" href="style.css" />
-    <script src="trip.js" defer></script>
+    <script src="cord.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to the page</a>
     <header>
       <a class="brand" href="index.html"
-        ><img src="icon.svg" alt="" width="36" height="36" />Floki</a
+        ><img src="icon.svg" alt="" width="38" height="38" />Floki</a
       >
       <nav aria-label="Main">
         <ul>
+          <li><a href="index.html#trouble">Bad days</a></li>
           <li><a href="how-it-works.html">How it works</a></li>
-          <li><a href="privacy.html">Privacy</a></li>
-          <li><a href="support.html">Support</a></li>
+          <li><a href="index.html#privacy">Privacy</a></li>
         </ul>
       </nav>
     </header>
     <main id="main" class="home">
-      <div class="intro">
-        <h1>Know when to leave for the bus</h1>
-        <div>
-          <p>
-            Floki alerts Western University students when it's time to leave for the bus to class.
-            Import your timetable once and pick your stop. After that you don't have to open the
-            app.
+      <div class="bus">
+        <div class="led" id="led">
+          <p class="title">Leave now</p>
+          <p class="body">
+            Route 2 in 11 min from Dundas at Adelaide WB · backup 7:26 (15 min late)
           </p>
-          <p>Coming to iPhone and Android. Free, with no ads.</p>
         </div>
-      </div>
-
-      <div class="trip">
-        <div class="map">
-          <svg viewBox="0 0 1500 580" role="img" aria-labelledby="map-title">
-            <title id="map-title">
-              Map of London, Ontario, with Route 2 running west from Argyle Mall, past the home stop
-              at Dundas and Adelaide, to Natural Sciences Centre on campus
-            </title>
-            <image href="map.webp" width="1500" height="580" />
-            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path
-                id="approach"
-                stroke="#a78bda"
-                stroke-width="6"
-                d="M1388 130 1403.2 136.5 1406.6 139.1 1409.1 142.9 1434.6 209.8 1388.2 227.9 1383.6 216.5 1380.4 212 1365.6 200.5 1361.3 194.8 1359.5 189.6 1357.9 155.2 1349.9 133.2 1206.6 187.2 1224.1 233.9 1232.8 230.8 1233.2 229.4 1230.1 222.7 1232.5 221.6 1225.9 204.3 1214.6 208.3 1206.6 187.2 917.9 299 929.2 332.5 916.5 349.8 797.9 396.4 789.2 400.8 773.7 355.3 623.2 415.4"
-              />
-              <path
-                id="ride"
-                stroke="#6d28d9"
-                stroke-width="9"
-                d="M623.2 415.4 488.8 467.7 481.9 449.6 447.8 463.2 405.7 478 399 483.4 390.7 493.2 382.3 497.3 360.7 499.7 308.4 496.8 306.9 483.3 305.4 427.1 304.3 416.1 267.7 321.7 264.5 318.6 260.2 316.9 213.1 305.3 195 305.9 189 305.1 181.6 301.8 176.2 297.4 171.4 290.1 169.9 285.8 167.4 263.5 161.6 170.8 176.8 168.2 177.2 169.4 179.8 170.1 181.3 169.1 181.7 167.3 196.8 160.7 220 167.7 224 168.2 226.8 167.5 229.3 165.4 233.7 145.9 234.4 141.8 225.6 138 219.1 127.5 214.2 122.5 209.9 109.4 207.1 109 201.5 110.9"
-              />
-            </g>
-            <g transform="translate(623.2 415.4)">
-              <g class="mark">
-                <circle r="10" fill="#fff" stroke="#6d28d9" stroke-width="5" />
-                <text x="2" y="34">Dundas at Adelaide</text>
-              </g>
-            </g>
-            <g transform="translate(201.5 110.9)">
-              <g class="mark">
-                <circle r="10" fill="#f9a8d4" stroke="#4a0d2e" stroke-width="4" />
-                <text x="-14" y="-24">Natural Sciences Centre</text>
-              </g>
-            </g>
-            <g id="bus" transform="translate(1230.9 224.3)">
-              <g class="mark">
-                <circle r="18" fill="#6d28d9" stroke="#fff" stroke-width="4" />
-                <text class="number" y="7" text-anchor="middle">2</text>
-                <text id="bus-label" y="-30">20 stops away</text>
-              </g>
-            </g>
+        <button class="pull" id="pull" type="button" hidden>
+          <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              d="M0 4Q250 62 500 62T1000 4"
+              fill="none"
+              stroke="#ffc91f"
+              stroke-width="7"
+              vector-effect="non-scaling-stroke"
+            />
           </svg>
-          <p class="credit">
-            <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-          </p>
-        </div>
-        <div class="alert">
-          <img src="icon.svg" alt="" width="40" height="40" />
+          <span>Pull the cord</span>
+        </button>
+        <div class="hero">
+          <h1>Know when to leave for the bus</h1>
           <div>
-            <p class="title">Leave in 5 min</p>
-            <p class="body">
-              Route 2 at 7:03 from Dundas at Adelaide WB · on time · arrive NSC 7:27
+            <p>
+              Floki alerts Western University students when it's time to leave for class. Import
+              your timetable once and pick your stop. It watches the bus from there.
             </p>
+            <p>Coming to iPhone and Android. Free, no ads.</p>
           </div>
         </div>
+        <div class="windows" id="windows" aria-hidden="true">
+          <svg viewBox="0 0 2400 300" preserveAspectRatio="xMinYMax slice">
+            <defs>
+              <g id="town">
+                <rect y="250" width="1200" height="50" fill="#79c483" />
+                <rect y="272" width="1200" height="28" fill="#55486f" />
+                <path d="M40 252V150l70-52 70 52V252Z" fill="#e8705f" />
+                <path d="M24 158 110 94l86 64" fill="none" stroke="#2a1055" stroke-width="10" />
+                <rect class="lit" x="66" y="172" width="34" height="36" fill="#fff" />
+                <rect x="122" y="190" width="32" height="62" fill="#2a1055" />
+                <path d="M250 252v-60" stroke="#6b4a2f" stroke-width="12" />
+                <circle cx="250" cy="160" r="46" fill="#3f9b58" />
+                <rect x="330" y="96" width="210" height="156" fill="#f6d9a8" />
+                <g class="lit" fill="#fff">
+                  <rect class="lit" x="352" y="118" width="38" height="40" />
+                  <rect class="lit" x="416" y="118" width="38" height="40" />
+                  <rect class="lit" x="480" y="118" width="38" height="40" />
+                </g>
+                <rect x="330" y="182" width="210" height="16" fill="#6d28d9" />
+                <rect class="lit" x="352" y="206" width="90" height="46" fill="#fff" />
+                <rect x="466" y="204" width="42" height="48" fill="#2a1055" />
+                <path d="M620 252V120h22V40l34-30 34 30v80h230V252Z" fill="#c9bfae" />
+                <g class="lit" fill="#fff">
+                  <path
+                    class="lit"
+                    d="M660 70h32v34h-32ZM736 150q17-26 34 0v50h-34ZM796 150q17-26 34 0v50h-34ZM856 150q17-26 34 0v50h-34Z"
+                  />
+                </g>
+                <path d="M650 252v-56q26-34 52 0v56Z" fill="#2a1055" />
+                <path d="M1000 252v-70" stroke="#6b4a2f" stroke-width="12" />
+                <path d="M1000 90 1052 200H948Z" fill="#2f8450" />
+                <path d="M1140 252V130" stroke="#2a1055" stroke-width="8" />
+                <rect x="1118" y="108" width="44" height="44" rx="8" fill="#f9a8d4" />
+                <text
+                  x="1140"
+                  y="141"
+                  text-anchor="middle"
+                  font-family="Figtree"
+                  font-weight="900"
+                  font-size="30"
+                  fill="#2a1055"
+                >
+                  2
+                </text>
+              </g>
+              <g id="snow">
+                <circle cx="40" cy="60" r="6" />
+                <circle cx="150" cy="30" r="5" />
+                <circle cx="210" cy="110" r="7" />
+                <circle cx="290" cy="50" r="5" />
+                <circle cx="370" cy="170" r="6" />
+                <circle cx="450" cy="70" r="7" />
+                <circle cx="560" cy="130" r="5" />
+                <circle cx="600" cy="40" r="6" />
+                <circle cx="720" cy="90" r="5" />
+                <circle cx="800" cy="50" r="7" />
+                <circle cx="900" cy="110" r="5" />
+                <circle cx="970" cy="40" r="6" />
+                <circle cx="1070" cy="130" r="7" />
+                <circle cx="1150" cy="60" r="5" />
+                <rect y="246" width="1200" height="14" />
+              </g>
+            </defs>
+            <use href="#town" />
+            <use href="#town" x="1200" />
+            <g class="flakes" fill="#fff">
+              <use href="#snow" />
+              <use href="#snow" x="1200" />
+            </g>
+          </svg>
+          <div class="frame"></div>
+        </div>
       </div>
 
-      <ol class="moments">
-        <li
-          data-at="473.1"
-          data-view="stop"
-          data-bus="20 stops away"
-          data-title="Leave in 5 min"
-          data-body="Route 2 at 7:03 from Dundas at Adelaide WB · on time · arrive NSC 7:27"
-        >
-          <h3>6:47 pm</h3>
-          <p>The heads-up. Your bus is still 20 stops away and running on time.</p>
-        </li>
-        <li
-          data-at="689.3"
-          data-view="stop"
-          data-bus="15 stops away"
-          data-title="Leave now"
-          data-body="Route 2 in 11 min from Dundas at Adelaide WB · backup 7:26 (15 min late)"
-        >
-          <h3>6:52 pm</h3>
-          <p>
-            "Leave now", timed to your walk to the stop. If you miss this bus, the 7:26 gets you
-            there 15 minutes late.
-          </p>
-        </li>
-        <li
-          data-at="1244.3"
-          data-view="campus"
-          data-bus="Due 7:03 pm"
-          data-title="No new alert"
-          data-body="You hear from Floki again only if something changes, such as a later bus."
-        >
-          <h3>7:03 pm</h3>
-          <p>The bus is due at your stop.</p>
-        </li>
-        <li
-          data-at="2151.2"
-          data-view="campus"
-          data-bus=""
-          data-title="No new alert"
-          data-body="The next one comes near the end of your last class, with the buses home."
-        >
-          <h3>7:27 pm</h3>
-          <p>You're due at Natural Sciences Centre, 13 minutes before a 7:40 class.</p>
-        </li>
-      </ol>
-      <p class="note">
-        This is Route 2 on Monday, November 30, 2026, with an example class. The bus positions are
-        London Transit's live data from that evening, and the alerts are what Floki makes of them.
-        Our recording runs from 6:47 to 6:52, so the last two times are the predicted ones. The
-        heads-up usually comes 10 minutes before you leave.
-      </p>
+      <section class="strip" id="trouble">
+        <h2>Every stop on a bad day</h2>
+        <ol class="stops">
+          <li
+            data-title="Leave at 6:57 · 5 min late"
+            data-body="Route 2 at 7:08 from Dundas at Adelaide WB · arrive NSC 7:32"
+          >
+            <h3>It's late</h3>
+            <p>A new leave time, once it moves by 3 minutes or more.</p>
+          </li>
+          <li
+            data-title="Route 2 at 7:03 is cancelled · Leave at 7:07"
+            data-body="Take Route 2 at 7:18 from Dundas at Adelaide WB instead · on time · arrive NSC 7:44 (4 min late)"
+          >
+            <h3>It's cancelled</h3>
+            <p>The bus to take instead, and when to leave for it.</p>
+          </li>
+          <li
+            data-title="Next bus · Leave at 7:07"
+            data-body="Take Route 2 at 7:18 from Dundas at Adelaide WB instead · on time · arrive NSC 7:44 (4 min late)"
+          >
+            <h3>You missed it</h3>
+            <p>Tap "I missed it" for the next one.</p>
+          </li>
+          <li
+            data-title="Leave in 10 min"
+            data-body="Route 2 at 7:03 from Dundas at Adelaide WB · on time · arrive NSC 7:28 · +4 min walking for snow"
+            data-sky="snow"
+          >
+            <h3>It's snowing</h3>
+            <p>More walking time in rain or snow.</p>
+          </li>
+          <li
+            data-title="Leave in 10 min"
+            data-body="Route 2 at 7:03 from Dundas at Adelaide WB · scheduled time, no live data · arrive NSC 7:29"
+          >
+            <h3>No live data</h3>
+            <p>Alerts come from the timetable, and say so.</p>
+          </li>
+          <li
+            data-title="Last bus home"
+            data-body="Still on campus? You get the last bus, its stop, and the time to leave by."
+            data-sky="night"
+          >
+            <h3>It's late at night</h3>
+            <p>A warning before the last bus home.</p>
+          </li>
+          <li
+            data-title="No class today"
+            data-body="So no alerts. The same goes for holidays, reading week and the time between terms."
+          >
+            <h3>No class</h3>
+            <p>No alerts at all.</p>
+          </li>
+        </ol>
+        <p class="note">
+          The first alert on the sign is from Route 2 on Monday, November 30, 2026, with an example
+          class. The others are examples. On a day with no class, the app sends nothing.
+        </p>
+      </section>
 
-      <section aria-labelledby="setup">
-        <h2 id="setup">Set it up once a term</h2>
-        <ol class="steps">
-          <li>
-            <div>
-              <h3>Import your timetable</h3>
-              <p>
-                Save My Current Schedule from Draft My Schedule and open the file in Floki, or type
-                your classes in. Floki never asks for your Western login.
-              </p>
-            </div>
+      <section class="rail" id="setup">
+        <h2>Set it up once a term</h2>
+        <ol class="cards">
+          <li class="c1">
+            <h3>Import your timetable</h3>
+            <p>
+              Save My Current Schedule from Draft My Schedule and open the file in Floki, or type
+              your classes in. It never asks for your Western login.
+            </p>
           </li>
-          <li>
-            <div>
-              <h3>Pick your home stop</h3>
-              <p>
-                Search by name or number, and set how many minutes you need to walk there. Floki
-                already knows which stops are near each building.
-              </p>
-            </div>
+          <li class="c2">
+            <h3>Pick your home stop</h3>
+            <p>Set how many minutes you take to walk there.</p>
           </li>
-          <li>
-            <div>
-              <h3>Allow alerts</h3>
-              <p>That's all. The first alert comes before your next class.</p>
-            </div>
+          <li class="c3">
+            <h3>Allow alerts</h3>
+            <p>A heads-up 10 minutes before, then "Leave now" with a backup bus.</p>
           </li>
         </ol>
         <p class="note"><a href="how-it-works.html">How Floki picks your bus</a></p>
       </section>
-
-      <section aria-labelledby="cases">
-        <h2 id="cases">When the day doesn't go to plan</h2>
-        <dl class="cases">
-          <dt>The bus is late</dt>
-          <dd>
-            If your leave time moves by 3 minutes or more, you get the new one. Smaller changes
-            don't buzz your phone.
-          </dd>
-          <dt>The bus is cancelled</dt>
-          <dd>You get an alert with the bus to take instead and when to leave for it.</dd>
-          <dt>You missed it</dt>
-          <dd>
-            Tap "I missed it" on the alert or in the app. Floki finds your next bus and tells you
-            how late it makes you.
-          </dd>
-          <dt>There's no live data</dt>
-          <dd>
-            Alerts keep coming from the timetable, and each one says its times are scheduled, not
-            live.
-          </dd>
-          <dt>Rain or snow is coming</dt>
-          <dd>Floki adds walking time, so you leave a little earlier.</dd>
-          <dt>You have no class</dt>
-          <dd>No alerts on holidays, in reading week or between terms. You can also skip a day.</dd>
-          <dt>You're on campus late</dt>
-          <dd>You get a warning before you have to leave for the last bus home.</dd>
-        </dl>
-      </section>
-
-      <section aria-labelledby="look">
-        <h2 id="look">If you do want to look</h2>
-        <div class="screens" tabindex="0" role="region" aria-labelledby="look">
-          <figure>
-            <img
-              src="screen-map.webp"
-              width="600"
-              height="1298"
-              loading="lazy"
-              alt="The Map tab: Route 2 on a map of London, with the bus 5.1 km and 20 stops away"
-            />
-            <figcaption>
-              <h3>The map</h3>
-              <p>Your bus, its route and your stops.</p>
-            </figcaption>
-          </figure>
-          <figure>
-            <img
-              src="screen-wheres-my-bus.webp"
-              width="600"
-              height="1298"
-              loading="lazy"
-              alt="Where's my bus: Route 2 in 15 minutes, 20 stops away, with the time at each stop"
-            />
-            <figcaption>
-              <h3>Where's my bus?</h3>
-              <p>Each stop between the bus and you.</p>
-            </figcaption>
-          </figure>
-          <figure>
-            <img
-              src="screen-stops.webp"
-              width="600"
-              height="1298"
-              loading="lazy"
-              alt="The Stops tab: the next buses from Dundas at Adelaide, each marked live and on time or late"
-            />
-            <figcaption>
-              <h3>Your stops</h3>
-              <p>The next buses, and whether each time is live.</p>
-            </figcaption>
-          </figure>
+      <section class="seat" id="privacy">
+        <h2>Ride without an account</h2>
+        <div>
+          <p>
+            Floki never asks for your name, email, phone number, home address, student number or
+            Western login.
+          </p>
+          <p>
+            It stores your classes, your home stop, your settings, and 30 days of trips and alerts.
+            Location is optional and only used while the app is open. You can export or delete your
+            data in the app at any time.
+          </p>
         </div>
-      </section>
-
-      <section aria-labelledby="privacy">
-        <h2 id="privacy">There is no account</h2>
-        <div class="keeps">
-          <div>
-            <h3>What Floki stores</h3>
-            <ul>
-              <li>Your class times and buildings</li>
-              <li>Your home bus stop, not your home address</li>
-              <li>Your settings, and 30 days of planned trips and alerts</li>
-              <li>Your latest position during a trip, only if you allow it</li>
-            </ul>
-          </div>
-          <div>
-            <h3>What Floki never asks for</h3>
-            <ul>
-              <li>Your name, email or phone number</li>
-              <li>Your student number or Western login</li>
-              <li>Your location while the app is closed</li>
-            </ul>
-          </div>
-        </div>
-        <p class="note">
-          You can export or delete your data in the app at any time. The
-          <a href="privacy.html">privacy policy</a> has the full list of what we store, why, and for
-          how long.
-        </p>
       </section>
     </main>
     <footer>
@@ -299,9 +245,6 @@
         <ul>
           <li><a href="index.html">Home</a></li>
           <li><a href="how-it-works.html">How it works</a></li>
-          <li><a href="support.html">Support</a></li>
-          <li><a href="privacy.html">Privacy policy</a></li>
-          <li><a href="delete-my-data.html">Delete my data</a></li>
         </ul>
       </nav>
       <p>
@@ -311,10 +254,7 @@
           >https://www.londontransit.ca/open-data/</a
         >
       </p>
-      <p>
-        Weather data source: Environment and Climate Change Canada. Map data ©
-        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
-      </p>
+      <p>Weather data source: Environment and Climate Change Canada.</p>
     </footer>
   </body>
 </html>

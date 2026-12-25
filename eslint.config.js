@@ -13,6 +13,7 @@ export default tseslint.config(
       'apps/mobile/expo-env.d.ts',
       'apps/mobile/dist/**',
       '.claude/worktrees/**',
+      '.wrangler/**',
     ],
   },
   js.configs.recommended,
@@ -35,17 +36,7 @@ export default tseslint.config(
     // The website's one script runs in the reader's browser.
     files: ['site/*.js'],
     languageOptions: {
-      globals: Object.fromEntries(
-        [
-          'cancelAnimationFrame',
-          'clearTimeout',
-          'document',
-          'performance',
-          'requestAnimationFrame',
-          'setTimeout',
-          'window',
-        ].map((name) => [name, 'readonly']),
-      ),
+      globals: Object.fromEntries(['document', 'setTimeout'].map((name) => [name, 'readonly'])),
     },
   },
   {

@@ -66,3 +66,6 @@ apps/mobile/src/timetable/pdf/timetable-pdf.test.ts
 /*.htm
 /*.pdf
 /*.webp
+
+# Cloudflare CLI (the website)
+.wrangler/

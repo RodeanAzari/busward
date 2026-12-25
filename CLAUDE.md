@@ -102,6 +102,7 @@ change with founder item H3. The founders' private folder is still `~/busward-pr
 | Android development build | EAS (`@bustle/bustle`), installed on a founder's phone |
 | iOS | Waits on Apple enrolment and a confirmed bundle ID (founder items H2, H3) |
 | Server | Fly.io app `bustle-api` (Toronto) + Managed Postgres `bustle-db`. Deploy by hand: `~/.fly/bin/flyctl deploy --app bustle-api --ha=false --remote-only`; migrations run as the release command. **Run `pnpm map:tiles` first in the checkout you deploy from** (git-ignored `data/map/`), or the Docker build fails |
+| Website | `site/` to Cloudflare (`floki.ca`, `wrangler.jsonc`). Deploy by hand: `npx wrangler@4 deploy` (needs `npx wrangler@4 login` once). Pages with a `<mark>` blank stay in `site/.assetsignore` |
 
 ## Stack (change only with founder approval)
 
