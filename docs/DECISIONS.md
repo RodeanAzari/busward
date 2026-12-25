@@ -2319,3 +2319,12 @@ instead of the whole 12.7 MB file. MapLibre Native asks for one tile or director
 closed range (its Android and iOS sources, read 2026-12-25); the largest tile in build 20261206 is
 125 kB and the largest font block 138 kB. Check both again when the tiles are rebuilt. Per-IP limits
 count an IPv6 /64 as one client, so people sharing a network share a limit, as they do on IPv4.
+
+**2026-12-25: The dependency audit joins the local merge checks (security review F5).** This replaces
+"`pnpm audit` is not part of the local run" in DECISIONS 2026-12-08 "Merging on local checks": every
+PR now runs `pnpm audit --audit-level high`, as CI does, because two high advisories went unseen.
+Those two (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr, `domutils` 3.2.2) are ignored by id in
+`pnpm-workspace.yaml`. They reach us only through the CSS part of `react-native-svg`, which the app
+does not import, and the fixed 4.x breaks the `css-select` 5 that uses it (tried: "adapter.isTag is
+not a function"). Remove them when `react-native-svg` moves to a newer `css-select`, or before
+importing `react-native-svg/css`.
