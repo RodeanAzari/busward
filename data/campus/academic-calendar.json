@@ -1,9 +1,9 @@
 {
-  "note": "Western undergraduate sessional dates, copied from the Registrar's Academic Calendar (type 'Undergraduate'). NOT VERIFIED: a founder updates and checks this each term (CLAUDE.md 4.5). Terms are the class periods (first to last day of classes); exam periods are listed separately. Professional programs (Law, Ivey HBA, Medicine, Dentistry, Education) have different dates and are not covered.",
+  "note": "Western undergraduate sessional dates, copied from the Registrar's Academic Calendar (type 'Undergraduate'). Checked by a founder on 2026-12-25; a founder updates and checks this each term (CLAUDE.md 4.5). Terms are the class periods (first to last day of classes); exam periods are listed separately. Professional programs (Law, Ivey HBA, Medicine, Dentistry, Education) have different dates and are not covered.",
   "campus_id": "western",
   "source_url": "https://www.westerncalendar.uwo.ca/SessionalDates.cfm?SelectedCalendar=Live&ArchiveID=",
   "checked_on": "2026-12-03",
-  "verified": false,
+  "verified": true,
   "academic_years": [
     {
       "id": "2026-27",

@@ -139,6 +139,24 @@ describe.skipIf(testDatabaseUrl === undefined)(
       expect(out?.primary?.door_arrival_at).toBe('2026-12-01T14:07:00Z'); // 09:01 + 6
     });
 
+    // `campus_data` decides whether the app says the stops and walks are estimates. One guessed
+    // building among checked ones must still say so.
+    it('/today says "verified" only while every class is in a checked building', async () => {
+      const planner = plannerWith(createCampusStops());
+      await setUp('MC');
+      await planner.replan(dev.id);
+      const checked = await today();
+      expect(checked.commutes).not.toHaveLength(0);
+      expect(checked.campus_data).toBe('verified');
+
+      const second = { ...CLASS, building_code: 'NS', start_secs: 14 * 3600, end_secs: 15 * 3600 };
+      expect((await call('POST', '/v1/schedule-items', second)).statusCode).toBe(201);
+      await planner.replan(dev.id);
+      const mixed = await today();
+      expect(new Set(mixed.commutes.map((c) => c.item_id)).size).toBe(2);
+      expect(mixed.campus_data).toBe('stand_in');
+    });
+
     // §5.2 step 6, walk-instead. From the raw feed (separate script): home UNIVSUN2 (43.007963,
     // -81.265357) is 436.7 m from MC, so walk 4 + ceil(436.7 × 1.3 / 80 = 7.10) = 12 min = 720 s.
     // Route 13 trip 2317794 leaves UNIVSUN2 09:15:10, reaches DELAHALL 09:17:00, + 2 min walk:

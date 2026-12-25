@@ -24,10 +24,10 @@ const headsUp = recorded('heads_up');
 describe('retimeClocks on the recorded pushes', () => {
   it('the bundle holds the pushes this test was written against', () => {
     expect(leaveNow.body).toBe(
-      'Route 2 in 11 min from Dundas at Adelaide WB · backup 7:26 (17 min late)',
+      'Route 2 in 11 min from Dundas at Adelaide WB · backup 7:26 (15 min late)',
     );
     expect(headsUp.body).toBe(
-      'Route 2 at 7:03 from Dundas at Adelaide WB · on time · arrive NS 7:29',
+      'Route 2 at 7:03 from Dundas at Adelaide WB · on time · arrive NSC 7:27',
     );
   });
 
@@ -42,11 +42,11 @@ describe('retimeClocks on the recorded pushes', () => {
     const shift = 6 * 24 * HOUR + 14 * HOUR + 17 * MIN;
     expect(demoAlertText(leaveNow, shift)).toEqual({
       title: 'Leave now',
-      body: 'Route 2 in 11 min from Dundas at Adelaide WB · backup 9:43 (17 min late)',
+      body: 'Route 2 in 11 min from Dundas at Adelaide WB · backup 9:43 (15 min late)',
     });
     expect(demoAlertText(headsUp, shift)).toEqual({
       title: 'Leave in 5 min',
-      body: 'Route 2 at 9:20 from Dundas at Adelaide WB · on time · arrive NS 9:46',
+      body: 'Route 2 at 9:20 from Dundas at Adelaide WB · on time · arrive NSC 9:44',
     });
   });
 

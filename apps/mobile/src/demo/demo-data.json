@@ -3,7 +3,7 @@
   "source": {
     "fixture": "ltc/2026-11-30",
     "captured_at": "2026-11-30T23:47:14Z",
-    "generated_at": "2026-12-24T23:23:39.232394043Z"
+    "generated_at": "2026-12-25T20:33:25.717459961Z"
   },
   "anchor": "2026-11-30T23:47:14Z",
   "places": {
@@ -19,7 +19,7 @@
     "items": [
       {
         "label": "Demo class",
-        "building_code": "NS",
+        "building_code": "NSC",
         "room": null,
         "weekdays": [
           1
@@ -47,18 +47,18 @@
     "feed_version": "2026 November_20261111",
     "stops": [
       {
-        "stop_id": "ALUMHAL1",
-        "code": "141",
-        "name": "Alumni Hall EB - #141",
-        "lat": 43.006041,
-        "lon": -81.274944
-      },
-      {
         "stop_id": "DUNDADE2",
         "code": "538",
         "name": "Dundas at Adelaide WB - #538",
         "lat": 42.98876,
         "lon": -81.23217
+      },
+      {
+        "stop_id": "NATSCI",
+        "code": "1222",
+        "name": "Natural Science - #1222",
+        "lat": 43.010172,
+        "lon": -81.273174
       }
     ]
   },
@@ -68,7 +68,7 @@
       "today": {
         "date": "2026-11-30",
         "times": "scheduled",
-        "campus_data": "stand_in",
+        "campus_data": "verified",
         "commutes": [
           {
             "id": "00000000-0000-4000-8000-000000000002",
@@ -80,16 +80,16 @@
             "primary": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:53:00Z",
-              "door_arrival_at": "2026-12-01T00:29:04Z",
+              "door_arrival_at": "2026-12-01T00:29:00Z",
               "legs": [
                 {
                   "trip_id": "2314261",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "arrive_at": "2026-12-01T00:27:00Z",
                   "reliability": null
                 }
               ]
@@ -98,35 +98,35 @@
               "option": {
                 "kind": "direct",
                 "leave_at": "2026-12-01T00:08:00Z",
-                "door_arrival_at": "2026-12-01T00:44:04Z",
+                "door_arrival_at": "2026-12-01T00:44:00Z",
                 "legs": [
                   {
                     "trip_id": "2314226",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "arrive_at": "2026-12-01T00:42:00Z",
                     "reliability": null
                   }
                 ]
               },
-              "minutes_late": 5
+              "minutes_late": 4
             },
             "safe": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:43:00Z",
-              "door_arrival_at": "2026-12-01T00:19:04Z",
+              "door_arrival_at": "2026-12-01T00:19:00Z",
               "legs": [
                 {
                   "trip_id": "2314225",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "arrive_at": "2026-12-01T00:17:00Z",
                   "reliability": null
                 }
               ]
@@ -143,16 +143,16 @@
               "primary": {
                 "kind": "direct",
                 "leave_at": "2026-11-30T23:53:00Z",
-                "door_arrival_at": "2026-12-01T00:29:04Z",
+                "door_arrival_at": "2026-12-01T00:29:00Z",
                 "legs": [
                   {
                     "trip_id": "2314261",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "arrive_at": "2026-12-01T00:27:00Z",
                     "reliability": null
                   }
                 ]
@@ -161,21 +161,21 @@
                 "option": {
                   "kind": "direct",
                   "leave_at": "2026-12-01T00:08:00Z",
-                  "door_arrival_at": "2026-12-01T00:44:04Z",
+                  "door_arrival_at": "2026-12-01T00:44:00Z",
                   "legs": [
                     {
                       "trip_id": "2314226",
                       "route_id": "02",
                       "service_date": "2026-11-30",
                       "from_stop_id": "DUNDADE2",
-                      "to_stop_id": "ALUMHAL1",
+                      "to_stop_id": "NATSCI",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "arrive_at": "2026-12-01T00:42:00Z",
                       "reliability": null
                     }
                   ]
                 },
-                "minutes_late": 5
+                "minutes_late": 4
               },
               "forecast": {
                 "as_of": "2026-11-30T23:47:14Z",
@@ -184,7 +184,7 @@
                   "trip_id": "2314261",
                   "departs_at": "2026-12-01T00:03:00Z",
                   "leave_at": "2026-11-30T23:52:00Z",
-                  "door_arrival_at": "2026-12-01T00:29:08Z",
+                  "door_arrival_at": "2026-12-01T00:27:21Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -193,7 +193,7 @@
                   "trip_id": "2314226",
                   "departs_at": "2026-12-01T00:27:02Z",
                   "leave_at": "2026-12-01T00:16:02Z",
-                  "door_arrival_at": "2026-12-01T00:57:02Z",
+                  "door_arrival_at": "2026-12-01T00:55:23Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -209,7 +209,7 @@
             "kind": "return",
             "state": "PLANNED",
             "target_at": "2026-12-01T01:30:00Z",
-            "leave_at": "2026-12-01T01:41:08Z",
+            "leave_at": "2026-12-01T01:30:00Z",
             "primary": null,
             "backup": null,
             "safe": null,
@@ -217,16 +217,33 @@
             "next": [
               {
                 "kind": "direct",
-                "leave_at": "2026-12-01T01:41:08Z",
+                "leave_at": "2026-12-01T01:30:00Z",
+                "door_arrival_at": "2026-12-01T02:04:00Z",
+                "legs": [
+                  {
+                    "trip_id": "2314192",
+                    "route_id": "02",
+                    "service_date": "2026-11-30",
+                    "from_stop_id": "NATSCI",
+                    "to_stop_id": "DUNDADE1",
+                    "depart_at": "2026-12-01T01:32:00Z",
+                    "arrive_at": "2026-12-01T01:54:00Z",
+                    "reliability": null
+                  }
+                ]
+              },
+              {
+                "kind": "direct",
+                "leave_at": "2026-12-01T01:42:00Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
                     "trip_id": "2314157",
                     "route_id": "02",
                     "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
+                    "from_stop_id": "NATSCI",
                     "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T01:46:08Z",
+                    "depart_at": "2026-12-01T01:44:00Z",
                     "arrive_at": "2026-12-01T02:06:00Z",
                     "reliability": null
                   }
@@ -234,7 +251,7 @@
               },
               {
                 "kind": "transfer",
-                "leave_at": "2026-12-01T01:35:09Z",
+                "leave_at": "2026-12-01T01:34:09Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
@@ -258,37 +275,20 @@
                     "reliability": null
                   }
                 ]
-              },
-              {
-                "kind": "direct",
-                "leave_at": "2026-12-01T02:04:08Z",
-                "door_arrival_at": "2026-12-01T02:39:00Z",
-                "legs": [
-                  {
-                    "trip_id": "2314193",
-                    "route_id": "02",
-                    "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
-                    "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z",
-                    "reliability": null
-                  }
-                ]
               }
             ],
             "last_bus": {
               "kind": "direct",
-              "leave_at": "2026-12-01T06:05:08Z",
+              "leave_at": "2026-12-01T06:06:00Z",
               "door_arrival_at": "2026-12-01T06:40:00Z",
               "legs": [
                 {
                   "trip_id": "2314199",
                   "route_id": "02",
                   "service_date": "2026-11-30",
-                  "from_stop_id": "WESTELG2",
+                  "from_stop_id": "NATSCI",
                   "to_stop_id": "DUNDADE1",
-                  "depart_at": "2026-12-01T06:10:08Z",
+                  "depart_at": "2026-12-01T06:08:00Z",
                   "arrive_at": "2026-12-01T06:30:00Z",
                   "reliability": null
                 }
@@ -387,88 +387,88 @@
             }
           ]
         },
-        "ALUMHAL1": {
-          "stop_id": "ALUMHAL1",
+        "NATSCI": {
+          "stop_id": "NATSCI",
           "as_of": "2026-11-30T23:47:14Z",
           "realtime": "live",
           "realtime_as_of": "2026-11-30T23:47:14Z",
           "departures": [
             {
-              "trip_id": "2314260",
+              "trip_id": "2314154",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:58:04Z",
-              "expected_at": "2026-11-30T23:58:08Z",
+              "scheduled_at": "2026-12-01T00:12:00Z",
+              "expected_at": "2026-12-01T00:12:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314224",
+              "trip_id": "2314189",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:43:04Z",
-              "expected_at": "2026-12-01T00:06:51Z",
+              "scheduled_at": "2026-11-30T23:57:00Z",
+              "expected_at": "2026-12-01T00:14:12Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 24,
+              "delay_minutes": 17,
               "reliability": null
             },
             {
-              "trip_id": "2314225",
+              "trip_id": "2314190",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:13:04Z",
-              "expected_at": "2026-12-01T00:19:57Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 7,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314261",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:23:04Z",
-              "expected_at": "2026-12-01T00:23:08Z",
+              "scheduled_at": "2026-12-01T00:27:00Z",
+              "expected_at": "2026-12-01T00:27:18Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314226",
+              "trip_id": "2314155",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:38:04Z",
-              "expected_at": "2026-12-01T00:51:02Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 13,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314262",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:53:04Z",
-              "expected_at": "2026-12-01T00:53:08Z",
+              "scheduled_at": "2026-12-01T00:42:00Z",
+              "expected_at": "2026-12-01T00:42:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314191",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:57:00Z",
+              "expected_at": "2026-12-01T00:57:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314156",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T01:07:00Z",
+              "expected_at": "2026-12-01T01:07:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
               "reliability": null
             }
           ]
@@ -565,7 +565,7 @@
       "today": {
         "date": "2026-11-30",
         "times": "scheduled",
-        "campus_data": "stand_in",
+        "campus_data": "verified",
         "commutes": [
           {
             "id": "00000000-0000-4000-8000-000000000002",
@@ -577,16 +577,16 @@
             "primary": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:53:00Z",
-              "door_arrival_at": "2026-12-01T00:29:04Z",
+              "door_arrival_at": "2026-12-01T00:29:00Z",
               "legs": [
                 {
                   "trip_id": "2314261",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "arrive_at": "2026-12-01T00:27:00Z",
                   "reliability": null
                 }
               ]
@@ -595,35 +595,35 @@
               "option": {
                 "kind": "direct",
                 "leave_at": "2026-12-01T00:08:00Z",
-                "door_arrival_at": "2026-12-01T00:44:04Z",
+                "door_arrival_at": "2026-12-01T00:44:00Z",
                 "legs": [
                   {
                     "trip_id": "2314226",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "arrive_at": "2026-12-01T00:42:00Z",
                     "reliability": null
                   }
                 ]
               },
-              "minutes_late": 5
+              "minutes_late": 4
             },
             "safe": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:43:00Z",
-              "door_arrival_at": "2026-12-01T00:19:04Z",
+              "door_arrival_at": "2026-12-01T00:19:00Z",
               "legs": [
                 {
                   "trip_id": "2314225",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "arrive_at": "2026-12-01T00:17:00Z",
                   "reliability": null
                 }
               ]
@@ -640,16 +640,16 @@
               "primary": {
                 "kind": "direct",
                 "leave_at": "2026-11-30T23:53:00Z",
-                "door_arrival_at": "2026-12-01T00:29:04Z",
+                "door_arrival_at": "2026-12-01T00:29:00Z",
                 "legs": [
                   {
                     "trip_id": "2314261",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "arrive_at": "2026-12-01T00:27:00Z",
                     "reliability": null
                   }
                 ]
@@ -658,21 +658,21 @@
                 "option": {
                   "kind": "direct",
                   "leave_at": "2026-12-01T00:08:00Z",
-                  "door_arrival_at": "2026-12-01T00:44:04Z",
+                  "door_arrival_at": "2026-12-01T00:44:00Z",
                   "legs": [
                     {
                       "trip_id": "2314226",
                       "route_id": "02",
                       "service_date": "2026-11-30",
                       "from_stop_id": "DUNDADE2",
-                      "to_stop_id": "ALUMHAL1",
+                      "to_stop_id": "NATSCI",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "arrive_at": "2026-12-01T00:42:00Z",
                       "reliability": null
                     }
                   ]
                 },
-                "minutes_late": 5
+                "minutes_late": 4
               },
               "forecast": {
                 "as_of": "2026-11-30T23:47:44Z",
@@ -681,7 +681,7 @@
                   "trip_id": "2314261",
                   "departs_at": "2026-12-01T00:03:00Z",
                   "leave_at": "2026-11-30T23:52:00Z",
-                  "door_arrival_at": "2026-12-01T00:29:08Z",
+                  "door_arrival_at": "2026-12-01T00:27:21Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -690,7 +690,7 @@
                   "trip_id": "2314226",
                   "departs_at": "2026-12-01T00:26:57Z",
                   "leave_at": "2026-12-01T00:15:57Z",
-                  "door_arrival_at": "2026-12-01T00:56:57Z",
+                  "door_arrival_at": "2026-12-01T00:55:18Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -706,7 +706,7 @@
             "kind": "return",
             "state": "PLANNED",
             "target_at": "2026-12-01T01:30:00Z",
-            "leave_at": "2026-12-01T01:41:08Z",
+            "leave_at": "2026-12-01T01:30:00Z",
             "primary": null,
             "backup": null,
             "safe": null,
@@ -714,16 +714,33 @@
             "next": [
               {
                 "kind": "direct",
-                "leave_at": "2026-12-01T01:41:08Z",
+                "leave_at": "2026-12-01T01:30:00Z",
+                "door_arrival_at": "2026-12-01T02:04:00Z",
+                "legs": [
+                  {
+                    "trip_id": "2314192",
+                    "route_id": "02",
+                    "service_date": "2026-11-30",
+                    "from_stop_id": "NATSCI",
+                    "to_stop_id": "DUNDADE1",
+                    "depart_at": "2026-12-01T01:32:00Z",
+                    "arrive_at": "2026-12-01T01:54:00Z",
+                    "reliability": null
+                  }
+                ]
+              },
+              {
+                "kind": "direct",
+                "leave_at": "2026-12-01T01:42:00Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
                     "trip_id": "2314157",
                     "route_id": "02",
                     "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
+                    "from_stop_id": "NATSCI",
                     "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T01:46:08Z",
+                    "depart_at": "2026-12-01T01:44:00Z",
                     "arrive_at": "2026-12-01T02:06:00Z",
                     "reliability": null
                   }
@@ -731,7 +748,7 @@
               },
               {
                 "kind": "transfer",
-                "leave_at": "2026-12-01T01:35:09Z",
+                "leave_at": "2026-12-01T01:34:09Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
@@ -755,37 +772,20 @@
                     "reliability": null
                   }
                 ]
-              },
-              {
-                "kind": "direct",
-                "leave_at": "2026-12-01T02:04:08Z",
-                "door_arrival_at": "2026-12-01T02:39:00Z",
-                "legs": [
-                  {
-                    "trip_id": "2314193",
-                    "route_id": "02",
-                    "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
-                    "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z",
-                    "reliability": null
-                  }
-                ]
               }
             ],
             "last_bus": {
               "kind": "direct",
-              "leave_at": "2026-12-01T06:05:08Z",
+              "leave_at": "2026-12-01T06:06:00Z",
               "door_arrival_at": "2026-12-01T06:40:00Z",
               "legs": [
                 {
                   "trip_id": "2314199",
                   "route_id": "02",
                   "service_date": "2026-11-30",
-                  "from_stop_id": "WESTELG2",
+                  "from_stop_id": "NATSCI",
                   "to_stop_id": "DUNDADE1",
-                  "depart_at": "2026-12-01T06:10:08Z",
+                  "depart_at": "2026-12-01T06:08:00Z",
                   "arrive_at": "2026-12-01T06:30:00Z",
                   "reliability": null
                 }
@@ -884,88 +884,88 @@
             }
           ]
         },
-        "ALUMHAL1": {
-          "stop_id": "ALUMHAL1",
+        "NATSCI": {
+          "stop_id": "NATSCI",
           "as_of": "2026-11-30T23:47:44Z",
           "realtime": "live",
           "realtime_as_of": "2026-11-30T23:47:44Z",
           "departures": [
             {
-              "trip_id": "2314260",
+              "trip_id": "2314154",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:58:04Z",
-              "expected_at": "2026-11-30T23:58:25Z",
+              "scheduled_at": "2026-12-01T00:12:00Z",
+              "expected_at": "2026-12-01T00:12:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314224",
+              "trip_id": "2314189",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:43:04Z",
-              "expected_at": "2026-12-01T00:07:21Z",
+              "scheduled_at": "2026-11-30T23:57:00Z",
+              "expected_at": "2026-12-01T00:14:42Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 24,
+              "delay_minutes": 18,
               "reliability": null
             },
             {
-              "trip_id": "2314225",
+              "trip_id": "2314190",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:13:04Z",
-              "expected_at": "2026-12-01T00:19:57Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 7,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314261",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:23:04Z",
-              "expected_at": "2026-12-01T00:23:08Z",
+              "scheduled_at": "2026-12-01T00:27:00Z",
+              "expected_at": "2026-12-01T00:27:18Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314226",
+              "trip_id": "2314155",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:38:04Z",
-              "expected_at": "2026-12-01T00:50:57Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 13,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314262",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:53:04Z",
-              "expected_at": "2026-12-01T00:53:08Z",
+              "scheduled_at": "2026-12-01T00:42:00Z",
+              "expected_at": "2026-12-01T00:42:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314191",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:57:00Z",
+              "expected_at": "2026-12-01T00:57:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314156",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T01:07:00Z",
+              "expected_at": "2026-12-01T01:07:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
               "reliability": null
             }
           ]
@@ -1062,7 +1062,7 @@
       "today": {
         "date": "2026-11-30",
         "times": "scheduled",
-        "campus_data": "stand_in",
+        "campus_data": "verified",
         "commutes": [
           {
             "id": "00000000-0000-4000-8000-000000000002",
@@ -1074,16 +1074,16 @@
             "primary": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:53:00Z",
-              "door_arrival_at": "2026-12-01T00:29:04Z",
+              "door_arrival_at": "2026-12-01T00:29:00Z",
               "legs": [
                 {
                   "trip_id": "2314261",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "arrive_at": "2026-12-01T00:27:00Z",
                   "reliability": null
                 }
               ]
@@ -1092,35 +1092,35 @@
               "option": {
                 "kind": "direct",
                 "leave_at": "2026-12-01T00:08:00Z",
-                "door_arrival_at": "2026-12-01T00:44:04Z",
+                "door_arrival_at": "2026-12-01T00:44:00Z",
                 "legs": [
                   {
                     "trip_id": "2314226",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "arrive_at": "2026-12-01T00:42:00Z",
                     "reliability": null
                   }
                 ]
               },
-              "minutes_late": 5
+              "minutes_late": 4
             },
             "safe": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:43:00Z",
-              "door_arrival_at": "2026-12-01T00:19:04Z",
+              "door_arrival_at": "2026-12-01T00:19:00Z",
               "legs": [
                 {
                   "trip_id": "2314225",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "arrive_at": "2026-12-01T00:17:00Z",
                   "reliability": null
                 }
               ]
@@ -1137,16 +1137,16 @@
               "primary": {
                 "kind": "direct",
                 "leave_at": "2026-11-30T23:53:00Z",
-                "door_arrival_at": "2026-12-01T00:29:04Z",
+                "door_arrival_at": "2026-12-01T00:29:00Z",
                 "legs": [
                   {
                     "trip_id": "2314261",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "arrive_at": "2026-12-01T00:27:00Z",
                     "reliability": null
                   }
                 ]
@@ -1155,21 +1155,21 @@
                 "option": {
                   "kind": "direct",
                   "leave_at": "2026-12-01T00:08:00Z",
-                  "door_arrival_at": "2026-12-01T00:44:04Z",
+                  "door_arrival_at": "2026-12-01T00:44:00Z",
                   "legs": [
                     {
                       "trip_id": "2314226",
                       "route_id": "02",
                       "service_date": "2026-11-30",
                       "from_stop_id": "DUNDADE2",
-                      "to_stop_id": "ALUMHAL1",
+                      "to_stop_id": "NATSCI",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "arrive_at": "2026-12-01T00:42:00Z",
                       "reliability": null
                     }
                   ]
                 },
-                "minutes_late": 5
+                "minutes_late": 4
               },
               "forecast": {
                 "as_of": "2026-11-30T23:48:14Z",
@@ -1178,7 +1178,7 @@
                   "trip_id": "2314261",
                   "departs_at": "2026-12-01T00:03:00Z",
                   "leave_at": "2026-11-30T23:52:00Z",
-                  "door_arrival_at": "2026-12-01T00:29:08Z",
+                  "door_arrival_at": "2026-12-01T00:27:21Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -1187,7 +1187,7 @@
                   "trip_id": "2314226",
                   "departs_at": "2026-12-01T00:27:17Z",
                   "leave_at": "2026-12-01T00:16:17Z",
-                  "door_arrival_at": "2026-12-01T00:57:17Z",
+                  "door_arrival_at": "2026-12-01T00:55:38Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -1203,7 +1203,7 @@
             "kind": "return",
             "state": "PLANNED",
             "target_at": "2026-12-01T01:30:00Z",
-            "leave_at": "2026-12-01T01:41:08Z",
+            "leave_at": "2026-12-01T01:30:00Z",
             "primary": null,
             "backup": null,
             "safe": null,
@@ -1211,16 +1211,33 @@
             "next": [
               {
                 "kind": "direct",
-                "leave_at": "2026-12-01T01:41:08Z",
+                "leave_at": "2026-12-01T01:30:00Z",
+                "door_arrival_at": "2026-12-01T02:04:00Z",
+                "legs": [
+                  {
+                    "trip_id": "2314192",
+                    "route_id": "02",
+                    "service_date": "2026-11-30",
+                    "from_stop_id": "NATSCI",
+                    "to_stop_id": "DUNDADE1",
+                    "depart_at": "2026-12-01T01:32:00Z",
+                    "arrive_at": "2026-12-01T01:54:00Z",
+                    "reliability": null
+                  }
+                ]
+              },
+              {
+                "kind": "direct",
+                "leave_at": "2026-12-01T01:42:00Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
                     "trip_id": "2314157",
                     "route_id": "02",
                     "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
+                    "from_stop_id": "NATSCI",
                     "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T01:46:08Z",
+                    "depart_at": "2026-12-01T01:44:00Z",
                     "arrive_at": "2026-12-01T02:06:00Z",
                     "reliability": null
                   }
@@ -1228,7 +1245,7 @@
               },
               {
                 "kind": "transfer",
-                "leave_at": "2026-12-01T01:35:09Z",
+                "leave_at": "2026-12-01T01:34:09Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
@@ -1252,37 +1269,20 @@
                     "reliability": null
                   }
                 ]
-              },
-              {
-                "kind": "direct",
-                "leave_at": "2026-12-01T02:04:08Z",
-                "door_arrival_at": "2026-12-01T02:39:00Z",
-                "legs": [
-                  {
-                    "trip_id": "2314193",
-                    "route_id": "02",
-                    "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
-                    "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z",
-                    "reliability": null
-                  }
-                ]
               }
             ],
             "last_bus": {
               "kind": "direct",
-              "leave_at": "2026-12-01T06:05:08Z",
+              "leave_at": "2026-12-01T06:06:00Z",
               "door_arrival_at": "2026-12-01T06:40:00Z",
               "legs": [
                 {
                   "trip_id": "2314199",
                   "route_id": "02",
                   "service_date": "2026-11-30",
-                  "from_stop_id": "WESTELG2",
+                  "from_stop_id": "NATSCI",
                   "to_stop_id": "DUNDADE1",
-                  "depart_at": "2026-12-01T06:10:08Z",
+                  "depart_at": "2026-12-01T06:08:00Z",
                   "arrive_at": "2026-12-01T06:30:00Z",
                   "reliability": null
                 }
@@ -1381,88 +1381,88 @@
             }
           ]
         },
-        "ALUMHAL1": {
-          "stop_id": "ALUMHAL1",
+        "NATSCI": {
+          "stop_id": "NATSCI",
           "as_of": "2026-11-30T23:48:14Z",
           "realtime": "live",
           "realtime_as_of": "2026-11-30T23:48:14Z",
           "departures": [
             {
-              "trip_id": "2314260",
+              "trip_id": "2314154",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:58:04Z",
-              "expected_at": "2026-11-30T23:58:56Z",
-              "time_source": "live",
-              "status": "on_time",
-              "delay_minutes": 1,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314224",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:43:04Z",
-              "expected_at": "2026-12-01T00:07:51Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 25,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314225",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:13:04Z",
-              "expected_at": "2026-12-01T00:19:57Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 7,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314261",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:23:04Z",
-              "expected_at": "2026-12-01T00:23:08Z",
+              "scheduled_at": "2026-12-01T00:12:00Z",
+              "expected_at": "2026-12-01T00:12:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314226",
+              "trip_id": "2314189",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:38:04Z",
-              "expected_at": "2026-12-01T00:51:17Z",
+              "scheduled_at": "2026-11-30T23:57:00Z",
+              "expected_at": "2026-12-01T00:15:12Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13,
+              "delay_minutes": 18,
               "reliability": null
             },
             {
-              "trip_id": "2314262",
+              "trip_id": "2314190",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:53:04Z",
-              "expected_at": "2026-12-01T00:53:08Z",
+              "scheduled_at": "2026-12-01T00:27:00Z",
+              "expected_at": "2026-12-01T00:27:18Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314155",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:42:00Z",
+              "expected_at": "2026-12-01T00:42:00Z",
+              "time_source": "live",
+              "status": "on_time",
+              "delay_minutes": 0,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314191",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:57:00Z",
+              "expected_at": "2026-12-01T00:57:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314156",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T01:07:00Z",
+              "expected_at": "2026-12-01T01:07:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
               "reliability": null
             }
           ]
@@ -1559,7 +1559,7 @@
       "today": {
         "date": "2026-11-30",
         "times": "scheduled",
-        "campus_data": "stand_in",
+        "campus_data": "verified",
         "commutes": [
           {
             "id": "00000000-0000-4000-8000-000000000002",
@@ -1571,16 +1571,16 @@
             "primary": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:53:00Z",
-              "door_arrival_at": "2026-12-01T00:29:04Z",
+              "door_arrival_at": "2026-12-01T00:29:00Z",
               "legs": [
                 {
                   "trip_id": "2314261",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "arrive_at": "2026-12-01T00:27:00Z",
                   "reliability": null
                 }
               ]
@@ -1589,35 +1589,35 @@
               "option": {
                 "kind": "direct",
                 "leave_at": "2026-12-01T00:08:00Z",
-                "door_arrival_at": "2026-12-01T00:44:04Z",
+                "door_arrival_at": "2026-12-01T00:44:00Z",
                 "legs": [
                   {
                     "trip_id": "2314226",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "arrive_at": "2026-12-01T00:42:00Z",
                     "reliability": null
                   }
                 ]
               },
-              "minutes_late": 5
+              "minutes_late": 4
             },
             "safe": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:43:00Z",
-              "door_arrival_at": "2026-12-01T00:19:04Z",
+              "door_arrival_at": "2026-12-01T00:19:00Z",
               "legs": [
                 {
                   "trip_id": "2314225",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "arrive_at": "2026-12-01T00:17:00Z",
                   "reliability": null
                 }
               ]
@@ -1634,16 +1634,16 @@
               "primary": {
                 "kind": "direct",
                 "leave_at": "2026-11-30T23:53:00Z",
-                "door_arrival_at": "2026-12-01T00:29:04Z",
+                "door_arrival_at": "2026-12-01T00:29:00Z",
                 "legs": [
                   {
                     "trip_id": "2314261",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "arrive_at": "2026-12-01T00:27:00Z",
                     "reliability": null
                   }
                 ]
@@ -1652,21 +1652,21 @@
                 "option": {
                   "kind": "direct",
                   "leave_at": "2026-12-01T00:08:00Z",
-                  "door_arrival_at": "2026-12-01T00:44:04Z",
+                  "door_arrival_at": "2026-12-01T00:44:00Z",
                   "legs": [
                     {
                       "trip_id": "2314226",
                       "route_id": "02",
                       "service_date": "2026-11-30",
                       "from_stop_id": "DUNDADE2",
-                      "to_stop_id": "ALUMHAL1",
+                      "to_stop_id": "NATSCI",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "arrive_at": "2026-12-01T00:42:00Z",
                       "reliability": null
                     }
                   ]
                 },
-                "minutes_late": 5
+                "minutes_late": 4
               },
               "forecast": {
                 "as_of": "2026-11-30T23:48:44Z",
@@ -1675,7 +1675,7 @@
                   "trip_id": "2314261",
                   "departs_at": "2026-12-01T00:03:00Z",
                   "leave_at": "2026-11-30T23:52:00Z",
-                  "door_arrival_at": "2026-12-01T00:29:08Z",
+                  "door_arrival_at": "2026-12-01T00:27:21Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -1684,7 +1684,7 @@
                   "trip_id": "2314226",
                   "departs_at": "2026-12-01T00:26:34Z",
                   "leave_at": "2026-12-01T00:15:34Z",
-                  "door_arrival_at": "2026-12-01T00:56:34Z",
+                  "door_arrival_at": "2026-12-01T00:54:55Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -1700,7 +1700,7 @@
             "kind": "return",
             "state": "PLANNED",
             "target_at": "2026-12-01T01:30:00Z",
-            "leave_at": "2026-12-01T01:41:08Z",
+            "leave_at": "2026-12-01T01:30:00Z",
             "primary": null,
             "backup": null,
             "safe": null,
@@ -1708,16 +1708,33 @@
             "next": [
               {
                 "kind": "direct",
-                "leave_at": "2026-12-01T01:41:08Z",
+                "leave_at": "2026-12-01T01:30:00Z",
+                "door_arrival_at": "2026-12-01T02:04:00Z",
+                "legs": [
+                  {
+                    "trip_id": "2314192",
+                    "route_id": "02",
+                    "service_date": "2026-11-30",
+                    "from_stop_id": "NATSCI",
+                    "to_stop_id": "DUNDADE1",
+                    "depart_at": "2026-12-01T01:32:00Z",
+                    "arrive_at": "2026-12-01T01:54:00Z",
+                    "reliability": null
+                  }
+                ]
+              },
+              {
+                "kind": "direct",
+                "leave_at": "2026-12-01T01:42:00Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
                     "trip_id": "2314157",
                     "route_id": "02",
                     "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
+                    "from_stop_id": "NATSCI",
                     "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T01:46:08Z",
+                    "depart_at": "2026-12-01T01:44:00Z",
                     "arrive_at": "2026-12-01T02:06:00Z",
                     "reliability": null
                   }
@@ -1725,7 +1742,7 @@
               },
               {
                 "kind": "transfer",
-                "leave_at": "2026-12-01T01:35:09Z",
+                "leave_at": "2026-12-01T01:34:09Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
@@ -1749,37 +1766,20 @@
                     "reliability": null
                   }
                 ]
-              },
-              {
-                "kind": "direct",
-                "leave_at": "2026-12-01T02:04:08Z",
-                "door_arrival_at": "2026-12-01T02:39:00Z",
-                "legs": [
-                  {
-                    "trip_id": "2314193",
-                    "route_id": "02",
-                    "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
-                    "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z",
-                    "reliability": null
-                  }
-                ]
               }
             ],
             "last_bus": {
               "kind": "direct",
-              "leave_at": "2026-12-01T06:05:08Z",
+              "leave_at": "2026-12-01T06:06:00Z",
               "door_arrival_at": "2026-12-01T06:40:00Z",
               "legs": [
                 {
                   "trip_id": "2314199",
                   "route_id": "02",
                   "service_date": "2026-11-30",
-                  "from_stop_id": "WESTELG2",
+                  "from_stop_id": "NATSCI",
                   "to_stop_id": "DUNDADE1",
-                  "depart_at": "2026-12-01T06:10:08Z",
+                  "depart_at": "2026-12-01T06:08:00Z",
                   "arrive_at": "2026-12-01T06:30:00Z",
                   "reliability": null
                 }
@@ -1878,88 +1878,88 @@
             }
           ]
         },
-        "ALUMHAL1": {
-          "stop_id": "ALUMHAL1",
+        "NATSCI": {
+          "stop_id": "NATSCI",
           "as_of": "2026-11-30T23:48:44Z",
           "realtime": "live",
           "realtime_as_of": "2026-11-30T23:48:44Z",
           "departures": [
             {
-              "trip_id": "2314260",
+              "trip_id": "2314154",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:58:04Z",
-              "expected_at": "2026-11-30T23:59:28Z",
+              "scheduled_at": "2026-12-01T00:12:00Z",
+              "expected_at": "2026-12-01T00:12:00Z",
+              "time_source": "live",
+              "status": "on_time",
+              "delay_minutes": 0,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314189",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-11-30T23:57:00Z",
+              "expected_at": "2026-12-01T00:15:44Z",
+              "time_source": "live",
+              "status": "late",
+              "delay_minutes": 19,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314190",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:27:00Z",
+              "expected_at": "2026-12-01T00:27:42Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 1,
               "reliability": null
             },
             {
-              "trip_id": "2314224",
+              "trip_id": "2314155",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:43:04Z",
-              "expected_at": "2026-12-01T00:08:23Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 25,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314225",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:13:04Z",
-              "expected_at": "2026-12-01T00:20:21Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 7,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314261",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:23:04Z",
-              "expected_at": "2026-12-01T00:23:08Z",
+              "scheduled_at": "2026-12-01T00:42:00Z",
+              "expected_at": "2026-12-01T00:42:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314226",
+              "trip_id": "2314191",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:38:04Z",
-              "expected_at": "2026-12-01T00:50:34Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 13,
+              "scheduled_at": "2026-12-01T00:57:00Z",
+              "expected_at": "2026-12-01T00:57:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
               "reliability": null
             },
             {
-              "trip_id": "2314262",
+              "trip_id": "2314156",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:53:04Z",
-              "expected_at": "2026-12-01T00:53:08Z",
-              "time_source": "live",
-              "status": "on_time",
-              "delay_minutes": 0,
+              "scheduled_at": "2026-12-01T01:07:00Z",
+              "expected_at": "2026-12-01T01:07:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
               "reliability": null
             }
           ]
@@ -2056,7 +2056,7 @@
       "today": {
         "date": "2026-11-30",
         "times": "scheduled",
-        "campus_data": "stand_in",
+        "campus_data": "verified",
         "commutes": [
           {
             "id": "00000000-0000-4000-8000-000000000002",
@@ -2068,16 +2068,16 @@
             "primary": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:53:00Z",
-              "door_arrival_at": "2026-12-01T00:29:04Z",
+              "door_arrival_at": "2026-12-01T00:29:00Z",
               "legs": [
                 {
                   "trip_id": "2314261",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "arrive_at": "2026-12-01T00:27:00Z",
                   "reliability": null
                 }
               ]
@@ -2086,35 +2086,35 @@
               "option": {
                 "kind": "direct",
                 "leave_at": "2026-12-01T00:08:00Z",
-                "door_arrival_at": "2026-12-01T00:44:04Z",
+                "door_arrival_at": "2026-12-01T00:44:00Z",
                 "legs": [
                   {
                     "trip_id": "2314226",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "arrive_at": "2026-12-01T00:42:00Z",
                     "reliability": null
                   }
                 ]
               },
-              "minutes_late": 5
+              "minutes_late": 4
             },
             "safe": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:43:00Z",
-              "door_arrival_at": "2026-12-01T00:19:04Z",
+              "door_arrival_at": "2026-12-01T00:19:00Z",
               "legs": [
                 {
                   "trip_id": "2314225",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "arrive_at": "2026-12-01T00:17:00Z",
                   "reliability": null
                 }
               ]
@@ -2131,16 +2131,16 @@
               "primary": {
                 "kind": "direct",
                 "leave_at": "2026-11-30T23:53:00Z",
-                "door_arrival_at": "2026-12-01T00:29:04Z",
+                "door_arrival_at": "2026-12-01T00:29:00Z",
                 "legs": [
                   {
                     "trip_id": "2314261",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "arrive_at": "2026-12-01T00:27:00Z",
                     "reliability": null
                   }
                 ]
@@ -2149,21 +2149,21 @@
                 "option": {
                   "kind": "direct",
                   "leave_at": "2026-12-01T00:08:00Z",
-                  "door_arrival_at": "2026-12-01T00:44:04Z",
+                  "door_arrival_at": "2026-12-01T00:44:00Z",
                   "legs": [
                     {
                       "trip_id": "2314226",
                       "route_id": "02",
                       "service_date": "2026-11-30",
                       "from_stop_id": "DUNDADE2",
-                      "to_stop_id": "ALUMHAL1",
+                      "to_stop_id": "NATSCI",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "arrive_at": "2026-12-01T00:42:00Z",
                       "reliability": null
                     }
                   ]
                 },
-                "minutes_late": 5
+                "minutes_late": 4
               },
               "forecast": {
                 "as_of": "2026-11-30T23:49:14Z",
@@ -2172,7 +2172,7 @@
                   "trip_id": "2314261",
                   "departs_at": "2026-12-01T00:03:00Z",
                   "leave_at": "2026-11-30T23:52:00Z",
-                  "door_arrival_at": "2026-12-01T00:29:08Z",
+                  "door_arrival_at": "2026-12-01T00:27:24Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -2181,7 +2181,7 @@
                   "trip_id": "2314226",
                   "departs_at": "2026-12-01T00:25:56Z",
                   "leave_at": "2026-12-01T00:14:56Z",
-                  "door_arrival_at": "2026-12-01T00:55:56Z",
+                  "door_arrival_at": "2026-12-01T00:54:17Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -2197,7 +2197,7 @@
             "kind": "return",
             "state": "PLANNED",
             "target_at": "2026-12-01T01:30:00Z",
-            "leave_at": "2026-12-01T01:41:08Z",
+            "leave_at": "2026-12-01T01:30:00Z",
             "primary": null,
             "backup": null,
             "safe": null,
@@ -2205,16 +2205,33 @@
             "next": [
               {
                 "kind": "direct",
-                "leave_at": "2026-12-01T01:41:08Z",
+                "leave_at": "2026-12-01T01:30:00Z",
+                "door_arrival_at": "2026-12-01T02:04:00Z",
+                "legs": [
+                  {
+                    "trip_id": "2314192",
+                    "route_id": "02",
+                    "service_date": "2026-11-30",
+                    "from_stop_id": "NATSCI",
+                    "to_stop_id": "DUNDADE1",
+                    "depart_at": "2026-12-01T01:32:00Z",
+                    "arrive_at": "2026-12-01T01:54:00Z",
+                    "reliability": null
+                  }
+                ]
+              },
+              {
+                "kind": "direct",
+                "leave_at": "2026-12-01T01:42:00Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
                     "trip_id": "2314157",
                     "route_id": "02",
                     "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
+                    "from_stop_id": "NATSCI",
                     "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T01:46:08Z",
+                    "depart_at": "2026-12-01T01:44:00Z",
                     "arrive_at": "2026-12-01T02:06:00Z",
                     "reliability": null
                   }
@@ -2222,7 +2239,7 @@
               },
               {
                 "kind": "transfer",
-                "leave_at": "2026-12-01T01:35:09Z",
+                "leave_at": "2026-12-01T01:34:09Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
@@ -2246,37 +2263,20 @@
                     "reliability": null
                   }
                 ]
-              },
-              {
-                "kind": "direct",
-                "leave_at": "2026-12-01T02:04:08Z",
-                "door_arrival_at": "2026-12-01T02:39:00Z",
-                "legs": [
-                  {
-                    "trip_id": "2314193",
-                    "route_id": "02",
-                    "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
-                    "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z",
-                    "reliability": null
-                  }
-                ]
               }
             ],
             "last_bus": {
               "kind": "direct",
-              "leave_at": "2026-12-01T06:05:08Z",
+              "leave_at": "2026-12-01T06:06:00Z",
               "door_arrival_at": "2026-12-01T06:40:00Z",
               "legs": [
                 {
                   "trip_id": "2314199",
                   "route_id": "02",
                   "service_date": "2026-11-30",
-                  "from_stop_id": "WESTELG2",
+                  "from_stop_id": "NATSCI",
                   "to_stop_id": "DUNDADE1",
-                  "depart_at": "2026-12-01T06:10:08Z",
+                  "depart_at": "2026-12-01T06:08:00Z",
                   "arrive_at": "2026-12-01T06:30:00Z",
                   "reliability": null
                 }
@@ -2375,88 +2375,88 @@
             }
           ]
         },
-        "ALUMHAL1": {
-          "stop_id": "ALUMHAL1",
+        "NATSCI": {
+          "stop_id": "NATSCI",
           "as_of": "2026-11-30T23:49:14Z",
           "realtime": "live",
           "realtime_as_of": "2026-11-30T23:49:14Z",
           "departures": [
             {
-              "trip_id": "2314260",
+              "trip_id": "2314154",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:58:04Z",
-              "expected_at": "2026-12-01T00:00:01Z",
-              "time_source": "live",
-              "status": "on_time",
-              "delay_minutes": 2,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314224",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:43:04Z",
-              "expected_at": "2026-12-01T00:09:01Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 26,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314225",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:13:04Z",
-              "expected_at": "2026-12-01T00:20:19Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 7,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314261",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:23:04Z",
-              "expected_at": "2026-12-01T00:23:08Z",
+              "scheduled_at": "2026-12-01T00:12:00Z",
+              "expected_at": "2026-12-01T00:12:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314226",
+              "trip_id": "2314189",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:38:04Z",
-              "expected_at": "2026-12-01T00:49:56Z",
+              "scheduled_at": "2026-11-30T23:57:00Z",
+              "expected_at": "2026-12-01T00:16:23Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 12,
+              "delay_minutes": 19,
               "reliability": null
             },
             {
-              "trip_id": "2314262",
+              "trip_id": "2314190",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:53:04Z",
-              "expected_at": "2026-12-01T00:53:08Z",
+              "scheduled_at": "2026-12-01T00:27:00Z",
+              "expected_at": "2026-12-01T00:27:41Z",
+              "time_source": "live",
+              "status": "on_time",
+              "delay_minutes": 1,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314155",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:42:00Z",
+              "expected_at": "2026-12-01T00:42:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314191",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:57:00Z",
+              "expected_at": "2026-12-01T00:57:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314156",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T01:07:00Z",
+              "expected_at": "2026-12-01T01:07:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
               "reliability": null
             }
           ]
@@ -2553,7 +2553,7 @@
       "today": {
         "date": "2026-11-30",
         "times": "scheduled",
-        "campus_data": "stand_in",
+        "campus_data": "verified",
         "commutes": [
           {
             "id": "00000000-0000-4000-8000-000000000002",
@@ -2565,16 +2565,16 @@
             "primary": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:53:00Z",
-              "door_arrival_at": "2026-12-01T00:29:04Z",
+              "door_arrival_at": "2026-12-01T00:29:00Z",
               "legs": [
                 {
                   "trip_id": "2314261",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "arrive_at": "2026-12-01T00:27:00Z",
                   "reliability": null
                 }
               ]
@@ -2583,35 +2583,35 @@
               "option": {
                 "kind": "direct",
                 "leave_at": "2026-12-01T00:08:00Z",
-                "door_arrival_at": "2026-12-01T00:44:04Z",
+                "door_arrival_at": "2026-12-01T00:44:00Z",
                 "legs": [
                   {
                     "trip_id": "2314226",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "arrive_at": "2026-12-01T00:42:00Z",
                     "reliability": null
                   }
                 ]
               },
-              "minutes_late": 5
+              "minutes_late": 4
             },
             "safe": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:43:00Z",
-              "door_arrival_at": "2026-12-01T00:19:04Z",
+              "door_arrival_at": "2026-12-01T00:19:00Z",
               "legs": [
                 {
                   "trip_id": "2314225",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "arrive_at": "2026-12-01T00:17:00Z",
                   "reliability": null
                 }
               ]
@@ -2628,16 +2628,16 @@
               "primary": {
                 "kind": "direct",
                 "leave_at": "2026-11-30T23:53:00Z",
-                "door_arrival_at": "2026-12-01T00:29:04Z",
+                "door_arrival_at": "2026-12-01T00:29:00Z",
                 "legs": [
                   {
                     "trip_id": "2314261",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "arrive_at": "2026-12-01T00:27:00Z",
                     "reliability": null
                   }
                 ]
@@ -2646,21 +2646,21 @@
                 "option": {
                   "kind": "direct",
                   "leave_at": "2026-12-01T00:08:00Z",
-                  "door_arrival_at": "2026-12-01T00:44:04Z",
+                  "door_arrival_at": "2026-12-01T00:44:00Z",
                   "legs": [
                     {
                       "trip_id": "2314226",
                       "route_id": "02",
                       "service_date": "2026-11-30",
                       "from_stop_id": "DUNDADE2",
-                      "to_stop_id": "ALUMHAL1",
+                      "to_stop_id": "NATSCI",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "arrive_at": "2026-12-01T00:42:00Z",
                       "reliability": null
                     }
                   ]
                 },
-                "minutes_late": 5
+                "minutes_late": 4
               },
               "forecast": {
                 "as_of": "2026-11-30T23:49:44Z",
@@ -2669,7 +2669,7 @@
                   "trip_id": "2314261",
                   "departs_at": "2026-12-01T00:03:00Z",
                   "leave_at": "2026-11-30T23:52:00Z",
-                  "door_arrival_at": "2026-12-01T00:29:08Z",
+                  "door_arrival_at": "2026-12-01T00:27:24Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -2678,7 +2678,7 @@
                   "trip_id": "2314226",
                   "departs_at": "2026-12-01T00:26:31Z",
                   "leave_at": "2026-12-01T00:15:31Z",
-                  "door_arrival_at": "2026-12-01T00:56:54Z",
+                  "door_arrival_at": "2026-12-01T00:55:16Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -2694,7 +2694,7 @@
             "kind": "return",
             "state": "PLANNED",
             "target_at": "2026-12-01T01:30:00Z",
-            "leave_at": "2026-12-01T01:41:08Z",
+            "leave_at": "2026-12-01T01:30:00Z",
             "primary": null,
             "backup": null,
             "safe": null,
@@ -2702,16 +2702,33 @@
             "next": [
               {
                 "kind": "direct",
-                "leave_at": "2026-12-01T01:41:08Z",
+                "leave_at": "2026-12-01T01:30:00Z",
+                "door_arrival_at": "2026-12-01T02:04:00Z",
+                "legs": [
+                  {
+                    "trip_id": "2314192",
+                    "route_id": "02",
+                    "service_date": "2026-11-30",
+                    "from_stop_id": "NATSCI",
+                    "to_stop_id": "DUNDADE1",
+                    "depart_at": "2026-12-01T01:32:00Z",
+                    "arrive_at": "2026-12-01T01:54:00Z",
+                    "reliability": null
+                  }
+                ]
+              },
+              {
+                "kind": "direct",
+                "leave_at": "2026-12-01T01:42:00Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
                     "trip_id": "2314157",
                     "route_id": "02",
                     "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
+                    "from_stop_id": "NATSCI",
                     "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T01:46:08Z",
+                    "depart_at": "2026-12-01T01:44:00Z",
                     "arrive_at": "2026-12-01T02:06:00Z",
                     "reliability": null
                   }
@@ -2719,7 +2736,7 @@
               },
               {
                 "kind": "transfer",
-                "leave_at": "2026-12-01T01:35:09Z",
+                "leave_at": "2026-12-01T01:34:09Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
@@ -2743,37 +2760,20 @@
                     "reliability": null
                   }
                 ]
-              },
-              {
-                "kind": "direct",
-                "leave_at": "2026-12-01T02:04:08Z",
-                "door_arrival_at": "2026-12-01T02:39:00Z",
-                "legs": [
-                  {
-                    "trip_id": "2314193",
-                    "route_id": "02",
-                    "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
-                    "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z",
-                    "reliability": null
-                  }
-                ]
               }
             ],
             "last_bus": {
               "kind": "direct",
-              "leave_at": "2026-12-01T06:05:08Z",
+              "leave_at": "2026-12-01T06:06:00Z",
               "door_arrival_at": "2026-12-01T06:40:00Z",
               "legs": [
                 {
                   "trip_id": "2314199",
                   "route_id": "02",
                   "service_date": "2026-11-30",
-                  "from_stop_id": "WESTELG2",
+                  "from_stop_id": "NATSCI",
                   "to_stop_id": "DUNDADE1",
-                  "depart_at": "2026-12-01T06:10:08Z",
+                  "depart_at": "2026-12-01T06:08:00Z",
                   "arrive_at": "2026-12-01T06:30:00Z",
                   "reliability": null
                 }
@@ -2872,88 +2872,88 @@
             }
           ]
         },
-        "ALUMHAL1": {
-          "stop_id": "ALUMHAL1",
+        "NATSCI": {
+          "stop_id": "NATSCI",
           "as_of": "2026-11-30T23:49:44Z",
           "realtime": "live",
           "realtime_as_of": "2026-11-30T23:49:44Z",
           "departures": [
             {
-              "trip_id": "2314260",
+              "trip_id": "2314154",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:58:04Z",
-              "expected_at": "2026-12-01T00:00:43Z",
-              "time_source": "live",
-              "status": "on_time",
-              "delay_minutes": 3,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314224",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:43:04Z",
-              "expected_at": "2026-12-01T00:09:31Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 26,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314225",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:13:04Z",
-              "expected_at": "2026-12-01T00:20:19Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 7,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314261",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:23:04Z",
-              "expected_at": "2026-12-01T00:23:08Z",
+              "scheduled_at": "2026-12-01T00:12:00Z",
+              "expected_at": "2026-12-01T00:12:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314226",
+              "trip_id": "2314189",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:38:04Z",
-              "expected_at": "2026-12-01T00:50:54Z",
+              "scheduled_at": "2026-11-30T23:57:00Z",
+              "expected_at": "2026-12-01T00:16:53Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13,
+              "delay_minutes": 20,
               "reliability": null
             },
             {
-              "trip_id": "2314262",
+              "trip_id": "2314190",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:53:04Z",
-              "expected_at": "2026-12-01T00:53:14Z",
+              "scheduled_at": "2026-12-01T00:27:00Z",
+              "expected_at": "2026-12-01T00:27:41Z",
+              "time_source": "live",
+              "status": "on_time",
+              "delay_minutes": 1,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314155",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:42:00Z",
+              "expected_at": "2026-12-01T00:42:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314191",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:57:00Z",
+              "expected_at": "2026-12-01T00:57:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314156",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T01:07:00Z",
+              "expected_at": "2026-12-01T01:07:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
               "reliability": null
             }
           ]
@@ -3050,7 +3050,7 @@
       "today": {
         "date": "2026-11-30",
         "times": "scheduled",
-        "campus_data": "stand_in",
+        "campus_data": "verified",
         "commutes": [
           {
             "id": "00000000-0000-4000-8000-000000000002",
@@ -3062,16 +3062,16 @@
             "primary": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:53:00Z",
-              "door_arrival_at": "2026-12-01T00:29:04Z",
+              "door_arrival_at": "2026-12-01T00:29:00Z",
               "legs": [
                 {
                   "trip_id": "2314261",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "arrive_at": "2026-12-01T00:27:00Z",
                   "reliability": null
                 }
               ]
@@ -3080,35 +3080,35 @@
               "option": {
                 "kind": "direct",
                 "leave_at": "2026-12-01T00:08:00Z",
-                "door_arrival_at": "2026-12-01T00:44:04Z",
+                "door_arrival_at": "2026-12-01T00:44:00Z",
                 "legs": [
                   {
                     "trip_id": "2314226",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "arrive_at": "2026-12-01T00:42:00Z",
                     "reliability": null
                   }
                 ]
               },
-              "minutes_late": 5
+              "minutes_late": 4
             },
             "safe": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:43:00Z",
-              "door_arrival_at": "2026-12-01T00:19:04Z",
+              "door_arrival_at": "2026-12-01T00:19:00Z",
               "legs": [
                 {
                   "trip_id": "2314225",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "arrive_at": "2026-12-01T00:17:00Z",
                   "reliability": null
                 }
               ]
@@ -3125,16 +3125,16 @@
               "primary": {
                 "kind": "direct",
                 "leave_at": "2026-11-30T23:53:00Z",
-                "door_arrival_at": "2026-12-01T00:29:04Z",
+                "door_arrival_at": "2026-12-01T00:29:00Z",
                 "legs": [
                   {
                     "trip_id": "2314261",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "arrive_at": "2026-12-01T00:27:00Z",
                     "reliability": null
                   }
                 ]
@@ -3143,21 +3143,21 @@
                 "option": {
                   "kind": "direct",
                   "leave_at": "2026-12-01T00:08:00Z",
-                  "door_arrival_at": "2026-12-01T00:44:04Z",
+                  "door_arrival_at": "2026-12-01T00:44:00Z",
                   "legs": [
                     {
                       "trip_id": "2314226",
                       "route_id": "02",
                       "service_date": "2026-11-30",
                       "from_stop_id": "DUNDADE2",
-                      "to_stop_id": "ALUMHAL1",
+                      "to_stop_id": "NATSCI",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "arrive_at": "2026-12-01T00:42:00Z",
                       "reliability": null
                     }
                   ]
                 },
-                "minutes_late": 5
+                "minutes_late": 4
               },
               "forecast": {
                 "as_of": "2026-11-30T23:50:14Z",
@@ -3166,7 +3166,7 @@
                   "trip_id": "2314261",
                   "departs_at": "2026-12-01T00:03:00Z",
                   "leave_at": "2026-11-30T23:52:00Z",
-                  "door_arrival_at": "2026-12-01T00:29:08Z",
+                  "door_arrival_at": "2026-12-01T00:27:24Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -3175,7 +3175,7 @@
                   "trip_id": "2314226",
                   "departs_at": "2026-12-01T00:26:31Z",
                   "leave_at": "2026-12-01T00:15:31Z",
-                  "door_arrival_at": "2026-12-01T00:56:54Z",
+                  "door_arrival_at": "2026-12-01T00:55:16Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -3191,7 +3191,7 @@
             "kind": "return",
             "state": "PLANNED",
             "target_at": "2026-12-01T01:30:00Z",
-            "leave_at": "2026-12-01T01:41:08Z",
+            "leave_at": "2026-12-01T01:30:00Z",
             "primary": null,
             "backup": null,
             "safe": null,
@@ -3199,16 +3199,33 @@
             "next": [
               {
                 "kind": "direct",
-                "leave_at": "2026-12-01T01:41:08Z",
+                "leave_at": "2026-12-01T01:30:00Z",
+                "door_arrival_at": "2026-12-01T02:04:00Z",
+                "legs": [
+                  {
+                    "trip_id": "2314192",
+                    "route_id": "02",
+                    "service_date": "2026-11-30",
+                    "from_stop_id": "NATSCI",
+                    "to_stop_id": "DUNDADE1",
+                    "depart_at": "2026-12-01T01:32:00Z",
+                    "arrive_at": "2026-12-01T01:54:00Z",
+                    "reliability": null
+                  }
+                ]
+              },
+              {
+                "kind": "direct",
+                "leave_at": "2026-12-01T01:42:00Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
                     "trip_id": "2314157",
                     "route_id": "02",
                     "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
+                    "from_stop_id": "NATSCI",
                     "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T01:46:08Z",
+                    "depart_at": "2026-12-01T01:44:00Z",
                     "arrive_at": "2026-12-01T02:06:00Z",
                     "reliability": null
                   }
@@ -3216,7 +3233,7 @@
               },
               {
                 "kind": "transfer",
-                "leave_at": "2026-12-01T01:35:09Z",
+                "leave_at": "2026-12-01T01:34:09Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
@@ -3240,37 +3257,20 @@
                     "reliability": null
                   }
                 ]
-              },
-              {
-                "kind": "direct",
-                "leave_at": "2026-12-01T02:04:08Z",
-                "door_arrival_at": "2026-12-01T02:39:00Z",
-                "legs": [
-                  {
-                    "trip_id": "2314193",
-                    "route_id": "02",
-                    "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
-                    "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z",
-                    "reliability": null
-                  }
-                ]
               }
             ],
             "last_bus": {
               "kind": "direct",
-              "leave_at": "2026-12-01T06:05:08Z",
+              "leave_at": "2026-12-01T06:06:00Z",
               "door_arrival_at": "2026-12-01T06:40:00Z",
               "legs": [
                 {
                   "trip_id": "2314199",
                   "route_id": "02",
                   "service_date": "2026-11-30",
-                  "from_stop_id": "WESTELG2",
+                  "from_stop_id": "NATSCI",
                   "to_stop_id": "DUNDADE1",
-                  "depart_at": "2026-12-01T06:10:08Z",
+                  "depart_at": "2026-12-01T06:08:00Z",
                   "arrive_at": "2026-12-01T06:30:00Z",
                   "reliability": null
                 }
@@ -3369,101 +3369,88 @@
             }
           ]
         },
-        "ALUMHAL1": {
-          "stop_id": "ALUMHAL1",
+        "NATSCI": {
+          "stop_id": "NATSCI",
           "as_of": "2026-11-30T23:50:14Z",
           "realtime": "live",
           "realtime_as_of": "2026-11-30T23:50:14Z",
           "departures": [
             {
-              "trip_id": "2314260",
+              "trip_id": "2314154",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:58:04Z",
-              "expected_at": "2026-12-01T00:01:13Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 3,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314224",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:43:04Z",
-              "expected_at": "2026-12-01T00:10:01Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 27,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314225",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:13:04Z",
-              "expected_at": "2026-12-01T00:20:00Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 7,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314261",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:23:04Z",
-              "expected_at": "2026-12-01T00:23:08Z",
+              "scheduled_at": "2026-12-01T00:12:00Z",
+              "expected_at": "2026-12-01T00:12:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314226",
+              "trip_id": "2314189",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:38:04Z",
-              "expected_at": "2026-12-01T00:50:54Z",
+              "scheduled_at": "2026-11-30T23:57:00Z",
+              "expected_at": "2026-12-01T00:17:23Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13,
+              "delay_minutes": 20,
               "reliability": null
             },
             {
-              "trip_id": "2314262",
+              "trip_id": "2314190",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:53:04Z",
-              "expected_at": "2026-12-01T00:53:14Z",
+              "scheduled_at": "2026-12-01T00:27:00Z",
+              "expected_at": "2026-12-01T00:27:22Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314263",
+              "trip_id": "2314155",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T01:20:04Z",
-              "expected_at": "2026-12-01T01:20:14Z",
+              "scheduled_at": "2026-12-01T00:42:00Z",
+              "expected_at": "2026-12-01T00:42:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314191",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:57:00Z",
+              "expected_at": "2026-12-01T00:57:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314156",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T01:07:00Z",
+              "expected_at": "2026-12-01T01:07:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
               "reliability": null
             }
           ]
@@ -3560,7 +3547,7 @@
       "today": {
         "date": "2026-11-30",
         "times": "scheduled",
-        "campus_data": "stand_in",
+        "campus_data": "verified",
         "commutes": [
           {
             "id": "00000000-0000-4000-8000-000000000002",
@@ -3572,16 +3559,16 @@
             "primary": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:53:00Z",
-              "door_arrival_at": "2026-12-01T00:29:04Z",
+              "door_arrival_at": "2026-12-01T00:29:00Z",
               "legs": [
                 {
                   "trip_id": "2314261",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "arrive_at": "2026-12-01T00:27:00Z",
                   "reliability": null
                 }
               ]
@@ -3590,35 +3577,35 @@
               "option": {
                 "kind": "direct",
                 "leave_at": "2026-12-01T00:08:00Z",
-                "door_arrival_at": "2026-12-01T00:44:04Z",
+                "door_arrival_at": "2026-12-01T00:44:00Z",
                 "legs": [
                   {
                     "trip_id": "2314226",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "arrive_at": "2026-12-01T00:42:00Z",
                     "reliability": null
                   }
                 ]
               },
-              "minutes_late": 5
+              "minutes_late": 4
             },
             "safe": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:43:00Z",
-              "door_arrival_at": "2026-12-01T00:19:04Z",
+              "door_arrival_at": "2026-12-01T00:19:00Z",
               "legs": [
                 {
                   "trip_id": "2314225",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "arrive_at": "2026-12-01T00:17:00Z",
                   "reliability": null
                 }
               ]
@@ -3635,16 +3622,16 @@
               "primary": {
                 "kind": "direct",
                 "leave_at": "2026-11-30T23:53:00Z",
-                "door_arrival_at": "2026-12-01T00:29:04Z",
+                "door_arrival_at": "2026-12-01T00:29:00Z",
                 "legs": [
                   {
                     "trip_id": "2314261",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "arrive_at": "2026-12-01T00:27:00Z",
                     "reliability": null
                   }
                 ]
@@ -3653,21 +3640,21 @@
                 "option": {
                   "kind": "direct",
                   "leave_at": "2026-12-01T00:08:00Z",
-                  "door_arrival_at": "2026-12-01T00:44:04Z",
+                  "door_arrival_at": "2026-12-01T00:44:00Z",
                   "legs": [
                     {
                       "trip_id": "2314226",
                       "route_id": "02",
                       "service_date": "2026-11-30",
                       "from_stop_id": "DUNDADE2",
-                      "to_stop_id": "ALUMHAL1",
+                      "to_stop_id": "NATSCI",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "arrive_at": "2026-12-01T00:42:00Z",
                       "reliability": null
                     }
                   ]
                 },
-                "minutes_late": 5
+                "minutes_late": 4
               },
               "forecast": {
                 "as_of": "2026-11-30T23:50:44Z",
@@ -3676,7 +3663,7 @@
                   "trip_id": "2314261",
                   "departs_at": "2026-12-01T00:03:00Z",
                   "leave_at": "2026-11-30T23:52:00Z",
-                  "door_arrival_at": "2026-12-01T00:29:08Z",
+                  "door_arrival_at": "2026-12-01T00:27:24Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -3685,7 +3672,7 @@
                   "trip_id": "2314226",
                   "departs_at": "2026-12-01T00:26:31Z",
                   "leave_at": "2026-12-01T00:15:31Z",
-                  "door_arrival_at": "2026-12-01T00:56:54Z",
+                  "door_arrival_at": "2026-12-01T00:55:16Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -3701,7 +3688,7 @@
             "kind": "return",
             "state": "PLANNED",
             "target_at": "2026-12-01T01:30:00Z",
-            "leave_at": "2026-12-01T01:41:08Z",
+            "leave_at": "2026-12-01T01:30:00Z",
             "primary": null,
             "backup": null,
             "safe": null,
@@ -3709,16 +3696,33 @@
             "next": [
               {
                 "kind": "direct",
-                "leave_at": "2026-12-01T01:41:08Z",
+                "leave_at": "2026-12-01T01:30:00Z",
+                "door_arrival_at": "2026-12-01T02:04:00Z",
+                "legs": [
+                  {
+                    "trip_id": "2314192",
+                    "route_id": "02",
+                    "service_date": "2026-11-30",
+                    "from_stop_id": "NATSCI",
+                    "to_stop_id": "DUNDADE1",
+                    "depart_at": "2026-12-01T01:32:00Z",
+                    "arrive_at": "2026-12-01T01:54:00Z",
+                    "reliability": null
+                  }
+                ]
+              },
+              {
+                "kind": "direct",
+                "leave_at": "2026-12-01T01:42:00Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
                     "trip_id": "2314157",
                     "route_id": "02",
                     "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
+                    "from_stop_id": "NATSCI",
                     "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T01:46:08Z",
+                    "depart_at": "2026-12-01T01:44:00Z",
                     "arrive_at": "2026-12-01T02:06:00Z",
                     "reliability": null
                   }
@@ -3726,7 +3730,7 @@
               },
               {
                 "kind": "transfer",
-                "leave_at": "2026-12-01T01:35:09Z",
+                "leave_at": "2026-12-01T01:34:09Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
@@ -3750,37 +3754,20 @@
                     "reliability": null
                   }
                 ]
-              },
-              {
-                "kind": "direct",
-                "leave_at": "2026-12-01T02:04:08Z",
-                "door_arrival_at": "2026-12-01T02:39:00Z",
-                "legs": [
-                  {
-                    "trip_id": "2314193",
-                    "route_id": "02",
-                    "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
-                    "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z",
-                    "reliability": null
-                  }
-                ]
               }
             ],
             "last_bus": {
               "kind": "direct",
-              "leave_at": "2026-12-01T06:05:08Z",
+              "leave_at": "2026-12-01T06:06:00Z",
               "door_arrival_at": "2026-12-01T06:40:00Z",
               "legs": [
                 {
                   "trip_id": "2314199",
                   "route_id": "02",
                   "service_date": "2026-11-30",
-                  "from_stop_id": "WESTELG2",
+                  "from_stop_id": "NATSCI",
                   "to_stop_id": "DUNDADE1",
-                  "depart_at": "2026-12-01T06:10:08Z",
+                  "depart_at": "2026-12-01T06:08:00Z",
                   "arrive_at": "2026-12-01T06:30:00Z",
                   "reliability": null
                 }
@@ -3879,101 +3866,88 @@
             }
           ]
         },
-        "ALUMHAL1": {
-          "stop_id": "ALUMHAL1",
+        "NATSCI": {
+          "stop_id": "NATSCI",
           "as_of": "2026-11-30T23:50:44Z",
           "realtime": "live",
           "realtime_as_of": "2026-11-30T23:50:44Z",
           "departures": [
             {
-              "trip_id": "2314260",
+              "trip_id": "2314154",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:58:04Z",
-              "expected_at": "2026-12-01T00:01:43Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 4,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314224",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:43:04Z",
-              "expected_at": "2026-12-01T00:10:33Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 27,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314225",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:13:04Z",
-              "expected_at": "2026-12-01T00:20:07Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 7,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314261",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:23:04Z",
-              "expected_at": "2026-12-01T00:23:08Z",
+              "scheduled_at": "2026-12-01T00:12:00Z",
+              "expected_at": "2026-12-01T00:12:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314226",
+              "trip_id": "2314189",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:38:04Z",
-              "expected_at": "2026-12-01T00:50:54Z",
+              "scheduled_at": "2026-11-30T23:57:00Z",
+              "expected_at": "2026-12-01T00:17:55Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13,
+              "delay_minutes": 21,
               "reliability": null
             },
             {
-              "trip_id": "2314262",
+              "trip_id": "2314190",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:53:04Z",
-              "expected_at": "2026-12-01T00:53:14Z",
+              "scheduled_at": "2026-12-01T00:27:00Z",
+              "expected_at": "2026-12-01T00:27:29Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314263",
+              "trip_id": "2314155",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T01:20:04Z",
-              "expected_at": "2026-12-01T01:20:14Z",
+              "scheduled_at": "2026-12-01T00:42:00Z",
+              "expected_at": "2026-12-01T00:42:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314191",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:57:00Z",
+              "expected_at": "2026-12-01T00:57:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314156",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T01:07:00Z",
+              "expected_at": "2026-12-01T01:07:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
               "reliability": null
             }
           ]
@@ -4070,7 +4044,7 @@
       "today": {
         "date": "2026-11-30",
         "times": "scheduled",
-        "campus_data": "stand_in",
+        "campus_data": "verified",
         "commutes": [
           {
             "id": "00000000-0000-4000-8000-000000000002",
@@ -4082,16 +4056,16 @@
             "primary": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:53:00Z",
-              "door_arrival_at": "2026-12-01T00:29:04Z",
+              "door_arrival_at": "2026-12-01T00:29:00Z",
               "legs": [
                 {
                   "trip_id": "2314261",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "arrive_at": "2026-12-01T00:27:00Z",
                   "reliability": null
                 }
               ]
@@ -4100,35 +4074,35 @@
               "option": {
                 "kind": "direct",
                 "leave_at": "2026-12-01T00:08:00Z",
-                "door_arrival_at": "2026-12-01T00:44:04Z",
+                "door_arrival_at": "2026-12-01T00:44:00Z",
                 "legs": [
                   {
                     "trip_id": "2314226",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "arrive_at": "2026-12-01T00:42:00Z",
                     "reliability": null
                   }
                 ]
               },
-              "minutes_late": 5
+              "minutes_late": 4
             },
             "safe": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:43:00Z",
-              "door_arrival_at": "2026-12-01T00:19:04Z",
+              "door_arrival_at": "2026-12-01T00:19:00Z",
               "legs": [
                 {
                   "trip_id": "2314225",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "arrive_at": "2026-12-01T00:17:00Z",
                   "reliability": null
                 }
               ]
@@ -4145,16 +4119,16 @@
               "primary": {
                 "kind": "direct",
                 "leave_at": "2026-11-30T23:53:00Z",
-                "door_arrival_at": "2026-12-01T00:29:04Z",
+                "door_arrival_at": "2026-12-01T00:29:00Z",
                 "legs": [
                   {
                     "trip_id": "2314261",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "arrive_at": "2026-12-01T00:27:00Z",
                     "reliability": null
                   }
                 ]
@@ -4163,21 +4137,21 @@
                 "option": {
                   "kind": "direct",
                   "leave_at": "2026-12-01T00:08:00Z",
-                  "door_arrival_at": "2026-12-01T00:44:04Z",
+                  "door_arrival_at": "2026-12-01T00:44:00Z",
                   "legs": [
                     {
                       "trip_id": "2314226",
                       "route_id": "02",
                       "service_date": "2026-11-30",
                       "from_stop_id": "DUNDADE2",
-                      "to_stop_id": "ALUMHAL1",
+                      "to_stop_id": "NATSCI",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "arrive_at": "2026-12-01T00:42:00Z",
                       "reliability": null
                     }
                   ]
                 },
-                "minutes_late": 5
+                "minutes_late": 4
               },
               "forecast": {
                 "as_of": "2026-11-30T23:51:14Z",
@@ -4186,7 +4160,7 @@
                   "trip_id": "2314261",
                   "departs_at": "2026-12-01T00:03:00Z",
                   "leave_at": "2026-11-30T23:52:00Z",
-                  "door_arrival_at": "2026-12-01T00:29:08Z",
+                  "door_arrival_at": "2026-12-01T00:27:24Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -4195,7 +4169,7 @@
                   "trip_id": "2314226",
                   "departs_at": "2026-12-01T00:26:31Z",
                   "leave_at": "2026-12-01T00:15:31Z",
-                  "door_arrival_at": "2026-12-01T00:56:54Z",
+                  "door_arrival_at": "2026-12-01T00:55:16Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -4211,7 +4185,7 @@
             "kind": "return",
             "state": "PLANNED",
             "target_at": "2026-12-01T01:30:00Z",
-            "leave_at": "2026-12-01T01:41:08Z",
+            "leave_at": "2026-12-01T01:30:00Z",
             "primary": null,
             "backup": null,
             "safe": null,
@@ -4219,16 +4193,33 @@
             "next": [
               {
                 "kind": "direct",
-                "leave_at": "2026-12-01T01:41:08Z",
+                "leave_at": "2026-12-01T01:30:00Z",
+                "door_arrival_at": "2026-12-01T02:04:00Z",
+                "legs": [
+                  {
+                    "trip_id": "2314192",
+                    "route_id": "02",
+                    "service_date": "2026-11-30",
+                    "from_stop_id": "NATSCI",
+                    "to_stop_id": "DUNDADE1",
+                    "depart_at": "2026-12-01T01:32:00Z",
+                    "arrive_at": "2026-12-01T01:54:00Z",
+                    "reliability": null
+                  }
+                ]
+              },
+              {
+                "kind": "direct",
+                "leave_at": "2026-12-01T01:42:00Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
                     "trip_id": "2314157",
                     "route_id": "02",
                     "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
+                    "from_stop_id": "NATSCI",
                     "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T01:46:08Z",
+                    "depart_at": "2026-12-01T01:44:00Z",
                     "arrive_at": "2026-12-01T02:06:00Z",
                     "reliability": null
                   }
@@ -4236,7 +4227,7 @@
               },
               {
                 "kind": "transfer",
-                "leave_at": "2026-12-01T01:35:09Z",
+                "leave_at": "2026-12-01T01:34:09Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
@@ -4260,37 +4251,20 @@
                     "reliability": null
                   }
                 ]
-              },
-              {
-                "kind": "direct",
-                "leave_at": "2026-12-01T02:04:08Z",
-                "door_arrival_at": "2026-12-01T02:39:00Z",
-                "legs": [
-                  {
-                    "trip_id": "2314193",
-                    "route_id": "02",
-                    "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
-                    "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z",
-                    "reliability": null
-                  }
-                ]
               }
             ],
             "last_bus": {
               "kind": "direct",
-              "leave_at": "2026-12-01T06:05:08Z",
+              "leave_at": "2026-12-01T06:06:00Z",
               "door_arrival_at": "2026-12-01T06:40:00Z",
               "legs": [
                 {
                   "trip_id": "2314199",
                   "route_id": "02",
                   "service_date": "2026-11-30",
-                  "from_stop_id": "WESTELG2",
+                  "from_stop_id": "NATSCI",
                   "to_stop_id": "DUNDADE1",
-                  "depart_at": "2026-12-01T06:10:08Z",
+                  "depart_at": "2026-12-01T06:08:00Z",
                   "arrive_at": "2026-12-01T06:30:00Z",
                   "reliability": null
                 }
@@ -4389,101 +4363,88 @@
             }
           ]
         },
-        "ALUMHAL1": {
-          "stop_id": "ALUMHAL1",
+        "NATSCI": {
+          "stop_id": "NATSCI",
           "as_of": "2026-11-30T23:51:14Z",
           "realtime": "live",
           "realtime_as_of": "2026-11-30T23:50:44Z",
           "departures": [
             {
-              "trip_id": "2314260",
+              "trip_id": "2314154",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:58:04Z",
-              "expected_at": "2026-12-01T00:01:43Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 4,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314224",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:43:04Z",
-              "expected_at": "2026-12-01T00:10:33Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 27,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314225",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:13:04Z",
-              "expected_at": "2026-12-01T00:20:07Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 7,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314261",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:23:04Z",
-              "expected_at": "2026-12-01T00:23:08Z",
+              "scheduled_at": "2026-12-01T00:12:00Z",
+              "expected_at": "2026-12-01T00:12:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314226",
+              "trip_id": "2314189",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:38:04Z",
-              "expected_at": "2026-12-01T00:50:54Z",
+              "scheduled_at": "2026-11-30T23:57:00Z",
+              "expected_at": "2026-12-01T00:17:55Z",
               "time_source": "live",
               "status": "late",
-              "delay_minutes": 13,
+              "delay_minutes": 21,
               "reliability": null
             },
             {
-              "trip_id": "2314262",
+              "trip_id": "2314190",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:53:04Z",
-              "expected_at": "2026-12-01T00:53:14Z",
+              "scheduled_at": "2026-12-01T00:27:00Z",
+              "expected_at": "2026-12-01T00:27:29Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314263",
+              "trip_id": "2314155",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T01:20:04Z",
-              "expected_at": "2026-12-01T01:20:14Z",
+              "scheduled_at": "2026-12-01T00:42:00Z",
+              "expected_at": "2026-12-01T00:42:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314191",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:57:00Z",
+              "expected_at": "2026-12-01T00:57:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314156",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T01:07:00Z",
+              "expected_at": "2026-12-01T01:07:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
               "reliability": null
             }
           ]
@@ -4580,7 +4541,7 @@
       "today": {
         "date": "2026-11-30",
         "times": "scheduled",
-        "campus_data": "stand_in",
+        "campus_data": "verified",
         "commutes": [
           {
             "id": "00000000-0000-4000-8000-000000000002",
@@ -4592,16 +4553,16 @@
             "primary": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:53:00Z",
-              "door_arrival_at": "2026-12-01T00:29:04Z",
+              "door_arrival_at": "2026-12-01T00:29:00Z",
               "legs": [
                 {
                   "trip_id": "2314261",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "arrive_at": "2026-12-01T00:27:00Z",
                   "reliability": null
                 }
               ]
@@ -4610,35 +4571,35 @@
               "option": {
                 "kind": "direct",
                 "leave_at": "2026-12-01T00:08:00Z",
-                "door_arrival_at": "2026-12-01T00:44:04Z",
+                "door_arrival_at": "2026-12-01T00:44:00Z",
                 "legs": [
                   {
                     "trip_id": "2314226",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "arrive_at": "2026-12-01T00:42:00Z",
                     "reliability": null
                   }
                 ]
               },
-              "minutes_late": 5
+              "minutes_late": 4
             },
             "safe": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:43:00Z",
-              "door_arrival_at": "2026-12-01T00:19:04Z",
+              "door_arrival_at": "2026-12-01T00:19:00Z",
               "legs": [
                 {
                   "trip_id": "2314225",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "arrive_at": "2026-12-01T00:17:00Z",
                   "reliability": null
                 }
               ]
@@ -4655,16 +4616,16 @@
               "primary": {
                 "kind": "direct",
                 "leave_at": "2026-11-30T23:53:00Z",
-                "door_arrival_at": "2026-12-01T00:29:04Z",
+                "door_arrival_at": "2026-12-01T00:29:00Z",
                 "legs": [
                   {
                     "trip_id": "2314261",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "arrive_at": "2026-12-01T00:27:00Z",
                     "reliability": null
                   }
                 ]
@@ -4673,21 +4634,21 @@
                 "option": {
                   "kind": "direct",
                   "leave_at": "2026-12-01T00:08:00Z",
-                  "door_arrival_at": "2026-12-01T00:44:04Z",
+                  "door_arrival_at": "2026-12-01T00:44:00Z",
                   "legs": [
                     {
                       "trip_id": "2314226",
                       "route_id": "02",
                       "service_date": "2026-11-30",
                       "from_stop_id": "DUNDADE2",
-                      "to_stop_id": "ALUMHAL1",
+                      "to_stop_id": "NATSCI",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "arrive_at": "2026-12-01T00:42:00Z",
                       "reliability": null
                     }
                   ]
                 },
-                "minutes_late": 5
+                "minutes_late": 4
               },
               "forecast": {
                 "as_of": "2026-11-30T23:51:44Z",
@@ -4696,7 +4657,7 @@
                   "trip_id": "2314261",
                   "departs_at": "2026-12-01T00:03:00Z",
                   "leave_at": "2026-11-30T23:52:00Z",
-                  "door_arrival_at": "2026-12-01T00:29:08Z",
+                  "door_arrival_at": "2026-12-01T00:27:24Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -4705,7 +4666,7 @@
                   "trip_id": "2314226",
                   "departs_at": "2026-12-01T00:26:31Z",
                   "leave_at": "2026-12-01T00:15:31Z",
-                  "door_arrival_at": "2026-12-01T00:56:54Z",
+                  "door_arrival_at": "2026-12-01T00:55:16Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -4721,7 +4682,7 @@
             "kind": "return",
             "state": "PLANNED",
             "target_at": "2026-12-01T01:30:00Z",
-            "leave_at": "2026-12-01T01:41:08Z",
+            "leave_at": "2026-12-01T01:30:00Z",
             "primary": null,
             "backup": null,
             "safe": null,
@@ -4729,16 +4690,33 @@
             "next": [
               {
                 "kind": "direct",
-                "leave_at": "2026-12-01T01:41:08Z",
+                "leave_at": "2026-12-01T01:30:00Z",
+                "door_arrival_at": "2026-12-01T02:04:00Z",
+                "legs": [
+                  {
+                    "trip_id": "2314192",
+                    "route_id": "02",
+                    "service_date": "2026-11-30",
+                    "from_stop_id": "NATSCI",
+                    "to_stop_id": "DUNDADE1",
+                    "depart_at": "2026-12-01T01:32:00Z",
+                    "arrive_at": "2026-12-01T01:54:00Z",
+                    "reliability": null
+                  }
+                ]
+              },
+              {
+                "kind": "direct",
+                "leave_at": "2026-12-01T01:42:00Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
                     "trip_id": "2314157",
                     "route_id": "02",
                     "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
+                    "from_stop_id": "NATSCI",
                     "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T01:46:08Z",
+                    "depart_at": "2026-12-01T01:44:00Z",
                     "arrive_at": "2026-12-01T02:06:00Z",
                     "reliability": null
                   }
@@ -4746,7 +4724,7 @@
               },
               {
                 "kind": "transfer",
-                "leave_at": "2026-12-01T01:35:09Z",
+                "leave_at": "2026-12-01T01:34:09Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
@@ -4770,37 +4748,20 @@
                     "reliability": null
                   }
                 ]
-              },
-              {
-                "kind": "direct",
-                "leave_at": "2026-12-01T02:04:08Z",
-                "door_arrival_at": "2026-12-01T02:39:00Z",
-                "legs": [
-                  {
-                    "trip_id": "2314193",
-                    "route_id": "02",
-                    "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
-                    "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z",
-                    "reliability": null
-                  }
-                ]
               }
             ],
             "last_bus": {
               "kind": "direct",
-              "leave_at": "2026-12-01T06:05:08Z",
+              "leave_at": "2026-12-01T06:06:00Z",
               "door_arrival_at": "2026-12-01T06:40:00Z",
               "legs": [
                 {
                   "trip_id": "2314199",
                   "route_id": "02",
                   "service_date": "2026-11-30",
-                  "from_stop_id": "WESTELG2",
+                  "from_stop_id": "NATSCI",
                   "to_stop_id": "DUNDADE1",
-                  "depart_at": "2026-12-01T06:10:08Z",
+                  "depart_at": "2026-12-01T06:08:00Z",
                   "arrive_at": "2026-12-01T06:30:00Z",
                   "reliability": null
                 }
@@ -4886,88 +4847,88 @@
             }
           ]
         },
-        "ALUMHAL1": {
-          "stop_id": "ALUMHAL1",
+        "NATSCI": {
+          "stop_id": "NATSCI",
           "as_of": "2026-11-30T23:51:44Z",
           "realtime": "live",
           "realtime_as_of": "2026-11-30T23:51:44Z",
           "departures": [
             {
-              "trip_id": "2314260",
+              "trip_id": "2314189",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:58:04Z",
-              "expected_at": "2026-12-01T00:02:41Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 5,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314225",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:13:04Z",
-              "expected_at": "2026-12-01T00:19:58Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 7,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314261",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:23:04Z",
-              "expected_at": "2026-12-01T00:23:08Z",
+              "scheduled_at": "2026-11-30T23:57:00Z",
+              "expected_at": "2026-11-30T23:57:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314226",
+              "trip_id": "2314154",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:38:04Z",
-              "expected_at": "2026-12-01T00:50:54Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 13,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314262",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:53:04Z",
-              "expected_at": "2026-12-01T00:53:14Z",
+              "scheduled_at": "2026-12-01T00:12:00Z",
+              "expected_at": "2026-12-01T00:12:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314263",
+              "trip_id": "2314190",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T01:20:04Z",
-              "expected_at": "2026-12-01T01:20:14Z",
+              "scheduled_at": "2026-12-01T00:27:00Z",
+              "expected_at": "2026-12-01T00:27:20Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314155",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:42:00Z",
+              "expected_at": "2026-12-01T00:42:00Z",
+              "time_source": "live",
+              "status": "on_time",
+              "delay_minutes": 0,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314191",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:57:00Z",
+              "expected_at": "2026-12-01T00:57:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314156",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T01:07:00Z",
+              "expected_at": "2026-12-01T01:07:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
               "reliability": null
             }
           ]
@@ -5064,7 +5025,7 @@
       "today": {
         "date": "2026-11-30",
         "times": "scheduled",
-        "campus_data": "stand_in",
+        "campus_data": "verified",
         "commutes": [
           {
             "id": "00000000-0000-4000-8000-000000000002",
@@ -5076,16 +5037,16 @@
             "primary": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:53:00Z",
-              "door_arrival_at": "2026-12-01T00:29:04Z",
+              "door_arrival_at": "2026-12-01T00:29:00Z",
               "legs": [
                 {
                   "trip_id": "2314261",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-12-01T00:03:00Z",
-                  "arrive_at": "2026-12-01T00:23:04Z",
+                  "arrive_at": "2026-12-01T00:27:00Z",
                   "reliability": null
                 }
               ]
@@ -5094,35 +5055,35 @@
               "option": {
                 "kind": "direct",
                 "leave_at": "2026-12-01T00:08:00Z",
-                "door_arrival_at": "2026-12-01T00:44:04Z",
+                "door_arrival_at": "2026-12-01T00:44:00Z",
                 "legs": [
                   {
                     "trip_id": "2314226",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:18:00Z",
-                    "arrive_at": "2026-12-01T00:38:04Z",
+                    "arrive_at": "2026-12-01T00:42:00Z",
                     "reliability": null
                   }
                 ]
               },
-              "minutes_late": 5
+              "minutes_late": 4
             },
             "safe": {
               "kind": "direct",
               "leave_at": "2026-11-30T23:43:00Z",
-              "door_arrival_at": "2026-12-01T00:19:04Z",
+              "door_arrival_at": "2026-12-01T00:19:00Z",
               "legs": [
                 {
                   "trip_id": "2314225",
                   "route_id": "02",
                   "service_date": "2026-11-30",
                   "from_stop_id": "DUNDADE2",
-                  "to_stop_id": "ALUMHAL1",
+                  "to_stop_id": "NATSCI",
                   "depart_at": "2026-11-30T23:53:00Z",
-                  "arrive_at": "2026-12-01T00:13:04Z",
+                  "arrive_at": "2026-12-01T00:17:00Z",
                   "reliability": null
                 }
               ]
@@ -5139,16 +5100,16 @@
               "primary": {
                 "kind": "direct",
                 "leave_at": "2026-11-30T23:53:00Z",
-                "door_arrival_at": "2026-12-01T00:29:04Z",
+                "door_arrival_at": "2026-12-01T00:29:00Z",
                 "legs": [
                   {
                     "trip_id": "2314261",
                     "route_id": "02",
                     "service_date": "2026-11-30",
                     "from_stop_id": "DUNDADE2",
-                    "to_stop_id": "ALUMHAL1",
+                    "to_stop_id": "NATSCI",
                     "depart_at": "2026-12-01T00:03:00Z",
-                    "arrive_at": "2026-12-01T00:23:04Z",
+                    "arrive_at": "2026-12-01T00:27:00Z",
                     "reliability": null
                   }
                 ]
@@ -5157,21 +5118,21 @@
                 "option": {
                   "kind": "direct",
                   "leave_at": "2026-12-01T00:08:00Z",
-                  "door_arrival_at": "2026-12-01T00:44:04Z",
+                  "door_arrival_at": "2026-12-01T00:44:00Z",
                   "legs": [
                     {
                       "trip_id": "2314226",
                       "route_id": "02",
                       "service_date": "2026-11-30",
                       "from_stop_id": "DUNDADE2",
-                      "to_stop_id": "ALUMHAL1",
+                      "to_stop_id": "NATSCI",
                       "depart_at": "2026-12-01T00:18:00Z",
-                      "arrive_at": "2026-12-01T00:38:04Z",
+                      "arrive_at": "2026-12-01T00:42:00Z",
                       "reliability": null
                     }
                   ]
                 },
-                "minutes_late": 5
+                "minutes_late": 4
               },
               "forecast": {
                 "as_of": "2026-11-30T23:52:14Z",
@@ -5180,7 +5141,7 @@
                   "trip_id": "2314261",
                   "departs_at": "2026-12-01T00:03:00Z",
                   "leave_at": "2026-11-30T23:52:00Z",
-                  "door_arrival_at": "2026-12-01T00:29:08Z",
+                  "door_arrival_at": "2026-12-01T00:27:24Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -5189,7 +5150,7 @@
                   "trip_id": "2314226",
                   "departs_at": "2026-12-01T00:26:10Z",
                   "leave_at": "2026-12-01T00:15:10Z",
-                  "door_arrival_at": "2026-12-01T00:56:33Z",
+                  "door_arrival_at": "2026-12-01T00:54:55Z",
                   "problem": null,
                   "time_source": "live",
                   "scheduled_reason": null
@@ -5205,7 +5166,7 @@
             "kind": "return",
             "state": "PLANNED",
             "target_at": "2026-12-01T01:30:00Z",
-            "leave_at": "2026-12-01T01:41:08Z",
+            "leave_at": "2026-12-01T01:30:00Z",
             "primary": null,
             "backup": null,
             "safe": null,
@@ -5213,16 +5174,33 @@
             "next": [
               {
                 "kind": "direct",
-                "leave_at": "2026-12-01T01:41:08Z",
+                "leave_at": "2026-12-01T01:30:00Z",
+                "door_arrival_at": "2026-12-01T02:04:00Z",
+                "legs": [
+                  {
+                    "trip_id": "2314192",
+                    "route_id": "02",
+                    "service_date": "2026-11-30",
+                    "from_stop_id": "NATSCI",
+                    "to_stop_id": "DUNDADE1",
+                    "depart_at": "2026-12-01T01:32:00Z",
+                    "arrive_at": "2026-12-01T01:54:00Z",
+                    "reliability": null
+                  }
+                ]
+              },
+              {
+                "kind": "direct",
+                "leave_at": "2026-12-01T01:42:00Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
                     "trip_id": "2314157",
                     "route_id": "02",
                     "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
+                    "from_stop_id": "NATSCI",
                     "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T01:46:08Z",
+                    "depart_at": "2026-12-01T01:44:00Z",
                     "arrive_at": "2026-12-01T02:06:00Z",
                     "reliability": null
                   }
@@ -5230,7 +5208,7 @@
               },
               {
                 "kind": "transfer",
-                "leave_at": "2026-12-01T01:35:09Z",
+                "leave_at": "2026-12-01T01:34:09Z",
                 "door_arrival_at": "2026-12-01T02:16:00Z",
                 "legs": [
                   {
@@ -5254,37 +5232,20 @@
                     "reliability": null
                   }
                 ]
-              },
-              {
-                "kind": "direct",
-                "leave_at": "2026-12-01T02:04:08Z",
-                "door_arrival_at": "2026-12-01T02:39:00Z",
-                "legs": [
-                  {
-                    "trip_id": "2314193",
-                    "route_id": "02",
-                    "service_date": "2026-11-30",
-                    "from_stop_id": "WESTELG2",
-                    "to_stop_id": "DUNDADE1",
-                    "depart_at": "2026-12-01T02:09:08Z",
-                    "arrive_at": "2026-12-01T02:29:00Z",
-                    "reliability": null
-                  }
-                ]
               }
             ],
             "last_bus": {
               "kind": "direct",
-              "leave_at": "2026-12-01T06:05:08Z",
+              "leave_at": "2026-12-01T06:06:00Z",
               "door_arrival_at": "2026-12-01T06:40:00Z",
               "legs": [
                 {
                   "trip_id": "2314199",
                   "route_id": "02",
                   "service_date": "2026-11-30",
-                  "from_stop_id": "WESTELG2",
+                  "from_stop_id": "NATSCI",
                   "to_stop_id": "DUNDADE1",
-                  "depart_at": "2026-12-01T06:10:08Z",
+                  "depart_at": "2026-12-01T06:08:00Z",
                   "arrive_at": "2026-12-01T06:30:00Z",
                   "reliability": null
                 }
@@ -5370,88 +5331,88 @@
             }
           ]
         },
-        "ALUMHAL1": {
-          "stop_id": "ALUMHAL1",
+        "NATSCI": {
+          "stop_id": "NATSCI",
           "as_of": "2026-11-30T23:52:14Z",
           "realtime": "live",
           "realtime_as_of": "2026-11-30T23:52:14Z",
           "departures": [
             {
-              "trip_id": "2314260",
+              "trip_id": "2314189",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-11-30T23:58:04Z",
-              "expected_at": "2026-12-01T00:03:13Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 5,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314225",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:13:04Z",
-              "expected_at": "2026-12-01T00:20:20Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 7,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314261",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:23:04Z",
-              "expected_at": "2026-12-01T00:23:08Z",
+              "scheduled_at": "2026-11-30T23:57:00Z",
+              "expected_at": "2026-11-30T23:57:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314226",
+              "trip_id": "2314154",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2A Natural Science via Dundas",
+              "headsign": "2B Bonaventure via Dundas",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:38:04Z",
-              "expected_at": "2026-12-01T00:50:33Z",
-              "time_source": "live",
-              "status": "late",
-              "delay_minutes": 12,
-              "reliability": null
-            },
-            {
-              "trip_id": "2314262",
-              "route_id": "02",
-              "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
-              "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T00:53:04Z",
-              "expected_at": "2026-12-01T00:53:14Z",
+              "scheduled_at": "2026-12-01T00:12:00Z",
+              "expected_at": "2026-12-01T00:12:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
               "reliability": null
             },
             {
-              "trip_id": "2314263",
+              "trip_id": "2314190",
               "route_id": "02",
               "route_short_name": "02",
-              "headsign": "2B Natural Science via Dundas",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
               "service_date": "2026-11-30",
-              "scheduled_at": "2026-12-01T01:20:04Z",
-              "expected_at": "2026-12-01T01:20:14Z",
+              "scheduled_at": "2026-12-01T00:27:00Z",
+              "expected_at": "2026-12-01T00:27:42Z",
+              "time_source": "live",
+              "status": "on_time",
+              "delay_minutes": 1,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314155",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:42:00Z",
+              "expected_at": "2026-12-01T00:42:00Z",
               "time_source": "live",
               "status": "on_time",
               "delay_minutes": 0,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314191",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2A Argyle Mall via Hale & Trafalgar",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T00:57:00Z",
+              "expected_at": "2026-12-01T00:57:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
+              "reliability": null
+            },
+            {
+              "trip_id": "2314156",
+              "route_id": "02",
+              "route_short_name": "02",
+              "headsign": "2B Bonaventure via Dundas",
+              "service_date": "2026-11-30",
+              "scheduled_at": "2026-12-01T01:07:00Z",
+              "expected_at": "2026-12-01T01:07:00Z",
+              "time_source": "scheduled",
+              "status": "scheduled",
+              "delay_minutes": null,
               "reliability": null
             }
           ]
@@ -5549,7 +5510,7 @@
       "at": "2026-11-30T23:47:14Z",
       "kind": "heads_up",
       "title": "Leave in 5 min",
-      "body": "Route 2 at 7:03 from Dundas at Adelaide WB · on time · arrive NS 7:29",
+      "body": "Route 2 at 7:03 from Dundas at Adelaide WB · on time · arrive NSC 7:27",
       "plan_id": "00000000-0000-4000-8000-000000000002",
       "missed_action": false
     },
@@ -5557,7 +5518,7 @@
       "at": "2026-11-30T23:52:14Z",
       "kind": "leave_now",
       "title": "Leave now",
-      "body": "Route 2 in 11 min from Dundas at Adelaide WB · backup 7:26 (17 min late)",
+      "body": "Route 2 in 11 min from Dundas at Adelaide WB · backup 7:26 (15 min late)",
       "plan_id": "00000000-0000-4000-8000-000000000002",
       "missed_action": true
     }

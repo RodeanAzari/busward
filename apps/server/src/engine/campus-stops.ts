@@ -21,6 +21,8 @@ export interface CampusStops {
   forIndex(index: FeedIndex): StopsForBuilding;
   /** The building's position for the walk-instead hint (§5.2 step 6); undefined if unknown. */
   positionOf(buildingCode: string): LatLon | undefined;
+  /** Whether a founder has checked the building's row; false for a code not in the file. */
+  isVerified(buildingCode: string): boolean;
 }
 
 export interface CampusSource {
@@ -61,6 +63,9 @@ export function createCampusStops(
     positionOf(code) {
       const b = findBuilding(code);
       return b === undefined ? undefined : { lat: b.lat, lon: b.lon };
+    },
+    isVerified(code) {
+      return findBuilding(code)?.verified ?? false;
     },
     forIndex(index) {
       let lookup = cache.get(index);

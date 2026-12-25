@@ -139,8 +139,8 @@ const file = {
     'static feed below, along OpenStreetMap streets and paths, computed offline by Valhalla ' +
     '(pedestrian costing, 4.8 km/h = 80 m/min, no elevation). walk_minutes = time_s / 60 rounded ' +
     'up. The engine uses a walk only while the building and stop are within 10 m of the positions ' +
-    'recorded here, else the straight-line estimate; building-stop-overrides.json still wins. The ' +
-    'building positions are unverified stand-ins (H5): regenerate when a founder verifies them.',
+    'recorded here, else the straight-line estimate; building-stop-overrides.json still wins. A ' +
+    'founder checked the building positions on 2026-12-25 without moving any; regenerate when one moves.',
   campus_id: buildingsFile.campus_id,
   attribution:
     'Contains information from OpenStreetMap (© OpenStreetMap contributors), made available ' +

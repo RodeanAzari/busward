@@ -48,6 +48,7 @@ const STOPS: Record<string, { stopId: string; walkMin: number }[]> = {
 const campusStops: CampusStops = {
   forIndex: () => (code) => STOPS[code] ?? [],
   positionOf: () => undefined,
+  isVerified: () => false,
 };
 
 const monday = (over: Partial<ScheduleItemInput>): ScheduleItemInput => ({

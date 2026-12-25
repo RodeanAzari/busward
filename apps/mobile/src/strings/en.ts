@@ -472,8 +472,9 @@ const enStrings = {
         betweenTerms: 'No classes today: between terms.',
       },
     },
+    // Shown only when a class today is in a building we don't know. Founders review the wording.
     campusStandIn:
-      'Campus stops and walking times are estimates for now. We are still checking them.',
+      'One of your classes is in a building we don’t know, so its campus stop and walking time are estimates.',
     loading: 'Loading your trips…',
     error: {
       offline: 'Could not reach Busward. Check your connection.',

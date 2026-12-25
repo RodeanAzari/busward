@@ -2350,3 +2350,10 @@ tests the import against a real timetable: run those tests locally before mergin
 **2026-12-25: The repo is public, and PRs need green CI again (founder decision).** GitHub Actions runs
 free on public repos and passed on `main` that day, so DECISIONS 2026-12-08 "Merging on local checks" is
 closed.
+
+**2026-12-25: Campus buildings and term dates are checked (founder decision, H5 and H6).** A founder
+checked all 41 rows of `buildings.json` and the 2026-27 dates; no position moved, so the generated
+walks stand. `/today` now works out `campus_data` from the rows: "verified" when every class that day
+is in a checked building, else "stand_in". The app's estimates note therefore appears only when a class
+is in a building not on our list (possible for classes saved before the building picker), and its words
+now say that. The demo class moved from "NS", a code that does not exist, to "NSC".
