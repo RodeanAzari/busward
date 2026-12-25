@@ -10,9 +10,8 @@ changes on the phone and approved them. **Next, in this order (founder, 2026-12-
    long it took), and a founder reads the words on the Stops rows and the trip screen on a weekday
    from 12-28. Weekends, 12-25, 12-31 and 01-01 show none by design; demo mode has none. Recheck the
    figures after two January class weeks.
-2. **Security review findings** (`docs/SECURITY_REVIEW.md`): all fixed. F5 to F9, F11 and F12 are
-   deployed (Fly version 22, 2026-12-25); F10 (walking minutes cleared when a trip ends) still needs
-   a deploy. A founder should open the Map tab once: map answers are now capped at 256 kB.
+2. **Security review findings** (`docs/SECURITY_REVIEW.md`): F1 to F12 are all fixed and deployed (Fly
+   version 23, 2026-12-25). A founder should open the Map tab once: map answers are now capped at 256 kB.
    Deploy from a clean worktree with `data/map` copied in: the main checkout holds the founder's
    personal files, which would go to Fly's builder.
 3. **Waiting on a founder:** Maestro flows (`sudo usermod -aG kvm $USER`, then restart WSL);
