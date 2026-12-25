@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How Floki works</title>
+    <meta
+      name="description"
+      content="How Floki picks your bus, when it alerts you, and what it cannot know."
+    />
+    <link rel="canonical" href="https://floki.ca/how-it-works.html" />
+    <meta property="og:title" content="How Floki works" />
+    <meta
+      property="og:description"
+      content="How Floki picks your bus, when it alerts you, and what it cannot know."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://floki.ca/how-it-works.html" />
+    <meta property="og:image" content="https://floki.ca/share.png" />
+    <meta property="og:image:alt" content="Floki: know when to leave for the bus" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f3ff" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header>
+      <a class="brand" href="index.html"
+        ><img src="icon.svg" alt="" width="36" height="36" />Floki</a
+      >
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="how-it-works.html">How it works</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="support.html">Support</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main" class="text">
+      <h1>How Floki works</h1>
+      <p>
+        Floki plans your trip to campus for each day you have class, watches the bus, and tells you
+        when to leave. This page covers how it decides, and what it can't know.
+      </p>
+
+      <h2>Saving your timetable</h2>
+      <ol>
+        <li>Open Draft My Schedule and go to My Current Schedule.</li>
+        <li>
+          On a phone, print or share the page and save it as a PDF. On a computer, save the page and
+          send the file to your phone.
+        </li>
+        <li>In Floki, open the Schedule tab, tap "Import timetable" and pick the file.</li>
+        <li>Check the classes it found, and turn off any you don't want alerts for.</li>
+      </ol>
+      <p>
+        The Printer Friendly version doesn't work. Your phone reads the file itself, so the file is
+        never sent to us. You can also type your classes in.
+      </p>
+
+      <h2>Which bus it picks</h2>
+      <p>
+        Floki picks the latest bus that still gets you to your building 10 minutes before class,
+        counting the walk from the campus stop. You can change the 10 minutes. It looks at direct
+        buses and trips with one transfer.
+      </p>
+      <p>
+        Your leave time is when the bus reaches your stop, minus your walk there, minus 1 minute to
+        spare. The walk starts at 4 minutes until you set your own.
+      </p>
+      <p>
+        Classes less than 3 hours apart count as one stay on campus: one trip there before the
+        first, and one trip home after the last.
+      </p>
+
+      <h2>The alerts</h2>
+      <h3>Heads-up</h3>
+      <p>
+        10 minutes before you should leave, with the bus, the stop and when you'd arrive. You can
+        change the 10 minutes.
+      </p>
+      <h3>Leave now</h3>
+      <p>When it's time to go, with a backup bus and how late it would make you.</p>
+      <h3>Changes</h3>
+      <p>
+        If your leave time moves by 3 minutes or more, or you need a different bus. This covers a
+        cancelled bus, a skipped stop and a transfer that won't connect.
+      </p>
+      <h3>The trip home</h3>
+      <p>
+        Shortly before your last class ends, the next buses home. If you're on campus late, there is
+        also a warning before you have to leave for the last bus.
+      </p>
+      <p>
+        You get at most 4 alerts for a trip and 12 in a day. Alerts don't show your course names
+        unless you turn that on.
+      </p>
+
+      <h2>Live and scheduled times</h2>
+      <p>
+        London Transit publishes where its buses are and when they should reach each stop. When
+        Floki has that for your bus, it uses it. When it doesn't, it uses the timetable and says
+        "scheduled time, no live data", so you know to leave some room.
+      </p>
+
+      <h2>Rain and snow</h2>
+      <p>
+        When rain or snow is likely, Floki adds time to your walk. A 10-minute walk gets 1 extra
+        minute for rain, 3 for snow and 5 for freezing rain. The heads-up says when it has done
+        this.
+      </p>
+
+      <h2>What Floki can't do</h2>
+      <ul>
+        <li>It can't tell when a bus is full.</li>
+        <li>
+          Bus times are estimates. A bus can be cancelled or change without the data showing it.
+        </li>
+        <li>Alerts need an internet connection, and your phone can deliver them late.</li>
+        <li>It covers trips between your stop and campus, not trips around the city.</li>
+        <li>It doesn't sell fares or hold your bus pass.</li>
+      </ul>
+      <p>
+        If something isn't working, see <a href="support.html">support</a>. For what we store, see
+        the <a href="privacy.html">privacy policy</a>.
+      </p>
+    </main>
+    <footer>
+      <nav aria-label="All pages">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="how-it-works.html">How it works</a></li>
+          <li><a href="support.html">Support</a></li>
+          <li><a href="privacy.html">Privacy policy</a></li>
+          <li><a href="delete-my-data.html">Delete my data</a></li>
+        </ul>
+      </nav>
+      <p>
+        Floki is not affiliated with or endorsed by London Transit Commission or Western University.
+        Transit data provided by London Transit Commission under its Open Data Terms of Use:
+        <a href="https://www.londontransit.ca/open-data/"
+          >https://www.londontransit.ca/open-data/</a
+        >
+      </p>
+      <p>
+        Weather data source: Environment and Climate Change Canada. Map data ©
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
+      </p>
+    </footer>
+  </body>
+</html>

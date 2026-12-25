@@ -123,7 +123,7 @@ packages/gtfs    GTFS loader, trip search, RT merge, monitor logic (pure, heavil
 packages/campus  buildings, building→stop mapping, academic calendar
 data/fixtures    real captured zips, RT snapshots, timetables (never hand-written)
 data/campus      buildings.json, building-stop-walks.json, academic-calendar.json
-site/            public pages: privacy policy, data deletion, support (static HTML)
+site/            the public website: home, how it works, support, privacy, data deletion (static HTML)
 design/          26 reference screens (HTML + PNG)      docs/   plans, decisions, spec
 ```
 

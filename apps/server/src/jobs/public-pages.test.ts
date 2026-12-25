@@ -1,7 +1,7 @@
 // The public pages (site/) make promises this job has to keep (docs/SPEC.md §9): each time limit
 // they state is checked against the one the job enforces, so neither can change alone.
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RETENTION } from './retention.ts';
 
@@ -63,5 +63,79 @@ describe('every public page', () => {
     const quoted = /"(Floki is not affiliated[\s\S]*?open-data\/)"/.exec(read('docs/SPEC.md'))?.[1];
     expect(quoted).toBeDefined();
     expect(text(read(`site/${file}`))).toContain(quoted?.replace(/\s+/g, ' '));
+  });
+
+  it.each(pages)('%s links only to pages, files and headings that exist', (file) => {
+    const html = read(`site/${file}`);
+    const targets = [...html.matchAll(/\b(?:href|src)="([^"]*)"/g)].map((m) => m[1] ?? '');
+    const local = targets.filter((t) => !t.startsWith('https://'));
+    expect(local.length).toBeGreaterThan(0);
+    for (const target of local) {
+      // The 404 page is served at any path, so its addresses must start at the root.
+      if (file === '404.html' && !target.startsWith('#')) expect(target).toMatch(/^\//);
+      const [path = '', id] = target.replace(/^\//, '').split('#');
+      const page = path === '' ? (target.startsWith('/') ? 'index.html' : file) : path;
+      expect(existsSync(new URL(`site/${page}`, root)), `${file} -> ${target}`).toBe(true);
+      if (id !== undefined) expect(read(`site/${page}`), target).toContain(`id="${id}"`);
+    }
+  });
+
+  // The privacy promise: opening a page tells no other company about the reader.
+  it.each(pages)('%s loads nothing from another host', (file) => {
+    const html = read(`site/${file}`);
+    const loaded = [
+      ...html.matchAll(/\bsrc(?:set)?="([^"]*)"/g),
+      ...html.matchAll(/<image\b[^>]*?href="([^"]*)"/g),
+      ...html.matchAll(/<link rel="(?!canonical")[^"]*"[^>]*?href="([^"]*)"/g),
+    ].map((m) => m[1] ?? '');
+    expect(loaded.length).toBeGreaterThan(0);
+    expect(loaded.filter((url) => /^([a-z]+:|\/\/)/i.test(url))).toEqual([]);
+    expect(html).not.toMatch(/<(iframe|form|style)\b/);
+  });
+
+  // The header and footer are copied into each page, so a change to one must reach them all.
+  it.each(pages)('%s has the same header and footer as the home page', (file) => {
+    const frame = (page: string) =>
+      (read(`site/${page}`).match(/<(header|footer)>[\s\S]*?<\/\1>/g) ?? [])
+        .join('\n')
+        .replace(/(href|src)="\/"/g, '$1="index.html"')
+        .replace(/(href|src)="\//g, '$1="')
+        .replace(/\s*([<>])\s*/g, '$1'); // Prettier wraps long lines differently
+    expect(frame(file)).toContain('<footer>');
+    expect(frame(file)).toBe(frame('index.html'));
+  });
+});
+
+describe('the site as a whole', () => {
+  it('its styles and script use only files that exist and no other host', () => {
+    const css = read('site/style.css');
+    const urls = [...css.matchAll(/url\('?([^')]*)'?\)/g)].map((m) => m[1] ?? '');
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) expect(existsSync(new URL(`site/${url}`, root)), url).toBe(true);
+    expect(css + read('site/trip.js')).not.toMatch(/@import|https?:|\bfetch\(|localStorage|cookie/);
+  });
+
+  it('the sitemap lists every page except the 404 page', () => {
+    const listed = [
+      ...read('site/sitemap.xml').matchAll(/<loc>https:\/\/floki\.ca\/(.*?)<\/loc>/g),
+    ];
+    expect(listed.map((m) => m[1] || 'index.html').sort()).toEqual(
+      readdirSync(new URL('site/', root))
+        .filter((f) => f.endsWith('.html') && f !== '404.html')
+        .sort(),
+    );
+  });
+
+  // The home page says its alerts are the app's own, word for word.
+  it('the alerts on the home page are the ones in the recorded evening', () => {
+    const { messages } = JSON.parse(read('apps/mobile/src/demo/demo-data.json')) as {
+      messages: { title: string; body: string }[];
+    };
+    const home = read('site/index.html');
+    expect(messages).toHaveLength(2);
+    for (const { title, body } of messages) {
+      expect(home).toContain(`data-title="${title}"`);
+      expect(home).toContain(`data-body="${body}"`);
+    }
   });
 });

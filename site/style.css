@@ -1,67 +1,531 @@
-/* Shared by the public pages. Colours from docs/DESIGN.md ("Grape"). */
+/* The public website. Colours and type from docs/DESIGN.md ("Grape"). No build step. */
+@font-face {
+  font-family: Sora;
+  src: url('fonts/sora-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url('fonts/inter-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url('fonts/inter-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  --bg: #f7f3ff;
+  --card: #fff;
+  --border: #e2d6fa;
+  --ink: #1e1433;
+  --muted: #5b5170;
+  --accent: #6d28d9;
+  --control: #8e82a8;
+  --tag: #f9a8d4;
+  --tag-ink: #4a0d2e;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --section: clamp(4rem, 9vw, 7rem);
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 body {
   margin: 0;
-  background: #f7f3ff;
-  color: #1e1433;
+  overflow-x: clip; /* the map is 100vw wide, which counts the scrollbar */
+  background: var(--bg);
+  color: var(--ink);
   font:
-    1rem/1.6 system-ui,
+    400 1.0625rem/1.6 Inter,
+    system-ui,
     sans-serif;
 }
-main,
-header,
-footer {
-  max-width: 42rem;
-  margin: 0 auto;
-  padding: 1rem 1.25rem;
+h1,
+h2,
+h3 {
+  font-family: Sora, system-ui, sans-serif;
+  font-weight: 700;
+  text-wrap: balance;
 }
 h1 {
-  font-size: 1.9rem;
-  line-height: 1.2;
+  margin: 0 0 1.25rem;
+  font-size: clamp(2.1rem, 1.6rem + 2vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 h2 {
-  margin-top: 2.25rem;
-  font-size: 1.3rem;
-  line-height: 1.3;
+  margin: 2.75rem 0 0.75rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 h3 {
-  margin-bottom: 0.25rem;
-  font-size: 1.05rem;
+  margin: 1.75rem 0 0.25rem;
+  font-size: 1.125rem;
+  line-height: 1.35;
 }
 h3 + p {
   margin-top: 0;
 }
-a {
-  color: #6d28d9;
+p,
+li,
+dd {
+  text-wrap: pretty;
 }
-nav a {
-  display: inline-block;
-  padding: 0.6rem 1rem 0.6rem 0;
+strong {
+  font-weight: 600;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 li {
   margin-bottom: 0.4rem;
 }
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Header and footer, the same on every page */
+.skip {
+  position: absolute;
+  left: -999rem;
+}
+.skip:focus {
+  left: var(--gutter);
+  z-index: 1;
+  padding: 0.75rem 1rem;
+  background: var(--card);
+}
+header,
+main,
+footer {
+  max-width: 84rem;
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.75rem;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  color: var(--ink);
+  font:
+    700 1.25rem/1 Sora,
+    system-ui,
+    sans-serif;
+  text-decoration: none;
+}
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+nav li {
+  margin: 0;
+}
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+nav a:hover,
+nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+footer {
+  margin-top: var(--section);
+  padding-block: 1.5rem 3rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+footer p {
+  max-width: 46rem;
+}
+footer nav {
+  font-size: 1rem;
+}
+
+/* Text pages */
+.text {
+  padding-top: clamp(1.5rem, 4vw, 3.5rem);
+}
+.text > * {
+  max-width: 42rem;
+}
 .table {
   overflow-x: auto;
 }
+.text > .table {
+  max-width: 56rem;
+}
 table {
   width: 100%;
+  min-width: 34rem;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--card);
+  font-size: 1rem;
 }
 th,
 td {
-  padding: 0.6rem 0.75rem;
-  border: 1px solid #e2d6fa;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
 }
-footer {
-  color: #5b5170;
-  font-size: 0.875rem;
+th {
+  font-weight: 600;
 }
 /* A blank the founders must fill in before publishing. */
 mark {
   background: #fce7f3;
   color: #831843;
   font-weight: 600;
+}
+
+/* Home: opening */
+.intro {
+  display: grid;
+  gap: 1rem clamp(2rem, 6vw, 6rem);
+  align-items: end;
+  padding-block: clamp(1rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+.intro h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 1.5rem + 4.2vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.intro p {
+  max-width: 34rem;
+  margin: 0;
+}
+.intro p + p {
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+/* Home: the trip. Phones see half of the map at a time and it slides along with the bus. */
+.map {
+  --k: 1.75;
+  position: relative;
+  left: 50%;
+  width: min(100vw, 120rem);
+  margin-left: calc(min(100vw, 120rem) / -2);
+  overflow: hidden;
+  background: #ece6f8;
+}
+.map svg {
+  display: block;
+  width: 200vw;
+  height: auto;
+  transform: translateX(-74vw);
+  transition: transform 1.8s ease-in-out;
+}
+.map[data-view='campus'] svg {
+  transform: translateX(-20vw);
+}
+.mark {
+  transform: scale(var(--k));
+}
+.map text {
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font:
+    600 16px Inter,
+    system-ui,
+    sans-serif;
+}
+/* Near the right edge of a phone's map, so the label runs back from the bus. */
+#bus-label {
+  text-anchor: end;
+  transform: translateX(18px);
+}
+.map .number {
+  fill: #fff;
+  stroke: none;
+  font:
+    700 19px Sora,
+    system-ui,
+    sans-serif;
+}
+.credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 0.1rem 0.5rem;
+  background: var(--card);
+  font-size: 0.75rem;
+}
+.credit a {
+  color: var(--muted);
+}
+.alert {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 0.85rem;
+  align-content: start;
+  min-height: 8.25rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1.35rem;
+  background: var(--card);
+}
+.alert p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.alert .title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.moments {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.moments li {
+  position: relative;
+  margin: 0;
+  padding: 0.75rem 0 0.75rem 1.1rem;
+  border-left: 4px solid var(--border);
+}
+.moments li.now {
+  border-color: var(--accent);
+}
+.moments h3 {
+  margin: 0;
+  font-size: 1.625rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.moments p {
+  margin: 0.35rem 0 0;
+}
+.moments button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+/* The whole moment is the target, not just its time. */
+.moments button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.moments button:focus-visible {
+  outline: none;
+}
+.moments button:focus-visible::after {
+  outline: 3px solid var(--accent);
+  outline-offset: 6px;
+}
+.moments .now h3,
+.moments li:hover button {
+  color: var(--accent);
+}
+.note {
+  max-width: 46rem;
+  margin: 1.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* Home: the sections below the trip */
+.home section {
+  margin-top: var(--section);
+}
+.home h2 {
+  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+.home section h3 {
+  margin-top: 0;
+}
+.home section p {
+  max-width: 36rem;
+}
+.steps {
+  display: grid;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr;
+  margin: 0;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  color: var(--accent);
+  font:
+    700 3rem/0.85 Sora,
+    system-ui,
+    sans-serif;
+}
+.steps p,
+.screens p {
+  margin: 0.35rem 0 0;
+}
+.cases {
+  display: grid;
+  margin: 0;
+}
+.cases dt {
+  font:
+    700 1.125rem/1.4 Sora,
+    system-ui,
+    sans-serif;
+}
+.cases dd {
+  max-width: 40rem;
+  margin: 0.25rem 0 1.75rem;
+}
+.screens {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(16rem, 1fr));
+  gap: clamp(1.5rem, 4vw, 4rem);
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  overflow-x: auto;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x proximity;
+}
+.screens figure {
+  max-width: 20rem;
+  margin: 0;
+  scroll-snap-align: start;
+}
+.screens img {
+  border: 1px solid var(--control);
+  border-radius: 1.75rem;
+}
+.screens figcaption {
+  padding: 1rem 0 0.5rem;
+}
+.keeps {
+  display: grid;
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+}
+.keeps ul {
+  margin: 0.75rem 0 0;
+  padding-left: 1.2rem;
+}
+
+@media (min-width: 48rem) {
+  .map {
+    --k: 1.8;
+  }
+  #bus-label {
+    text-anchor: middle;
+    transform: none;
+  }
+  .alert {
+    min-height: 0;
+  }
+  .map svg,
+  .map[data-view='campus'] svg {
+    width: 100%;
+    transform: none;
+  }
+  .moments {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+  .moments li {
+    padding: 1rem 0 0;
+    border-top: 4px solid var(--border);
+    border-left: 0;
+  }
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+  .steps li {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-content: start;
+  }
+  .cases {
+    grid-template-columns: minmax(12rem, 1fr) 2.4fr;
+    gap: 1.5rem 2rem;
+  }
+  .cases dd {
+    margin: 0;
+  }
+  .keeps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 64rem) {
+  .map {
+    --k: 1.25;
+  }
+  .intro {
+    grid-template-columns: 1.35fr 1fr;
+  }
+  .trip {
+    position: relative;
+  }
+  /* The empty south-east corner of the map */
+  .alert {
+    position: absolute;
+    right: 0;
+    bottom: 2.5rem;
+    width: 25rem;
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map svg {
+    transition: none;
+  }
 }

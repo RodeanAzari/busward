@@ -32,6 +32,23 @@ export default tseslint.config(
     ...tseslint.configs.disableTypeChecked,
   },
   {
+    // The website's one script runs in the reader's browser.
+    files: ['site/*.js'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        [
+          'cancelAnimationFrame',
+          'clearTimeout',
+          'document',
+          'performance',
+          'requestAnimationFrame',
+          'setTimeout',
+          'window',
+        ].map((name) => [name, 'readonly']),
+      ),
+    },
+  },
+  {
     files: ['**/*.test.ts'],
     rules: { '@typescript-eslint/require-await': 'off' },
   },
