@@ -30,6 +30,10 @@ were not avoided); the new-term reminder on the founder's phone, 2027-01-02 at 1
 Trap: other projects' tests also run on this machine. At load above about 20, database tests time
 out ("transaction is aborted" is the follow-on error); rerun those files alone.
 
+README screenshots (`docs/screenshots/`) are the app's real screens in a browser, over the recorded
+evening `ltc/2026-11-30`. The setup was a throwaway (web stand-ins for the native modules) and is not
+in the repo. Real phone screenshots for the stores are still a founder item.
+
 ## Founders: iOS testing and the bundle ID (to decide with co-founder, 2026-12-16)
 
 The app cannot run on an iPhone yet. Expo Go will likely crash: it lacks MapLibre (untested).

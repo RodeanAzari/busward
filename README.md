@@ -15,11 +15,16 @@ Before each trip to campus, Bustle sends an alert such as "Leave in 10 min · Ro
 time follows London Transit's live data: if the bus is late the alert moves, and if it is cancelled
 Bustle picks another one. You don't need to open the app or start a trip.
 
-| Pick your stop | Check your classes | Get told when to leave |
+| Today | Map | Where's my bus |
 |---|---|---|
-| <img src="design/screenshots/02-home-stop.png" alt="Choosing a home bus stop and the minutes to walk there" width="240"> | <img src="design/screenshots/04-check-classes.png" alt="Checking the classes read from a timetable" width="240"> | <img src="design/screenshots/05-turn-on-alerts.png" alt="The three alerts: heads-up, update and leave now" width="240"> |
+| <img src="docs/screenshots/today.png" alt="Today: leave in 4 minutes for Route 2 at 7:03, with a backup bus and the trip home" width="240"> | <img src="docs/screenshots/map.png" alt="Map: the live bus, the home stop and the route to campus" width="240"> | <img src="docs/screenshots/wheres-my-bus.png" alt="Where's my bus: 15 minutes and 20 stops away, with the stops in between" width="240"> |
 
-_These are design references, so details differ from the app._
+| Your trip | Stops | Schedule |
+|---|---|---|
+| <img src="docs/screenshots/trip.png" alt="A trip step by step: leave home, board, get off, arrive 10 minutes before class" width="240"> | <img src="docs/screenshots/stops.png" alt="The next buses from the home stop, live and scheduled" width="240"> | <img src="docs/screenshots/schedule.png" alt="Classes by day, with the bus to campus and the bus home" width="240"> |
+
+_The app's own screens, rendered in a browser with a made-up student and bus data recorded on
+30 November 2026. The Map and "Where's my bus" are only in development builds for now._
 
 ## Status
 
@@ -76,7 +81,7 @@ data.
 | `packages/campus` | Buildings, the stops that serve them, the academic calendar |
 | `packages/shared` | API types and time utilities |
 | `data` | Campus data and recorded transit data for tests |
-| `design` | Reference screens |
+| `design` | Design reference screens |
 | `site` | Privacy policy, support and data deletion pages (drafts) |
 | `docs` | Spec, decisions and plans |
 
