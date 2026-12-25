@@ -49,10 +49,8 @@ automatically). A reference like "CLAUDE.md §5.5" in code or docs means §5.5 o
   Give each agent its own test database (`bustle_<name>_test`).
 - **Done** means typecheck, lint and tests pass; new logic has tests; no new warnings; the PR
   describes the change in plain language. Small PRs, one concern each, Conventional Commits.
-- **Merging:** the lead merges PRs it reviewed once CI is green. While GitHub Actions is blocked
-  by billing (since 2026-12-08), run the CI checks locally on the branch with main merged in
-  (typecheck, lint, test, `pnpm audit --audit-level high`, gitleaks), comment the results, then
-  `gh pr merge --merge --admin`.
+- **Merging:** the lead merges PRs it reviewed once CI is green (`gh pr merge --merge`, no `--admin`). CI
+  does not have the private tests, so run those locally when a PR touches the timetable import.
 - **Docs to keep current:** `docs/PROGRESS.md` at the end of every session (rewrite, don't
   append); `docs/DECISIONS.md` and `docs/OPEN_QUESTIONS.md` as things are decided;
   `docs/SERVICES.md` in the same PR that adds or changes an outside service.
@@ -82,7 +80,7 @@ automatically). A reference like "CLAUDE.md §5.5" in code or docs means §5.5 o
 
 ## Private files
 
-The repo is meant to be public. These stay on the founders' machines, git-ignored, with a copy in
+The repo is public, history and PRs included. These stay on the founders' machines, git-ignored, with a copy in
 `~/busward-private/`: `docs/` PROGRESS, FOUNDER_TODO, OPEN_QUESTIONS, SERVICES, SECURITY_REVIEW,
 STORE_LISTING and REVIEW_NOTES; the real timetable in `data/fixtures/timetables/` and the five tests
 that spell it out. **Copy them into every worktree** (`cp -rn ~/busward-private/. .`), or the import
