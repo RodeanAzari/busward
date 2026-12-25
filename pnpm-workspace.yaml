@@ -12,3 +12,10 @@ allowBuilds:
 overrides:
   cross-spawn: 7.1.2
   react-dom: 19.3.0
+# domutils 3.2.2 (2026-12-22): it comes in only through react-native-svg's CSS part, which the app
+# does not import. Overriding it to the fixed 4.x breaks css-select 5 (`isTag` is gone). Drop both
+# once react-native-svg moves to a css-select that uses domutils >= 4.1.0.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr

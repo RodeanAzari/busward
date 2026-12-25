@@ -51,7 +51,8 @@ automatically). A reference like "CLAUDE.md §5.5" in code or docs means §5.5 o
   describes the change in plain language. Small PRs, one concern each, Conventional Commits.
 - **Merging:** the lead merges PRs it reviewed once CI is green. While GitHub Actions is blocked
   by billing (since 2026-12-08), run the CI checks locally on the branch with main merged in
-  (typecheck, lint, test, gitleaks), comment the results, then `gh pr merge --merge --admin`.
+  (typecheck, lint, test, `pnpm audit --audit-level high`, gitleaks), comment the results, then
+  `gh pr merge --merge --admin`.
 - **Docs to keep current:** `docs/PROGRESS.md` at the end of every session (rewrite, don't
   append); `docs/DECISIONS.md` and `docs/OPEN_QUESTIONS.md` as things are decided;
   `docs/SERVICES.md` in the same PR that adds or changes an outside service.
