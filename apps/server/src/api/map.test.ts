@@ -6,7 +6,7 @@ import type { FastifyInstance } from 'fastify';
 import pg from 'pg';
 import { systemClock } from '@bustle/shared';
 import { buildApp } from '../app.ts';
-import { isGlyphRange, parseRange } from './map.ts';
+import { MAX_RESPONSE_BYTES, isGlyphRange, parseRange } from './map.ts';
 import { LIMITS } from './rate-limit.ts';
 
 // Expected answers follow RFC 9110 §14 (Range, Content-Range, 206, 416), which is what
@@ -120,7 +120,7 @@ describe('GET /v1/map/london.pmtiles', () => {
     expect(res.rawPayload).toEqual(BYTES.subarray(295));
   });
 
-  it('serves the whole file without a Range header', async () => {
+  it('serves a small file whole without a Range header', async () => {
     const res = await (await app()).inject({ url: TILES });
     expect(res.statusCode).toBe(200);
     expect(res.headers['content-length']).toBe('300');
@@ -137,7 +137,7 @@ describe('GET /v1/map/london.pmtiles', () => {
     });
   });
 
-  it('sends the whole file when If-Range names an older version', async () => {
+  it('ignores the Range when If-Range names an older version', async () => {
     const a = await app();
     const etag = (await a.inject({ url: TILES })).headers.etag;
     expect(typeof etag).toBe('string');
@@ -152,6 +152,31 @@ describe('GET /v1/map/london.pmtiles', () => {
     });
     expect(old.statusCode).toBe(200);
     expect(old.rawPayload).toEqual(BYTES);
+  });
+
+  it('never sends more than the cap at once, however it is asked (F7)', async () => {
+    const dir = mapDir();
+    const size = MAX_RESPONSE_BYTES * 2;
+    writeFileSync(join(dir, 'london.pmtiles'), Buffer.alloc(size, 7));
+    const a = await app(dir);
+    const get = (headers: Record<string, string>) => a.inject({ url: TILES, headers });
+    const last = String(MAX_RESPONSE_BYTES - 1);
+    const most = await get({ range: `bytes=0-${last}` });
+    expect(most.statusCode).toBe(206);
+    expect(most.rawPayload.length).toBe(MAX_RESPONSE_BYTES);
+    for (const headers of [
+      {},
+      { range: 'bytes=0-' },
+      { range: `bytes=0-${String(MAX_RESPONSE_BYTES)}` },
+      { range: `bytes=-${String(MAX_RESPONSE_BYTES + 1)}` },
+      { range: 'bytes=0-9,20-29' }, // several ranges: Range is ignored, so the whole file
+      { range: 'bytes=0-9', 'if-range': '"old"' },
+    ]) {
+      const res = await get(headers);
+      expect(res.statusCode, JSON.stringify(headers)).toBe(416);
+      expect(res.json()).toMatchObject({ error: { code: 'range_too_large' } });
+      expect(res.headers['content-range']).toBe(`bytes */${String(size)}`);
+    }
   });
 
   it('answers HEAD with the size and no body', async () => {
