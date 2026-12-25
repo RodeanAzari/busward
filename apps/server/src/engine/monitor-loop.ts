@@ -17,6 +17,7 @@ import { commuteBuffer, stepWithWeather, type WeatherForecast } from '@bustle/gt
 import type { FeedIndex } from '@bustle/gtfs/timetable';
 import { transitDate, type Clock } from '@bustle/shared';
 import type pg from 'pg';
+import { deleteOldPositions } from '../jobs/retention.ts';
 import type { Notifier } from '../notify/notifier.ts';
 import { alertText, offersMissed, type Names } from './alert-text.ts';
 import type { CampusStops } from './campus-stops.ts';
@@ -284,13 +285,15 @@ export function createMonitor(deps: MonitorDeps): Monitor {
           deps.log.error({ err, planId: c.id }, 'monitor: commute failed');
         }
       }
-      // §10.5: no position outlives its trip. A failure here is retried next tick and the
-      // nightly retention job removes anything left after 24 h.
-      try {
-        await deleteEndedPositions(deps.pool, now);
-      } catch (err) {
-        summary.errors++;
-        deps.log.error({ err }, 'monitor: deleting ended trip positions failed');
+      // §10.5: no position outlives its trip, or 24 h if the first rule fails (F9: the nightly
+      // job alone could leave one for almost 48 h). A failure here is retried next tick.
+      for (const clean of [deleteEndedPositions, deleteOldPositions]) {
+        try {
+          await clean(deps.pool, now);
+        } catch (err) {
+          summary.errors++;
+          deps.log.error({ err, rule: clean.name }, 'monitor: deleting trip positions failed');
+        }
       }
       if (summary.messages > 0 || summary.errors > 0 || summary.conflicts > 0) {
         deps.log.info({ ...summary }, 'monitor tick');
