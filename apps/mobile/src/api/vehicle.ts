@@ -1,4 +1,4 @@
-import { PlanVehicleResponse, TripVehicleRequest, TripVehicleResponse } from '@busward/shared';
+import { PlanVehicleResponse, TripVehicleRequest, TripVehicleResponse } from '@floki/shared';
 import type { ApiClient, CallOptions } from './client';
 import { expectJson, parseBody, segment } from './http';
 

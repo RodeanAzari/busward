@@ -1,4 +1,4 @@
-import { TRANSIT_TZ } from '@busward/shared';
+import { TRANSIT_TZ } from '@floki/shared';
 import { strings } from '../strings';
 import { isIsoDate, isoWeekdayOf } from '../class-entry/dates';
 import { fill } from '../strings/format';

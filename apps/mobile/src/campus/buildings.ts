@@ -1,4 +1,4 @@
-import { parseBuildings, type Building } from '@busward/campus/buildings';
+import { parseBuildings, type Building } from '@floki/campus/buildings';
 import file from '../../../../data/campus/buildings.json';
 
 // Western's teaching buildings, bundled with the app from data/campus/buildings.json, for the

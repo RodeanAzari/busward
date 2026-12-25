@@ -9,7 +9,7 @@ import {
   type FeedHealthResponse,
   type RealtimeFeedCheck,
   type StaticFeedCheck,
-} from '@busward/shared';
+} from '@floki/shared';
 
 /** §5.5 "feed down > 15 min". Merely stale (> 120 s) is handled by the engine, not paged. */
 export const REALTIME_DOWN_AFTER_SECONDS = 15 * 60;

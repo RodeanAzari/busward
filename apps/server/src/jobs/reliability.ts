@@ -3,7 +3,7 @@
 // Counted once a night, not per request: a full count took 8-21 s in production.
 
 import type pg from 'pg';
-import { transitDate, type Clock } from '@busward/shared';
+import { transitDate, type Clock } from '@floki/shared';
 import { inTransaction } from '../api/deps.ts';
 
 export const RELIABILITY = {

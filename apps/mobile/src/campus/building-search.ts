@@ -1,4 +1,4 @@
-import type { Building } from '@busward/campus/buildings';
+import type { Building } from '@floki/campus/buildings';
 
 // Search for the building picker: by code or alias ("SEB", "bgsb") or by any part of the name
 // ("spencer"). Closest matches first: an exact code or alias, then a code or alias that starts

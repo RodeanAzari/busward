@@ -7,7 +7,7 @@
 // update no longer lists is passed when only stops LTC timed before the feed header are listed
 // below it (live.ts); a passed bus is not shown.
 
-import { serviceTimeToInstant } from '@busward/shared';
+import { serviceTimeToInstant } from '@floki/shared';
 import { expectedDeparture, indexLive, NO_LIVE, type LiveIndex } from './live.ts';
 import type { TripUpdatesFeed } from './rt.ts';
 import { canBoard, type StopVisit, type Timetable } from './timetable.ts';

@@ -18,7 +18,7 @@
 // no time: LTC drops them from Trip Updates, so we have none we could stand behind. The
 // alighting stop's time is its arrival, every other stop's its departure.
 
-import { serviceTimeToInstant } from '@busward/shared';
+import { serviceTimeToInstant } from '@floki/shared';
 import { expectedDeparture, indexLive, NO_LIVE } from './live.ts';
 import type { TripUpdatesFeed } from './rt.ts';
 import type { StopTime } from './static.ts';

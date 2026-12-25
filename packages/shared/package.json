@@ -1,5 +1,5 @@
 {
-  "name": "@busward/shared",
+  "name": "@floki/shared",
   "private": true,
   "type": "module",
   "exports": {

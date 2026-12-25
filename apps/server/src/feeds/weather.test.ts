@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { weatherBuffer } from '@busward/gtfs/weather';
-import { NO_LIVE } from '@busward/gtfs/live';
+import { weatherBuffer } from '@floki/gtfs/weather';
+import { NO_LIVE } from '@floki/gtfs/live';
 import { initialPollerState, nextDelayMs, pollOnce } from './poller.ts';
 import {
   createWeatherSource,
@@ -142,7 +142,7 @@ describe('polling ECCC', () => {
         return Promise.resolve(new Response(body, { status: 200 }));
       },
       clock: () => Temporal.Instant.from('2026-12-09T02:00:00Z'),
-      userAgent: 'Busward/0.1 (test)',
+      userAgent: 'Floki/0.1 (test)',
       log: { info: () => undefined, warn: (_o: object, msg: string) => warnings.push(msg) },
       onFeed: () => Promise.resolve(),
       delays: WEATHER_DELAYS,
@@ -151,7 +151,7 @@ describe('polling ECCC', () => {
     expect(calls[0]?.url).toBe(
       'https://api.weather.gc.ca/collections/citypageweather-realtime/items/on-137?f=json&lang=en',
     );
-    expect(calls[0]?.init.headers).toEqual({ 'User-Agent': 'Busward/0.1 (test)' });
+    expect(calls[0]?.init.headers).toEqual({ 'User-Agent': 'Floki/0.1 (test)' });
     expect(calls[0]?.init.signal).toBeInstanceOf(AbortSignal);
     const held = state.latest;
     expect(held?.forecast.hours).toHaveLength(24);

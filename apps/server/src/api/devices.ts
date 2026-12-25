@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { CreateDeviceRequest, CreateDeviceResponse, PushTokenRequest } from '@busward/shared';
+import { CreateDeviceRequest, CreateDeviceResponse, PushTokenRequest } from '@floki/shared';
 import { deviceIdOf, issueSecret } from './auth.ts';
 import type { ApiDeps } from './deps.ts';
 import { parseRequest } from './errors.ts';

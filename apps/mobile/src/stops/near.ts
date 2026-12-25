@@ -1,4 +1,4 @@
-import { distanceM, walkMinutes, type LatLon } from '@busward/gtfs/geo';
+import { distanceM, walkMinutes, type LatLon } from '@floki/gtfs/geo';
 import type { Stop } from '../api/stop-search';
 import { clampToBounds, walkMinutes as walkBounds } from '../components/stepper';
 import type { LocationPermission } from '../location/consent';

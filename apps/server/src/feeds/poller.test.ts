@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { describe, expect, it } from 'vitest';
-import { decodeTripUpdates, type TripUpdatesFeed } from '@busward/gtfs/rt';
-import { decodeAlerts, type AlertsFeed } from '@busward/gtfs/rt-alerts';
+import { decodeTripUpdates, type TripUpdatesFeed } from '@floki/gtfs/rt';
+import { decodeAlerts, type AlertsFeed } from '@floki/gtfs/rt-alerts';
 import type { Fetcher } from './capture.ts';
 import { BodyTooLargeError } from './read-capped.ts';
 import { LTC_FEEDS } from './sources.ts';
@@ -56,7 +56,7 @@ function deps(fetcher: Fetcher, overrides: Partial<PollerDeps<TripUpdatesFeed>> 
     decode: decodeTripUpdates,
     fetcher,
     clock: () => Temporal.Instant.from('2026-11-25T00:54:00Z'),
-    userAgent: 'Busward-test (contact test@example.invalid)',
+    userAgent: 'Floki-test (contact test@example.invalid)',
     log: { info: () => undefined, warn: (_o, msg) => warnings.push(msg) },
     onFeed: (f) => {
       feeds.push(f);
@@ -77,7 +77,7 @@ describe('pollOnce', () => {
     expect(state.latest?.timestamp.toString()).toBe('2026-11-25T00:53:52Z');
     expect(state.latest?.trips).toHaveLength(67);
     // §4.1: descriptive User-Agent; nothing conditional on the first request.
-    expect(requests[0]).toEqual({ 'User-Agent': 'Busward-test (contact test@example.invalid)' });
+    expect(requests[0]).toEqual({ 'User-Agent': 'Floki-test (contact test@example.invalid)' });
   });
 
   it('sends the previous ETag and Last-Modified on the next request (conditional GET)', async () => {
@@ -234,7 +234,7 @@ describe('pollOnce with another feed', () => {
       decode: decodeAlerts,
       fetcher,
       clock: () => Temporal.Instant.from('2026-11-25T00:54:00Z'),
-      userAgent: 'Busward-test',
+      userAgent: 'Floki-test',
       log: { info: () => undefined, warn: () => undefined },
       onFeed: (f) => {
         got.push(f);

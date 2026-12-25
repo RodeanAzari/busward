@@ -1,5 +1,5 @@
 // Teaching buildings (CLAUDE.md §4.5) from data/campus/buildings.json. Their candidate stops
-// are in building-stops.ts. Pure, so the phone can import it ('@busward/campus/buildings');
+// are in building-stops.ts. Pure, so the phone can import it ('@floki/campus/buildings');
 // load-buildings.ts reads the file from disk for the server and tests.
 
 import { z } from 'zod';

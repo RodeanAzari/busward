@@ -2,8 +2,8 @@
 // lock screen and never names the course (§5.4): only routes, stops, times and the building
 // code. All wording lives in STRINGS so it can be translated later (§8).
 
-import type { Forecast, Message, Phase, UpdateReason } from '@busward/gtfs/monitor';
-import type { Precip, WeatherBuffer } from '@busward/gtfs/weather';
+import type { Forecast, Message, Phase, UpdateReason } from '@floki/gtfs/monitor';
+import type { Precip, WeatherBuffer } from '@floki/gtfs/weather';
 
 export interface Names {
   /** Route short name as riders know it, e.g. "2" for route_id "02". */

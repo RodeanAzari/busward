@@ -8,10 +8,10 @@
 // the answer is computed and returned, and no row is written.
 
 import type { FastifyInstance } from 'fastify';
-import { campusBlocks } from '@busward/gtfs/day';
-import { planNextTrip, type NextTripChoice } from '@busward/gtfs/next-trip';
-import type { PlannedOption } from '@busward/gtfs/plan';
-import type { StopWalk } from '@busward/gtfs/search';
+import { campusBlocks } from '@floki/gtfs/day';
+import { planNextTrip, type NextTripChoice } from '@floki/gtfs/next-trip';
+import type { PlannedOption } from '@floki/gtfs/plan';
+import type { StopWalk } from '@floki/gtfs/search';
 import {
   inNextTripWindow,
   NextTripRequest,
@@ -19,7 +19,7 @@ import {
   nextTripWindow,
   transitDate,
   type TodayOption,
-} from '@busward/shared';
+} from '@floki/shared';
 import { z } from 'zod';
 import type { CampusStops } from '../engine/campus-stops.ts';
 import { itemsToday } from '../engine/plan-device.ts';

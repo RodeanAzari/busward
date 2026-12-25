@@ -1,4 +1,4 @@
-import type { TodayResponse } from '@busward/shared';
+import type { TodayResponse } from '@floki/shared';
 import { ApiClientError } from '../api/errors';
 import { transitToday } from '../class-entry/dates';
 import { formatClock } from './time';

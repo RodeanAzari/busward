@@ -6,7 +6,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import type pg from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { freshTestDb, testDatabaseUrl } from '../db/test-db.ts';
-import { MAX_UNCOMPRESSED_BYTES } from '@busward/gtfs/static';
+import { MAX_UNCOMPRESSED_BYTES } from '@floki/gtfs/static';
 import { sha256, type Fetcher } from './capture.ts';
 import { BodyTooLargeError } from './read-capped.ts';
 import { LTC_FEEDS } from './sources.ts';
@@ -83,7 +83,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
       fetcher: serving(ZIP).fetcher,
       archive: memoryArchive().archive,
       clock: at('2026-11-25T08:30:00Z'),
-      userAgent: 'Busward-test',
+      userAgent: 'Floki-test',
       ...over,
     });
 
@@ -212,7 +212,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
 describe('fileArchive', () => {
   let dir: string;
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'busward-archive-'));
+    dir = await mkdtemp(join(tmpdir(), 'floki-archive-'));
   });
   afterEach(async () => {
     await rm(dir, { recursive: true, force: true });

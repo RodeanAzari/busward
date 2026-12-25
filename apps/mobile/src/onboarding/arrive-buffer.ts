@@ -1,4 +1,4 @@
-import type { SettingsResponse, SettingsUpdate } from '@busward/shared';
+import type { SettingsResponse, SettingsUpdate } from '@floki/shared';
 
 /**
  * "Arrive early by" on Check your classes (`arrive_buffer_min`, CLAUDE.md §5.1, default 10).

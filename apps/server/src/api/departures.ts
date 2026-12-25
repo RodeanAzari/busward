@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { departuresAt } from '@busward/gtfs/departures';
-import type { TripUpdatesFeed } from '@busward/gtfs/rt';
-import { DeparturesQuery, DeparturesResponse, transitDate, type Clock } from '@busward/shared';
+import { departuresAt } from '@floki/gtfs/departures';
+import type { TripUpdatesFeed } from '@floki/gtfs/rt';
+import { DeparturesQuery, DeparturesResponse, transitDate, type Clock } from '@floki/shared';
 import type { Timetables } from '../engine/timetables.ts';
 import { STALE_AFTER_SECONDS } from '../feeds/poller.ts';
 import { ApiError, parseRequest } from './errors.ts';

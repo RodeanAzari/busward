@@ -1,5 +1,5 @@
 {
-  "name": "@busward/campus",
+  "name": "@floki/campus",
   "private": true,
   "type": "module",
   "exports": {
@@ -15,7 +15,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@busward/gtfs": "workspace:*",
+    "@floki/gtfs": "workspace:*",
     "zod": "4.6.7"
   }
 }

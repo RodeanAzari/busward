@@ -1,4 +1,4 @@
-import type { PlanVehicleResponse } from '@busward/shared';
+import type { PlanVehicleResponse } from '@floki/shared';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import { formatClock, minutesUntil } from '../today/time';

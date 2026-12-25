@@ -1,4 +1,4 @@
-import type { ScheduleItem } from '@busward/shared';
+import type { ScheduleItem } from '@floki/shared';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';

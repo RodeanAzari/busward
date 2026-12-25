@@ -3,7 +3,7 @@
 
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { ErrorResponse, SkipPlanResponse, SkipsResponse } from '@busward/shared';
+import { ErrorResponse, SkipPlanResponse, SkipsResponse } from '@floki/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import {
   apiApp,

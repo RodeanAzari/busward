@@ -1,5 +1,5 @@
-import { termFor, type AcademicCalendar } from '@busward/campus/calendar';
-import { transitDate } from '@busward/shared';
+import { termFor, type AcademicCalendar } from '@floki/campus/calendar';
+import { transitDate } from '@floki/shared';
 import { academicCalendar } from '../campus/calendar';
 import { strings } from '../strings';
 import { fill } from '../strings/format';

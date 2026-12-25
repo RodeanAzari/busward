@@ -1,4 +1,4 @@
-import { ScheduleItem, type DemoFrame } from '@busward/shared';
+import { ScheduleItem, type DemoFrame } from '@floki/shared';
 import { addDays, daysBetween, transitToday } from '../class-entry/dates';
 import { torontoSecsOfDay } from '../today/time';
 

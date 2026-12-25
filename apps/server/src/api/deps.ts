@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import type { Clock } from '@busward/shared';
+import type { Clock } from '@floki/shared';
 
 export interface ApiDeps {
   pool: pg.Pool;

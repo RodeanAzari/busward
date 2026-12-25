@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
-import { versionFor } from '@busward/gtfs/service';
-import { StopsResponse, transitDate, type Clock } from '@busward/shared';
+import { versionFor } from '@floki/gtfs/service';
+import { StopsResponse, transitDate, type Clock } from '@floki/shared';
 import { listFeedVersions, type LoadedVersion } from '../feeds/static-loader.ts';
 import type { ApiDeps } from './deps.ts';
 import { ApiError } from './errors.ts';

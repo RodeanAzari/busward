@@ -13,11 +13,11 @@ import {
   type MonitorState,
   type Watch,
   type WatchOption,
-} from '@busward/gtfs/monitor';
-import { localTimeToPlanSecs } from '@busward/gtfs/plan';
-import type { TripPosition } from '@busward/gtfs/position';
-import type { ReturnWatch } from '@busward/gtfs/return-alert';
-import { serviceTimeToInstant, transitDate } from '@busward/shared';
+} from '@floki/gtfs/monitor';
+import { localTimeToPlanSecs } from '@floki/gtfs/plan';
+import type { TripPosition } from '@floki/gtfs/position';
+import type { ReturnWatch } from '@floki/gtfs/return-alert';
+import { serviceTimeToInstant, transitDate } from '@floki/shared';
 import type pg from 'pg';
 import { z } from 'zod';
 

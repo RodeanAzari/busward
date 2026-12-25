@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { ScheduleItem } from '@busward/gtfs/day';
-import { stepLastBus, type LastBusMessage, type LastBusWatch } from '@busward/gtfs/last-bus';
-import { indexLive } from '@busward/gtfs/live';
-import { planDay } from '@busward/gtfs/plan';
-import { parseStaticZip } from '@busward/gtfs/static';
-import { indexFeed, timetableOn, type FeedIndex } from '@busward/gtfs/timetable';
+import type { ScheduleItem } from '@floki/gtfs/day';
+import { stepLastBus, type LastBusMessage, type LastBusWatch } from '@floki/gtfs/last-bus';
+import { indexLive } from '@floki/gtfs/live';
+import { planDay } from '@floki/gtfs/plan';
+import { parseStaticZip } from '@floki/gtfs/static';
+import { indexFeed, timetableOn, type FeedIndex } from '@floki/gtfs/timetable';
 import { lastBusText } from './last-bus-text.ts';
 import { namesFrom } from './monitor-loop.ts';
 import { liveAt, loadSnapshots, pollsFrom, type Poll, type Snapshot } from './replay.ts';

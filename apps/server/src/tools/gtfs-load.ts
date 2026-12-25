@@ -4,8 +4,8 @@
 
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
-import { FeedValidationError } from '@busward/gtfs/static';
-import { systemClock } from '@busward/shared';
+import { FeedValidationError } from '@floki/gtfs/static';
+import { systemClock } from '@floki/shared';
 import { loadConfig } from '../config.ts';
 import { sha256 } from '../feeds/capture.ts';
 import { currentFeedVersion, loadStaticFeed } from '../feeds/static-loader.ts';

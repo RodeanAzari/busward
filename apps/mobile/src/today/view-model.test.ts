@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { parseAcademicCalendar } from '@busward/campus/calendar';
-import { ScheduleItem } from '@busward/shared';
+import { parseAcademicCalendar } from '@floki/campus/calendar';
+import { ScheduleItem } from '@floki/shared';
 import { describe, expect, it } from 'vitest';
 import {
   at,

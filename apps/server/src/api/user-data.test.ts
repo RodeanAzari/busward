@@ -7,7 +7,7 @@ import {
   ScheduleItemsResponse,
   SettingsResponse,
   StopsResponse,
-} from '@busward/shared';
+} from '@floki/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import {
   apiApp,

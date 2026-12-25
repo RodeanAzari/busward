@@ -9,9 +9,9 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { indexLive, type LiveIndex } from '@busward/gtfs/live';
-import { decodeAlerts, type AlertsFeed } from '@busward/gtfs/rt-alerts';
-import { decodeVehiclePositions, type VehiclePositionsFeed } from '@busward/gtfs/rt-vehicles';
+import { indexLive, type LiveIndex } from '@floki/gtfs/live';
+import { decodeAlerts, type AlertsFeed } from '@floki/gtfs/rt-alerts';
+import { decodeVehiclePositions, type VehiclePositionsFeed } from '@floki/gtfs/rt-vehicles';
 import {
   AlertsResponse,
   CreateDeviceResponse,
@@ -30,7 +30,7 @@ import {
   type ScheduleItemInput,
   type SettingsUpdate,
   type TodayOption,
-} from '@busward/shared';
+} from '@floki/shared';
 import { buildApp } from '../app.ts';
 import { createMonitor } from '../engine/monitor-loop.ts';
 import { planDevice } from '../engine/plan-device.ts';

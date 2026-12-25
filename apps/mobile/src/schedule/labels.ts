@@ -1,4 +1,4 @@
-import type { ScheduleItem } from '@busward/shared';
+import type { ScheduleItem } from '@floki/shared';
 import { formatClock } from '../class-entry/clock';
 import { formatDate } from '../class-entry/dates';
 import { place } from '../onboarding/class-summary';

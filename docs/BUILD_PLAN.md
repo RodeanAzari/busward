@@ -1,4 +1,4 @@
-# Busward build plan
+# Floki build plan
 
 The ordered work for a Claude Code session. `CLAUDE.md` holds the working rules and
 `docs/SPEC.md` the full product and engineering spec (§ numbers refer to it); this file says what to build next and how to know it is done.
@@ -35,7 +35,7 @@ Ask for these at the start. Each one blocks the milestone shown.
 |---|---|---|---|
 | H1 | Git host, hosting provider and region, a domain | M0 | Prefer a Canadian region (§3) |
 | H2 | Apple Developer and Google Play accounts; who enrols and under what name | M0 (skeleton build) | A new personal Play account starts a 14-day closed-test clock (§12.3). Recruit 20 Android testers |
-| H3 | Final app name and bundle ID | M0 | 2026-12-25: the name is Busward (it was "Bustle"); interim bundle ID `dev.rodeanazari.bustle`, confirm with the founder before any store registration |
+| H3 | Final app name and bundle ID | M0 | 2026-12-25: the name is Floki (it was "Bustle"); interim bundle ID `dev.rodeanazari.bustle`, confirm with the founder before any store registration |
 | H4 | Real Draft My Schedule timetable PDFs (names removed); PDF only, no screenshots (2026-12-03) | M8 | Do not write the parser without them |
 | H5 | Checked list of teaching buildings with codes and locations | M2 | Start from Western's published building list; a founder confirms every row |
 | H6 | Term dates, reading weeks, holidays and exam periods for 2026–27 | M2 | From the Registrar's published dates |

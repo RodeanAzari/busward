@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { parseStaticZip, type Stop } from '@busward/gtfs/static';
+import { parseStaticZip, type Stop } from '@floki/gtfs/static';
 import { describe, expect, it } from 'vitest';
 import {
   BUILDING_STOP_RADIUS_M,

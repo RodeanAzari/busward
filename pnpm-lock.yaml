@@ -197,21 +197,21 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@busward/campus':
-        specifier: workspace:*
-        version: link:../../packages/campus
-      '@busward/gtfs':
-        specifier: workspace:*
-        version: link:../../packages/gtfs
-      '@busward/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
       '@expo-google-fonts/inter':
         specifier: 0.4.2
         version: 0.4.2
       '@expo-google-fonts/sora':
         specifier: 0.4.2
         version: 0.4.2
+      '@floki/campus':
+        specifier: workspace:*
+        version: link:../../packages/campus
+      '@floki/gtfs':
+        specifier: workspace:*
+        version: link:../../packages/gtfs
+      '@floki/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       '@maplibre/maplibre-react-native':
         specifier: 11.5.2
         version: 11.5.2(@types/geojson@7946.0.16)(@types/react@19.3.1)(expo@58.0.26)(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.1)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -300,13 +300,13 @@ importers:
 
   apps/server:
     dependencies:
-      '@busward/campus':
+      '@floki/campus':
         specifier: workspace:*
         version: link:../../packages/campus
-      '@busward/gtfs':
+      '@floki/gtfs':
         specifier: workspace:*
         version: link:../../packages/gtfs
-      '@busward/shared':
+      '@floki/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       drizzle-orm:
@@ -337,7 +337,7 @@ importers:
 
   packages/campus:
     dependencies:
-      '@busward/gtfs':
+      '@floki/gtfs':
         specifier: workspace:*
         version: link:../gtfs
       zod:
@@ -346,7 +346,7 @@ importers:
 
   packages/gtfs:
     dependencies:
-      '@busward/shared':
+      '@floki/shared':
         specifier: workspace:*
         version: link:../shared
       fflate:

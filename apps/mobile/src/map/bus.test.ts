@@ -1,4 +1,4 @@
-import type { PlanVehicleResponse } from '@busward/shared';
+import type { PlanVehicleResponse } from '@floki/shared';
 import { describe, expect, it } from 'vitest';
 import { busGeoJson, busText, busView, MAX_POSITION_AGE_SECS, pathGeoJson } from './bus';
 

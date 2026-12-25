@@ -1,4 +1,4 @@
-import { Skip, SkipRequest, SkipsResponse } from '@busward/shared';
+import { Skip, SkipRequest, SkipsResponse } from '@floki/shared';
 import type { ApiClient, CallOptions } from './client';
 import { expectJson, expectSuccess, parseBody } from './http';
 

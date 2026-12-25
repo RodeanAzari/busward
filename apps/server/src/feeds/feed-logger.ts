@@ -2,11 +2,11 @@
 // rt_observations for every stop in the feed (founder decision 2026-11-25: log all stops).
 // Rows that fail to write are kept and retried on the next poll, up to a cap.
 
-import { ObservationTracker, type Observation } from '@busward/gtfs/observe';
-import type { TripUpdatesFeed } from '@busward/gtfs/rt';
-import { expectedDeparture } from '@busward/gtfs/live';
-import { versionFor } from '@busward/gtfs/service';
-import { serviceDayOrigin } from '@busward/shared';
+import { ObservationTracker, type Observation } from '@floki/gtfs/observe';
+import type { TripUpdatesFeed } from '@floki/gtfs/rt';
+import { expectedDeparture } from '@floki/gtfs/live';
+import { versionFor } from '@floki/gtfs/service';
+import { serviceDayOrigin } from '@floki/shared';
 import { insertRows, type Db } from '../db/insert-rows.ts';
 import { listFeedVersions } from './static-loader.ts';
 import type { PollerLog } from './poller.ts';

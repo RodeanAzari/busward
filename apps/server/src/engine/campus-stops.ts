@@ -1,18 +1,18 @@
 // Campus stops for the planner and monitor (CLAUDE.md §4.5): each building's candidate stops,
 // computed once per static feed version from that version's stops (DECISIONS 2026-12-04).
 
-import { loadBuildings, type Building } from '@busward/campus';
+import { loadBuildings, type Building } from '@floki/campus';
 import {
   buildingLookup,
   buildingStops,
   campusStopLookup,
   loadStopOverrides,
   type StopOverride,
-} from '@busward/campus/building-stops';
-import { loadStandInStops, type CampusStop } from '@busward/campus/stand-in';
-import { loadStopWalks, type StopWalk } from '@busward/campus/stop-walks';
-import type { LatLon } from '@busward/gtfs/geo';
-import type { FeedIndex } from '@busward/gtfs/timetable';
+} from '@floki/campus/building-stops';
+import { loadStandInStops, type CampusStop } from '@floki/campus/stand-in';
+import { loadStopWalks, type StopWalk } from '@floki/campus/stop-walks';
+import type { LatLon } from '@floki/gtfs/geo';
+import type { FeedIndex } from '@floki/gtfs/timetable';
 
 export type StopsForBuilding = (buildingCode: string) => readonly CampusStop[];
 

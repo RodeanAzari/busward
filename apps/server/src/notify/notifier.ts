@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { TRANSIT_TZ, type Clock } from '@busward/shared';
+import { TRANSIT_TZ, type Clock } from '@floki/shared';
 import type { NOTIFICATION_KINDS } from '../db/schema.ts';
 import type { ExpoMessage, ExpoPushClient } from './expo-push.ts';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Forecast, Message, Phase, WatchOption } from '@busward/gtfs/monitor';
+import type { Forecast, Message, Phase, WatchOption } from '@floki/gtfs/monitor';
 import { alertText, clockTime, offersMissed, type AlertContext } from './alert-text.ts';
 
 // The real route 2 plan used in monitor.test.ts (Monday 2026-11-30, class 9:30 in NS):

@@ -1,4 +1,4 @@
-import type { ScheduleItem, SettingsResponse, TodayResponse } from '@busward/shared';
+import type { ScheduleItem, SettingsResponse, TodayResponse } from '@floki/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';

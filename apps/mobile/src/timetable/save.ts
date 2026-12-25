@@ -1,4 +1,4 @@
-import type { ScheduleItemInput } from '@busward/shared';
+import type { ScheduleItemInput } from '@floki/shared';
 import { toRequest, type PreviewRow } from './to-items';
 
 // Saving the confirmed rows (CLAUDE.md §6: nothing reaches the server before the student taps

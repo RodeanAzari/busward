@@ -1,4 +1,4 @@
-import { AlertsResponse, DeparturesResponse } from '@busward/shared';
+import { AlertsResponse, DeparturesResponse } from '@floki/shared';
 import type { ApiClient, CallOptions } from './client';
 import { ApiClientError } from './errors';
 import { expectJson } from './http';

@@ -1,4 +1,4 @@
-import { ErrorResponse } from '@busward/shared';
+import { ErrorResponse } from '@floki/shared';
 
 /**
  * Why a call failed:

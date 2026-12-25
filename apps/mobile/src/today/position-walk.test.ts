@@ -1,4 +1,4 @@
-import { TodayResponse } from '@busward/shared';
+import { TodayResponse } from '@floki/shared';
 import { describe, expect, it } from 'vitest';
 import { at, item, outbound, returnTrip, todayResponse } from './fixtures';
 import { positionWalkText, viewCommute } from './view-model';

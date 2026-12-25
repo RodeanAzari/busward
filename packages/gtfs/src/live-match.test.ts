@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { serviceTimeToInstant } from '@busward/shared';
+import { serviceTimeToInstant } from '@floki/shared';
 import { describe, expect, it } from 'vitest';
 import { departuresAt, type Departure } from './departures.ts';
 import { indexLive } from './live.ts';

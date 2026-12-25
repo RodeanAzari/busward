@@ -1,6 +1,6 @@
 import pg from 'pg';
 import { describe, expect, it } from 'vitest';
-import { systemClock } from '@busward/shared';
+import { systemClock } from '@floki/shared';
 import { buildApp } from '../app.ts';
 import { limitKey } from './client-ip.ts';
 import { LIMITS } from './rate-limit.ts';

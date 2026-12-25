@@ -1,4 +1,4 @@
-import type { TodayForecast, TodayOption } from '@busward/shared';
+import type { TodayForecast, TodayOption } from '@floki/shared';
 import type { DepartureStatus } from '../components/pill';
 
 // What to show for one bus: its times and how sure they are. GET /v1/today carries the plan's

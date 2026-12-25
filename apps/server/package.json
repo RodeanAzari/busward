@@ -1,5 +1,5 @@
 {
-  "name": "@busward/server",
+  "name": "@floki/server",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,9 +17,9 @@
     "gtfs:refresh": "node --env-file-if-exists=../../.env src/tools/gtfs-refresh.ts"
   },
   "dependencies": {
-    "@busward/campus": "workspace:*",
-    "@busward/gtfs": "workspace:*",
-    "@busward/shared": "workspace:*",
+    "@floki/campus": "workspace:*",
+    "@floki/gtfs": "workspace:*",
+    "@floki/shared": "workspace:*",
     "drizzle-orm": "0.45.4",
     "fastify": "5.12.8",
     "pg": "8.23.1",

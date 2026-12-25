@@ -24,9 +24,9 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { loadStandInStops } from '@busward/campus/stand-in';
-import { indexLive, NO_LIVE, type LiveIndex } from '@busward/gtfs/live';
-import { TodayResponse, transitDate } from '@busward/shared';
+import { loadStandInStops } from '@floki/campus/stand-in';
+import { indexLive, NO_LIVE, type LiveIndex } from '@floki/gtfs/live';
+import { TodayResponse, transitDate } from '@floki/shared';
 import { apiApp, createDevice, SAMPLE_ITEM, testClock, type TestDevice } from '../api/testing.ts';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { sha256, type Fetcher } from '../feeds/capture.ts';
@@ -208,7 +208,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
           fetcher: serving,
           archive: dbArchive(pool),
           clock: clock.clock,
-          userAgent: 'Busward-test',
+          userAgent: 'Floki-test',
         });
         expect(r).toMatchObject({
           status: 'loaded',

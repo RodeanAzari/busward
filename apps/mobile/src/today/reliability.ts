@@ -1,4 +1,4 @@
-import type { Reliability } from '@busward/shared';
+import type { Reliability } from '@floki/shared';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import { formatClock } from './time';

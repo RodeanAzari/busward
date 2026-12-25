@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { NO_LIVE, type LiveIndex } from '@busward/gtfs/live';
-import { MAX_PER_DAY } from '@busward/gtfs/monitor';
-import { TodayResponse } from '@busward/shared';
+import { NO_LIVE, type LiveIndex } from '@floki/gtfs/live';
+import { MAX_PER_DAY } from '@floki/gtfs/monitor';
+import { TodayResponse } from '@floki/shared';
 import { buildApp } from '../app.ts';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { sha256 } from '../feeds/capture.ts';

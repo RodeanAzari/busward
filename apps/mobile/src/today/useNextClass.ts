@@ -1,4 +1,4 @@
-import type { ScheduleItem, TodayResponse } from '@busward/shared';
+import type { ScheduleItem, TodayResponse } from '@floki/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSkips } from '../api/daily-hooks';
 import { ApiClientError } from '../api/errors';

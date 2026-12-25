@@ -1,4 +1,4 @@
-import type { AlertsResponse, TodayOption } from '@busward/shared';
+import type { AlertsResponse, TodayOption } from '@floki/shared';
 import type { CommuteView } from './view-model';
 
 // Service alerts on Today only for the routes the student rides today (CLAUDE.md §2.4 item 7).

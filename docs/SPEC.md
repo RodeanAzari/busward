@@ -1,4 +1,4 @@
-# Busward spec (product and engineering)
+# Floki spec (product and engineering)
 
 The full specification, moved out of `CLAUDE.md` on 2026-12-08 so it is not loaded on every
 turn. Section numbers are unchanged: a reference like "CLAUDE.md §5.5" anywhere in the code or
@@ -6,7 +6,7 @@ docs means §5.5 of this file. Read the sections your task touches; `CLAUDE.md` 
 every session needs. Where it says **VERIFY**, the fact was not confirmed when written; confirm
 it, record the answer in `DECISIONS.md` and edit this file.
 
-The name is "Busward" (chosen 2026-12-25; "Bustle" before), pending a trademark check. Do not put "Western",
+The name is "Floki" (chosen 2026-12-25; "Bustle" before), pending a trademark check. Do not put "Western",
 "UWO", "Mustangs", "LTC" or "London Transit" in the app name, icon or bundle ID (§11).
 
 ---
@@ -703,7 +703,7 @@ Labels default to the course code.
 
 Baseline: the OWASP Mobile Application Security Verification Standard (MASVS v2: storage,
 cryptography, authentication, network, platform, code, resilience, privacy) for the app, and the
-OWASP API Security Top 10 for the server. This section applies them to Busward. Changing anything
+OWASP API Security Top 10 for the server. This section applies them to Floki. Changing anything
 here needs founder approval (§1).
 
 ### 10.1 What we protect, and from what
@@ -825,7 +825,7 @@ dependency; a founder account takeover; secrets committed to the repo.
 ## 11. Legal and branding
 
 - We are independent. Every store listing and the app's About screen must say so:
-  "Busward is not affiliated with or endorsed by London Transit Commission or Western
+  "Floki is not affiliated with or endorsed by London Transit Commission or Western
   University. Transit data provided by London Transit Commission under its Open Data Terms of
   Use: https://www.londontransit.ca/open-data/"
 - No LTC or Western logos, crests, colours-as-branding, or mascots. No "official".

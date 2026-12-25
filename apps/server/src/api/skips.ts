@@ -12,7 +12,7 @@ import {
   SkipsResponse,
   transitDate,
   type Skip,
-} from '@busward/shared';
+} from '@floki/shared';
 import { blockItemIds } from '../engine/plan-device.ts';
 import { deviceIdOf } from './auth.ts';
 import { inTransaction, type ApiDeps } from './deps.ts';

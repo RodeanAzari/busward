@@ -1,4 +1,4 @@
-import { MissedResponse, SkipPlanResponse } from '@busward/shared';
+import { MissedResponse, SkipPlanResponse } from '@floki/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiClientError } from '../api/errors';
 import { sendFeedback } from '../api/feedback';

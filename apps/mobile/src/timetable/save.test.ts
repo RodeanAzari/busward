@@ -1,5 +1,5 @@
-import { loadAcademicCalendar, loadBuildings } from '@busward/campus';
-import type { ScheduleItemInput } from '@busward/shared';
+import { loadAcademicCalendar, loadBuildings } from '@floki/campus';
+import type { ScheduleItemInput } from '@floki/shared';
 import { describe, expect, it } from 'vitest';
 import { saveRows } from './save';
 import { setIncluded, toPreview, type PreviewRow } from './to-items';

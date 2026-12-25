@@ -1,4 +1,4 @@
-import type { DeparturesResponse } from '@busward/shared';
+import type { DeparturesResponse } from '@floki/shared';
 import { statusPillContent } from '../components/pill';
 import type { PillTone } from '../components/pill';
 import { strings } from '../strings';

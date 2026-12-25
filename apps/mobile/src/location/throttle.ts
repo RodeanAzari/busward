@@ -1,4 +1,4 @@
-import { distanceM } from '@busward/gtfs/geo';
+import { distanceM } from '@floki/gtfs/geo';
 
 // When a new position is worth sending (founder decision 2026-12-07): at most once per 15 s,
 // and only after moving at least 25 m or after 60 s, so a student standing still at home sends

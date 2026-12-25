@@ -1,4 +1,4 @@
-import type { TodayResponse } from '@busward/shared';
+import type { TodayResponse } from '@floki/shared';
 
 // Which of today's commutes is in its trip window now (CLAUDE.md §2.4 Ride mode, §15 "Trip
 // window"; founder decision 2026-12-07): from 20 minutes before the leave time until arrival,
