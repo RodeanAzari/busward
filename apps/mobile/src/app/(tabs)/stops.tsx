@@ -1,4 +1,4 @@
-import type { Place } from '@busward/shared';
+import type { Place } from '@floki/shared';
 import { useMemo, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { usePlaces, useSavePlaces, useStopIndex, useStops } from '../../api/hooks';

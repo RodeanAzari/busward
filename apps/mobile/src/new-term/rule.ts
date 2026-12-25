@@ -1,5 +1,5 @@
-import type { AcademicCalendar, Term } from '@busward/campus/calendar';
-import { localTimeToInstant, transitDate, type ScheduleItem } from '@busward/shared';
+import type { AcademicCalendar, Term } from '@floki/campus/calendar';
+import { localTimeToInstant, transitDate, type ScheduleItem } from '@floki/shared';
 
 // When to ask for the next term's timetable (docs/SPEC.md §14 "Term boundaries: prompt users to
 // re-import"). A student's classes end with their term, so without a new timetable the alerts

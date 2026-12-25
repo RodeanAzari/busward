@@ -9,7 +9,7 @@ import {
   HealthResponse,
   StatusResponse,
   type ErrorResponse,
-} from '@busward/shared';
+} from '@floki/shared';
 import { alertRoutes, type AlertsDeps } from './api/alerts.ts';
 import { authenticate, deviceIdOf } from './api/auth.ts';
 import { clientIp } from './api/client-ip.ts';

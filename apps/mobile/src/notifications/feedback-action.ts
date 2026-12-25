@@ -1,4 +1,4 @@
-import type { FeedbackRequest } from '@busward/shared';
+import type { FeedbackRequest } from '@floki/shared';
 import { z } from 'zod';
 import { strings } from '../strings';
 import { createOnce, MISSED_ACTION, type ResponseLike } from './missed-action';

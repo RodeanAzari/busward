@@ -1,4 +1,4 @@
-import type { TodayResponse } from '@busward/shared';
+import type { TodayResponse } from '@floki/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { useScheduleItems } from '../api/hooks';
 import { watchFixes } from '../location/native';

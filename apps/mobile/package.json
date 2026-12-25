@@ -1,5 +1,5 @@
 {
-  "name": "@busward/mobile",
+  "name": "@floki/mobile",
   "private": true,
   "main": "index.ts",
   "scripts": {
@@ -7,9 +7,9 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@busward/campus": "workspace:*",
-    "@busward/gtfs": "workspace:*",
-    "@busward/shared": "workspace:*",
+    "@floki/campus": "workspace:*",
+    "@floki/gtfs": "workspace:*",
+    "@floki/shared": "workspace:*",
     "@expo-google-fonts/inter": "0.4.2",
     "@expo-google-fonts/sora": "0.4.2",
     "@maplibre/maplibre-react-native": "11.5.2",

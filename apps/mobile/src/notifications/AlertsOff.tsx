@@ -51,7 +51,7 @@ function useNotificationPermission(): Permission | null {
   return permission;
 }
 
-/** Busward's page in the phone's settings, where notifications are turned on. */
+/** Floki's page in the phone's settings, where notifications are turned on. */
 function useOpenPhoneSettings() {
   const [failed, setFailed] = useState(false);
   const open = () => {

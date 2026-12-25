@@ -1,4 +1,4 @@
-import type { ScheduleItem } from '@busward/shared';
+import type { ScheduleItem } from '@floki/shared';
 import { describe, expect, it } from 'vitest';
 import { classDetail, place, sortClasses, timeRange, weekdaysShort } from './class-summary';
 

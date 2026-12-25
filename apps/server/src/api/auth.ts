@@ -5,7 +5,7 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { FastifyRequest } from 'fastify';
 import type pg from 'pg';
-import type { Clock } from '@busward/shared';
+import type { Clock } from '@floki/shared';
 import { ApiError } from './errors.ts';
 
 const SECRET =

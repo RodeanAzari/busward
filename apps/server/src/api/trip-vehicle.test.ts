@@ -15,14 +15,14 @@ import { Writable } from 'node:stream';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { TripUpdatesFeed } from '@busward/gtfs/rt';
-import type { VehiclePositionsFeed } from '@busward/gtfs/rt-vehicles';
+import type { TripUpdatesFeed } from '@floki/gtfs/rt';
+import type { VehiclePositionsFeed } from '@floki/gtfs/rt-vehicles';
 import {
   ErrorResponse,
   PlanVehicleResponse,
   TodayResponse,
   TripVehicleResponse,
-} from '@busward/shared';
+} from '@floki/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { createPlanner } from '../engine/planner.ts';
 import { createTimetables } from '../engine/timetables.ts';

@@ -15,7 +15,7 @@ import {
   TripVehicleResponse,
   type DemoData,
   type Skip,
-} from '@busward/shared';
+} from '@floki/shared';
 import type { ApiClient, AuthedRequest } from '../api/client';
 import { ApiClientError } from '../api/errors';
 import { parseBody, type RawResponse } from '../api/http';

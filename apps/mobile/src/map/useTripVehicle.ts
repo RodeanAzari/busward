@@ -1,4 +1,4 @@
-import type { TripVehicleRequest } from '@busward/shared';
+import type { TripVehicleRequest } from '@floki/shared';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/instance';
 import { POLL_MS } from '../api/today';

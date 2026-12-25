@@ -1,7 +1,7 @@
 // Finding a planned ride again in another version of the timetable (CLAUDE.md §4.1: each zip
 // renumbers every trip_id, so a trip can only be recognised by what it does).
 
-import { serviceTimeToInstant } from '@busward/shared';
+import { serviceTimeToInstant } from '@floki/shared';
 import { canAlight, canBoard, type Timetable } from './timetable.ts';
 
 /** What stays the same about a ride when LTC renumbers its trips. */

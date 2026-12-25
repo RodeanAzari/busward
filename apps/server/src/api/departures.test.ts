@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { TripUpdatesFeed } from '@busward/gtfs/rt';
-import { DeparturesResponse, ErrorResponse } from '@busward/shared';
+import type { TripUpdatesFeed } from '@floki/gtfs/rt';
+import { DeparturesResponse, ErrorResponse } from '@floki/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { sha256 } from '../feeds/capture.ts';
 import { dbArchive } from '../feeds/static-refresh.ts';

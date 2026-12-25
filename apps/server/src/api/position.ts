@@ -7,7 +7,7 @@
 // row when the trip ends and retention after 24 h at the latest.
 
 import type { FastifyInstance } from 'fastify';
-import { TripPositionRequest } from '@busward/shared';
+import { TripPositionRequest } from '@floki/shared';
 import { z } from 'zod';
 import { ACTIVE_STATES } from '../engine/monitor-store.ts';
 import { deviceIdOf } from './auth.ts';

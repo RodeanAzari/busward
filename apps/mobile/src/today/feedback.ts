@@ -1,4 +1,4 @@
-import type { FeedbackRequest, TodayResponse } from '@busward/shared';
+import type { FeedbackRequest, TodayResponse } from '@floki/shared';
 import { createStore } from 'zustand/vanilla';
 import { ApiClientError } from '../api/errors';
 import { viewCommute, type Commute } from './view-model';

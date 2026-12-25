@@ -1,4 +1,4 @@
-import type { DemoMessage } from '@busward/shared';
+import type { DemoMessage } from '@floki/shared';
 import type { Permission } from '../notifications/setup';
 import { demoAlertText, type AlertText } from './alert-text';
 

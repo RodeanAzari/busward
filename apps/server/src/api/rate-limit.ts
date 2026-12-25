@@ -1,7 +1,7 @@
 // Fixed-window rate limits kept in memory (CLAUDE.md §10.3). The server is one process
 // (§7.1), so one in-memory table is enough; revisit if the API is ever scaled out.
 
-import type { Clock } from '@busward/shared';
+import type { Clock } from '@floki/shared';
 
 export interface Limit {
   max: number;

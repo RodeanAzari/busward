@@ -1,4 +1,4 @@
-import { ScheduleItem, TodayMonitor, TodayResponse, type TodayOption } from '@busward/shared';
+import { ScheduleItem, TodayMonitor, TodayResponse, type TodayOption } from '@floki/shared';
 
 // Test data for src/today, in the API's own shapes (parsed with its zod schemas, so a fixture
 // the server could never send fails here). IDs are in LTC's real formats (stop "ADELOSG1",

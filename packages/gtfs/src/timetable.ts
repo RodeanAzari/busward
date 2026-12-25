@@ -2,7 +2,7 @@
 // Times are seconds after the plan date's service-day origin ("noon minus 12 h"), so a
 // previous-day trip running past midnight sits at small positive seconds, DST included.
 
-import { serviceDayOrigin } from '@busward/shared';
+import { serviceDayOrigin } from '@floki/shared';
 import { servicesOn } from './service.ts';
 import type { Route, StaticFeed, Stop, StopTime, Trip } from './static.ts';
 

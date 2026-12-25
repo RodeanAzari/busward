@@ -1,4 +1,4 @@
-import { DemoData } from '@busward/shared';
+import { DemoData } from '@floki/shared';
 import {
   CAMPUS,
   DATE,

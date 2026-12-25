@@ -6,7 +6,7 @@ import {
   HealthResponse,
   StatusResponse,
   systemClock,
-} from '@busward/shared';
+} from '@floki/shared';
 import { buildApp as buildAppWith, type AppDeps } from './app.ts';
 
 // These routes never touch the pool; a pool is lazy and connects only when queried.

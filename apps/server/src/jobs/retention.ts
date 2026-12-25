@@ -18,7 +18,7 @@
 // live with the provider; ad totals are aggregates with no device link.
 
 import type pg from 'pg';
-import { TRANSIT_TZ, transitDate, type Clock } from '@busward/shared';
+import { TRANSIT_TZ, transitDate, type Clock } from '@floki/shared';
 import { clearEndedWalks } from '../engine/monitor-store.ts';
 
 export const RETENTION = {

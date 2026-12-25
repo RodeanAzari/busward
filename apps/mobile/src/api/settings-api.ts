@@ -1,4 +1,4 @@
-import { DeviceExport, PauseRequest, SettingsResponse } from '@busward/shared';
+import { DeviceExport, PauseRequest, SettingsResponse } from '@floki/shared';
 import type { ApiClient, CallOptions } from './client';
 import { expectJson, parseBody } from './http';
 

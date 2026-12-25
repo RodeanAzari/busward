@@ -10,8 +10,8 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { parseStaticZip } from '@busward/gtfs/static';
-import { indexFeed } from '@busward/gtfs/timetable';
+import { parseStaticZip } from '@floki/gtfs/static';
+import { indexFeed } from '@floki/gtfs/timetable';
 import { namesFrom } from '../engine/monitor-loop.ts';
 import {
   formatMessage,

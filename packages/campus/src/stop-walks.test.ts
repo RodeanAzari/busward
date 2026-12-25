@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { distanceM } from '@busward/gtfs/geo';
-import { parseStaticZip } from '@busward/gtfs/static';
+import { distanceM } from '@floki/gtfs/geo';
+import { parseStaticZip } from '@floki/gtfs/static';
 import { describe, expect, it } from 'vitest';
 import { BUILDING_STOP_RADIUS_M } from './building-stops.ts';
 import { loadBuildings } from './load-buildings.ts';

@@ -3,7 +3,7 @@ import {
   NEXT_TRIP_MAX_WALK_MIN,
   NextTripRequest,
   NextTripResponse,
-} from '@busward/shared';
+} from '@floki/shared';
 import type { NearStop } from '../stops/near';
 import type { ApiClient, CallOptions } from './client';
 import { expectJson, parseBody, segment } from './http';

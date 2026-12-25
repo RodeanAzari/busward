@@ -1,19 +1,19 @@
 <p align="center">
-  <img src="apps/mobile/assets/icon.png" alt="Busward app icon" width="96">
+  <img src="apps/mobile/assets/icon.png" alt="Floki app icon" width="96">
 </p>
 
-<h1 align="center">Busward</h1>
+<h1 align="center">Floki</h1>
 
 <p align="center">
   A transit bus app with class schedule integration for Western University students in London, Ontario.<br>
-  Add your classes once. Busward plans your trips, follows your bus and tells you when to leave.
+  Add your classes once. Floki plans your trips, follows your bus and tells you when to leave.
 </p>
 
 ---
 
-Before each trip to campus, Busward sends an alert such as "Leave in 10 min · Route 2 at 8:49". The
+Before each trip to campus, Floki sends an alert such as "Leave in 10 min · Route 2 at 8:49". The
 time follows London Transit's live data: if the bus is late the alert moves, and if it is cancelled
-Busward picks another one. You don't need to open the app or start a trip.
+Floki picks another one. You don't need to open the app or start a trip.
 
 | Today | Map | Where's my bus |
 |---|---|---|
@@ -126,7 +126,7 @@ The database tests use `TEST_DATABASE_URL` from `.env` and are skipped without i
 
 ## Privacy
 
-There is no account, and Busward does not ask for your name, email or student number. It stores your
+There is no account, and Floki does not ask for your name, email or student number. It stores your
 bus stop, not your address. Location is optional, is used only while the app is open, and the last
 position is deleted when the trip ends. You can export or delete your data from the app. There are no
 analytics or advertising trackers. The full rules are in [`docs/SPEC.md`](docs/SPEC.md) §9 and §10.
@@ -148,7 +148,7 @@ analytics or advertising trackers. The full rules are in [`docs/SPEC.md`](docs/S
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL.
 - Weather data from Environment and Climate Change Canada.
 
-Busward is not affiliated with or endorsed by London Transit Commission or Western University.
+Floki is not affiliated with or endorsed by London Transit Commission or Western University.
 
 ## Licence
 

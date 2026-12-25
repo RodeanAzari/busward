@@ -1,4 +1,4 @@
-import type { Skip, TodayResponse } from '@busward/shared';
+import type { Skip, TodayResponse } from '@floki/shared';
 
 // What the reviewer's taps change on the recorded Today screen (demo mode keeps no server). A
 // skip and "I missed it" are shown the way the server would answer them; nothing else changes

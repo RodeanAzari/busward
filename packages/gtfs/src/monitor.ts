@@ -21,7 +21,7 @@ import {
   type UpdateReason,
 } from './monitor-message.ts';
 
-// The monitor's public surface is this module (`@busward/gtfs/monitor`); the split-out parts
+// The monitor's public surface is this module (`@floki/gtfs/monitor`); the split-out parts
 // are re-exported here.
 export {
   forecast,

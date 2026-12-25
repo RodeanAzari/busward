@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Forecast, WatchOption } from '@busward/gtfs/monitor';
-import type { ReturnMessage } from '@busward/gtfs/return-alert';
+import type { Forecast, WatchOption } from '@floki/gtfs/monitor';
+import type { ReturnMessage } from '@floki/gtfs/return-alert';
 import type { Names } from './alert-text.ts';
 import { returnText, STRINGS } from './return-text.ts';
 

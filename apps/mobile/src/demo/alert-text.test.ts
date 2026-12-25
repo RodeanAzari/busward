@@ -1,4 +1,4 @@
-import type { DemoMessage } from '@busward/shared';
+import type { DemoMessage } from '@floki/shared';
 import { describe, expect, it } from 'vitest';
 import { demoAlertMessage, demoAlertText, retimeClocks } from './alert-text';
 import { loadDemoData } from './bundle';

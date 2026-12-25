@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { LastBusMessage } from '@busward/gtfs/last-bus';
-import type { Forecast, WatchOption } from '@busward/gtfs/monitor';
+import type { LastBusMessage } from '@floki/gtfs/last-bus';
+import type { Forecast, WatchOption } from '@floki/gtfs/monitor';
 import type { Names } from './alert-text.ts';
 import { lastBusText } from './last-bus-text.ts';
 

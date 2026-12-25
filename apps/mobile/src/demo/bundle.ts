@@ -1,4 +1,4 @@
-import { DemoData } from '@busward/shared';
+import { DemoData } from '@floki/shared';
 import bundled from './demo-data.json';
 import { demoAlertMessage } from './alert-text';
 

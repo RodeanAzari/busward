@@ -8,7 +8,7 @@ import {
   type Reliability,
   type TodayOption,
   type TodayResponse,
-} from '@busward/shared';
+} from '@floki/shared';
 import { ordinaryWeekday } from '../jobs/reliability.ts';
 
 /** A timetabled bus at one stop. */

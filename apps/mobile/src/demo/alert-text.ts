@@ -1,4 +1,4 @@
-import type { DemoMessage } from '@busward/shared';
+import type { DemoMessage } from '@floki/shared';
 import { formatClock, torontoSecsOfDay } from '../today/time';
 
 // The demo's test alert (§12.1 "send test alert now"). It is the push the server really sent

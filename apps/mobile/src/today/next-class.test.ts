@@ -1,5 +1,5 @@
-import { WALK_HINT_MARGIN_SECS } from '@busward/gtfs/plan';
-import { NextTripResponse, ScheduleItem, type Skip } from '@busward/shared';
+import { WALK_HINT_MARGIN_SECS } from '@floki/gtfs/plan';
+import { NextTripResponse, ScheduleItem, type Skip } from '@floki/shared';
 import { describe, expect, it } from 'vitest';
 import { academicCalendar } from '../campus/calendar';
 import {

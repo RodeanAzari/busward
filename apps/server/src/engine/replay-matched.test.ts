@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { ScheduleItem } from '@busward/gtfs/day';
-import type { WatchOption } from '@busward/gtfs/monitor';
-import { alternativeFinder, planDay } from '@busward/gtfs/plan';
-import type { StopWalk } from '@busward/gtfs/search';
-import { parseStaticZip } from '@busward/gtfs/static';
-import { indexFeed, timetableOn, type Timetable } from '@busward/gtfs/timetable';
+import type { ScheduleItem } from '@floki/gtfs/day';
+import type { WatchOption } from '@floki/gtfs/monitor';
+import { alternativeFinder, planDay } from '@floki/gtfs/plan';
+import type { StopWalk } from '@floki/gtfs/search';
+import { parseStaticZip } from '@floki/gtfs/static';
+import { indexFeed, timetableOn, type Timetable } from '@floki/gtfs/timetable';
 import { namesFrom } from './monitor-loop.ts';
 import { formatMessage, loadSnapshots, pollsFrom, replay, type Poll } from './replay.ts';
 

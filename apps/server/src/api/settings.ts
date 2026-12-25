@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { PauseRequest, SettingsResponse, SettingsUpdate, transitDate } from '@busward/shared';
+import { PauseRequest, SettingsResponse, SettingsUpdate, transitDate } from '@floki/shared';
 import { deviceIdOf } from './auth.ts';
 import type { ApiDeps } from './deps.ts';
 import { ApiError, parseRequest } from './errors.ts';

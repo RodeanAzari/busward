@@ -1,4 +1,4 @@
-import type { ScheduleItem, Skip, SkipRequest } from '@busward/shared';
+import type { ScheduleItem, Skip, SkipRequest } from '@floki/shared';
 import { addDays, daysBetween, isoWeekdayOf } from '../class-entry/dates';
 
 // The Schedule tab (16-schedule): classes by weekday, the campus blocks they make, and the

@@ -2,10 +2,10 @@
 // /v1/plans/:id/vehicle (DECISIONS 2026-12-08). The shape comes from the `shapes` table of the
 // feed version whose timetable has the trip; the cut is pure (gtfs/shape.ts).
 
-import type { LatLon } from '@busward/gtfs/geo';
-import { cutShape, legShapeInput } from '@busward/gtfs/shape';
-import type { Timetable } from '@busward/gtfs/timetable';
-import type { LegRef } from '@busward/gtfs/vehicle';
+import type { LatLon } from '@floki/gtfs/geo';
+import { cutShape, legShapeInput } from '@floki/gtfs/shape';
+import type { Timetable } from '@floki/gtfs/timetable';
+import type { LegRef } from '@floki/gtfs/vehicle';
 import type { Db } from '../db/insert-rows.ts';
 
 /** Null when the trip has no shape_id, the version has no such shape, or the cut does not fit. */

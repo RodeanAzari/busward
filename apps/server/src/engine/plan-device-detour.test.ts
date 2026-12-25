@@ -9,10 +9,10 @@ import { readFileSync } from 'node:fs';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { decodeTripUpdates, type TripUpdatesFeed } from '@busward/gtfs/rt';
-import { parseStaticZip } from '@busward/gtfs/static';
-import { indexFeed, timetableOn } from '@busward/gtfs/timetable';
-import { TodayResponse } from '@busward/shared';
+import { decodeTripUpdates, type TripUpdatesFeed } from '@floki/gtfs/rt';
+import { parseStaticZip } from '@floki/gtfs/static';
+import { indexFeed, timetableOn } from '@floki/gtfs/timetable';
+import { TodayResponse } from '@floki/shared';
 import {
   apiApp,
   createDevice,

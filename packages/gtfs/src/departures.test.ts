@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { serviceDayOrigin } from '@busward/shared';
+import { serviceDayOrigin } from '@floki/shared';
 import { describe, expect, it } from 'vitest';
 import { departuresAt, type Departure } from './departures.ts';
 import type { RtStopUpdate, RtTripUpdate, TripUpdatesFeed } from './rt.ts';

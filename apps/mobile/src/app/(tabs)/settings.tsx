@@ -1,4 +1,4 @@
-import type { SettingsResponse } from '@busward/shared';
+import type { SettingsResponse } from '@floki/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Share, StyleSheet, Text, View } from 'react-native';
@@ -239,7 +239,7 @@ function DataSection() {
   const onExport = () => {
     exportData.mutate(undefined, {
       onSuccess: (data) => {
-        // The student chooses where it goes; nothing is sent anywhere by Busward.
+        // The student chooses where it goes; nothing is sent anywhere by Floki.
         Share.share({ title: s.exportTitle, message: JSON.stringify(data, null, 2) }).catch(() => {
           // Dismissing or a share failure leaves nothing to undo.
         });

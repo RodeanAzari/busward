@@ -1,6 +1,6 @@
-import type { AcademicCalendar } from '@busward/campus/calendar';
-import { calendarDay, keptOn } from '@busward/campus/class-days';
-import { distanceM, walkMinutes, type LatLon } from '@busward/gtfs/geo';
+import type { AcademicCalendar } from '@floki/campus/calendar';
+import { calendarDay, keptOn } from '@floki/campus/class-days';
+import { distanceM, walkMinutes, type LatLon } from '@floki/gtfs/geo';
 import {
   inNextTripWindow,
   localTimeToInstant,
@@ -9,7 +9,7 @@ import {
   type NextTripResponse,
   type ScheduleItem,
   type Skip,
-} from '@busward/shared';
+} from '@floki/shared';
 import { campusBlocks, occursOn, skipFor } from '../schedule/week';
 import { forecastBus, type ShownBus } from './live';
 

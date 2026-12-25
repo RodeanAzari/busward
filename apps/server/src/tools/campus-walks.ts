@@ -23,11 +23,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { loadBuildings } from '@busward/campus';
-import { BUILDING_STOP_RADIUS_M } from '@busward/campus/building-stops';
-import { parseStopWalks } from '@busward/campus/stop-walks';
-import { distanceM, walkMinutes, type LatLon } from '@busward/gtfs/geo';
-import { parseStaticZip } from '@busward/gtfs/static';
+import { loadBuildings } from '@floki/campus';
+import { BUILDING_STOP_RADIUS_M } from '@floki/campus/building-stops';
+import { parseStopWalks } from '@floki/campus/stop-walks';
+import { distanceM, walkMinutes, type LatLon } from '@floki/gtfs/geo';
+import { parseStaticZip } from '@floki/gtfs/static';
 import { z } from 'zod';
 import { sha256 } from '../feeds/capture.ts';
 

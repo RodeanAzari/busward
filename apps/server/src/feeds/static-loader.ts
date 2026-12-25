@@ -8,9 +8,9 @@ import {
   parseStaticZip,
   type Shape,
   type StaticFeed,
-} from '@busward/gtfs/static';
-import { versionFor, type FeedVersionSpan } from '@busward/gtfs/service';
-import { transitDate, type Clock } from '@busward/shared';
+} from '@floki/gtfs/static';
+import { versionFor, type FeedVersionSpan } from '@floki/gtfs/service';
+import { transitDate, type Clock } from '@floki/shared';
 import { insertRows, type Db } from '../db/insert-rows.ts';
 import { sha256 } from './capture.ts';
 

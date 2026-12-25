@@ -16,7 +16,7 @@ describe('saveErrorMessage', () => {
   it('the 60-class limit is named, with the number', () => {
     const e = new ApiClientError('http', 'limit_reached', 'x', 409);
     expect(saveErrorMessage(e, 'save')).toBe(
-      'You already have 60 classes, the most Busward can hold.',
+      'You already have 60 classes, the most Floki can hold.',
     );
   });
 

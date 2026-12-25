@@ -13,7 +13,7 @@ import {
   SkipPlanResponse,
   StopsResponse,
   TodayResponse,
-} from '@busward/shared';
+} from '@floki/shared';
 import type { z } from 'zod';
 import {
   expectJson,

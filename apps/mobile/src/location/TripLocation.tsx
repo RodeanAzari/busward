@@ -1,4 +1,4 @@
-import type { TodayResponse } from '@busward/shared';
+import type { TodayResponse } from '@floki/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';

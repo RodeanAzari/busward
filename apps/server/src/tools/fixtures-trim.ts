@@ -5,7 +5,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { trimRealtime, trimStaticZip } from '@busward/gtfs/trim';
+import { trimRealtime, trimStaticZip } from '@floki/gtfs/trim';
 import { sha256 } from '../feeds/capture.ts';
 import { REALTIME_FEEDS } from '../feeds/sources.ts';
 

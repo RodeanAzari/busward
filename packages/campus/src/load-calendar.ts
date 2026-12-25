@@ -1,5 +1,5 @@
 // Reads the calendar file from disk (server and tests). The phone bundles the JSON instead and
-// imports the pure parser from '@busward/campus/calendar', which must not pull in node:fs.
+// imports the pure parser from '@floki/campus/calendar', which must not pull in node:fs.
 
 import { readFileSync } from 'node:fs';
 import { parseAcademicCalendar, type AcademicCalendar } from './calendar.ts';

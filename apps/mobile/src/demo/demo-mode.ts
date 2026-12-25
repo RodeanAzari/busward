@@ -1,4 +1,4 @@
-import type { DemoData } from '@busward/shared';
+import type { DemoData } from '@floki/shared';
 import type { QueryClient } from '@tanstack/react-query';
 import { createStore } from 'zustand/vanilla';
 import type { ApiClient } from '../api/client';

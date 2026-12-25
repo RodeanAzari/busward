@@ -1,4 +1,4 @@
-import type { StopsResponse } from '@busward/shared';
+import type { StopsResponse } from '@floki/shared';
 
 export type Stop = StopsResponse['stops'][number];
 

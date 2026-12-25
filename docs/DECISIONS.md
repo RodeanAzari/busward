@@ -2369,3 +2369,10 @@ from our server without the device's id, so the demo text no longer says that no
 **2026-12-25: No setting to keep course names on the phone (founder decision).** The spec's idea of
 sending the server "Class" instead of the label is dropped. Lock-screen alerts still leave the course
 name out unless the student turns it on.
+
+**2026-12-25: The app is called Floki, replacing Busward the same day (founder decision).** The founders
+chose it knowing that Floki is also a cryptocurrency and that three apps in the Canadian App Store use
+the word, so the store name will need more words. Trademarks and Google Play are not checked. Changed:
+the app, server texts, packages (`@floki/*`), site, docs and the GitHub repo. Entries above keep the
+name of their day. The live identifiers that kept "bustle" still do (CLAUDE.md "The old names"). The
+label under the phone's icon changes with the next build.

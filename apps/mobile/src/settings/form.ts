@@ -1,4 +1,4 @@
-import type { SettingsResponse, SettingsUpdate } from '@busward/shared';
+import type { SettingsResponse, SettingsUpdate } from '@floki/shared';
 import { formatClock, parseStartTime, type ClockResult } from '../class-entry/clock';
 
 // The Settings tab form (11-settings) and the PUT /v1/settings body it makes. PUT replaces

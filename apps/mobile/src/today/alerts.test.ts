@@ -1,4 +1,4 @@
-import { AlertsResponse } from '@busward/shared';
+import { AlertsResponse } from '@floki/shared';
 import { describe, expect, it } from 'vitest';
 import { alertsForTrips, MAX_ALERT_ROUTES, pageAt, routesToWatch, stopsToWatch } from './alerts';
 import { at, CAMPUS, HOME, item, outbound, returnTrip, transfer, TRANSFER } from './fixtures';

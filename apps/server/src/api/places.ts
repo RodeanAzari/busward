@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { Places, PlacesResponse } from '@busward/shared';
+import { Places, PlacesResponse } from '@floki/shared';
 import { insertRows } from '../db/insert-rows.ts';
 import { deviceIdOf } from './auth.ts';
 import { inTransaction, type ApiDeps } from './deps.ts';

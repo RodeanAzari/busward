@@ -13,8 +13,8 @@ import {
   usableForecast,
   type WeatherForecast,
   type WeatherHour,
-} from '@busward/gtfs/weather';
-import type { Clock } from '@busward/shared';
+} from '@floki/gtfs/weather';
+import type { Clock } from '@floki/shared';
 import { z } from 'zod';
 import type { PollDelays, PolledFeed } from './poller.ts';
 
