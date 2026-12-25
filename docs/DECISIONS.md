@@ -2346,3 +2346,7 @@ the phone's icon changes with the next build.
 service notes, the security review, store drafts and a real student's timetable (with the five tests
 that spell it out) are no longer in the repo; the founders keep them privately. CI therefore no longer
 tests the import against a real timetable: run those tests locally before merging changes to it.
+
+**2026-12-25: The repo is public, and PRs need green CI again (founder decision).** GitHub Actions runs
+free on public repos and passed on `main` that day, so DECISIONS 2026-12-08 "Merging on local checks" is
+closed.
