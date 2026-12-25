@@ -100,6 +100,9 @@ export async function pollOnce<T extends PolledFeed>(
   try {
     const res = await deps.fetcher(deps.url, {
       headers,
+      // LTC's real-time feeds are plain HTTP: anyone on the path could redirect us to an address
+      // inside our own network (security review F11). None of the feeds redirects (2026-12-25).
+      redirect: 'error',
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (res.status === 304) {
