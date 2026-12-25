@@ -23,6 +23,7 @@ import { alertText, offersMissed, type Names } from './alert-text.ts';
 import type { CampusStops } from './campus-stops.ts';
 import { loadDueLastBus, tickLastBus, type LastBusDeps } from './last-bus-loop.ts';
 import {
+  clearEndedWalks,
   deleteEndedPositions,
   loadDue,
   loadDueReturns,
@@ -286,8 +287,9 @@ export function createMonitor(deps: MonitorDeps): Monitor {
         }
       }
       // §10.5: no position outlives its trip, or 24 h if the first rule fails (F9: the nightly
-      // job alone could leave one for almost 48 h). A failure here is retried next tick.
-      for (const clean of [deleteEndedPositions, deleteOldPositions]) {
+      // job alone could leave one for almost 48 h), and nor does the walk worked out from it
+      // (F10). A failure here is retried next tick.
+      for (const clean of [deleteEndedPositions, deleteOldPositions, clearEndedWalks]) {
         try {
           await clean(deps.pool, now);
         } catch (err) {

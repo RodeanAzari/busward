@@ -667,7 +667,7 @@ have the final policy reviewed.
 | Crash reports | Fix bugs | Per provider default, PII scrubbing on, no IP storage |
 | Trip history (per trip: planned vs outcome) — Phase 2 | Personal insights (F12) | 12 months; the user can clear it at any time |
 | In-app choices (skips, backups taken) — Phase 2 | Personalisation (F6) | Same as device |
-| Location during trip windows (Ride mode) — Phase 3 | Boarding detection, on-trip alerts, missed-bus detection, better bus positions | Raw points deleted within 24 h; only anonymous bus observations are kept |
+| Location during trip windows (Ride mode) — Phase 3 | Boarding detection, on-trip alerts, missed-bus detection, better bus positions | Raw points deleted within 24 h; the walking minutes worked out from them cleared when the trip ends (2026-12-25); only anonymous bus observations are kept |
 | Stops near the student before a class ("next class from here", 2026-12-08, 2026-12-09) | Offer the bus to a later class from where the student is; skip the trip home when the student is away from campus after the block's last class has started | Coordinates never leave the phone; the stop IDs and walking minutes sent are used for the request and not stored or logged |
 | Current position for map and planner — Phase 2 | Show the student on the map; plan from where they are | Used for the request and not stored |
 | Planner addresses — Phase 2 | Resolve a typed address to a place | Sent to the geocoding provider; not stored on our server; recents stay on the device |

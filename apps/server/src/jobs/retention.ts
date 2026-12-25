@@ -19,6 +19,7 @@
 
 import type pg from 'pg';
 import { TRANSIT_TZ, transitDate, type Clock } from '@bustle/shared';
+import { clearEndedWalks } from '../engine/monitor-store.ts';
 
 export const RETENTION = {
   /** Devices: "until deletion or 180 days inactive" (last_seen_at). Cascades to all its rows. */
@@ -43,6 +44,8 @@ export interface RetentionResult {
   feedbackUnlinked: number;
   feedbackDeleted: number;
   tripPositionsDeleted: number;
+  /** Finished trips whose walk from the phone was cleared (F10). */
+  positionWalksCleared: number;
 }
 
 /**
@@ -97,6 +100,8 @@ export async function enforceRetention(pool: pg.Pool, clock: Clock): Promise<Ret
     instantBefore({ months: RETENTION.feedbackMonths }),
   );
   const tripPositionsDeleted = await deleteOldPositions(pool, clock());
+  // The monitor does this for recent trips; here for every plan still held.
+  const positionWalksCleared = await clearEndedWalks(pool, clock(), RETENTION.commutePlanDays + 2);
   return {
     devicesDeleted,
     scheduleItemsDeleted,
@@ -105,5 +110,6 @@ export async function enforceRetention(pool: pg.Pool, clock: Clock): Promise<Ret
     feedbackUnlinked,
     feedbackDeleted,
     tripPositionsDeleted,
+    positionWalksCleared,
   };
 }

@@ -2328,3 +2328,10 @@ Those two (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr, `domutils` 3.2.2) are ignor
 does not import, and the fixed 4.x breaks the `css-select` 5 that uses it (tried: "adapter.isTag is
 not a function"). Remove them when `react-native-svg` moves to a newer `css-select`, or before
 importing `react-native-svg/css`.
+
+**2026-12-25: Walking minutes from the phone are deleted when the trip ends (founder decision, F10).**
+`told.positionWalkMin` is cleared from finished and skipped commutes every monitor tick, and nightly
+from every plan still held. It is kept while the trip is on, because it stops a later poll from moving
+the leave time. The leave time the student was told is kept: the feedback question on a finished trip
+shows it. That time, or the log of when alerts were sent (30 days, SPEC §9), still gives a rough walk
+when set against the bus time; removing that too would mean dropping alert times from the log.
