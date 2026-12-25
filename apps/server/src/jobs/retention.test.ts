@@ -239,6 +239,47 @@ describe.skipIf(testDatabaseUrl === undefined)(
       expect(left.rows).toEqual([{ plan_id: boundary }]);
     });
 
+    it('walks from a position: cleared from finished and abandoned trips, kept while one is on (F10)', async () => {
+      const d = await device();
+      const told = { leaveAt: '2026-11-24T13:30:00Z', tripId: 'T', positionWalkMin: 17 };
+      const plan = async (state: string, serviceDate: string, monitor: object) => {
+        // One class per plan: the slot (device, date, kind, class) is unique.
+        const id = await insertPlan(pool, d, await item(d), serviceDate);
+        await pool.query(
+          'update commute_plans set state = $2, monitor = $3, leave_at = $4 where id = $1',
+          [id, state, JSON.stringify(monitor), `${serviceDate}T13:30:00Z`],
+        );
+        return id;
+      };
+      const done = await plan('DONE', '2026-11-24', { sent: 1, told });
+      // The oldest plan still held, and a crash's leftover intent.
+      const oldest = await plan('EXPIRED', '2026-10-26', { told });
+      const pending = await plan('SKIPPED', '2026-11-24', {
+        told: null,
+        pending: { state: { told } },
+      });
+      // Never finished (say the server was down): the monitor no longer loads it.
+      const abandoned = await plan('LEAVE_SENT', '2026-11-23', { told });
+      const running = await plan('LEAVE_SENT', '2026-11-25', { told });
+      const plain = await plan('DONE', '2026-11-24', { told: null });
+
+      const result = await enforceRetention(pool, clock);
+      expect(result.positionWalksCleared).toBe(4);
+      const rows = await pool.query<{ id: string; monitor: unknown }>(
+        'select id, monitor from commute_plans where device_id = $1',
+        [d],
+      );
+      const kept = { leaveAt: told.leaveAt, tripId: told.tripId };
+      expect(Object.fromEntries(rows.rows.map((r) => [r.id, r.monitor]))).toEqual({
+        [done]: { sent: 1, told: kept },
+        [oldest]: { told: kept },
+        [pending]: { told: null, pending: { state: { told: kept } } },
+        [abandoned]: { told: kept },
+        [running]: { told },
+        [plain]: { told: null },
+      });
+    });
+
     it('is idempotent: a second run the same night changes nothing', async () => {
       await enforceRetention(pool, clock);
       expect(await enforceRetention(pool, clock)).toEqual({
@@ -249,6 +290,7 @@ describe.skipIf(testDatabaseUrl === undefined)(
         feedbackUnlinked: 0,
         feedbackDeleted: 0,
         tripPositionsDeleted: 0,
+        positionWalksCleared: 0,
       });
     });
 

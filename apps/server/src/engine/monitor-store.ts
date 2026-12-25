@@ -17,7 +17,7 @@ import {
 import { localTimeToPlanSecs } from '@bustle/gtfs/plan';
 import type { TripPosition } from '@bustle/gtfs/position';
 import type { ReturnWatch } from '@bustle/gtfs/return-alert';
-import { serviceTimeToInstant } from '@bustle/shared';
+import { serviceTimeToInstant, transitDate } from '@bustle/shared';
 import type pg from 'pg';
 import { z } from 'zod';
 
@@ -244,6 +244,34 @@ export async function deleteEndedPositions(
         and (p.kind <> 'outbound' or p.state <> all($1::text[])
              or (p.plan #>> '{primary,doorArrivalAt}')::timestamptz < $2)`,
     [ACTIVE_STATES, now.toString()],
+  );
+  return res.rowCount ?? 0;
+}
+
+/**
+ * Forget the walk from the phone (`told.positionWalkMin`) once a trip is over: with the stop it
+ * says how far away the student was (security review F10). While the monitor still acts on the
+ * commute the walk is needed (position.ts), so only finished ones are cleared, and any too old
+ * for loadDue. The time the student was told stays, for "Was this alert right?". Looks at trips
+ * of the last `days` days, by the leave_at index. Returns the number cleared.
+ */
+export async function clearEndedWalks(
+  db: pg.Pool | pg.PoolClient,
+  now: Temporal.Instant,
+  days = 2,
+): Promise<number> {
+  const res = await db.query(
+    `update commute_plans
+        set monitor = monitor #- '{told,positionWalkMin}'
+                              #- '{pending,state,told,positionWalkMin}'
+      where leave_at >= $1 and (state <> all($2::text[]) or service_date < $3)
+        and (monitor #>> '{told,positionWalkMin}' is not null
+             or monitor #>> '{pending,state,told,positionWalkMin}' is not null)`,
+    [
+      now.subtract({ hours: 24 * days }).toString(),
+      ACTIVE_STATES,
+      transitDate(now).subtract({ days: 1 }).toString(),
+    ],
   );
   return res.rowCount ?? 0;
 }

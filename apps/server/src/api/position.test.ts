@@ -303,6 +303,37 @@ describe.skipIf(testDatabaseUrl === undefined)(
     });
 
     describe('the monitor re-plans from the position', () => {
+      /** The walk from the phone kept with the alert, wherever the stored state has it (F10). */
+      const keptWalk = async () => {
+        const res = await pool.query<{ monitor: unknown }>(
+          'select monitor from commute_plans where id = $1',
+          [planId],
+        );
+        return /"positionWalkMin":\d+/.exec(JSON.stringify(res.rows[0]?.monitor))?.[0] ?? null;
+      };
+
+      it('forgets the walk from the phone when the trip ends, and not before (F10)', async () => {
+        await ticks('13:00:00', '13:47:30', (t) =>
+          t >= '13:24:00' && t <= '13:29:00' ? 1000 : null,
+        );
+        // The bus leaves at 13:48; until then the walk still decides the leave time (position.ts).
+        expect(await keptWalk()).toBe('"positionWalkMin":17');
+        await ticks('13:48:00', '14:00:00');
+        const c = await outbound();
+        expect(c?.state).toBe('DONE');
+        expect(await keptWalk()).toBeNull();
+        // What the student was told stays: "Was this alert right?" asks about it.
+        expect(c?.monitor?.told?.leave_at).toBe(`${DAY}T13:30:00Z`);
+      });
+
+      it('forgets it for a skipped trip too (F10)', async () => {
+        await ticks('13:00:00', '13:25:00', (t) => (t >= '13:24:00' ? 1000 : null));
+        expect(await keptWalk()).toBe('"positionWalkMin":17');
+        expect((await call('POST', `/v1/plans/${planId}/skip`)).statusCode).toBe(200);
+        await monitor.tick();
+        expect(await keptWalk()).toBeNull();
+      });
+
       it('1 km away: alerts 13:24 and 13:30 instead of 13:33 and 13:43; GET /v1/today says 17 min', async () => {
         // The phone sends from 13:24; the student sets off at 13:30 and walks at the §4.5
         // pace (80 ÷ 1.3 m of straight line a minute) with the app open until 13:40.
