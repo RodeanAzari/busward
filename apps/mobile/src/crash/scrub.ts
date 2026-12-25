@@ -13,7 +13,7 @@ const REMOVED = '[removed]';
  */
 const PATTERNS: readonly RegExp[] = [
   /\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, // URLs (paths and queries hold ids)
-  /\bExponentPushToken\[[^\]]*\]/g,
+  /\bExpo(?:nent)?PushToken\[[^\]]*\]/g, // both forms the API accepts
   /[^\s@"'<>()]+@[^\s@"'<>()]+\.[a-z]{2,}/gi, // email addresses
   /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/gi, // plan, item and device ids
   /-?\b\d{1,3}\.\d{3,}\b/g, // coordinates
