@@ -25,6 +25,7 @@ import {
   deleteEndedPositions,
   loadDue,
   loadDueReturns,
+  type OnUnreadable,
   loadOne,
   save,
   saveIntent,
@@ -217,19 +218,31 @@ export function createMonitor(deps: MonitorDeps): Monitor {
     async tick() {
       const now = deps.clock();
       const live = deps.live();
+      const summary: TickSummary = { commutes: 0, messages: 0, conflicts: 0, errors: 0 };
+      // Neither an unreadable commute nor a loader that fails may stop the others (F6).
+      const load = async <T>(
+        kind: string,
+        loader: (db: typeof deps.pool, at: typeof now, onUnreadable: OnUnreadable) => Promise<T[]>,
+      ): Promise<T[]> => {
+        try {
+          return await loader(deps.pool, now, (planId, err) => {
+            summary.errors++;
+            deps.log.error({ err, planId, kind }, 'monitor: stored commute unreadable');
+          });
+        } catch (err) {
+          summary.errors++;
+          deps.log.error({ err, kind }, 'monitor: loading commutes failed');
+          return [];
+        }
+      };
       // A return still PLANNED when loaded gets its digest this tick and the last-bus warning
       // (which needs DONE or EXPIRED) no earlier than the next.
       const [due, returns, lastBuses] = await Promise.all([
-        loadDue(deps.pool, now),
-        loadDueReturns(deps.pool, now),
-        loadDueLastBus(deps.pool, now),
+        load('outbound', loadDue),
+        load('return', loadDueReturns),
+        load('last_bus', loadDueLastBus),
       ]);
-      const summary: TickSummary = {
-        commutes: due.length + returns.length + lastBuses.length,
-        messages: 0,
-        conflicts: 0,
-        errors: 0,
-      };
+      summary.commutes = due.length + returns.length + lastBuses.length;
       for (const c of returns) {
         try {
           await locked(c.id, async () => {

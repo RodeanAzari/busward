@@ -13,7 +13,7 @@ import { z } from 'zod';
 import type { Notifier } from '../notify/notifier.ts';
 import { lastBusText } from './last-bus-text.ts';
 import type { Names } from './alert-text.ts';
-import { parseStoredOption } from './monitor-store.ts';
+import { parseStoredOption, readEach, type OnUnreadable } from './monitor-store.ts';
 
 /** Load while the last bus's scheduled leave time is this close ahead (early buses)… */
 export const LAST_BUS_LOAD_AHEAD_MIN = 45;
@@ -43,6 +43,7 @@ export interface LastBusCommute {
 export async function loadDueLastBus(
   db: pg.Pool | pg.PoolClient,
   now: Temporal.Instant,
+  onUnreadable: OnUnreadable,
 ): Promise<LastBusCommute[]> {
   const res = await db.query<{
     id: string;
@@ -73,7 +74,7 @@ export async function loadDueLastBus(
       now.add({ minutes: LAST_BUS_LOAD_AHEAD_MIN }).toString(),
     ],
   );
-  return res.rows.map((r) => ({
+  const read = (r: (typeof res.rows)[number]) => ({
     id: r.id,
     deviceId: r.device_id,
     serviceDate: Temporal.PlainDate.from(r.service_date),
@@ -82,7 +83,8 @@ export async function loadDueLastBus(
       r.quiet_start_secs === null || r.quiet_end_secs === null
         ? null
         : { startSecs: r.quiet_start_secs, endSecs: r.quiet_end_secs },
-  }));
+  });
+  return readEach(res.rows, read, onUnreadable);
 }
 
 export interface LastBusDeps {

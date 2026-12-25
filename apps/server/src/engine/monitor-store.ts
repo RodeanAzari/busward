@@ -248,10 +248,33 @@ export async function deleteEndedPositions(
   return res.rowCount ?? 0;
 }
 
+/** Told of a stored commute that could not be read; it is left out of the loader's answer. */
+export type OnUnreadable = (planId: string, err: unknown) => void;
+
+/**
+ * Parse each row on its own: one unreadable plan costs that commute, not every student's alerts
+ * (security review F6).
+ */
+export function readEach<R extends { id: string }, T>(
+  rows: readonly R[],
+  read: (row: R) => T,
+  onUnreadable: OnUnreadable,
+): T[] {
+  return rows.flatMap((r) => {
+    try {
+      return [read(r)];
+    } catch (err) {
+      onUnreadable(r.id, err);
+      return [];
+    }
+  });
+}
+
 /** Outbound commutes to step now: active, and leaving within LOAD_AHEAD_MIN (or overdue). */
 export async function loadDue(
   db: pg.Pool | pg.PoolClient,
   now: Temporal.Instant,
+  onUnreadable: OnUnreadable,
 ): Promise<MonitoredCommute[]> {
   const today = now.toZonedDateTimeISO('America/Toronto').toPlainDate();
   const res = await db.query<Row>(
@@ -265,7 +288,7 @@ export async function loadDue(
       today.subtract({ days: 1 }).toString(),
     ],
   );
-  return res.rows.map(toCommute);
+  return readEach(res.rows, toCommute, onUnreadable);
 }
 
 /** One outbound commute of this device, or null (another device's plan looks the same). */
@@ -393,6 +416,7 @@ export interface ReturnCommute {
 export async function loadDueReturns(
   db: pg.Pool | pg.PoolClient,
   now: Temporal.Instant,
+  onUnreadable: OnUnreadable,
 ): Promise<ReturnCommute[]> {
   const today = now.toZonedDateTimeISO('America/Toronto').toPlainDate();
   const res = await db.query<{
@@ -415,7 +439,7 @@ export async function loadDueReturns(
       today.subtract({ days: 1 }).toString(),
     ],
   );
-  return res.rows.map((r) => ({
+  const read = (r: (typeof res.rows)[number]) => ({
     id: r.id,
     deviceId: r.device_id,
     serviceDate: Temporal.PlainDate.from(r.service_date),
@@ -425,7 +449,8 @@ export async function loadDueReturns(
       r.quiet_start_secs === null || r.quiet_end_secs === null
         ? null
         : { startSecs: r.quiet_start_secs, endSecs: r.quiet_end_secs },
-  }));
+  });
+  return readEach(res.rows, read, onUnreadable);
 }
 
 /** Mark a return commute DONE or EXPIRED, if unchanged since loaded. */
