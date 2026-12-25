@@ -1,7 +1,7 @@
 // A small in-process daily scheduler (founder decision 2026-11-26: a timer, not pg-boss, while
 // the server is one process). Runs a job at a local wall-clock time in America/Toronto.
 
-import { TRANSIT_TZ, type Clock } from '@bustle/shared';
+import { TRANSIT_TZ, type Clock } from '@busward/shared';
 
 /**
  * The next instant strictly after `now` when the Toronto wall clock reads `at`. On the

@@ -1,6 +1,6 @@
 # Services and accounts
 
-Every outside service Bustle uses or will need, who holds the account, and what must change
+Every outside service Busward uses or will need, who holds the account, and what must change
 before the first submission to Apple or Google. Update this file in the same PR that adds,
 removes or reconfigures a service. Never write passwords, tokens, keys or account emails here:
 say where a secret lives, not what it is.
@@ -11,7 +11,7 @@ _Last updated: 2026-12-23_
 
 | Service | What for | Account / where | Secrets and where they live | State |
 |---|---|---|---|---|
-| GitHub `RodeanAzari/bustle-v2` | Code, PRs, CI | Founder's personal GitHub account | None in the repo; gitleaks scans every PR | Active. Old `RodeanAzari/bustle` is frozen, never touched |
+| GitHub `RodeanAzari/busward` | Code, PRs, CI | Founder's personal GitHub account | None in the repo; gitleaks scans every PR | Active. Old `RodeanAzari/bustle` is frozen, never touched |
 | GitHub Actions | CI: typecheck, lint, tests, `pnpm audit`, gitleaks secret scan | Same repo | None | Blocked by billing since 2026-12-08: jobs do not start; merging on local checks until a founder fixes billing (DECISIONS 2026-12-08) |
 | Dependabot | Dependency update PRs | Same repo | None | Active |
 | Expo / EAS | Builds the app; Expo Push Service sends alerts (wraps APNs and FCM) | Expo organisation `bustle` (founder is owner); project `@bustle/bustle`, ID in `apps/mobile/app.config.ts` | Login on the dev machine (`eas login`); FCM key to be stored in EAS credentials | Project created 2026-11-27 |
@@ -65,7 +65,7 @@ Ask the founder before doing any of these registrations (bundle ID becomes perma
 - [ ] **Bundle ID.** Interim `dev.rodeanazari.bustle` (DECISIONS 2026-11-26). Founder confirms
       or replaces it before any App Store Connect / Play Console registration, TestFlight or
       Play upload, or iOS EAS build.
-- [ ] **App name.** "Bustle" pending trademark and store-name check (CLAUDE.md §11). The display
+- [ ] **App name.** "Busward" pending trademark and store-name check (CLAUDE.md §11). The display
       name can change later; the bundle ID cannot.
 - [x] **Expo account owner.** Project owned by the Expo organisation `bustle` (2026-11-27). Add
       co-founders as members.

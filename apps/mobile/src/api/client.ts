@@ -13,7 +13,7 @@ import {
   SkipPlanResponse,
   StopsResponse,
   TodayResponse,
-} from '@bustle/shared';
+} from '@busward/shared';
 import type { z } from 'zod';
 import {
   expectJson,

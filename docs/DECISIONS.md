@@ -2335,3 +2335,9 @@ from every plan still held. It is kept while the trip is on, because it stops a 
 the leave time. The leave time the student was told is kept: the feedback question on a finished trip
 shows it. That time, or the log of when alerts were sent (30 days, SPEC §9), still gives a rough walk
 when set against the bus time; removing that too would mean dropping alert times from the log.
+
+**2026-12-25: The app is called Busward (founder decision).** "Bustle" is a well-known media brand. The
+name changed in the app, server texts, packages (`@busward/*`), site, docs and the GitHub repo. Earlier
+entries here keep the old name. Live identifiers keep it too (CLAUDE.md "The old name"): changing
+them would disconnect installed apps or need a new server, Expo project or build. The label under
+the phone's icon changes with the next build.

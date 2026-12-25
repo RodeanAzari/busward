@@ -1,4 +1,4 @@
-import { ScheduleItem, ScheduleItemInput } from '@bustle/shared';
+import { ScheduleItem, ScheduleItemInput } from '@busward/shared';
 import { buildings } from '../campus/buildings';
 import { strings } from '../strings';
 import { fill } from '../strings/format';

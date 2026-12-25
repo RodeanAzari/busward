@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { serviceTimeToInstant } from '@bustle/shared';
+import { serviceTimeToInstant } from '@busward/shared';
 import { describe, expect, it } from 'vitest';
 import type { AcademicCalendar, ScheduleItem } from './day.ts';
 import {

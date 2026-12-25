@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="apps/mobile/assets/icon.png" alt="Bustle app icon" width="96">
+  <img src="apps/mobile/assets/icon.png" alt="Busward app icon" width="96">
 </p>
 
-<h1 align="center">Bustle</h1>
+<h1 align="center">Busward</h1>
 
 <p align="center">
   A commute alarm for students who take the bus to Western University in London, Ontario.<br>
@@ -11,9 +11,9 @@
 
 ---
 
-Before each trip to campus, Bustle sends an alert such as "Leave in 10 min · Route 2 at 8:49". The
+Before each trip to campus, Busward sends an alert such as "Leave in 10 min · Route 2 at 8:49". The
 time follows London Transit's live data: if the bus is late the alert moves, and if it is cancelled
-Bustle picks another one. You don't need to open the app or start a trip.
+Busward picks another one. You don't need to open the app or start a trip.
 
 | Today | Map | Where's my bus |
 |---|---|---|
@@ -127,7 +127,7 @@ The database tests use `TEST_DATABASE_URL` from `.env` and are skipped without i
 
 ## Privacy
 
-There is no account, and Bustle does not ask for your name, email or student number. It stores your
+There is no account, and Busward does not ask for your name, email or student number. It stores your
 bus stop, not your address. Location is optional, is used only while the app is open, and the last
 position is deleted when the trip ends. You can export or delete your data from the app. There are no
 analytics or advertising trackers. The full rules are in [`docs/SPEC.md`](docs/SPEC.md) §9 and §10,
@@ -151,7 +151,7 @@ and the latest review is in [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md)
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL.
 - Weather data from Environment and Climate Change Canada.
 
-Bustle is not affiliated with or endorsed by London Transit Commission or Western University.
+Busward is not affiliated with or endorsed by London Transit Commission or Western University.
 
 ## Licence
 

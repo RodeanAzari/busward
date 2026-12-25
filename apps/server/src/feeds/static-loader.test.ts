@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { FeedValidationError, MAX_SHAPES_BYTES } from '@bustle/gtfs/static';
+import { FeedValidationError, MAX_SHAPES_BYTES } from '@busward/gtfs/static';
 import { freshTestDb, testDatabaseUrl } from '../db/test-db.ts';
 import {
   backfillShapes,

@@ -130,7 +130,7 @@ describe('app.config.ts', () => {
   it('adds expo-location for "While using" only: no Always, background or service (§12.3)', () => {
     expect(c.plugins).toContainEqual(['expo-location', LOCATION_PLUGIN]);
     const { locationWhenInUsePermission, ...rest } = LOCATION_PLUGIN;
-    // A specific purpose, not the plugin's generic "Allow Bustle to access your location".
+    // A specific purpose, not the plugin's generic "Allow Busward to access your location".
     expect(locationWhenInUsePermission).toMatch(/trip/);
     expect(locationWhenInUsePermission).toMatch(/walk to the bus stop/);
     // Every other option is off: `false` deletes the plugin's default text for that prompt.

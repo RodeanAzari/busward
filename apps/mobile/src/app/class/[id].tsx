@@ -1,4 +1,4 @@
-import type { ScheduleItem } from '@bustle/shared';
+import type { ScheduleItem } from '@busward/shared';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';

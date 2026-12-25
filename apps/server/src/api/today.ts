@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
-import { indexLive, NO_LIVE, type LiveIndex } from '@bustle/gtfs/live';
-import { forecast, type WatchOption } from '@bustle/gtfs/monitor';
-import { effectiveWatch, positionWalkMin, type PositionContext } from '@bustle/gtfs/position';
-import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
-import { bufferedWatch, commuteBuffer, type WeatherForecast } from '@bustle/gtfs/weather';
+import { indexLive, NO_LIVE, type LiveIndex } from '@busward/gtfs/live';
+import { forecast, type WatchOption } from '@busward/gtfs/monitor';
+import { effectiveWatch, positionWalkMin, type PositionContext } from '@busward/gtfs/position';
+import type { TripUpdatesFeed } from '@busward/gtfs/rt';
+import { bufferedWatch, commuteBuffer, type WeatherForecast } from '@busward/gtfs/weather';
 import {
   TodayResponse,
   transitDate,
@@ -12,7 +12,7 @@ import {
   type TodayMonitor,
   type TodayOption,
   type TodayWeather,
-} from '@bustle/shared';
+} from '@busward/shared';
 import { z } from 'zod';
 import {
   ACTIVE_STATES,

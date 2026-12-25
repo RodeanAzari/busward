@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { loadStandInStops } from '@bustle/campus/stand-in';
-import { CreateDeviceResponse, type ScheduleItemInput } from '@bustle/shared';
+import { loadStandInStops } from '@busward/campus/stand-in';
+import { CreateDeviceResponse, type ScheduleItemInput } from '@busward/shared';
 import { buildApp, type AppDeps } from '../app.ts';
 import { createCampusStops } from '../engine/campus-stops.ts';
 import { createTimetables } from '../engine/timetables.ts';

@@ -94,7 +94,7 @@ const PAGE = '#F7F3FF';
  */
 export const LOCATION_PLUGIN = {
   locationWhenInUsePermission:
-    'Bustle uses your location during a trip, while the app is open, to work out how long your walk to the bus stop is and re-plan your leave time.',
+    'Busward uses your location during a trip, while the app is open, to work out how long your walk to the bus stop is and re-plan your leave time.',
   locationAlwaysAndWhenInUsePermission: false,
   locationAlwaysPermission: false,
   locationFullAccuracyPermission: false,
@@ -113,7 +113,7 @@ export const MAPLIBRE_PLUGIN = { android: { locationEngine: 'default' } } as con
 
 export default function config(): ExpoConfig {
   return {
-    name: 'Bustle',
+    name: 'Busward',
     slug: 'bustle',
     owner: EAS_OWNER,
     scheme: 'bustle',
@@ -144,7 +144,7 @@ export default function config(): ExpoConfig {
         monochromeImage: './assets/adaptive-monochrome.png',
         backgroundColor: ACCENT,
       },
-      // Firebase config for Android push (FCM), from the Firebase project "Bustle". Not in git:
+      // Firebase config for Android push (FCM), from the Firebase project "Busward". Not in git:
       // EAS builds get it from the file variable GOOGLE_SERVICES_JSON (a path); local builds
       // read ./google-services.json. The FCM V1 key is separate and lives in EAS credentials only.
       googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',

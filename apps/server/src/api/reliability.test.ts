@@ -6,7 +6,7 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { DeparturesResponse, TodayResponse } from '@bustle/shared';
+import { DeparturesResponse, TodayResponse } from '@busward/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { createPlanner } from '../engine/planner.ts';
 import { createTimetables } from '../engine/timetables.ts';

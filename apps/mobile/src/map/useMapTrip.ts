@@ -1,4 +1,4 @@
-import type { TodayResponse } from '@bustle/shared';
+import type { TodayResponse } from '@busward/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { useScheduleItems } from '../api/hooks';
 import { watchFixes } from '../location/native';

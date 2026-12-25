@@ -3,7 +3,7 @@
 // One read-only, repeatable-read transaction, so the tables agree with each other.
 
 import type { FastifyInstance } from 'fastify';
-import { DeviceExport } from '@bustle/shared';
+import { DeviceExport } from '@busward/shared';
 import { deviceIdOf } from './auth.ts';
 import { inTransaction, type ApiDeps } from './deps.ts';
 import { SCHEDULE_ITEM_COLUMNS } from './schedule-items.ts';

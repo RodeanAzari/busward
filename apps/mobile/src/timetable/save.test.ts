@@ -1,5 +1,5 @@
-import { loadAcademicCalendar, loadBuildings } from '@bustle/campus';
-import type { ScheduleItemInput } from '@bustle/shared';
+import { loadAcademicCalendar, loadBuildings } from '@busward/campus';
+import type { ScheduleItemInput } from '@busward/shared';
 import { describe, expect, it } from 'vitest';
 import { saveRows } from './save';
 import { setIncluded, toPreview, type PreviewRow } from './to-items';

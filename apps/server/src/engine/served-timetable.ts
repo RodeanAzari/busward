@@ -2,9 +2,9 @@
 // skipped (gtfs/skipped-stops.ts, CLAUDE.md §5.2 step 4). Built once per feed and timetable, so
 // the nightly run shares it across students.
 
-import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
-import { withoutSkippedStops } from '@bustle/gtfs/skipped-stops';
-import type { Timetable } from '@bustle/gtfs/timetable';
+import type { TripUpdatesFeed } from '@busward/gtfs/rt';
+import { withoutSkippedStops } from '@busward/gtfs/skipped-stops';
+import type { Timetable } from '@busward/gtfs/timetable';
 
 /** `fresh`: the latest Trip Updates, or null when there are none or they are stale (§5.5). */
 export function createServedTimetable(

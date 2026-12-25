@@ -1,4 +1,4 @@
-import type { Place } from '@bustle/shared';
+import type { Place } from '@busward/shared';
 import { walkMinutes } from '../components/stepper';
 
 // Editing the home stop list (CLAUDE.md §5.1: up to 3 home stops). PUT /v1/places replaces

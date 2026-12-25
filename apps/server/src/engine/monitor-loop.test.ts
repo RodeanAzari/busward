@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { NO_LIVE, type LiveIndex } from '@bustle/gtfs/live';
-import type { WeatherForecast } from '@bustle/gtfs/weather';
-import { MissedResponse, TodayResponse } from '@bustle/shared';
+import { NO_LIVE, type LiveIndex } from '@busward/gtfs/live';
+import type { WeatherForecast } from '@busward/gtfs/weather';
+import { MissedResponse, TodayResponse } from '@busward/shared';
 import { buildApp } from '../app.ts';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { sha256 } from '../feeds/capture.ts';

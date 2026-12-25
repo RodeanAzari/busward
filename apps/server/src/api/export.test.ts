@@ -1,6 +1,6 @@
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DeviceExport, ErrorResponse, ScheduleItem } from '@bustle/shared';
+import { DeviceExport, ErrorResponse, ScheduleItem } from '@busward/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import {
   apiApp,

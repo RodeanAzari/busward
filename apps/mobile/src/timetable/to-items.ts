@@ -1,6 +1,6 @@
-import type { Building } from '@bustle/campus/buildings';
-import type { AcademicCalendar, Term } from '@bustle/campus/calendar';
-import { MAX_SCHEDULE_ITEMS, type ScheduleItem, type ScheduleItemInput } from '@bustle/shared';
+import type { Building } from '@busward/campus/buildings';
+import type { AcademicCalendar, Term } from '@busward/campus/calendar';
+import { MAX_SCHEDULE_ITEMS, type ScheduleItem, type ScheduleItemInput } from '@busward/shared';
 import { defaultDateRange } from '../class-entry/dates';
 import type { ImportedClass, Session, SkippedClass, TimetableResult } from './draft-my-schedule';
 

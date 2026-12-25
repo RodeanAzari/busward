@@ -197,13 +197,13 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@bustle/campus':
+      '@busward/campus':
         specifier: workspace:*
         version: link:../../packages/campus
-      '@bustle/gtfs':
+      '@busward/gtfs':
         specifier: workspace:*
         version: link:../../packages/gtfs
-      '@bustle/shared':
+      '@busward/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@expo-google-fonts/inter':
@@ -300,13 +300,13 @@ importers:
 
   apps/server:
     dependencies:
-      '@bustle/campus':
+      '@busward/campus':
         specifier: workspace:*
         version: link:../../packages/campus
-      '@bustle/gtfs':
+      '@busward/gtfs':
         specifier: workspace:*
         version: link:../../packages/gtfs
-      '@bustle/shared':
+      '@busward/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       drizzle-orm:
@@ -337,7 +337,7 @@ importers:
 
   packages/campus:
     dependencies:
-      '@bustle/gtfs':
+      '@busward/gtfs':
         specifier: workspace:*
         version: link:../gtfs
       zod:
@@ -346,7 +346,7 @@ importers:
 
   packages/gtfs:
     dependencies:
-      '@bustle/shared':
+      '@busward/shared':
         specifier: workspace:*
         version: link:../shared
       fflate:

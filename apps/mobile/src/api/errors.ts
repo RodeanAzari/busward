@@ -1,4 +1,4 @@
-import { ErrorResponse } from '@bustle/shared';
+import { ErrorResponse } from '@busward/shared';
 
 /**
  * Why a call failed:

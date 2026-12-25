@@ -6,7 +6,7 @@ against the build before each submission and record each §12.0 release-gate run
 
 ## What the app does
 
-Bustle tells a student at Western University in London, Ontario, when to leave home for the bus
+Busward tells a student at Western University in London, Ontario, when to leave home for the bus
 to their next class, using London Transit's open data. After setup it sends alerts without the
 app being opened. No account or sign-in exists.
 

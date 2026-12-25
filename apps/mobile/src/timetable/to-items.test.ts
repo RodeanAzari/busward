@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { loadAcademicCalendar, loadBuildings } from '@bustle/campus';
-import { parseAcademicCalendar } from '@bustle/campus/calendar';
-import { MAX_SCHEDULE_ITEMS, ScheduleItemInput, type ScheduleItem } from '@bustle/shared';
+import { loadAcademicCalendar, loadBuildings } from '@busward/campus';
+import { parseAcademicCalendar } from '@busward/campus/calendar';
+import { MAX_SCHEDULE_ITEMS, ScheduleItemInput, type ScheduleItem } from '@busward/shared';
 import { describe, expect, it } from 'vitest';
 import {
   parseDraftMySchedule,

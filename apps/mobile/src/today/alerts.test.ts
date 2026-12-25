@@ -1,4 +1,4 @@
-import { AlertsResponse } from '@bustle/shared';
+import { AlertsResponse } from '@busward/shared';
 import { describe, expect, it } from 'vitest';
 import { alertsForTrips, MAX_ALERT_ROUTES, pageAt, routesToWatch, stopsToWatch } from './alerts';
 import { at, CAMPUS, HOME, item, outbound, returnTrip, transfer, TRANSFER } from './fixtures';

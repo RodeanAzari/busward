@@ -6,7 +6,7 @@
 // (H5) or a stop in a new feed falls back to the estimate until the file is regenerated.
 
 import { readFileSync } from 'node:fs';
-import type { LatLon } from '@bustle/gtfs/geo';
+import type { LatLon } from '@busward/gtfs/geo';
 import { z } from 'zod';
 
 const Position = { lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) };

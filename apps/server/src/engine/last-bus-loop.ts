@@ -5,9 +5,9 @@
 // whose key exists is no longer loaded. Everything else (skips, pause, a later block) is read
 // from Postgres on every tick, so nothing is lost or repeated across a restart (§7.1).
 
-import { stepLastBus, type LastBusWatch } from '@bustle/gtfs/last-bus';
-import type { LiveIndex } from '@bustle/gtfs/live';
-import { transitDate } from '@bustle/shared';
+import { stepLastBus, type LastBusWatch } from '@busward/gtfs/last-bus';
+import type { LiveIndex } from '@busward/gtfs/live';
+import { transitDate } from '@busward/shared';
 import type pg from 'pg';
 import { z } from 'zod';
 import type { Notifier } from '../notify/notifier.ts';

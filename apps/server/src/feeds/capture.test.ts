@@ -15,7 +15,7 @@ import { LTC_FEEDS, USER_AGENT } from './sources.ts';
 
 let root: string;
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'bustle-capture-'));
+  root = await mkdtemp(join(tmpdir(), 'busward-capture-'));
 });
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });

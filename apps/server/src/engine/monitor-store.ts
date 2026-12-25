@@ -13,11 +13,11 @@ import {
   type MonitorState,
   type Watch,
   type WatchOption,
-} from '@bustle/gtfs/monitor';
-import { localTimeToPlanSecs } from '@bustle/gtfs/plan';
-import type { TripPosition } from '@bustle/gtfs/position';
-import type { ReturnWatch } from '@bustle/gtfs/return-alert';
-import { serviceTimeToInstant, transitDate } from '@bustle/shared';
+} from '@busward/gtfs/monitor';
+import { localTimeToPlanSecs } from '@busward/gtfs/plan';
+import type { TripPosition } from '@busward/gtfs/position';
+import type { ReturnWatch } from '@busward/gtfs/return-alert';
+import { serviceTimeToInstant, transitDate } from '@busward/shared';
 import type pg from 'pg';
 import { z } from 'zod';
 

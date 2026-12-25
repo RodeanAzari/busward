@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { parseAcademicCalendar } from '@bustle/campus/calendar';
+import { parseAcademicCalendar } from '@busward/campus/calendar';
 import { describe, expect, it } from 'vitest';
 import { campusResponse } from '../../../server/src/api/campus';
 import { academicCalendar } from '../campus/calendar';

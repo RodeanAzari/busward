@@ -15,14 +15,14 @@ import { Writable } from 'node:stream';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
-import type { VehiclePositionsFeed } from '@bustle/gtfs/rt-vehicles';
+import type { TripUpdatesFeed } from '@busward/gtfs/rt';
+import type { VehiclePositionsFeed } from '@busward/gtfs/rt-vehicles';
 import {
   ErrorResponse,
   PlanVehicleResponse,
   TodayResponse,
   TripVehicleResponse,
-} from '@bustle/shared';
+} from '@busward/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { createPlanner } from '../engine/planner.ts';
 import { createTimetables } from '../engine/timetables.ts';

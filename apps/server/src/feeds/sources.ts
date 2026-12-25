@@ -18,8 +18,8 @@ export const REALTIME_FEEDS: readonly RealtimeFeed[] = [
 export const MIN_POLL_INTERVAL_MS = 30_000;
 
 // TODO(founders): add the project contact email once chosen (PROGRESS.md "Waiting on founders").
-export const USER_AGENT = 'Bustle/0.1 (independent student transit app; contact pending)';
+export const USER_AGENT = 'Busward/0.1 (independent student transit app; contact pending)';
 
 /** User-Agent for the production poller: names the app and a contact, as §4.1 asks. */
 export const pollerUserAgent = (contact: string): string =>
-  `Bustle/0.1 (independent student transit app; contact ${contact})`;
+  `Busward/0.1 (independent student transit app; contact ${contact})`;

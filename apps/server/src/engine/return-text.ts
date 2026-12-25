@@ -2,8 +2,8 @@
 // only routes, stops and times, never the course. A time without live data is labelled
 // scheduled (§5.5). All wording lives in STRINGS so it can be translated later (§8).
 
-import type { BrokenReason, Forecast } from '@bustle/gtfs/monitor';
-import type { ReturnMessage } from '@bustle/gtfs/return-alert';
+import type { BrokenReason, Forecast } from '@busward/gtfs/monitor';
+import type { ReturnMessage } from '@busward/gtfs/return-alert';
 import { clockTime, type AlertText, type Names } from './alert-text.ts';
 
 export const STRINGS = {

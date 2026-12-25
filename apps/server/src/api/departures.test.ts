@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
-import { DeparturesResponse, ErrorResponse } from '@bustle/shared';
+import type { TripUpdatesFeed } from '@busward/gtfs/rt';
+import { DeparturesResponse, ErrorResponse } from '@busward/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { sha256 } from '../feeds/capture.ts';
 import { dbArchive } from '../feeds/static-refresh.ts';

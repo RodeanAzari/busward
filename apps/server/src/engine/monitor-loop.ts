@@ -8,14 +8,14 @@
 // and no contradictory alert from re-judging the bus with the old state), and a crash before
 // sending steps again from the state in force (the alert is not lost). DECISIONS 2026-11-25.
 
-import type { LiveIndex } from '@bustle/gtfs/live';
-import { missed as missedStep, type StepInput, type StepResult } from '@bustle/gtfs/monitor';
-import { alternativeFinder } from '@bustle/gtfs/plan';
-import { stepWithPosition, type PositionContext } from '@bustle/gtfs/position';
-import { INITIAL_RETURN_STATE, stepReturn } from '@bustle/gtfs/return-alert';
-import { commuteBuffer, stepWithWeather, type WeatherForecast } from '@bustle/gtfs/weather';
-import type { FeedIndex } from '@bustle/gtfs/timetable';
-import { transitDate, type Clock } from '@bustle/shared';
+import type { LiveIndex } from '@busward/gtfs/live';
+import { missed as missedStep, type StepInput, type StepResult } from '@busward/gtfs/monitor';
+import { alternativeFinder } from '@busward/gtfs/plan';
+import { stepWithPosition, type PositionContext } from '@busward/gtfs/position';
+import { INITIAL_RETURN_STATE, stepReturn } from '@busward/gtfs/return-alert';
+import { commuteBuffer, stepWithWeather, type WeatherForecast } from '@busward/gtfs/weather';
+import type { FeedIndex } from '@busward/gtfs/timetable';
+import { transitDate, type Clock } from '@busward/shared';
 import type pg from 'pg';
 import { deleteOldPositions } from '../jobs/retention.ts';
 import type { Notifier } from '../notify/notifier.ts';

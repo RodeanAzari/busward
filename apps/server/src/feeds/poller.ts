@@ -2,7 +2,7 @@
 // runs its own loop: every 30 s with conditional GETs, exponential backoff on errors (max
 // 5 min), and the latest good feed kept in memory.
 
-import type { Clock } from '@bustle/shared';
+import type { Clock } from '@busward/shared';
 import type { Fetcher } from './capture.ts';
 import { readBodyCapped } from './read-capped.ts';
 import { MIN_POLL_INTERVAL_MS } from './sources.ts';

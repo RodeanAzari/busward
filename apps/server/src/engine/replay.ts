@@ -10,7 +10,7 @@
 
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { indexLive, NO_LIVE, type LiveIndex } from '@bustle/gtfs/live';
+import { indexLive, NO_LIVE, type LiveIndex } from '@busward/gtfs/live';
 import {
   INITIAL_STATE,
   step,
@@ -20,9 +20,9 @@ import {
   type StepInput,
   type Watch,
   type WatchOption,
-} from '@bustle/gtfs/monitor';
-import { decodeTripUpdates, type TripUpdatesFeed } from '@bustle/gtfs/rt';
-import { transitDate } from '@bustle/shared';
+} from '@busward/gtfs/monitor';
+import { decodeTripUpdates, type TripUpdatesFeed } from '@busward/gtfs/rt';
+import { transitDate } from '@busward/shared';
 import { initialPollerState, isStale } from '../feeds/poller.ts';
 import { MIN_POLL_INTERVAL_MS } from '../feeds/sources.ts';
 import { alertText, offersMissed, type Names } from './alert-text.ts';

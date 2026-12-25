@@ -1,5 +1,5 @@
 {
-  "name": "@bustle/server",
+  "name": "@busward/server",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,9 +17,9 @@
     "gtfs:refresh": "node --env-file-if-exists=../../.env src/tools/gtfs-refresh.ts"
   },
   "dependencies": {
-    "@bustle/campus": "workspace:*",
-    "@bustle/gtfs": "workspace:*",
-    "@bustle/shared": "workspace:*",
+    "@busward/campus": "workspace:*",
+    "@busward/gtfs": "workspace:*",
+    "@busward/shared": "workspace:*",
     "drizzle-orm": "0.45.4",
     "fastify": "5.12.8",
     "pg": "8.23.1",

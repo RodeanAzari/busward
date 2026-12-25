@@ -5,7 +5,7 @@
 
 import { resolve } from 'node:path';
 import pg from 'pg';
-import { systemClock } from '@bustle/shared';
+import { systemClock } from '@busward/shared';
 import { loadConfig } from '../config.ts';
 import { pollerUserAgent, USER_AGENT } from '../feeds/sources.ts';
 import { fileArchive, refreshStaticFeed } from '../feeds/static-refresh.ts';

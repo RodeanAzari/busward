@@ -1,4 +1,4 @@
-import type { Place, StopsResponse, TodayResponse } from '@bustle/shared';
+import type { Place, StopsResponse, TodayResponse } from '@busward/shared';
 import type { LngLat } from './area';
 
 // The stops the Map tab marks (P2-8 first slice): the student's home stops, and the campus stops

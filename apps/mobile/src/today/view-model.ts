@@ -1,12 +1,12 @@
-import type { AcademicCalendar } from '@bustle/campus/calendar';
-import { calendarDay, keptOn } from '@bustle/campus/class-days';
+import type { AcademicCalendar } from '@busward/campus/calendar';
+import { calendarDay, keptOn } from '@busward/campus/class-days';
 import type {
   ScheduleItem,
   TodayForecast,
   TodayOption,
   TodayResponse,
   TodayWeather,
-} from '@bustle/shared';
+} from '@busward/shared';
 import { occursOn } from '../schedule/week';
 import { strings } from '../strings';
 import { fill } from '../strings/format';

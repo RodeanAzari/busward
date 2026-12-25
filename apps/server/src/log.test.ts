@@ -2,7 +2,7 @@ import { Writable } from 'node:stream';
 import pg from 'pg';
 import { pino } from 'pino';
 import { describe, expect, it } from 'vitest';
-import { systemClock } from '@bustle/shared';
+import { systemClock } from '@busward/shared';
 import { buildApp } from './app.ts';
 import { freshTestPool, testDatabaseUrl } from './db/test-db.ts';
 import { loggerOptions, safeErrorSerializer } from './log.ts';

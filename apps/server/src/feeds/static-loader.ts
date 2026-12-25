@@ -8,9 +8,9 @@ import {
   parseStaticZip,
   type Shape,
   type StaticFeed,
-} from '@bustle/gtfs/static';
-import { versionFor, type FeedVersionSpan } from '@bustle/gtfs/service';
-import { transitDate, type Clock } from '@bustle/shared';
+} from '@busward/gtfs/static';
+import { versionFor, type FeedVersionSpan } from '@busward/gtfs/service';
+import { transitDate, type Clock } from '@busward/shared';
 import { insertRows, type Db } from '../db/insert-rows.ts';
 import { sha256 } from './capture.ts';
 

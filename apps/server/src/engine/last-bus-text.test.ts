@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { LastBusMessage } from '@bustle/gtfs/last-bus';
-import type { Forecast, WatchOption } from '@bustle/gtfs/monitor';
+import type { LastBusMessage } from '@busward/gtfs/last-bus';
+import type { Forecast, WatchOption } from '@busward/gtfs/monitor';
 import type { Names } from './alert-text.ts';
 import { lastBusText } from './last-bus-text.ts';
 

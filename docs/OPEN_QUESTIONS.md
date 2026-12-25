@@ -8,7 +8,7 @@ The ordered checklist is `docs/FOUNDER_TODO.md`; this table holds the background
 
 | # | Question | Needed by | Notes |
 |---|---|---|---|
-| Q1 | Is the name "Bustle" final? | M0 (bundle ID), M10 (listing) | Bustle is an established media brand; check trademarks and both stores. A co-founder's feature list used "Campus Transit", which sits close to LTC's official app, "Transit" |
+| Q1 | Trademark check for "Busward" (chosen 2026-12-25, replacing "Bustle") | M0 (bundle ID), M10 (listing) | On 2026-12-25 no app of that name was in the Canadian App Store, and busward.ca and busward.com were unregistered. Not checked: trademarks and Google Play |
 | Q3 | Hosting provider and region; domain | M0 | Canadian region preferred |
 | Q4 | Confirm the stack (Expo, TypeScript, Fastify, Postgres) | M0 | Change it now or not at all |
 | Q6 | Who writes and reviews the privacy policy and terms? | M9 | Claude drafted the policy (`site/privacy.html`, 2026-12-23); have it reviewed. Terms of use not started |

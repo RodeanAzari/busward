@@ -1,4 +1,4 @@
-import type { ScheduleItem, TodayResponse } from '@bustle/shared';
+import type { ScheduleItem, TodayResponse } from '@busward/shared';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useStore } from 'zustand';

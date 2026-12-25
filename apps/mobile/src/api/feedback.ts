@@ -1,4 +1,4 @@
-import { FeedbackRequest } from '@bustle/shared';
+import { FeedbackRequest } from '@busward/shared';
 import type { ApiClient, CallOptions } from './client';
 import { expectSuccess, parseBody } from './http';
 

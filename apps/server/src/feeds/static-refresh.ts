@@ -5,8 +5,8 @@
 
 import { access, mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { FeedValidationError } from '@bustle/gtfs/static';
-import type { Clock } from '@bustle/shared';
+import { FeedValidationError } from '@busward/gtfs/static';
+import type { Clock } from '@busward/shared';
 import type { Db } from '../db/insert-rows.ts';
 import { sha256, type Fetcher } from './capture.ts';
 import { readBodyCapped } from './read-capped.ts';

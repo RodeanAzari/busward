@@ -1,4 +1,4 @@
-import { TodayResponse } from '@bustle/shared';
+import { TodayResponse } from '@busward/shared';
 import { describe, expect, it } from 'vitest';
 import { at, item, outbound, returnTrip, todayResponse } from './fixtures';
 import { viewCommute, weatherText } from './view-model';

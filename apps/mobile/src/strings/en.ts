@@ -5,14 +5,14 @@
 type Widen<T> = { readonly [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
 
 const enStrings = {
-  appName: 'Bustle',
+  appName: 'Busward',
   // ---- M6 onboarding (feat/m6-onboarding): screens 01–05 and notification setup. ----
   onboarding: {
     stepOf: 'Step {step} of {total}',
     welcome: {
-      wordmark: 'Bustle',
+      wordmark: 'Busward',
       title: 'Your bus, timed to your classes.',
-      body: 'Add your classes once. Bustle tells you when to leave, every day, without you opening it.',
+      body: 'Add your classes once. Busward tells you when to leave, every day, without you opening it.',
       // An illustration of an alert, not data: no real route, stop or time (DESIGN.md notes).
       exampleLabel: 'Leave in',
       exampleValue: '12',
@@ -98,7 +98,8 @@ const enStrings = {
       exampleLeaveTitle: 'Leave now',
       exampleLeaveBody: 'How long until your bus, and a backup bus.',
       // Required by the spec (§14 "Full buses"); founders review the wording.
-      fullBuses: 'Bustle can’t tell when a bus is full, so one may sometimes drive past your stop.',
+      fullBuses:
+        'Busward can’t tell when a bus is full, so one may sometimes drive past your stop.',
       allow: 'Allow notifications',
       asking: 'Waiting for your answer…',
       notNow: "Not now. I'll check the app myself.",
@@ -106,7 +107,7 @@ const enStrings = {
       testSent: 'Test alert sent. It should appear in a moment.',
       testFailed: 'Could not send the test alert.',
       denied: "Alerts are off. You can turn them on any time in your phone's settings.",
-      tokenFailed: 'Alerts are on, but Bustle could not finish setting them up.',
+      tokenFailed: 'Alerts are on, but Busward could not finish setting them up.',
       retry: 'Try again',
       done: 'Done',
       doneHint: 'Opens today’s commutes',
@@ -133,7 +134,7 @@ const enStrings = {
       bus_never_came: 'Bus never came',
     },
     test: {
-      title: 'Bustle test alert',
+      title: 'Busward test alert',
       body: 'This is how leave alerts reach you. Nothing to do.',
     },
   },
@@ -263,8 +264,8 @@ const enStrings = {
       last_before_first: 'The last day must not be before the first.',
     },
     serverErrors: {
-      offline: 'Could not reach Bustle. Check your connection and try again.',
-      limit: 'You already have {max} classes, the most Bustle can hold.',
+      offline: 'Could not reach Busward. Check your connection and try again.',
+      limit: 'You already have {max} classes, the most Busward can hold.',
       gone: 'This class was already deleted.',
       rateLimited: 'Too many tries. Wait a minute, then try again.',
       other: 'Something went wrong. Your class was not saved. Try again.',
@@ -328,7 +329,7 @@ const enStrings = {
       pickHint: 'Opens the building list for {label}',
       needBuildingOne: 'Pick a building for 1 class, or turn it off.',
       needBuildingOther: 'Pick a building for {count} classes, or turn them off.',
-      overLimit: 'Bustle holds at most {max} classes. Turn off {count} to save the rest.',
+      overLimit: 'Busward holds at most {max} classes. Turn off {count} to save the rest.',
       skippedTitle: 'Not added',
       skipped: {
         online: 'Online, no commute needed',
@@ -412,9 +413,9 @@ const enStrings = {
       late: "Backup: {time}, you'd be {minutes} min late",
       onTime: 'Backup: {time}, still on time',
     },
-    cancelledNote: 'This bus is cancelled. Bustle is finding another one.',
-    skippedNote: 'This bus will not stop at your stop. Bustle is finding another one.',
-    transferNote: 'Your transfer will not connect. Bustle is finding another bus.',
+    cancelledNote: 'This bus is cancelled. Busward is finding another one.',
+    skippedNote: 'This bus will not stop at your stop. Busward is finding another one.',
+    transferNote: 'Your transfer will not connect. Busward is finding another bus.',
     timing: {
       early: '{minutes} min before class',
       late: '{minutes} min late for class',
@@ -437,7 +438,7 @@ const enStrings = {
     skipCancel: 'Keep it',
     skipError: {
       tooLate: 'This trip has already started, so it cannot be skipped.',
-      offline: 'Could not reach Bustle. Check your connection and try again.',
+      offline: 'Could not reach Busward. Check your connection and try again.',
       other: 'Something went wrong. The trip was not skipped. Try again.',
     },
     laterToday: 'Later today',
@@ -448,14 +449,14 @@ const enStrings = {
     laterExpired: 'No bus left in time',
     noRoute: {
       title: 'No bus gets you to {label} on time',
-      body: 'Try adding another home stop. Bustle will look for buses from each one.',
+      body: 'Try adding another home stop. Busward will look for buses from each one.',
     },
     expired: {
       title: 'No bus left gets you to {label} on time',
     },
     returnNoRoute: {
       title: 'No bus home found after {label}',
-      body: 'Try adding another home stop. Bustle will look for buses to each one.',
+      body: 'Try adding another home stop. Busward will look for buses to each one.',
     },
     empty: {
       title: 'No trips today',
@@ -475,7 +476,7 @@ const enStrings = {
       'Campus stops and walking times are estimates for now. We are still checking them.',
     loading: 'Loading your trips…',
     error: {
-      offline: 'Could not reach Bustle. Check your connection.',
+      offline: 'Could not reach Busward. Check your connection.',
       other: 'Could not load your trips. Try again in a moment.',
       retry: 'Try again',
     },
@@ -511,7 +512,7 @@ const enStrings = {
       missedError: {
         changed: 'Your plan just changed. Check it and try again.',
         unavailable: 'Live alerts are not running right now. Take the backup if there is one.',
-        offline: 'Could not reach Bustle. Check your connection and try again.',
+        offline: 'Could not reach Busward. Check your connection and try again.',
         other: 'Something went wrong. Try again.',
       },
       sending: 'Finding the next bus…',
@@ -526,7 +527,7 @@ const enStrings = {
       newPlan: 'New plan',
       take: 'No problem. Take the {time}.',
       noBus: 'No bus gets you there in time now.',
-      noBusDetail: 'Bustle will not send more alerts for this class today.',
+      noBusDetail: 'Busward will not send more alerts for this class today.',
       walk: 'Walking takes about {minutes} min door to door.',
       done: 'Back to today',
     },
@@ -552,7 +553,7 @@ const enStrings = {
       retry: 'Try again',
       // Founder decision 2026-12-09: the trip home skipped because the phone found the student
       // away from campus after the block's last class started.
-      awaySkippedHome: 'You’re away from campus, so Bustle won’t send your trip home today.',
+      awaySkippedHome: 'You’re away from campus, so Busward won’t send your trip home today.',
     },
   },
   // ---- End of M7 Today.
@@ -644,7 +645,7 @@ const enStrings = {
     saveWalk: 'Save walk time',
     remove: 'Remove this stop',
     removeConfirmTitle: 'Remove this stop?',
-    removeConfirmBody: 'Bustle will stop planning trips from {name}.',
+    removeConfirmBody: 'Busward will stop planning trips from {name}.',
     removeConfirm: 'Remove',
     removeCancel: 'Keep it',
     nextBuses: 'Next buses from this stop',
@@ -673,7 +674,7 @@ const enStrings = {
     stopsLoading: 'Loading stops…',
     stopsFailed: 'Could not load the stop list. Check your connection and try again.',
     cancel: 'Cancel',
-    full: 'You have {max} home stops, the most Bustle holds. Remove one to add another.',
+    full: 'You have {max} home stops, the most Busward holds. Remove one to add another.',
     saving: 'Saving…',
     saveFailed: 'Could not save your stops. Check your connection and try again.',
   },
@@ -729,22 +730,22 @@ const enStrings = {
     retry: 'Try again',
     data: 'Your data',
     export: 'Export my data',
-    exportDetail: 'Everything Bustle holds for this phone, to save or send',
+    exportDetail: 'Everything Busward holds for this phone, to save or send',
     exporting: 'Preparing…',
-    exportTitle: 'Bustle data export',
+    exportTitle: 'Busward data export',
     exportFailed: 'Could not export your data. Check your connection and try again.',
     delete: 'Delete my data',
     deleteDetail: 'Removes your classes, stops and settings now',
     deleteConfirmTitle: 'Delete all your data?',
     deleteConfirmBody:
-      'This deletes your classes, stops, settings and alert history from Bustle’s server and this phone, right away. It cannot be undone. You will start setup again.',
+      'This deletes your classes, stops, settings and alert history from Busward’s server and this phone, right away. It cannot be undone. You will start setup again.',
     deleteConfirm: 'Delete everything',
     deleteCancel: 'Cancel',
     deleting: 'Deleting…',
     deleteFailed:
       'Could not delete your data. Nothing was deleted. Check your connection and try again.',
     about: 'About',
-    aboutRow: 'About Bustle',
+    aboutRow: 'About Busward',
     aboutRowDetail: 'Version, data source and notices',
   },
   // About (CLAUDE.md §11). Not designed; founders review the wording.
@@ -753,17 +754,17 @@ const enStrings = {
     back: 'Back',
     // CLAUDE.md §11, word for word.
     disclaimer:
-      'Bustle is not affiliated with or endorsed by London Transit Commission or Western University. Transit data provided by London Transit Commission under its Open Data Terms of Use: https://www.londontransit.ca/open-data/',
+      'Busward is not affiliated with or endorsed by London Transit Commission or Western University. Transit data provided by London Transit Commission under its Open Data Terms of Use: https://www.londontransit.ca/open-data/',
     estimates: 'Data may be wrong; times are estimates.',
     version: 'Version',
     links: 'Links',
     openData: 'LTC open data',
-    openDataDetail: 'Where Bustle’s bus data comes from',
+    openDataDetail: 'Where Busward’s bus data comes from',
     openDataHint: 'Opens the London Transit open data page in your browser',
     privacy: 'Privacy policy',
     privacyHint: 'Opens the privacy policy in your browser',
     support: 'Support',
-    supportHint: 'Opens Bustle support',
+    supportHint: 'Opens Busward support',
     // The credits are the sources' own words (ODbL attribution; ECCC End-use Licence).
     credits: 'Map and weather data',
     osm: '© OpenStreetMap contributors',
@@ -777,12 +778,12 @@ const enStrings = {
   // Notifications turned off in the phone's settings (CLAUDE.md §5.5: one gentle prompt).
   alertsOff: {
     title: 'Alerts are off',
-    body: 'Bustle can’t tell you when to leave. This screen still shows your buses. You can turn alerts on in your phone’s settings.',
+    body: 'Busward can’t tell you when to leave. This screen still shows your buses. You can turn alerts on in your phone’s settings.',
     open: 'Open phone settings',
-    openHint: 'Opens Bustle’s page in your phone’s settings',
+    openHint: 'Opens Busward’s page in your phone’s settings',
     dismiss: 'Don’t show this again',
     dismissHint: 'Hides this message for good. Settings still shows that alerts are off.',
-    openFailed: 'Could not open your phone’s settings. Open them yourself and find Bustle.',
+    openFailed: 'Could not open your phone’s settings. Open them yourself and find Busward.',
     settingsRow: 'Alerts are off on this phone',
     settingsRowDetail: 'Turn them on in your phone’s settings',
   },
@@ -797,7 +798,7 @@ const enStrings = {
       bus_never_came: 'The bus never came',
     },
     dismiss: 'Not now',
-    dismissHint: 'Bustle won’t ask about this trip again',
+    dismissHint: 'Busward won’t ask about this trip again',
     sending: 'Sending your answer…',
     failed: 'Your answer wasn’t sent. Check your connection and try again.',
     retry: 'Try again',
@@ -807,7 +808,7 @@ const enStrings = {
   // Demo mode (src/demo, CLAUDE.md §12.1). Not designed; founders review the wording.
   demo: {
     welcomeLink: 'See a demo',
-    welcomeLinkHint: 'Shows Bustle with a recorded commute. Nothing is set up or sent.',
+    welcomeLinkHint: 'Shows Busward with a recorded commute. Nothing is set up or sent.',
     // The marker on every screen while in the demo: words, not colour alone.
     marker: 'Demo',
     markerA11y: 'Demo mode: recorded sample data, not your own',
@@ -815,10 +816,10 @@ const enStrings = {
       'This is a demo. It replays a recorded trip using real London Transit data, moved to the time on your phone. Nothing is sent to a server.',
     timesNote: 'Times are London, Ontario time.',
     sendAlert: 'Send test alert now',
-    sendAlertHint: 'Moves the demo to the moment Bustle sends the leave alert, then sends it',
-    explainTitle: 'Bustle needs to show notifications',
+    sendAlertHint: 'Moves the demo to the moment Busward sends the leave alert, then sends it',
+    explainTitle: 'Busward needs to show notifications',
     explainBody:
-      'To show the alert on your lock screen, Bustle asks for permission to send notifications. You can say no and still read the alert here.',
+      'To show the alert on your lock screen, Busward asks for permission to send notifications. You can say no and still read the alert here.',
     explainContinue: 'Continue',
     explainNotNow: 'Not now',
     sent: 'Alert sent. It says:',
@@ -827,7 +828,7 @@ const enStrings = {
     leave: 'Leave demo',
     leaveHint: 'Back to your own setup',
     settingsRow: 'Demo mode',
-    settingsRowDetail: 'See Bustle with a recorded commute. Your own setup is kept.',
+    settingsRowDetail: 'See Busward with a recorded commute. Your own setup is kept.',
     settingsLeaveDetail: 'Back to your own setup. Nothing from the demo is kept.',
   },
   // "Use my location on trips" (founder decision 2026-12-07: live re-planning on trips, while
@@ -841,40 +842,40 @@ const enStrings = {
     walk: 'About {min} min walk',
     selected: 'Selected',
     pickHint: 'Picks this stop and sets the walk to it',
-    denied: 'Location is off for Bustle. You can still search for your stop by name or number.',
+    denied: 'Location is off for Busward. You can still search for your stop by name or number.',
     unavailable: 'Could not find where you are. Search for your stop by name or number instead.',
     none: 'No stops within 1 km of you. Search for your stop by name or number instead.',
   },
   tripLocation: {
     title: 'Use your location on trips?',
     subtitle:
-      'Bustle can work out your leave time and bus from where you are, not just from your home stop.',
+      'Busward can work out your leave time and bus from where you are, not just from your home stop.',
     whatTitle: 'What is sent',
-    what: 'Your position, only around a trip (from 20 minutes before you leave until you arrive), and only while Bustle is open on your screen.',
+    what: 'Your position, only around a trip (from 20 minutes before you leave until you arrive), and only while Busward is open on your screen.',
     whyTitle: 'Why',
     why: 'To work out how long your walk to the stop is, and change your leave time or bus if you need to.',
     keptTitle: 'How long it is kept',
     kept: 'Only your latest position, deleted when the trip ends and within 24 hours at most. Never sold and never used for ads.',
     withoutTitle: 'If you say no',
     without: 'Everything still works. Alerts use the walk time you set for your stop.',
-    phoneAsks: 'Your phone asks next. “While using the app” is all Bustle needs.',
+    phoneAsks: 'Your phone asks next. “While using the app” is all Busward needs.',
     allow: 'Allow location',
     allowHint: 'Your phone asks for permission next',
     notNow: 'Not now',
-    notNowHint: 'Bustle won’t ask again. You can turn this on in Settings.',
+    notNowHint: 'Busward won’t ask again. You can turn this on in Settings.',
     asking: 'Waiting for your answer…',
     refused:
-      'Location is off for Bustle. Everything still works. You can turn it on in your phone’s settings.',
+      'Location is off for Busward. Everything still works. You can turn it on in your phone’s settings.',
     openSettings: 'Open phone settings',
-    openSettingsHint: 'Opens Bustle’s page in your phone’s settings',
+    openSettingsHint: 'Opens Busward’s page in your phone’s settings',
     done: 'Done',
-    openFailed: 'Could not open your phone’s settings. Open them yourself and find Bustle.',
+    openFailed: 'Could not open your phone’s settings. Open them yourself and find Busward.',
     settingsSection: 'Location',
     settingsRow: 'Use my location on trips',
     settingsOnDetail:
-      'Around each trip, while Bustle is open, your position helps re-plan your leave time',
+      'Around each trip, while Busward is open, your position helps re-plan your leave time',
     settingsOffDetail: 'Off: leave times use the walk time you set',
-    settingsBlocked: 'Location is off for Bustle in your phone’s settings. Tap to open them.',
+    settingsBlocked: 'Location is off for Busward in your phone’s settings. Tap to open them.',
   },
   // ---- P2-8 Map tab (19-map, first slice; development builds only for now) ----
   map: {
@@ -946,7 +947,7 @@ const enStrings = {
     stopsLabel: 'Stops from your bus to where you get off',
     loading: 'Finding your bus…',
     noTrip: 'This trip has no single bus to show.',
-    error: 'Could not reach Bustle. No position is shown rather than an old one.',
+    error: 'Could not reach Busward. No position is shown rather than an old one.',
     retry: 'Try again',
   },
   dev: {

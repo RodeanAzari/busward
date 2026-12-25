@@ -45,11 +45,11 @@ on an iPhone, as on Android; it needs no Mac, but needs these first:
    Bradstreet, not instant), a public website on the company's own domain, and an enroller with
    signing authority. Google Play organisation accounts also need a D-U-N-S number and avoid
    Play's 14-day closed test.
-2. **Bundle ID (H3), recommended:** the company domain reversed plus the app, e.g. `bustleapp.ca`
-   → `ca.bustleapp.app` or `ca.bustleapp.bustle`. Pick the domain first (also H1, Q3). Reasons:
+2. **Bundle ID (H3), recommended:** the company domain reversed plus the app, e.g. `busward.ca`
+   → `ca.busward.app` or `ca.busward.busward`. Pick the domain first (also H1, Q3). Reasons:
    the ID can never change once registered with Apple or Google, even after an account transfer;
    the interim `dev.rodeanazari.bustle` would tie a personal domain to the company app forever;
-   users never see the ID, so "bustle" in it is harmless if the name changes (Q1). Use lowercase
+   users never see the ID, so the name in it is harmless if the name changes (Q1). Use lowercase
    letters, digits and dots only (Android forbids hyphens); no "western", "uwo", "ltc" or
    "london transit" (SPEC §11).
 3. **Then (Claude):** change `APP_ID` in `apps/mobile/app.config.ts`, new Android dev build,

@@ -1,4 +1,4 @@
-import { parseAcademicCalendar, type AcademicCalendar } from '@bustle/campus/calendar';
+import { parseAcademicCalendar, type AcademicCalendar } from '@busward/campus/calendar';
 import file from '../../../../data/campus/academic-calendar.json';
 
 // Western's term dates, bundled with the app from data/campus/academic-calendar.json (the

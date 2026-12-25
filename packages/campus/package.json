@@ -1,5 +1,5 @@
 {
-  "name": "@bustle/campus",
+  "name": "@busward/campus",
   "private": true,
   "type": "module",
   "exports": {
@@ -15,7 +15,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@bustle/gtfs": "workspace:*",
+    "@busward/gtfs": "workspace:*",
     "zod": "4.6.7"
   }
 }

@@ -2,8 +2,8 @@
 // schedule, places or settings change. Runs for one device are serialised so two quick edits
 // cannot race each other's writes.
 
-import { calendarDay } from '@bustle/campus';
-import { transitDate } from '@bustle/shared';
+import { calendarDay } from '@busward/campus';
+import { transitDate } from '@busward/shared';
 import { academicCalendar, planDevice, type PlanDeps, type PlanOutcome } from './plan-device.ts';
 
 export interface PlannerLog {

@@ -2,7 +2,7 @@
 // UUIDs, so each one is replaced by a fixed UUID numbered in order of first appearance: the
 // file then depends only on the fixture, the code and `generated_at`. Pure.
 
-import { DemoData } from '@bustle/shared';
+import { DemoData } from '@busward/shared';
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 

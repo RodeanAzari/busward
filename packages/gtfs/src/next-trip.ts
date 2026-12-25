@@ -7,7 +7,7 @@
 // the choice is made on the live forecast's times, as the monitor would. When nothing arrives by
 // the target, the soonest arrival before the class ends is offered with how late it is.
 
-import { serviceDayOrigin, serviceTimeToInstant } from '@bustle/shared';
+import { serviceDayOrigin, serviceTimeToInstant } from '@busward/shared';
 import { chooseOutbound, earliest } from './choose.ts';
 import { forecast, viable, type Forecast } from './forecast.ts';
 import type { LatLon } from './geo.ts';

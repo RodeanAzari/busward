@@ -1,4 +1,4 @@
-import type { ScheduleItem } from '@bustle/shared';
+import type { ScheduleItem } from '@busward/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect } from 'react';

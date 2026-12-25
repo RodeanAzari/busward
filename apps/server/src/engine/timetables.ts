@@ -2,9 +2,9 @@
 // in force on a date (the same bytes and validation as the loader), cached per version, so a
 // day's timetable is built once and shared by every student.
 
-import { versionFor } from '@bustle/gtfs/service';
-import { parseStaticZip } from '@bustle/gtfs/static';
-import { indexFeed, timetableOn, type FeedIndex, type Timetable } from '@bustle/gtfs/timetable';
+import { versionFor } from '@busward/gtfs/service';
+import { parseStaticZip } from '@busward/gtfs/static';
+import { indexFeed, timetableOn, type FeedIndex, type Timetable } from '@busward/gtfs/timetable';
 import type { Db } from '../db/insert-rows.ts';
 import { listFeedVersions, type LoadedVersion } from '../feeds/static-loader.ts';
 

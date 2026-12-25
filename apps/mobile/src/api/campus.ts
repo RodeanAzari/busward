@@ -1,5 +1,5 @@
-import { parseAcademicCalendar, type AcademicCalendar } from '@bustle/campus/calendar';
-import { CampusResponse } from '@bustle/shared';
+import { parseAcademicCalendar, type AcademicCalendar } from '@busward/campus/calendar';
+import { CampusResponse } from '@busward/shared';
 import type { ApiClient, CallOptions } from './client';
 import { expectJson, segment } from './http';
 

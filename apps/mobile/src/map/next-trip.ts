@@ -1,5 +1,5 @@
-import type { TripVehicleRequest } from '@bustle/shared';
-import { distanceM } from '@bustle/gtfs/geo';
+import type { TripVehicleRequest } from '@busward/shared';
+import { distanceM } from '@busward/gtfs/geo';
 import { WINDOW_BEFORE_LEAVE_MS } from '../location/trip-window';
 import { strings } from '../strings';
 import { fill } from '../strings/format';

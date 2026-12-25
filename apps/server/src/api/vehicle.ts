@@ -9,17 +9,17 @@
 // owning device can ask (§10.3).
 
 import type { FastifyInstance } from 'fastify';
-import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
-import type { VehiclePositionsFeed } from '@bustle/gtfs/rt-vehicles';
-import { stopProgress } from '@bustle/gtfs/progress';
-import { legOnTrip, type Leg } from '@bustle/gtfs/search';
-import { legPath, vehicleForLeg, type LegRef } from '@bustle/gtfs/vehicle';
+import type { TripUpdatesFeed } from '@busward/gtfs/rt';
+import type { VehiclePositionsFeed } from '@busward/gtfs/rt-vehicles';
+import { stopProgress } from '@busward/gtfs/progress';
+import { legOnTrip, type Leg } from '@busward/gtfs/search';
+import { legPath, vehicleForLeg, type LegRef } from '@busward/gtfs/vehicle';
 import {
   PlanVehicleResponse,
   transitDate,
   TripVehicleRequest,
   TripVehicleResponse,
-} from '@bustle/shared';
+} from '@busward/shared';
 import { z } from 'zod';
 import { inForce, PENDING_SENT_SQL } from '../engine/monitor-store.ts';
 import type { DayTimetable, Timetables } from '../engine/timetables.ts';

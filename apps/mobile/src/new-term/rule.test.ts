@@ -1,5 +1,5 @@
-import { parseAcademicCalendar, type AcademicCalendar } from '@bustle/campus/calendar';
-import { ScheduleItem } from '@bustle/shared';
+import { parseAcademicCalendar, type AcademicCalendar } from '@busward/campus/calendar';
+import { ScheduleItem } from '@busward/shared';
 import { describe, expect, it } from 'vitest';
 import { academicCalendar } from '../campus/calendar';
 import { hasTimetableFor, termToPrompt, termToRemind } from './rule';

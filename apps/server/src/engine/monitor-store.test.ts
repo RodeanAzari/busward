@@ -1,4 +1,4 @@
-import { INITIAL_STATE } from '@bustle/gtfs/monitor';
+import { INITIAL_STATE } from '@busward/gtfs/monitor';
 import { describe, expect, it } from 'vitest';
 import { parseMonitorState } from './monitor-store.ts';
 
