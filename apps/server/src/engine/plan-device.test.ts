@@ -89,7 +89,7 @@ describe.skipIf(testDatabaseUrl === undefined)('planning (Postgres)', { timeout:
     await setUp();
     expect(await planner.replan(dev.id)).toEqual({ status: 'planned', commutes: 2, noRoute: 0 });
     const body = await today();
-    expect(body).toMatchObject({ date: '2026-12-01', times: 'scheduled', campus_data: 'stand_in' });
+    expect(body).toMatchObject({ date: '2026-12-01', times: 'scheduled', campus_data: 'verified' });
     const [out, back] = body.commutes;
     expect(out).toMatchObject({
       kind: 'outbound',

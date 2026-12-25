@@ -38,8 +38,9 @@ describe('buildings file', () => {
     }
   });
 
-  it('no row is marked verified until a founder checks it', () => {
-    for (const b of buildings) expect(b.verified, b.code).toBe(false);
+  it('a founder has checked all 41 rows (2026-12-25), and each names its source', () => {
+    expect(buildings).toHaveLength(41);
+    for (const b of buildings) expect(b.verified, b.code).toBe(true);
     for (const row of raw().buildings) expect(row.source, String(row.code)).toBeTruthy();
   });
 

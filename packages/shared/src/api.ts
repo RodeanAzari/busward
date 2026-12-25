@@ -364,8 +364,8 @@ export type TodayWeather = z.infer<typeof TodayWeather>;
  * GET /v1/today (CLAUDE.md §7.2): today's commutes (Toronto date) in time order. The plan
  * fields (`leave_at`, `primary`, `backup`, …) are timetabled, and `times` says so. Live data is
  * in `monitor`, set once the live monitor has started on a commute (null before that, and for
- * returns, skipped and no-route commutes). `campus_data` is "stand_in" while the
- * building-to-stop data is unverified (H5).
+ * returns, skipped and no-route commutes). `campus_data` is "stand_in" when a
+ * commute's building is not one a founder has checked, so its stops and walks are estimates.
  */
 export const TodayResponse = z.object({
   date: z.string(),

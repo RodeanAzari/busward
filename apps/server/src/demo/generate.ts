@@ -53,7 +53,7 @@ export const DEMO_DATA_FILE = new URL('../../../mobile/src/demo/demo-data.json',
 export const DEMO_PLACE = { stop_id: 'DUNDADE2', walk_minutes: 10, label: 'Home' };
 export const DEMO_CLASS = {
   label: 'Demo class',
-  building_code: 'NS',
+  building_code: 'NSC',
   room: null,
   weekdays: [1],
   start_secs: 19 * 3600 + 40 * 60,
@@ -126,6 +126,7 @@ export async function generateDemo(input: GenerateInput): Promise<GenerateResult
     pool,
     clock,
     timetables,
+    campusStops,
     currentAlerts: () =>
       poll.snapshot === null ? null : (alertsByName.get(poll.snapshot.name) ?? null),
     currentTripUpdates: () => poll.snapshot?.feed ?? null,

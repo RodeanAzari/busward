@@ -388,9 +388,9 @@ Key statistics on route + direction + stop + scheduled time-of-day + weekday typ
 
 - `buildings.json`: `{ code, name, lat, lon, aliases[] }` for every teaching building at
   Western and the affiliates (Huron, King's). Build it from Western's official building list
-  and OpenStreetMap; a founder checks every row. **VERIFY** the code list. Unverified seed from
-  memory: NS, SSC, UCC, MC, TC, SEB, TEB, ACEB, HSB, NCB, WSC, PAB, SH, UC, AHB, FNB, MSB, DSB,
-  KB, ChB, B&GS, TH, StvH, LwH, AH, 3M, EC, VAC, MB, WL, IVEY, LAW.
+  and OpenStreetMap; a founder checks every row (all 41 checked 2026-12-25). A new or changed row
+  is `"verified": false` until a founder checks it, and `/today` then reports `campus_data:
+  "stand_in"` for a commute that uses it.
 - `building_stops`: for each building, the candidate stops within 600 m with walking minutes
   (walked along OpenStreetMap paths by Valhalla offline, `pnpm campus:walks`, else
   straight-line distance × 1.3 ÷ 80 m/min; hand-corrected where a river, fence or hill makes

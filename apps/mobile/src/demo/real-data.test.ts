@@ -112,7 +112,7 @@ describe('the bundled demo', () => {
     const backupDeparts = m?.forecast.backup?.departs_at ?? '';
     expect(result?.text.body).toContain(`backup ${formatClock(backupDeparts)}`);
     expect(result?.text.body).toBe(
-      'Route 2 in 11 min from Dundas at Adelaide WB · backup 9:33 (17 min late)',
+      'Route 2 in 11 min from Dundas at Adelaide WB · backup 9:33 (15 min late)',
     );
   });
 });

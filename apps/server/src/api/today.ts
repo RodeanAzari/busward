@@ -20,6 +20,7 @@ import {
   PENDING_SENT_SQL,
   type StoredOption,
 } from '../engine/monitor-store.ts';
+import type { CampusStops } from '../engine/campus-stops.ts';
 import type { Timetables } from '../engine/timetables.ts';
 import { STALE_AFTER_SECONDS } from '../feeds/poller.ts';
 import { deviceIdOf } from './auth.ts';
@@ -31,6 +32,8 @@ export interface TodayDeps extends ApiDeps {
   currentTripUpdates: () => TripUpdatesFeed | null;
   /** For stop positions, to turn a trip position into a walk (gtfs/position.ts). */
   timetables: Timetables;
+  /** Which buildings a founder has checked, for `campus_data`; omitted: none. */
+  campusStops?: Pick<CampusStops, 'isVerified'> | undefined;
   /** The usable London forecast (feeds/weather.ts), as the monitor sees it; omitted: none. */
   currentWeather?: (() => WeatherForecast | null) | undefined;
 }
@@ -138,6 +141,7 @@ interface Row {
   plan: StoredPlan;
   feed_version_id: number;
   class_start_secs: number;
+  building_code: string;
   monitor: unknown;
   pending_sent: boolean;
   pos_lat: number | null;
@@ -249,6 +253,16 @@ export function liveSource(
   };
 }
 
+/** "verified" only when every building in these commutes is one a founder has checked. */
+function campusDataOf(
+  rows: readonly Row[],
+  campusStops: TodayDeps['campusStops'],
+): TodayResponse['campus_data'] {
+  return rows.every((r) => campusStops?.isVerified(r.building_code) ?? false)
+    ? 'verified'
+    : 'stand_in';
+}
+
 export function todayRoutes(app: FastifyInstance, deps: TodayDeps): void {
   const liveNow = liveSource(deps.currentTripUpdates);
 
@@ -257,7 +271,7 @@ export function todayRoutes(app: FastifyInstance, deps: TodayDeps): void {
     const date = transitDate(now).toString();
     const res = await deps.pool.query<Row>(
       `select p.id, p.item_id, p.kind, p.state, p.target_at, p.leave_at, p.plan, p.monitor,
-              p.feed_version_id, i.start_secs as class_start_secs,
+              p.feed_version_id, i.start_secs as class_start_secs, i.building_code,
               ${PENDING_SENT_SQL} as pending_sent,
               tp.lat as pos_lat, tp.lon as pos_lon, tp.accuracy_m as pos_accuracy_m,
               tp.recorded_at as pos_recorded_at
@@ -306,7 +320,7 @@ export function todayRoutes(app: FastifyInstance, deps: TodayDeps): void {
     return TodayResponse.parse({
       date,
       times: 'scheduled',
-      campus_data: 'stand_in',
+      campus_data: campusDataOf(res.rows, deps.campusStops),
       commutes: sources.map((s) => s.commute),
     });
   });
