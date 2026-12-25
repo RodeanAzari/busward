@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Fetcher } from '../feeds/capture.ts';
+import { readBodyCapped } from '../feeds/read-capped.ts';
 
 // Expo push service over plain fetch (founder decision 2026-11-25: no expo-server-sdk).
 // Fields and limits checked against https://docs.expo.dev/push-notifications/sending-notifications/
@@ -11,6 +12,8 @@ export const EXPO_RECEIPTS_URL = 'https://exp.host/--/api/v2/push/getReceipts';
 export const MAX_MESSAGES_PER_SEND = 100;
 export const MAX_IDS_PER_RECEIPTS = 1000;
 const TIMEOUT_MS = 10_000;
+/** The largest answer, 1,000 receipts with an error each, is under 500 kB (security review F11). */
+const MAX_BODY_BYTES = 1024 * 1024;
 
 export interface ExpoMessage {
   to: string;
@@ -105,7 +108,7 @@ export function createExpoPush(deps: {
       throw new ExpoRequestError(`http_${String(res.status)}`);
     }
     try {
-      return await res.json();
+      return JSON.parse(new TextDecoder().decode(await readBodyCapped(res, MAX_BODY_BYTES)));
     } catch {
       throw new ExpoRequestError('bad_response');
     }

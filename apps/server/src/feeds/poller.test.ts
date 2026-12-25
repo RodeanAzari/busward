@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { describe, expect, it } from 'vitest';
 import { decodeTripUpdates, type TripUpdatesFeed } from '@bustle/gtfs/rt';
 import { decodeAlerts, type AlertsFeed } from '@bustle/gtfs/rt-alerts';
@@ -181,6 +183,31 @@ describe('pollOnce', () => {
     // The next good feed is taken as usual.
     expect(await pollOnce(state, d)).toBe(30_000);
     expect(feeds).toHaveLength(2);
+  });
+
+  it('a redirect is a failed poll and is never followed (security review F11)', async () => {
+    // Real fetch against a real server: the feeds are plain HTTP, so anyone on the path could
+    // point us at an address inside our own network.
+    const paths: string[] = [];
+    const server = createServer((req, res) => {
+      paths.push(req.url ?? '');
+      if (req.url === '/feed') res.writeHead(302, { location: '/internal' }).end();
+      else res.writeHead(200).end(snap(0));
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const { port } = server.address() as AddressInfo;
+      const { d, feeds, warnings } = deps((url, init) => fetch(url, init), {
+        url: `http://127.0.0.1:${String(port)}/feed`,
+      });
+      const state = initialPollerState<TripUpdatesFeed>();
+      expect(await pollOnce(state, d)).toBe(60_000);
+      expect(paths).toEqual(['/feed']);
+      expect(feeds).toEqual([]);
+      expect(warnings).toEqual(['trip updates poll failed']);
+    } finally {
+      server.close();
+    }
   });
 
   it('a failing handler is logged; the feed is still kept and polling continues at 30 s', async () => {

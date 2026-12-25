@@ -10,7 +10,8 @@
 // - Crowd reports: unlink from the device after 24 h (Phase 2, no table yet).
 // - Trip history (F12): 12 months, user can clear (Phase 2).
 // Ride mode location (trip_positions, founder decision 2026-12-07): the monitor deletes a
-// commute's position when its trip ends; this job deletes any older than 24 h regardless.
+// commute's position when its trip ends, and any older than 24 h every tick; this job repeats
+// the 24 h rule in case the monitor is not running.
 // - Shared arrival links: expire when the trip ends (Phase 2).
 // Rows handled elsewhere: push tokens reported invalid are cleared by the receipts check
 // (notify/notifier.ts); home stops and settings go with their device (cascade); crash reports
@@ -42,6 +43,17 @@ export interface RetentionResult {
   feedbackUnlinked: number;
   feedbackDeleted: number;
   tripPositionsDeleted: number;
+}
+
+/**
+ * Delete trip positions received over 24 h ago, whatever their commute's state. In hours, not
+ * calendar days: 24 h is the promise (§9), whatever the clock change. Returns the number deleted.
+ */
+export async function deleteOldPositions(pool: pg.Pool, now: Temporal.Instant): Promise<number> {
+  const res = await pool.query('delete from trip_positions where received_at < $1', [
+    now.subtract({ hours: RETENTION.tripPositionHours }).toString(),
+  ]);
+  return res.rowCount ?? 0;
 }
 
 export async function enforceRetention(pool: pg.Pool, clock: Clock): Promise<RetentionResult> {
@@ -84,11 +96,7 @@ export async function enforceRetention(pool: pg.Pool, clock: Clock): Promise<Ret
     'delete from feedback where created_at < $1',
     instantBefore({ months: RETENTION.feedbackMonths }),
   );
-  // In hours, not calendar days: 24 h is the promise (§9), whatever the clock change.
-  const tripPositionsDeleted = await run(
-    'delete from trip_positions where received_at < $1',
-    clock().subtract({ hours: RETENTION.tripPositionHours }).toString(),
-  );
+  const tripPositionsDeleted = await deleteOldPositions(pool, clock());
   return {
     devicesDeleted,
     scheduleItemsDeleted,

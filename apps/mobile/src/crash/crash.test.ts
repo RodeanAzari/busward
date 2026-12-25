@@ -129,6 +129,7 @@ describe('redact', () => {
     ['an email address', 'mail student.name@uwo.ca failed'],
     ['coordinates', 'at 43.00961, -81.27374 now'],
     ['a push token', 'token ExponentPushToken[abcDEF123] bad'],
+    ['a push token in the short format', 'token ExpoPushToken[abcDEF123] bad'],
     ['a device secret', 'secret q83vEjRWeJCrze8SNFZ4kKvN7xI0VniQq83vEjRWeJA= bad'],
   ])('removes %s', (_what, text) => {
     const out = redact(text);

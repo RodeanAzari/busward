@@ -5,6 +5,7 @@ import {
   EXPO_RECEIPTS_URL,
   EXPO_SEND_URL,
   ExpoRequestError,
+  MAX_IDS_PER_RECEIPTS,
   type ExpoMessage,
 } from './expo-push.ts';
 
@@ -175,6 +176,48 @@ describe('Expo push client', () => {
       expect(err).toBeInstanceOf(ExpoRequestError);
       expect((err as ExpoRequestError).code).toBe(code);
     });
+  });
+});
+
+describe('answers are read with a size cap (security review F11)', () => {
+  it('stops reading an oversized answer instead of buffering it', async () => {
+    const chunk = new Uint8Array(64 * 1024).fill(0x20); // spaces: valid JSON padding
+    let sent = 0;
+    const huge = new Response(
+      new ReadableStream<Uint8Array>({
+        pull(c) {
+          // Ends after 8 MB with a valid answer, so a client without a cap would accept it.
+          if (sent >= 8 * 1024 * 1024) {
+            c.enqueue(new TextEncoder().encode('{"data":[{"status":"ok","id":"a"}]}'));
+            c.close();
+            return;
+          }
+          sent += chunk.byteLength;
+          c.enqueue(chunk);
+        },
+      }),
+    );
+    const { fetcher } = scripted([huge]);
+    expect(await createExpoPush({ fetcher }).send([msg(1)])).toEqual([
+      { status: 'error', error: 'bad_response' },
+    ]);
+    expect(sent).toBeLessThan(2 * 1024 * 1024);
+  });
+
+  it('still accepts a full answer: 1,000 receipts, each with a long error', async () => {
+    const ids = Array.from({ length: MAX_IDS_PER_RECEIPTS }, (_, i) => String(i).padStart(36, '0'));
+    const receipt = {
+      status: 'error',
+      message: 'x'.repeat(300),
+      details: {
+        error: 'DeviceNotRegistered',
+        expoPushToken: `ExponentPushToken[${'x'.repeat(22)}]`,
+      },
+    };
+    const { fetcher } = scripted([
+      json({ data: Object.fromEntries(ids.map((id) => [id, receipt])) }),
+    ]);
+    expect((await createExpoPush({ fetcher }).getReceipts(ids)).size).toBe(MAX_IDS_PER_RECEIPTS);
   });
 });
 

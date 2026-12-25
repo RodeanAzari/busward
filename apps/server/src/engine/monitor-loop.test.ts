@@ -294,6 +294,38 @@ describe.skipIf(testDatabaseUrl === undefined)(
       });
     });
 
+    it('a position over 24 h old goes within one tick, even when ended trips cannot be cleaned up (F9)', async () => {
+      const addPosition = (id: string, receivedAt: string) =>
+        pool.query(
+          `insert into trip_positions (plan_id, device_id, lat, lon, accuracy_m, recorded_at,
+             received_at) values ($1, $2, 43, -81, 10, $3, $3)`,
+          [id, dev.id, receivedAt],
+        );
+      // Both commutes are still monitored, so only the age rule can delete their positions, and
+      // the unreadable arrival makes the ended-trip clean-up throw.
+      const other = await pool.query<{ id: string }>(
+        `update commute_plans set kind = 'outbound', state = 'PLANNED',
+             service_date = service_date + 7,
+             plan = '{"primary":{"doorArrivalAt":"bad"}}'
+          where device_id = $1 and kind = 'return' returning id`,
+        [dev.id],
+      );
+      const otherId = other.rows[0]?.id;
+      if (otherId === undefined) throw new Error('no return plan');
+      try {
+        await addPosition(planId, '2026-11-30T12:59:59Z');
+        await addPosition(otherId, '2026-11-30T13:00:01Z');
+        await ticks('13:00:00', '13:00:00');
+        const left = await pool.query<{ plan_id: string }>(
+          'select plan_id from trip_positions where plan_id = any($1)',
+          [[planId, otherId]],
+        );
+        expect(left.rows).toEqual([{ plan_id: otherId }]);
+      } finally {
+        await pool.query('delete from commute_plans where id = $1', [otherId]);
+      }
+    });
+
     it('a restart mid-commute resumes from the database: no repeat, nothing missed', async () => {
       const first = await ticks('13:00:00', '13:35:00');
       const after = await ticks('13:38:00', '14:00:00', newMonitor()); // new process, 3 min gap
