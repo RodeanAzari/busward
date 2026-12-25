@@ -80,6 +80,15 @@ automatically). A reference like "CLAUDE.md §5.5" in code or docs means §5.5 o
   then move the main checkout. No preview builds unless the founders ask.
 - The machine runs several agents at once; heavy test runs can time out (see failure modes).
 
+## Private files
+
+The repo is meant to be public. These stay on the founders' machines, git-ignored, with a copy in
+`~/busward-private/`: `docs/` PROGRESS, FOUNDER_TODO, OPEN_QUESTIONS, SERVICES, SECURITY_REVIEW,
+STORE_LISTING and REVIEW_NOTES; the real timetable in `data/fixtures/timetables/` and the five tests
+that spell it out. **Copy them into every worktree** (`cp -rn ~/busward-private/. .`), or the import
+tests silently do not run. After editing one, copy it back. Never commit one, and keep founder
+business, personal details and open security gaps out of commits, PRs and public docs.
+
 ## The old name
 
 The product was "Bustle" until 2026-12-25. These live identifiers keep it, because changing them breaks

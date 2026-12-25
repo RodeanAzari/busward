@@ -45,3 +45,24 @@ google-services.json
 data/map/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# Private to the founders: kept on their machines only (CLAUDE.md "Private files")
+docs/FOUNDER_TODO.md
+docs/PROGRESS.md
+docs/OPEN_QUESTIONS.md
+docs/SERVICES.md
+docs/SECURITY_REVIEW.md
+docs/STORE_LISTING.md
+docs/REVIEW_NOTES.md
+# A real student's timetable, and the tests that spell it out
+data/fixtures/timetables/
+apps/mobile/src/timetable/draft-my-schedule.test.ts
+apps/mobile/src/timetable/to-items.test.ts
+apps/mobile/src/timetable/read.test.ts
+apps/mobile/src/timetable/pdf/class-list.test.ts
+apps/mobile/src/timetable/pdf/timetable-pdf.test.ts
+# Saved university pages in the root folder
+/*.mht
+/*.htm
+/*.pdf
+/*.webp

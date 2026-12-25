@@ -5,8 +5,8 @@
 <h1 align="center">Busward</h1>
 
 <p align="center">
-  A commute alarm for students who take the bus to Western University in London, Ontario.<br>
-  Add your classes once. Your phone tells you when to leave.
+  A transit bus app with class schedule integration for Western University students in London, Ontario.<br>
+  Add your classes once. Busward plans your trips, follows your bus and tells you when to leave.
 </p>
 
 ---
@@ -28,9 +28,8 @@ _The app's own screens, rendered in a browser with a made-up student and bus dat
 
 ## Status
 
-Not in the app stores yet. The app runs as an Android development build, and the server is live. An
-iPhone build waits on an Apple Developer account. [`docs/PROGRESS.md`](docs/PROGRESS.md) has the
-current state, and [`docs/FOUNDER_TODO.md`](docs/FOUNDER_TODO.md) lists what is left before launch.
+In development. The server is live and the Android app runs as a development build. It is not in the
+app stores yet, and an iPhone version is planned.
 
 ## What it does
 
@@ -122,7 +121,7 @@ Run these before every commit:
 pnpm typecheck && pnpm lint && pnpm test
 ```
 
-The database tests use `TEST_DATABASE_URL` from `.env` and are skipped without it. Before a merge,
+The database tests use `TEST_DATABASE_URL` from `.env` and are skipped without it. The tests that read a real student's timetable are private and not in this repo. Before a merge,
 `pnpm audit --audit-level high` and a gitleaks scan must pass too.
 
 ## Privacy
@@ -130,8 +129,7 @@ The database tests use `TEST_DATABASE_URL` from `.env` and are skipped without i
 There is no account, and Busward does not ask for your name, email or student number. It stores your
 bus stop, not your address. Location is optional, is used only while the app is open, and the last
 position is deleted when the trip ends. You can export or delete your data from the app. There are no
-analytics or advertising trackers. The full rules are in [`docs/SPEC.md`](docs/SPEC.md) §9 and §10,
-and the latest review is in [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md).
+analytics or advertising trackers. The full rules are in [`docs/SPEC.md`](docs/SPEC.md) §9 and §10.
 
 ## Documentation
 
@@ -142,7 +140,6 @@ and the latest review is in [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md)
 | [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) | Milestones and what counts as done |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | What was decided, when and why |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Colours, type and components |
-| [`docs/SERVICES.md`](docs/SERVICES.md) | Outside services and who holds each account |
 
 ## Data and credits
 

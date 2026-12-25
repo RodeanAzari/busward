@@ -2341,3 +2341,8 @@ name changed in the app, server texts, packages (`@busward/*`), site, docs and t
 entries here keep the old name. Live identifiers keep it too (CLAUDE.md "The old name"): changing
 them would disconnect installed apps or need a new server, Expo project or build. The label under
 the phone's icon changes with the next build.
+
+**2026-12-25: The repo is prepared to be public (founder decision).** Founder task lists, account and
+service notes, the security review, store drafts and a real student's timetable (with the five tests
+that spell it out) are no longer in the repo; the founders keep them privately. CI therefore no longer
+tests the import against a real timetable: run those tests locally before merging changes to it.
