@@ -118,14 +118,14 @@ colours above (home stop: white with an `accent` ring; campus stop: `tagBg` with
 ```
 First launch:  Welcome → Home stop → Upload timetable → Check classes → Turn on alerts → Today
 
-Tabs:          Today · Schedule · (Map, from Phase 2) · Stops · Settings
+Tabs:          Today · Schedule · Map · Stops · Settings
 
 Today    → Trip → Missed bus
-                → Where's my bus (P2) → Map (P2)
                 → Coffee list (P2) → Trip with coffee
                 → Start trip (P3) → Ride permission → Walking → On the bus → Arrived
          → "Where to?" (P2) → Plan → Options → Planned trip
          → Ad banner (after F15) → Partner deal
+Map      → Where's my bus
 Schedule → Food list (P2) → Lunch added
          → New timetable → Upload timetable
 Settings → Commute insights (P2)
@@ -142,9 +142,9 @@ Phase 1 is the launch build. "Later parts" must not appear at launch.
 | 03 | `03-upload-timetable` | 1 | — |
 | 04 | `04-check-classes` | 1 | — |
 | 05 | `05-turn-on-alerts` | 1 | — |
-| 06 | `06-today` | 1 | "Where to?" bar (P2); coffee card (P2); ad banner (after F15); Map tab (P2) |
+| 06 | `06-today` | 1 | "Where to?" bar (P2); coffee card (P2); ad banner (after F15) |
 | 07 | `07-trip` | 1 | "Where's my bus?" and "Add a coffee stop" (P2); reliability card (P2); "Start trip" (P3). At launch the main action is "I missed it" |
-| 08 | `08-wheres-my-bus` | 2 | "Riders reported" card (P2 full-bus reports) |
+| 08 | `08-wheres-my-bus` | 1 (built in P2, ships at launch) | "Riders reported" card (P2 full-bus reports) |
 | 09 | `09-missed-bus` | 1 | "Where's the 8:55?" (P2) |
 | 10 | `10-stops` | 1 | Reliability and "often full" notes, "Report a full bus", "Where's my bus?" (P2) |
 | 11 | `11-settings` | 1 | Food and coffee toggle, insights (P2); the night-before summary toggle is not built (dropped 2026-12-08); Ride mode (P3) |

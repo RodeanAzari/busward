@@ -89,16 +89,74 @@ const alerts = {
   ],
 };
 
+/** The trips of today/fixtures.ts `primary` and `backup`. */
+export const BUS = '2314125';
+export const BACKUP_BUS = '2314126';
+const departs = (live: boolean) => ({
+  at: `${DATE}T13:40:00Z`,
+  scheduled_at: `${DATE}T13:40:00Z`,
+  live,
+});
+
+/** The bus 10 s old at the frame, 3 stops away. */
+const liveBus = (at: string) => ({
+  as_of: at,
+  vehicle: {
+    lat: 43.0,
+    lon: -81.19,
+    bearing: null,
+    recorded_at: at,
+    age_seconds: 10,
+    status: 'on_this_trip',
+  },
+  reason: null,
+  progress: {
+    boarding: 'upcoming',
+    departure: departs(true),
+    stops_away: 3,
+    next_stop_id: 'RICHKIN2',
+    stops: null,
+  },
+});
+
+/** A bus as the server answers with no live feed: route and timetable only. */
+const route = (tripId: string) => ({
+  as_of: ANCHOR,
+  trip: {
+    trip_id: tripId,
+    route_id: '02',
+    route_short_name: '2',
+    service_date: DATE,
+    from_stop_id: HOME,
+    to_stop_id: CAMPUS,
+    path: [
+      { stop_id: HOME, lat: 43.0, lon: -81.2 },
+      { stop_id: CAMPUS, lat: 43.01, lon: -81.27 },
+    ],
+    shape: null,
+  },
+  vehicle: null,
+  reason: 'feed_unavailable',
+  progress: {
+    boarding: 'upcoming',
+    departure: departs(false),
+    stops_away: null,
+    next_stop_id: null,
+    stops: null,
+  },
+});
+
 const frame = (at: string, today: unknown) => ({
   at,
   today,
   departures: { [HOME]: departures },
   alerts,
+  vehicles: { [BUS]: liveBus(at) },
 });
 
 export function demoRecording(over: Record<string, unknown> = {}): DemoData {
   return DemoData.parse({
-    version: 2,
+    version: 3,
     source: {
       fixture: 'ltc/2026-11-26',
       captured_at: `${DATE}T13:20:00Z`,
@@ -122,6 +180,7 @@ export function demoRecording(over: Record<string, unknown> = {}): DemoData {
         { stop_id: CAMPUS, code: '2345', name: 'Natural Science', lat: 43.01, lon: -81.27 },
       ],
     },
+    trips: { [BUS]: route(BUS), [BACKUP_BUS]: route(BACKUP_BUS) },
     frames: [
       frame(FRAME_ATS[0], todayResponse([outbound(), returnTrip()])),
       frame(FRAME_ATS[1], todayResponse([outbound({ monitor: monitorOf() }), returnTrip()])),

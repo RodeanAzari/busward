@@ -5,10 +5,11 @@ import { sendFeedback } from '../api/feedback';
 import { addSkip, getSkips, removeSkip } from '../api/schedule';
 import { exportMyData, pause } from '../api/settings-api';
 import { getAlerts, getDepartures } from '../api/stops';
+import { getPlanVehicle, getTripVehicle } from '../api/vehicle';
 import { formatClock } from '../today/time';
-import { backup, HOME, ITEM_ID, PLAN_ID, primary, RETURN_ID } from '../today/fixtures';
+import { backup, CAMPUS, HOME, ITEM_ID, PLAN_ID, primary, RETURN_ID } from '../today/fixtures';
 import { createDemoClient } from './client';
-import { ANCHOR, demoRecording, OTHER_STOP } from './fixtures';
+import { ANCHOR, BACKUP_BUS, BUS, demoRecording, OTHER_STOP } from './fixtures';
 import { demoShift } from './shift';
 
 // The demo client answers every route the screens use from the shifted recording, and never
@@ -117,6 +118,60 @@ describe('demo client: other reads', () => {
   it('refuses export the way the server refuses an unknown route', async () => {
     const { api } = setup();
     await expect(exportMyData(api)).rejects.toMatchObject({ kind: 'http', code: 'not_in_demo' });
+  });
+});
+
+describe('demo client: the bus on the map', () => {
+  const leg = {
+    trip_id: BUS,
+    service_date: '2026-12-07',
+    from_stop_id: HOME,
+    to_stop_id: CAMPUS,
+  };
+
+  it('answers the map with the recorded bus and its route, moved to the viewer’s time', async () => {
+    const { api } = setup();
+    const answer = await getTripVehicle(api, leg);
+    expect(answer.trip?.path.map((p) => p.stop_id)).toEqual([HOME, CAMPUS]);
+    expect(answer.trip?.service_date).toBe('2026-12-07');
+    expect(answer.vehicle?.status).toBe('on_this_trip');
+    expect(answer.progress?.stops_away).toBe(3);
+    expect(answer.progress?.departure?.at).toBe(moved('2026-11-26T13:40:00Z'));
+  });
+
+  it('ages the position by the time since its frame', async () => {
+    const { api, advance } = setup();
+    expect((await getTripVehicle(api, leg)).vehicle?.age_seconds).toBe(10);
+    advance(45_000);
+    expect((await getTripVehicle(api, leg)).vehicle?.age_seconds).toBe(55);
+  });
+
+  it('stops claiming a live bus 120 s after the last frame (§4.1), and keeps the route', async () => {
+    const { api, advance } = setup();
+    advance(14 * MIN); // the last frame is at 12 min
+    expect((await getTripVehicle(api, leg)).vehicle).not.toBeNull();
+    advance(1000);
+    const after = await getTripVehicle(api, leg);
+    expect(after.vehicle).toBeNull();
+    expect(after.progress?.departure?.live).toBe(false);
+    expect(after.progress?.stops_away).toBeNull();
+    expect(after.trip?.path).toHaveLength(2);
+  });
+
+  it('"Where’s my bus" follows Today: the backup’s bus after "I missed it"', async () => {
+    const { api } = setup();
+    const before = await getPlanVehicle(api, PLAN_ID);
+    expect(before).toMatchObject({ plan_id: PLAN_ID, trip: { trip_id: BUS } });
+    await api.reportMissed(PLAN_ID);
+    expect((await getPlanVehicle(api, PLAN_ID)).trip?.trip_id).toBe(BACKUP_BUS);
+  });
+
+  it('refuses a bus, a commute or a trip home it has no answer for, as the server does', async () => {
+    const { api } = setup();
+    const refused = { kind: 'http', status: 404 };
+    await expect(getTripVehicle(api, { ...leg, trip_id: '1' })).rejects.toMatchObject(refused);
+    await expect(getPlanVehicle(api, ITEM_ID)).rejects.toMatchObject(refused);
+    await expect(getPlanVehicle(api, RETURN_ID)).rejects.toMatchObject(refused);
   });
 });
 

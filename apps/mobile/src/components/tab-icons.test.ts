@@ -65,14 +65,12 @@ describe('tab icons (DESIGN.md, design/screens)', () => {
     for (const route of routes) expect(tabIconFor(route ?? ''), route).not.toBeNull();
   });
 
-  // CLAUDE.md §1: Map is Phase 2, so it may show only in development builds.
-  it('gates Map, and only Map, to development builds', () => {
-    const layout = read('../app/(tabs)/_layout.tsx');
-    const blocks = layout.split('<Tabs.Screen').slice(1);
-    const gated = blocks.filter((block) => block.includes('...devOnlyTab(__DEV__)'));
-    expect(gated).toHaveLength(1);
-    expect(gated[0]).toMatch(/^\s+name="map"/);
-    expect(layout).not.toMatch(/href:/);
+  // The live map ships at launch (DECISIONS 2026-12-25). `href: null` would hide a tab, and a
+  // `__DEV__` branch would leave the screen out of a release build only, where no test looks.
+  it('shows every tab, and the bus screen Map opens, in release builds', () => {
+    for (const file of ['(tabs)/_layout.tsx', '(tabs)/map.tsx', 'bus/[id].tsx']) {
+      expect(read(`../app/${file}`), file).not.toMatch(/__DEV__|href:|Redirect/);
+    }
   });
 
   it('has no icon for an unknown route, including inherited object keys', () => {

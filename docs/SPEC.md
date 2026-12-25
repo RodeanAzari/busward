@@ -97,7 +97,8 @@ three phases so the launch build stays small and collects no location on our ser
 **Phase 2 notes**
 
 - **Reliability stats** need weeks of logged data, so the logger ships on day 1 (§4.4).
-- **Live map (F3)** is a main tab (Today, Schedule, Map, Stops, Settings). It shows the
+- **Live map (F3)** is a main tab (Today, Schedule, Map, Stops, Settings) and ships at launch
+  (founder decision 2026-12-25). It shows the
   student's bus, route, stops and campus building, with filter chips for "My bus", "My stops"
   and "Coffee". It is not a city-wide all-routes map. The maps provider needs founder approval
   (cost and data terms).
@@ -633,8 +634,9 @@ have the final policy reviewed.
 2. **Home stop, not home address.** For class commutes we store a stop ID the user chose, not
    an address. Addresses typed into the planner are resolved and not kept on the server.
 3. **Location is used for trips, explained first, and never for ads.** Launch: optional,
-   foreground only, coordinates stay on the device. From Phase 2 the live map and planner use
-   location while the app is open. Ride mode (§2.4) is on by default once location is granted
+   foreground only, coordinates stay on the device. The live map shows the
+   student's position on the phone only; from Phase 2 the planner uses location while the app is
+   open. Ride mode (§2.4) is on by default once location is granted
    and collects only inside a window around a trip. Between the classes of a campus block
    (from the start of its first class, app open) the phone may check where the student is to
    offer the bus to the next class; coordinates stay on the phone and the server receives only
@@ -669,15 +671,15 @@ have the final policy reviewed.
 | In-app choices (skips, backups taken) — Phase 2 | Personalisation (F6) | Same as device |
 | Location during trip windows (Ride mode) — Phase 3 | Boarding detection, on-trip alerts, missed-bus detection, better bus positions | Raw points deleted within 24 h; the walking minutes worked out from them cleared when the trip ends (2026-12-25); only anonymous bus observations are kept |
 | Stops near the student before a class ("next class from here", 2026-12-08, 2026-12-09) | Offer the bus to a later class from where the student is; skip the trip home when the student is away from campus after the block's last class has started | Coordinates never leave the phone; the stop IDs and walking minutes sent are used for the request and not stored or logged |
-| Current position for map and planner — Phase 2 | Show the student on the map; plan from where they are | Used for the request and not stored |
+| Current position on the live map | Show the student on the map and how far their bus is | On the phone only; never sent |
+| Current position for the planner — Phase 2 | Plan from where they are | Used for the request and not stored |
 | Planner addresses — Phase 2 | Resolve a typed address to a place | Sent to the geocoding provider; not stored on our server; recents stay on the device |
 | Learned walking speed and habits — Phase 3 | Personalisation (F6) | On the device where possible; any server copy until deletion |
 | Ad and deal totals (shown, taps, code reveals) — with §2.6 | Report to partners, bill campaigns | Aggregates only; never stored per device |
 | Food-prompt answers and favourite places — Phase 2 | Tune coffee and food suggestions (F15) | On the device only |
 | Shared arrival links and friend connections — Phases 2–3 | Social coordination (F14) | Links expire when the trip ends; friend lists need a founder-approved design first |
 
-Labels default to the course code. A setting lets the user keep labels on the device only and
-send the server "Class" instead.
+Labels default to the course code.
 
 **Rules for code**
 - A new data field requires founder approval and an update to this table, the privacy policy,
@@ -685,9 +687,9 @@ send the server "Class" instead.
 - Nightly job enforces every retention period above. It has tests.
 - Push payloads carry no more than what appears on the lock screen.
 - No third party may receive user data except: the push provider (token + message), the crash
-  reporter (scrubbed diagnostics) and, from Phase 2, the founder-approved maps and geocoding
-  providers (map tiles for the viewed area; typed addresses, sent from our server without any
-  device identifier). Each one is named in the privacy policy.
+  reporter (scrubbed diagnostics) and, from Phase 2, the founder-approved geocoding provider
+  (typed addresses, sent from our server without any device identifier). Each one is named in
+  the privacy policy. Map tiles come from our own server, so no map provider sees a student.
 - Before any build with Ride mode or friends features is submitted, the privacy policy and both
   store privacy forms must be updated (location and contacts-like data change the answers).
 - Users are assumed to be adults or near-adults; the app is not directed at children. Set store
@@ -991,7 +993,7 @@ https://support.google.com/googleplay/android-developer/answer/9514050 (governme
 | Apple App Privacy | User content, identifiers, diagnostics | Add precise location; consider search history | Add advertising data only if anything per-user is collected (it should not be) | Location linked to the device for app functionality |
 | Google Data safety | Same three categories | Add location (collected, not shared for ads); name providers | Declare ads | Add background location if the "Always" level ships |
 | Google declarations | Government information | No new ones | "Contains ads" | Foreground-service (location) declaration; background-location form, in-app disclosure and demo video for "Always" |
-| Apple review notes | Demo mode | How to try the planner and map | Where paid items appear and how they are labelled | Why location is needed, how to see boarding detection in demo mode |
+| Apple review notes | Demo mode, including the map | How to try the planner | Where paid items appear and how they are labelled | Why location is needed, how to see boarding detection in demo mode |
 | Ratings questionnaires | Complete | No change | Redo both (advertising) | No change |
 | Privacy policy | Published | Add location use and providers | Add partners and ads | Add trip-window location and retention |
 
@@ -1085,8 +1087,8 @@ degraded-mode labelling, delete my data, demo mode.
   Native components on theme tokens. They are fixed 390×844 mock-ups: the real app must
   respect safe areas, scroll when content is long, and survive large text sizes.
 - **The screens show all three phases at once.** `docs/DESIGN.md` marks, for each screen and
-  for parts of screens, the phase it belongs to. At launch: four tabs (Today, Schedule, Stops,
-  Settings; Map joins in Phase 2), and Today has no "Where to?" bar, coffee card or ad banner.
+  for parts of screens, the phase it belongs to. At launch: five tabs (Today, Schedule, Map,
+  Stops, Settings), and Today has no "Where to?" bar, coffee card or ad banner.
 - Everything in square brackets, every time, name and statistic in the screens is sample
   content. None of it may ship (§12.0).
 - Several launch screens are not designed (manual class entry, building picker, pause and skip
