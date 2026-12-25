@@ -10,8 +10,9 @@ changes on the phone and approved them. **Next, in this order (founder, 2026-12-
    long it took), and a founder reads the words on the Stops rows and the trip screen on a weekday
    from 12-28. Weekends, 12-25, 12-31 and 01-01 show none by design; demo mode has none. Recheck the
    figures after two January class weeks.
-2. **Security review findings** (`docs/SECURITY_REVIEW.md`): F6, F7 and F8 are fixed but not
-   deployed; after deploying, open the Map tab on the phone once (map answers are now capped). Open:
+2. **Security review findings** (`docs/SECURITY_REVIEW.md`): F6 (#130), then F7 and F8 (#131)
+   are fixed; merge in that order, then deploy from a clean worktree with `data/map` copied in (the
+   main checkout holds the founder's personal files). After deploying, open the Map tab on the phone once (map answers are now capped). Open:
    F5 (`pnpm audit` fails; add it to the local merge checks), F9, F11, F12, and F10, which needs a
    founder (walking minutes kept 30 days: delete or disclose).
 3. **Waiting on a founder:** Maestro flows (`sudo usermod -aG kvm $USER`, then restart WSL);
