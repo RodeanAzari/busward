@@ -2311,3 +2311,11 @@ once the monitor moves the student to another bus, and the app stops offering th
 its leave time (less any weather walking time) has passed. Cancelled and skipped buses show no past
 lateness. Lateness at the campus stop is the bus's departure there, so at a timed wait it reads low.
 The words in the app are Claude's and need a founder's review.
+
+**2026-12-25: Map answers capped, IPv6 limited by /64 (security review F7, F8).** This changes
+"Serving" in DECISIONS 2026-12-07 "Map": no map answer is larger than 256 kB. A request for more,
+including one with no `Range`, an unreadable one or an old `If-Range`, gets 416 `range_too_large`
+instead of the whole 12.7 MB file. MapLibre Native asks for one tile or directory at a time with a
+closed range (its Android and iOS sources, read 2026-12-25); the largest tile in build 20261206 is
+125 kB and the largest font block 138 kB. Check both again when the tiles are rebuilt. Per-IP limits
+count an IPv6 /64 as one client, so people sharing a network share a limit, as they do on IPv4.

@@ -1,17 +1,20 @@
 # Progress
 
-## Start here (2026-12-24)
+## Start here (2026-12-25)
 
-The launch gaps (#114–#122) are merged and deployed (Fly version 19). The founder tried the app
+The launch gaps (#114–#122) are merged and deployed. The founder tried the app
 changes on the phone and approved them. **Next, in this order (founder, 2026-12-23):**
 
-1. **Reliability stats (P2-1) are built, not yet deployed** (DECISIONS 2026-12-24, both entries).
-   Deploying runs migration 0009 and counts once at startup: check the "reliability counted at
-   startup" log line (groups above 0) and how long it took. Then a founder reviews the words on the
-   Stops rows and the trip screen on a weekday; weekends and holidays (next: 12-25, 12-31, 01-01)
-   show none by design, and demo mode has none. Recheck the figures after two January class weeks.
-2. **Refresh `docs/SECURITY_REVIEW.md`** (a launch gate, last run 2026-12-07 at `19dc044`): check
-   whether F1-F4 are fixed, and cover location, the map and crash reports, added since.
+1. **Reliability stats (P2-1) are deployed** (Fly version 20, 2026-12-25; DECISIONS 2026-12-24, both
+   entries). Still to check: the "reliability counted at startup" log line (groups above 0, and how
+   long it took), and a founder reads the words on the Stops rows and the trip screen on a weekday
+   from 12-28. Weekends, 12-25, 12-31 and 01-01 show none by design; demo mode has none. Recheck the
+   figures after two January class weeks.
+2. **Security review findings** (`docs/SECURITY_REVIEW.md`): F6 (#130), then F7 and F8 (#131)
+   are fixed; merge in that order, then deploy from a clean worktree with `data/map` copied in (the
+   main checkout holds the founder's personal files). After deploying, open the Map tab on the phone once (map answers are now capped). Open:
+   F5 (`pnpm audit` fails; add it to the local merge checks), F9, F11, F12, and F10, which needs a
+   founder (walking minutes kept 30 days: delete or disclose).
 3. **Waiting on a founder:** Maestro flows (`sudo usermod -aG kvm $USER`, then restart WSL);
    checking a real crash reaches Sentry (account); iOS build (Apple account).
 
@@ -121,7 +124,7 @@ there and do each step's **Then**. Background: `OPEN_QUESTIONS.md`, `SECURITY_RE
   search, large text, screen readers, Hermes `Intl` time zones, tab icons and the 16 KB
   page-size check. `SYSTEM_ALERT_WINDOW` and storage permissions are blocked in config but no
   build has them blocked yet; `VIBRATE` stays until a build shows leave alerts vibrate without it.
-- `pnpm audit`: 3 moderate advisories in dev-only tools; CI fails only on high or critical.
+- `pnpm audit --audit-level high` fails (2 high, in code the app does not import): F5.
 
 ## Next steps
 

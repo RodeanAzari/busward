@@ -53,6 +53,14 @@ export function isGlyphRange(name: string): boolean {
 
 const DAY_SECONDS = 86_400;
 
+/**
+ * The most one answer sends, so the per-IP request limit also bounds bandwidth (security review
+ * F7). MapLibre asks for one tile or directory at a time, always with a closed Range (Android and
+ * iOS sources read 2026-12-25). Largest in the 20261206 build: a tile of 125 kB, a font block of
+ * 138 kB. If a new build has a bigger one, that request answers 416 and the tile stays blank.
+ */
+export const MAX_RESPONSE_BYTES = 256 * 1024;
+
 async function sendFile(
   reply: FastifyReply,
   path: string,
@@ -80,6 +88,14 @@ async function sendFile(
   if (range === 'unsatisfiable') {
     void reply.header('content-range', `bytes */${String(size)}`);
     throw new ApiError(416, 'range_not_satisfiable', 'Range not satisfiable');
+  }
+  if ((range === null ? size : range.end - range.start + 1) > MAX_RESPONSE_BYTES) {
+    void reply.header('content-range', `bytes */${String(size)}`);
+    throw new ApiError(
+      416,
+      'range_too_large',
+      `Ask for at most ${String(MAX_RESPONSE_BYTES)} bytes at a time with a Range header`,
+    );
   }
   void reply.type(contentType);
   if (range === null) {

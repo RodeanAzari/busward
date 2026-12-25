@@ -2,6 +2,7 @@ import pg from 'pg';
 import { describe, expect, it } from 'vitest';
 import { systemClock } from '@bustle/shared';
 import { buildApp } from '../app.ts';
+import { limitKey } from './client-ip.ts';
 import { LIMITS } from './rate-limit.ts';
 
 // Every request on Fly arrives from fly-proxy, so all clients share this peer address.
@@ -40,7 +41,35 @@ async function exhaust(a: App, header?: string, remoteAddress = PROXY): Promise<
   expect((await health(a, header, remoteAddress)).statusCode).toBe(429);
 }
 
+describe('limitKey', () => {
+  it.each([
+    ['203.0.113.5', '203.0.113.5'],
+    ['2001:db8:1:2:3:4:5:6', '2001:db8:1:2::/64'],
+    ['2001:0DB8:0001:0002::9', '2001:db8:1:2::/64'],
+    ['2001:db8::1', '2001:db8:0:0::/64'],
+    ['2001:db8:1::', '2001:db8:1:0::/64'],
+    ['::1', '0:0:0:0::/64'],
+    ['fe80::1%eth0', 'fe80:0:0:0::/64'],
+    // IPv4 written as IPv6 must not put every IPv4 client under one key.
+    ['::ffff:203.0.113.5', '203.0.113.5'],
+    ['::ffff:cb00:7105', '203.0.113.5'],
+    ['not-an-ip', 'not-an-ip'],
+  ])('%s → %s', (ip, key) => {
+    expect(limitKey(ip)).toBe(key);
+  });
+});
+
 describe('per-IP rate limits behind a proxy (§10.3)', () => {
+  it('a new IPv6 address in the same /64 is the same client (F8)', async () => {
+    const a = app(true);
+    for (let i = 0; i < LIMITS.ip.max; i++) {
+      const address = `2001:db8:1:2::${(i + 1).toString(16)}`;
+      expect((await health(a, address)).statusCode).toBe(200);
+    }
+    expect((await health(a, '2001:db8:1:2:ffff::1')).statusCode).toBe(429);
+    expect((await health(a, '2001:db8:1:3::1')).statusCode).toBe(200);
+  });
+
   it('when trusted, two clients behind the same proxy get separate limits', async () => {
     const a = app(true);
     await exhaust(a, '203.0.113.5');
