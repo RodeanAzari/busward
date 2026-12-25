@@ -127,6 +127,7 @@ describe.skipIf(testDatabaseUrl === undefined)('GET /v1/departures', { timeout: 
         time_source: 'scheduled',
         status: 'scheduled',
         delay_minutes: null,
+        reliability: null,
       },
       expect.objectContaining({ trip_id: '2314132', expected_at: '2026-11-30T13:18:00Z' }),
     ]);

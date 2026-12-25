@@ -677,6 +677,30 @@ const enStrings = {
     saving: 'Saving…',
     saveFailed: 'Could not save your stops. Check your connection and try again.',
   },
+  // P2-1: how past buses ran at this stop and hour on weekdays. Rough words, never a percentage.
+  reliability: {
+    title: 'This bus, lately',
+    row: {
+      rarely: 'Rarely over 5 min late',
+      oneInTen: 'Over 5 min late about 1 time in 10',
+      oneInFive: 'Over 5 min late about 1 time in 5',
+      oneInThree: 'Over 5 min late about 1 time in 3',
+      half: 'Over 5 min late about half the time',
+      most: 'Over 5 min late more than half the time',
+    },
+    card: {
+      rarely: '{route} is rarely over 5 min late at this hour.',
+      oneInTen: '{route} is over 5 min late about 1 time in 10 at this hour.',
+      oneInFive: '{route} is over 5 min late about 1 time in 5 at this hour.',
+      oneInThree: '{route} is over 5 min late about 1 time in 3 at this hour.',
+      half: '{route} is over 5 min late about half the time at this hour.',
+      most: '{route} is over 5 min late more than half the time at this hour.',
+    },
+    basis: 'At your stop, on {days} recent weekdays',
+    earlierTitle: 'An earlier bus is safer',
+    earlierBus:
+      'At this hour, at least 1 bus in 5 has reached campus too late for the start of class. The {time} gets there earlier: leave at {leave} (timetable times).',
+  },
   settings: {
     title: 'Settings',
     timing: 'Timing',

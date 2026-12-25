@@ -5,11 +5,11 @@
 The launch gaps (#114–#122) are merged and deployed (Fly version 19). The founder tried the app
 changes on the phone and approved them. **Next, in this order (founder, 2026-12-23):**
 
-1. **Build reliability stats (P2-1).** The founder approved the rule on 2026-12-24. The design is
-   settled and tested on real data: DECISIONS 2026-12-24 "Reliability figures". No code yet. Order:
-   migration and nightly job, lookup in `/departures` and `/today`, words on `10-stops` rows and a
-   "This bus, lately" card on `07-trip`, then the earlier-bus advice. Recheck the figures after two
-   January class weeks.
+1. **Reliability stats (P2-1) are built, not yet deployed** (DECISIONS 2026-12-24, both entries).
+   Deploying runs migration 0009 and counts once at startup: check the "reliability counted at
+   startup" log line (groups above 0) and how long it took. Then a founder reviews the words on the
+   Stops rows and the trip screen on a weekday; weekends and holidays (next: 12-25, 12-31, 01-01)
+   show none by design, and demo mode has none. Recheck the figures after two January class weeks.
 2. **Refresh `docs/SECURITY_REVIEW.md`** (a launch gate, last run 2026-12-07 at `19dc044`): check
    whether F1-F4 are fixed, and cover location, the map and crash reports, added since.
 3. **Waiting on a founder:** Maestro flows (`sudo usermod -aG kvm $USER`, then restart WSL);

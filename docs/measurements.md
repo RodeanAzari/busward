@@ -96,3 +96,7 @@ ending 21:00 1 %, 22:00 22 %; Saturday 21:00 13 %, 22:00 30 %; Sunday 19:00 10 %
   "about half" and "more than half" were then late 8, 16, 28, 47 and 77 % of the time.
 - Groups where at least 20 % of past buses were over 10 min late were 6 % of all groups. Their later
   buses were over 10 min late 17 % of the time, against 2 to 3 % for the rest.
+
+**Nightly count at full size** (2026-12-24, this machine, Postgres 18, `work_mem` 4 MB): 5.3 M made-up
+observations on the real 2026-11-11 timetable, 33 weekdays counted, took 22 s and gave 49,815 groups.
+Production has not been timed yet.

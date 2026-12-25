@@ -3,6 +3,7 @@ import { DeparturesResponse } from '../../../../packages/shared/src/api';
 import {
   departureInstant,
   departureLabel,
+  latelyNote,
   realtimeNote,
   routeName,
   routesOf,
@@ -130,5 +131,19 @@ describe('routeName / realtimeNote', () => {
     expect(realtimeNote('live')).toBeNull();
     expect(realtimeNote('stale')).toMatch(/timetable/);
     expect(realtimeNote('unavailable')).toMatch(/timetable/);
+  });
+});
+
+describe('latelyNote (past lateness on a row)', () => {
+  const reliability = { late_share: 0.5, weekdays: 14 };
+  it('is shown for a bus that is coming, live or scheduled', () => {
+    expect(latelyNote(dep({ reliability }))).toBe('Over 5 min late about half the time');
+  });
+  it('is left out for a cancelled or skipped bus, and without a figure', () => {
+    for (const status of ['cancelled', 'skipped'] as const) {
+      expect(latelyNote(dep({ reliability, status, time_source: 'scheduled' }))).toBeNull();
+    }
+    expect(latelyNote(dep())).toBeNull();
+    expect(latelyNote(dep({ reliability: null }))).toBeNull();
   });
 });

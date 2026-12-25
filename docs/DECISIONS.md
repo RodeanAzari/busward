@@ -2303,3 +2303,11 @@ on real data (docs/measurements.md, "Bus observations" and "Wording and earlier-
 - **Traps:** the pool's `query_timeout` is 5 s, so the nightly job must raise it for its own query and
   set `statement_timeout`; production `work_mem` is 4 MB, so avoid `count(distinct service_date)`
   (use `bit_count(bit_or(1 << day))`). Rerun `pnpm demo:generate` after changing the responses.
+
+**2026-12-24: Reliability figures as built (P2-1).** Three details differ from the design above. The
+table stores `p80_late_secs`, not minutes, taken from the late end so that exactly 20 % counts as
+"at least 20 %". `often_late` on a `/today` commute carries the earlier-bus advice; it is left out
+once the monitor moves the student to another bus, and the app stops offering the earlier bus when
+its leave time (less any weather walking time) has passed. Cancelled and skipped buses show no past
+lateness. Lateness at the campus stop is the bus's departure there, so at a timed wait it reads low.
+The words in the app are Claude's and need a founder's review.

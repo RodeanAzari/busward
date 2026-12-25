@@ -106,6 +106,7 @@ describe.skipIf(testDatabaseUrl === undefined)('planning (Postgres)', { timeout:
         to_stop_id: 'DELAHALL',
         depart_at: '2026-12-01T13:48:00Z',
         arrive_at: '2026-12-01T14:01:00Z',
+        reliability: null,
       },
     ]);
     expect(out?.primary?.door_arrival_at).toBe('2026-12-01T14:07:00Z');

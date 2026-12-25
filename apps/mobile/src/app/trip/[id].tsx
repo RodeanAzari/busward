@@ -19,6 +19,7 @@ import {
   useConfirmSkip,
   useStopName,
 } from '../../today/parts';
+import { earlierBusText, reliabilityCard } from '../../today/reliability';
 import { missedRoute } from '../../today/routes';
 import { formatClock } from '../../today/time';
 import { tripTimeline } from '../../today/trip';
@@ -29,8 +30,7 @@ import { backupText } from '../../today/view-model';
 const s = strings.today;
 
 /**
- * Trip detail (07), Phase 1 parts only: no "Where's my bus?", coffee stop, reliability card or
- * "Start trip". At launch the main action is "I missed it". Also the (undesigned) return trip.
+ * Trip detail (07) without "Where's my bus?", coffee stop or "Start trip". At launch the main action is "I missed it". Also the (undesigned) return trip.
  */
 export default function Trip() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -58,6 +58,8 @@ export default function Trip() {
   }
 
   const bus = view.bus;
+  const lately = reliabilityCard(view);
+  const earlier = earlierBusText(view);
   const asOf = screen.kind === 'ready' ? screen.asOf : null;
   const pending = missed.isPending || skip.pending;
   const reportMissed = () => {
@@ -146,6 +148,21 @@ export default function Trip() {
           <Card>
             <Timeline items={tripTimeline(view, bus, stopName)} />
           </Card>
+          {earlier !== null && (
+            <Card>
+              <Text style={styles.cardTitle}>{strings.reliability.earlierTitle}</Text>
+              <Text style={styles.body}>{earlier}</Text>
+            </Card>
+          )}
+          {lately !== null && (
+            <Card>
+              <View accessible style={styles.lately}>
+                <Text style={styles.label}>{strings.reliability.title}</Text>
+                <Text style={styles.body}>{lately.text}</Text>
+                <Text style={styles.label}>{lately.basis}</Text>
+              </View>
+            </Card>
+          )}
           {view.backup !== null && (
             <Card>
               <Text style={styles.body}>{backupText(view.backup)}</Text>
@@ -188,4 +205,6 @@ const styles = StyleSheet.create({
   leaveTime: { ...theme.type.heroNumeral, color: c.accent },
   cardTitle: { ...theme.type.cardHeadline, color: c.ink },
   body: { ...theme.type.body, color: c.ink },
+  lately: { gap: 2 },
+  label: { ...theme.type.label, color: c.muted },
 });

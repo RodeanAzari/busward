@@ -13,6 +13,7 @@ import { LTC_FEEDS, pollerUserAgent } from './feeds/sources.ts';
 import { backfillShapes, currentFeedVersion } from './feeds/static-loader.ts';
 import { dbArchive, refreshStaticFeed } from './feeds/static-refresh.ts';
 import { runDaily } from './jobs/daily.ts';
+import { rebuildReliability, rebuildReliabilityIfEmpty } from './jobs/reliability.ts';
 import { enforceRetention } from './jobs/retention.ts';
 import { carryOverCommutes } from './engine/carry-over.ts';
 import { createPlanner } from './engine/planner.ts';
@@ -320,6 +321,29 @@ if (config.POLLER_ENABLED && config.POLLER_CONTACT !== undefined) {
       { clock: systemClock, log, sleep: sleepUnlessStopped },
       stopPolling.signal,
     ).catch(crash),
+    // P2-1: recount how late buses run, once now if never counted, then at 04:30 Toronto.
+    rebuildReliabilityIfEmpty(pool, systemClock)
+      .then((groups) => {
+        if (groups !== null) log.info({ groups }, 'reliability counted at startup');
+      })
+      .catch((err: unknown) => {
+        log.error({ err }, 'reliability count at startup failed');
+      })
+      .then(() =>
+        runDaily(
+          'reliability',
+          Temporal.PlainTime.from('04:30'),
+          async () => {
+            log.info(
+              { groups: await rebuildReliability(pool, systemClock) },
+              'reliability counted',
+            );
+          },
+          { clock: systemClock, log, sleep: sleepUnlessStopped },
+          stopPolling.signal,
+        ),
+      )
+      .catch(crash),
     // §5.3: step every due commute every 30 s, whether or not the feed is up (§5.5).
     (async () => {
       while (!stopPolling.signal.aborted) {

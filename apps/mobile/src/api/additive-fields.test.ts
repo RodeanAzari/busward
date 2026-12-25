@@ -90,6 +90,7 @@ const answers: Record<string, unknown> = {
         time_source: 'live',
         status: 'on_time',
         delay_minutes: 2,
+        reliability: { late_share: 0.2, weekdays: 14 },
       },
     ],
   },
