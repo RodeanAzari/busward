@@ -14,8 +14,7 @@ changes on the phone and approved them. **Next, in this order (founder, 2026-12-
    2026-12-25) except F10, which needs a founder: walking minutes kept 30 days, delete (Claude's
    advice) or disclose. A founder should open the Map tab once: map answers are now capped at 256 kB.
    Deploy from a clean worktree with `data/map` copied in: the main checkout holds the founder's
-   personal files, which would go to Fly's builder. After a deploy, check the live feed with
-   `GET /v1/status` (`realtime_feed_age_seconds`): `/v1/health/feeds` says ok for the first 15 minutes.
+   personal files, which would go to Fly's builder.
 3. **Waiting on a founder:** Maestro flows (`sudo usermod -aG kvm $USER`, then restart WSL);
    checking a real crash reaches Sentry (account); iOS build (Apple account).
 
