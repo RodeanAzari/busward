@@ -208,6 +208,92 @@ describe.skipIf(testDatabaseUrl === undefined)(
       expect(push.sent[1]?.body).not.toContain('walking for');
     });
 
+    describe('a stored commute that cannot be read (security review F6)', () => {
+      /** Break this device's commute of `kind`, then add a second, healthy device. */
+      async function breakOne(kind: 'outbound' | 'return', path: string) {
+        const broken = await pool.query<{ id: string }>(
+          `update commute_plans set plan = plan #- $3::text[]
+            where device_id = $1 and kind = $2 returning id`,
+          [dev.id, kind, path],
+        );
+        const good = await createDevice(app);
+        const put = async (method: 'PUT' | 'POST', url: string, payload: object) => {
+          expect((await call(method, url, payload, good)).statusCode).toBeLessThan(300);
+        };
+        await put('PUT', '/v1/places', { places: [{ stop_id: 'RICHQUEE' }] });
+        await put('PUT', '/v1/devices/me/push-token', {
+          push_token: GOOD_TOKEN,
+          platform: 'ios',
+        });
+        await put('POST', '/v1/schedule-items', CLASS);
+        await planner.replan(good.id);
+        return broken.rows[0]?.id;
+      }
+      const GOOD_TOKEN = 'ExponentPushToken[monitor-good]';
+      function loggingMonitor() {
+        const errors: object[] = [];
+        const m = createMonitor({
+          pool,
+          timetables: createTimetables(pool),
+          campusStops: standInCampusStops(),
+          notifier: newNotifier(),
+          clock: clock.clock,
+          live: () => live,
+          log: {
+            ...silent,
+            error: (obj: object) => {
+              errors.push(obj);
+            },
+          },
+        });
+        return { m, errors };
+      }
+
+      it('is logged by id, and the other students still get their alerts', async () => {
+        const id = await breakOne('outbound', '{primary,legs}');
+        const { m, errors } = loggingMonitor();
+        expect(await ticks('13:32:30', '13:44:00', m)).toEqual([
+          '13:33:00 Leave in 10 min',
+          '13:43:00 Leave now',
+        ]);
+        expect(push.sent.every((s) => s.to === GOOD_TOKEN)).toBe(true);
+        expect(errors).toContainEqual(expect.objectContaining({ planId: id, kind: 'outbound' }));
+        // Put it out of the way of the tests after this one.
+        await pool.query('delete from commute_plans where id = $1', [id]);
+      });
+
+      it('a broken trip home does not hold up other trips home', async () => {
+        const id = await breakOne('return', '{next}');
+        const { m, errors } = loggingMonitor();
+        expect(await ticks('15:09:30', '15:10:30', m)).toEqual(['15:10:00 Buses home after class']);
+        expect(push.sent[0]?.to).toBe(GOOD_TOKEN);
+        expect(errors).toContainEqual(expect.objectContaining({ planId: id, kind: 'return' }));
+        await pool.query('delete from commute_plans where id = $1', [id]);
+      });
+
+      it('a loader that fails outright leaves the others and the position clean-up running', async () => {
+        await pool.query(
+          `insert into trip_positions (plan_id, device_id, lat, lon, accuracy_m, recorded_at,
+             received_at) values ($1, $2, 43, -81, 10, '2026-12-01T10:00Z', '2026-12-01T10:00Z')`,
+          [planId, dev.id],
+        );
+        // Only the last-bus loader reads the skips table.
+        await pool.query('alter table skips rename to gone');
+        try {
+          const { m, errors } = loggingMonitor();
+          expect(await ticks('13:33:00', '13:33:00', m)).toEqual(['13:33:00 Leave in 10 min']);
+          expect(errors).toContainEqual(expect.objectContaining({ kind: 'last_bus' }));
+          await ticks('14:30:00', '14:30:00', m); // after the planned arrival
+          const left = await pool.query('select 1 from trip_positions where plan_id = $1', [
+            planId,
+          ]);
+          expect(left.rows).toEqual([]);
+        } finally {
+          await pool.query('alter table gone rename to skips');
+        }
+      });
+    });
+
     it('a restart mid-commute resumes from the database: no repeat, nothing missed', async () => {
       const first = await ticks('13:00:00', '13:35:00');
       const after = await ticks('13:38:00', '14:00:00', newMonitor()); // new process, 3 min gap
@@ -421,7 +507,9 @@ describe.skipIf(testDatabaseUrl === undefined)(
     it('a skip landing between load and save is never overwritten', async () => {
       await ticks('13:00:00', '13:32:30');
       clock.set('2026-12-01T13:33:00Z');
-      const [loaded] = await loadDue(pool, clock.clock());
+      const [loaded] = await loadDue(pool, clock.clock(), (id, err) => {
+        throw new Error(`plan ${id} unreadable`, { cause: err });
+      });
       if (loaded === undefined) throw new Error('commute not due');
       // The skip keeps updated_at as it was (same instant under a frozen clock): only the state
       // check can tell the row changed.
