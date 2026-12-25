@@ -59,7 +59,7 @@ export function buildMapStyle(apiBaseUrl: string): StyleSpecification {
   ];
   return {
     version: 8,
-    name: 'Bustle',
+    name: 'Busward',
     glyphs: urls.glyphs,
     sources: {
       osm: {

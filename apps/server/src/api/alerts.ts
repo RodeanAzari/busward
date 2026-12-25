@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
-import { alertsFor, isActive, type AlertsFeed } from '@bustle/gtfs/rt-alerts';
-import { AlertsQuery, AlertsResponse, type Clock } from '@bustle/shared';
+import { alertsFor, isActive, type AlertsFeed } from '@busward/gtfs/rt-alerts';
+import { AlertsQuery, AlertsResponse, type Clock } from '@busward/shared';
 import { ApiError, parseRequest } from './errors.ts';
 
 export interface AlertsDeps {

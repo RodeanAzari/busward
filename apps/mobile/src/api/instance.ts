@@ -1,4 +1,4 @@
-import { Platform } from '@bustle/shared';
+import { Platform } from '@busward/shared';
 import Constants from 'expo-constants';
 import { Platform as RNPlatform } from 'react-native';
 import { appConfig } from '../config';

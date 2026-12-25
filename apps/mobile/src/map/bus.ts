@@ -1,4 +1,4 @@
-import type { TripVehicleResponse } from '@bustle/shared';
+import type { TripVehicleResponse } from '@busward/shared';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import type { LngLat } from './area';

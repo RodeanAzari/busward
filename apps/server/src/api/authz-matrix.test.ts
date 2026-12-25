@@ -15,7 +15,7 @@ import {
   SkipsResponse,
   StopsResponse,
   TodayResponse,
-} from '@bustle/shared';
+} from '@busward/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import {
   apiApp,

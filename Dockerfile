@@ -8,7 +8,7 @@ COPY apps/server/package.json apps/server/
 COPY packages/shared/package.json packages/shared/
 COPY packages/gtfs/package.json packages/gtfs/
 COPY packages/campus/package.json packages/campus/
-RUN pnpm install --frozen-lockfile --prod --filter @bustle/server...
+RUN pnpm install --frozen-lockfile --prod --filter @busward/server...
 
 FROM node:26.13.1-slim
 ENV NODE_ENV=production

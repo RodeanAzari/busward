@@ -1,4 +1,4 @@
-import type { FeedbackRequest } from '@bustle/shared';
+import type { FeedbackRequest } from '@busward/shared';
 import { describe, expect, it } from 'vitest';
 import { createApiClient } from './client';
 import { ApiClientError } from './errors';

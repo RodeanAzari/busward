@@ -1,4 +1,4 @@
-import { DemoData } from '@bustle/shared';
+import { DemoData } from '@busward/shared';
 import bundled from './demo-data.json';
 import { demoAlertMessage } from './alert-text';
 

@@ -1,4 +1,4 @@
-import type { SkipRequest } from '@bustle/shared';
+import type { SkipRequest } from '@busward/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api, queryClient } from './instance';
 import { queryKeys } from './query-client';

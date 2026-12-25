@@ -7,7 +7,7 @@ describe('About text (docs/SPEC.md §11)', () => {
   it('carries the independence disclaimer word for word, as the spec (docs/SPEC.md §11) states it', () => {
     // Read from docs/SPEC.md itself, so the two can never drift apart.
     const claude = readFileSync(new URL('../../../../docs/SPEC.md', import.meta.url), 'utf8');
-    const quoted = /"(Bustle is not affiliated[\s\S]*?open-data\/)"/.exec(claude)?.[1];
+    const quoted = /"(Busward is not affiliated[\s\S]*?open-data\/)"/.exec(claude)?.[1];
     expect(quoted).toBeDefined();
     expect(en.about.disclaimer).toBe(quoted?.replace(/\s+/g, ' '));
   });

@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { indexLive, NO_LIVE } from '@bustle/gtfs/live';
-import type { RtStopUpdate, TripUpdatesFeed } from '@bustle/gtfs/rt';
-import { TodayResponse } from '@bustle/shared';
+import { indexLive, NO_LIVE } from '@busward/gtfs/live';
+import type { RtStopUpdate, TripUpdatesFeed } from '@busward/gtfs/rt';
+import { TodayResponse } from '@busward/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { createMonitor, type Monitor } from '../engine/monitor-loop.ts';
 import { createPlanner, type Planner } from '../engine/planner.ts';

@@ -1,4 +1,4 @@
-import { AlertsResponse, DeparturesResponse } from '@bustle/shared';
+import { AlertsResponse, DeparturesResponse } from '@busward/shared';
 import type { ApiClient, CallOptions } from './client';
 import { ApiClientError } from './errors';
 import { expectJson } from './http';

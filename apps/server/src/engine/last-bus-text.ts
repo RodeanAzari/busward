@@ -3,8 +3,8 @@
 // labelled scheduled (§5.5). A bus that will not come is said so; it is never pointed to.
 // All wording lives in STRINGS so it can be translated later (§8).
 
-import type { BrokenReason, Forecast } from '@bustle/gtfs/monitor';
-import type { LastBusMessage } from '@bustle/gtfs/last-bus';
+import type { BrokenReason, Forecast } from '@busward/gtfs/monitor';
+import type { LastBusMessage } from '@busward/gtfs/last-bus';
 import { clockTime, type AlertText, type Names } from './alert-text.ts';
 
 export const STRINGS = {

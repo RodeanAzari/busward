@@ -13,17 +13,17 @@ contact and public deletion page (H7), store accounts (H2).
 
 | Field | Limit | Text |
 |---|---|---|
-| Name (both) | 30 | Bustle: Class Bus Alerts |
+| Name (both) | 30 | Busward: Class Bus Alerts |
 | Subtitle (Apple) | 30 | Know when to leave for class |
 | Short description (Google) | 80 | Get told when to leave for the bus to your Western classes. No account needed. |
-| Promotional text (Apple) | 170 | New term? Import your timetable once and Bustle tells you when to leave for each class, using live London bus times. |
+| Promotional text (Apple) | 170 | New term? Import your timetable once and Busward tells you when to leave for each class, using live London bus times. |
 | Keywords (Apple) | 100 bytes | london ontario,transit,commute,timetable,schedule,campus,student,university,leave,alarm,reminder |
 | Category | | Navigation (second choice: Travel on Apple, Maps & Navigation on Google) |
 | Price | | Free, no purchases, no ads |
 
 **Full description** (both stores; limit 4,000)
 
-> Bustle tells you when to leave for the bus to class.
+> Busward tells you when to leave for the bus to class.
 >
 > Import your class timetable once and pick your home bus stop. Before each trip to campus you
 > get an alert with the time to leave, the bus to take and a backup bus. You don't need to open
@@ -40,13 +40,13 @@ contact and public deletion page (H7), store accounts (H2).
 >
 > For students at Western University in London, Ontario, who take the bus to campus.
 >
-> Your privacy: no account, name or email. Bustle stores your bus stop, not your home address.
+> Your privacy: no account, name or email. Busward stores your bus stop, not your home address.
 > Location is optional and used only while the app is open, to re-plan a trip from where you are.
 > You can export or delete your data in the app at any time.
 >
-> Bus times are estimates and can be wrong. Bustle can't tell when a bus is full.
+> Bus times are estimates and can be wrong. Busward can't tell when a bus is full.
 >
-> Bustle is independent. It does not represent any government or public agency. Bustle is not
+> Busward is independent. It does not represent any government or public agency. Busward is not
 > affiliated with or endorsed by London Transit Commission or Western University. Transit data
 > provided by London Transit Commission under its Open Data Terms of Use:
 > https://www.londontransit.ca/open-data/
@@ -123,7 +123,7 @@ The timetable file itself never leaves the phone.
 
 Drafted 2026-12-23 in `site/privacy.html`, with `site/delete-my-data.html` and `site/support.html`.
 
-The table above, plus: who runs Bustle and how to reach them; that data is stored in Canada
+The table above, plus: who runs Busward and how to reach them; that data is stored in Canada
 (Fly.io, Toronto; backups in AWS Montreal) and by Sentry in the region chosen when the account is
 opened; Expo, Apple and Google deliver the alerts; how to export and delete; and the date of the
 last change.

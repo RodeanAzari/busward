@@ -13,17 +13,17 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { TripUpdatesFeed } from '@bustle/gtfs/rt';
-import type { VehiclePositionsFeed } from '@bustle/gtfs/rt-vehicles';
-import { ErrorResponse, PlanVehicleResponse, TodayResponse } from '@bustle/shared';
+import type { TripUpdatesFeed } from '@busward/gtfs/rt';
+import type { VehiclePositionsFeed } from '@busward/gtfs/rt-vehicles';
+import { ErrorResponse, PlanVehicleResponse, TodayResponse } from '@busward/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { createPlanner, type Planner } from '../engine/planner.ts';
 import { createTimetables } from '../engine/timetables.ts';
 import { sha256 } from '../feeds/capture.ts';
 import { dbArchive } from '../feeds/static-refresh.ts';
 import { backfillShapes } from '../feeds/static-loader.ts';
-import { distanceM } from '@bustle/gtfs/geo';
-import { MAX_STOP_OFF_SHAPE_M } from '@bustle/gtfs/shape';
+import { distanceM } from '@busward/gtfs/geo';
+import { MAX_STOP_OFF_SHAPE_M } from '@busward/gtfs/shape';
 import { silent } from '../notify/testing.ts';
 import {
   apiApp,

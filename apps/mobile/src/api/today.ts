@@ -1,4 +1,4 @@
-import type { FeedbackRequest } from '@bustle/shared';
+import type { FeedbackRequest } from '@busward/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { sendFeedback } from './feedback';
 import { api, queryClient } from './instance';

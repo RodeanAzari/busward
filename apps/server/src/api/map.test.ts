@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import pg from 'pg';
-import { systemClock } from '@bustle/shared';
+import { systemClock } from '@busward/shared';
 import { buildApp } from '../app.ts';
 import { MAX_RESPONSE_BYTES, isGlyphRange, parseRange } from './map.ts';
 import { LIMITS } from './rate-limit.ts';
@@ -72,7 +72,7 @@ const BYTES = Buffer.from(Array.from({ length: 300 }, (_, i) => i % 256));
 const GLYPHS = Buffer.from('glyphs');
 
 function mapDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'bustle-map-'));
+  const dir = mkdtempSync(join(tmpdir(), 'busward-map-'));
   writeFileSync(join(dir, 'london.pmtiles'), BYTES);
   mkdirSync(join(dir, 'fonts', 'Noto Sans Regular'), { recursive: true });
   writeFileSync(join(dir, 'fonts', 'Noto Sans Regular', '0-255.pbf'), GLYPHS);
@@ -187,7 +187,7 @@ describe('GET /v1/map/london.pmtiles', () => {
   });
 
   it('answers 404 map_unavailable when the server has no map files', async () => {
-    for (const dir of [null, mkdtempSync(join(tmpdir(), 'bustle-empty-'))]) {
+    for (const dir of [null, mkdtempSync(join(tmpdir(), 'busward-empty-'))]) {
       const res = await (await app(dir)).inject({ url: TILES, headers: { range: 'bytes=0-9' } });
       expect(res.statusCode).toBe(404);
       expect(res.json()).toEqual({

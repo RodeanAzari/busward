@@ -1,4 +1,4 @@
-import { FeedbackRequest } from '@bustle/shared';
+import { FeedbackRequest } from '@busward/shared';
 import { describe, expect, it } from 'vitest';
 import { createFeedbackMemory, memoryFeedbackStorage } from '../today/feedback';
 import { createFeedbackActionHandler, feedbackFrom, leaveNowActions } from './feedback-action';

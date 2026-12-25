@@ -1,5 +1,5 @@
-import { WALK_HINT_MARGIN_SECS } from '@bustle/gtfs/plan';
-import { NextTripResponse, ScheduleItem, type Skip } from '@bustle/shared';
+import { WALK_HINT_MARGIN_SECS } from '@busward/gtfs/plan';
+import { NextTripResponse, ScheduleItem, type Skip } from '@busward/shared';
 import { describe, expect, it } from 'vitest';
 import { academicCalendar } from '../campus/calendar';
 import {

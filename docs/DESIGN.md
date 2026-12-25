@@ -1,4 +1,4 @@
-# Bustle design reference
+# Busward design reference
 
 The chosen look is "Grape": a pale lilac page, white cards, deep purple as the one strong
 colour, pink for secondary tags and prompts, and large rounded numerals.

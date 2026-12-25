@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { distanceM } from '@bustle/gtfs/geo';
+import { distanceM } from '@busward/gtfs/geo';
 import { worthSending, type Fix } from './throttle';
 
 // Founder decision 2026-12-07: at most one point per 15 s, and only after moving ≥ 25 m or

@@ -1,4 +1,4 @@
-import type { StopsResponse } from '@bustle/shared';
+import type { StopsResponse } from '@busward/shared';
 
 export type Stop = StopsResponse['stops'][number];
 

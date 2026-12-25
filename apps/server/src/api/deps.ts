@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import type { Clock } from '@bustle/shared';
+import type { Clock } from '@busward/shared';
 
 export interface ApiDeps {
   pool: pg.Pool;

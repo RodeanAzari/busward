@@ -4,17 +4,17 @@
 // it is deleted once the planner no longer produces its slot (its classes are skipped).
 
 import { randomUUID } from 'node:crypto';
-import { calendarDay, keptOn, loadAcademicCalendar } from '@bustle/campus';
+import { calendarDay, keptOn, loadAcademicCalendar } from '@busward/campus';
 import {
   campusBlocks,
   itemsOn,
   type AcademicCalendar,
   type DayOverrides,
   type ScheduleItem,
-} from '@bustle/gtfs/day';
-import { planDay, type Commute, type PlanDayInput } from '@bustle/gtfs/plan';
-import type { Timetable } from '@bustle/gtfs/timetable';
-import type { Clock } from '@bustle/shared';
+} from '@busward/gtfs/day';
+import { planDay, type Commute, type PlanDayInput } from '@busward/gtfs/plan';
+import type { Timetable } from '@busward/gtfs/timetable';
+import type { Clock } from '@busward/shared';
 import type pg from 'pg';
 import { inTransaction } from '../api/deps.ts';
 import type { CampusStops } from './campus-stops.ts';

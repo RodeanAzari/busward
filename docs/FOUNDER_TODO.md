@@ -11,10 +11,10 @@ up everything on iPhone, so start steps 1 and 2 first. Steps 3, 5 and 6 can go o
 
 ## 1. Pick the name and the domain
 
-- [ ] **Decide if "Bustle" is final** (Both). It is also a well-known media brand. Search
-      Canadian trademarks, the App Store and Google Play first. The shown name can change later;
-      the ID in step 2 can't.
-- [ ] **Buy the domain** (Owner), e.g. `bustleapp.ca`. Turn on two-factor sign-in at the registrar.
+- [x] **Pick the name** (2026-12-25): Busward.
+- [ ] **Search trademarks and Google Play for "Busward"** (Both) before buying anything. The shown
+      name can change later; the ID in step 2 can't.
+- [ ] **Buy the domain** (Owner), e.g. `busward.ca`. Turn on two-factor sign-in at the registrar.
 - [ ] **Set up one contact email on it** (Owner), e.g. `hello@…`, that you both can read.
       **Then** Claude puts it in the web pages and replaces the personal Gmail our server now
       gives London Transit.
@@ -27,7 +27,7 @@ up everything on iPhone, so start steps 1 and 2 first. Steps 3, 5 and 6 can go o
 - [ ] **Put a simple public website on the domain** (Either). Apple checks for one. Claude can
       build it with the privacy pages.
 - [ ] **Confirm the app's permanent ID** (Both). Recommended: the domain reversed plus the app,
-      e.g. `ca.bustleapp.app`. It can never change once a store has it.
+      e.g. `ca.busward.app`. It can never change once a store has it.
 - [ ] **Enrol with Apple as an organisation** (Owner), US$99 a year.
 - [ ] **Open a Google Play organisation account** (Owner), US$25 once. An organisation account
       skips Google's 14-day test with 12 testers.

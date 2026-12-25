@@ -13,8 +13,8 @@ import {
   usableForecast,
   type WeatherForecast,
   type WeatherHour,
-} from '@bustle/gtfs/weather';
-import type { Clock } from '@bustle/shared';
+} from '@busward/gtfs/weather';
+import type { Clock } from '@busward/shared';
 import { z } from 'zod';
 import type { PollDelays, PolledFeed } from './poller.ts';
 

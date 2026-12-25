@@ -1,4 +1,4 @@
-import type { Places, ScheduleItemInput, SettingsUpdate } from '@bustle/shared';
+import type { Places, ScheduleItemInput, SettingsUpdate } from '@busward/shared';
 import { queryOptions, useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import type { z } from 'zod';

@@ -1,4 +1,4 @@
-import { MAX_SCHEDULE_ITEMS } from '@bustle/shared';
+import { MAX_SCHEDULE_ITEMS } from '@busward/shared';
 import { ApiClientError } from '../api/errors';
 import { strings } from '../strings';
 import { fill } from '../strings/format';

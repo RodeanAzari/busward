@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { decodeAlerts, type AlertsFeed } from '@bustle/gtfs/rt-alerts';
-import { AlertsResponse, ErrorResponse } from '@bustle/shared';
+import { decodeAlerts, type AlertsFeed } from '@busward/gtfs/rt-alerts';
+import { AlertsResponse, ErrorResponse } from '@busward/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { apiApp, createDevice, testClock, type TestDevice } from './testing.ts';
 

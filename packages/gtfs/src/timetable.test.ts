@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { serviceTimeToInstant } from '@bustle/shared';
+import { serviceTimeToInstant } from '@busward/shared';
 import { describe, expect, it } from 'vitest';
 import { parseStaticZip } from './static.ts';
 import { canAlight, canBoard, indexFeed, timetableOn, type Timetable } from './timetable.ts';

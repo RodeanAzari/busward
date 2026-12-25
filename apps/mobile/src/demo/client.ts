@@ -12,7 +12,7 @@ import {
   TodayResponse,
   type DemoData,
   type Skip,
-} from '@bustle/shared';
+} from '@busward/shared';
 import type { ApiClient, AuthedRequest } from '../api/client';
 import { ApiClientError } from '../api/errors';
 import { parseBody, type RawResponse } from '../api/http';

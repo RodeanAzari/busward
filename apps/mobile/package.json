@@ -1,5 +1,5 @@
 {
-  "name": "@bustle/mobile",
+  "name": "@busward/mobile",
   "private": true,
   "main": "index.ts",
   "scripts": {
@@ -7,9 +7,9 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@bustle/campus": "workspace:*",
-    "@bustle/gtfs": "workspace:*",
-    "@bustle/shared": "workspace:*",
+    "@busward/campus": "workspace:*",
+    "@busward/gtfs": "workspace:*",
+    "@busward/shared": "workspace:*",
     "@expo-google-fonts/inter": "0.4.2",
     "@expo-google-fonts/sora": "0.4.2",
     "@maplibre/maplibre-react-native": "11.5.2",

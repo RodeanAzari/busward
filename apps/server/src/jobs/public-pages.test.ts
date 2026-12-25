@@ -60,7 +60,7 @@ describe('privacy policy time limits', () => {
 describe('every public page', () => {
   const pages = readdirSync(new URL('site/', root)).filter((f) => f.endsWith('.html'));
   it.each(pages)('%s carries the independence disclaimer word for word (§11)', (file) => {
-    const quoted = /"(Bustle is not affiliated[\s\S]*?open-data\/)"/.exec(
+    const quoted = /"(Busward is not affiliated[\s\S]*?open-data\/)"/.exec(
       read('docs/SPEC.md'),
     )?.[1];
     expect(quoted).toBeDefined();

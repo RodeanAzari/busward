@@ -6,7 +6,7 @@
 // travel is its own candidate, and the trip search picks whichever the bus actually serves.
 
 import { readFileSync } from 'node:fs';
-import { distanceM, walkMinutes, type LatLon } from '@bustle/gtfs/geo';
+import { distanceM, walkMinutes, type LatLon } from '@busward/gtfs/geo';
 import { z } from 'zod';
 import type { Building } from './buildings.ts';
 import type { CampusStop } from './stand-in.ts';
@@ -17,7 +17,7 @@ export const BUILDING_STOP_RADIUS_M = 600;
 /** A generated walk counts only while both ends are within this of where it was computed. */
 export const WALK_POSITION_TOLERANCE_M = 10;
 
-/** The fields of a GTFS stop this needs (structurally a `Stop` from @bustle/gtfs/static). */
+/** The fields of a GTFS stop this needs (structurally a `Stop` from @busward/gtfs/static). */
 export interface FeedStop extends LatLon {
   stopId: string;
   locationType: number;

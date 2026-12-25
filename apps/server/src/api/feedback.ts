@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
-import { FeedbackRequest } from '@bustle/shared';
+import { FeedbackRequest } from '@busward/shared';
 import { deviceIdOf } from './auth.ts';
 import type { ApiDeps } from './deps.ts';
 import { ApiError, parseRequest } from './errors.ts';

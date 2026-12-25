@@ -1,4 +1,4 @@
-import type { StopsResponse, TodayOption, TodayResponse } from '@bustle/shared';
+import type { StopsResponse, TodayOption, TodayResponse } from '@busward/shared';
 import { describe, expect, it } from 'vitest';
 import { mapStops, stopsGeoJson } from './markers';
 

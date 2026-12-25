@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
-import { CampusResponse } from '@bustle/shared';
+import { CampusResponse } from '@busward/shared';
 import { campusRoutes } from './campus.ts';
 
 // The handler alone; device auth and the authorisation matrix are in authz-matrix.test.ts.

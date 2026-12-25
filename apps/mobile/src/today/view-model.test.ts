@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { parseAcademicCalendar } from '@bustle/campus/calendar';
-import { ScheduleItem } from '@bustle/shared';
+import { parseAcademicCalendar } from '@busward/campus/calendar';
+import { ScheduleItem } from '@busward/shared';
 import { describe, expect, it } from 'vitest';
 import {
   at,

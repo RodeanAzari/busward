@@ -7,9 +7,9 @@
 // the swap itself sends nothing. All or nothing per commute: if any leg has no match or several,
 // the commute stays as it is and runs on the timetable, labelled as such (§5.5).
 
-import type { Timetable } from '@bustle/gtfs/timetable';
-import { sameRides, type RideIn } from '@bustle/gtfs/same-ride';
-import { transitDate, type Clock } from '@bustle/shared';
+import type { Timetable } from '@busward/gtfs/timetable';
+import { sameRides, type RideIn } from '@busward/gtfs/same-ride';
+import { transitDate, type Clock } from '@busward/shared';
 import type pg from 'pg';
 import { z } from 'zod';
 import type { Timetables } from './timetables.ts';

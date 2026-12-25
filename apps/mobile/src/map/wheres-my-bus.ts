@@ -1,4 +1,4 @@
-import type { PlanVehicleResponse } from '@bustle/shared';
+import type { PlanVehicleResponse } from '@busward/shared';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
 import { formatClock, minutesUntil } from '../today/time';

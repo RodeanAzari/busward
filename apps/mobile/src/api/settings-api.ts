@@ -1,4 +1,4 @@
-import { DeviceExport, PauseRequest, SettingsResponse } from '@bustle/shared';
+import { DeviceExport, PauseRequest, SettingsResponse } from '@busward/shared';
 import type { ApiClient, CallOptions } from './client';
 import { expectJson, parseBody } from './http';
 

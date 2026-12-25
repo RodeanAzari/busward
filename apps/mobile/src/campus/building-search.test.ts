@@ -1,4 +1,4 @@
-import { loadBuildings } from '@bustle/campus';
+import { loadBuildings } from '@busward/campus';
 import { describe, expect, it } from 'vitest';
 import { buildings as bundled } from './buildings';
 import { searchBuildings } from './building-search';

@@ -9,8 +9,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { indexLive, type LiveIndex } from '@bustle/gtfs/live';
-import { decodeAlerts, type AlertsFeed } from '@bustle/gtfs/rt-alerts';
+import { indexLive, type LiveIndex } from '@busward/gtfs/live';
+import { decodeAlerts, type AlertsFeed } from '@busward/gtfs/rt-alerts';
 import {
   AlertsResponse,
   CreateDeviceResponse,
@@ -26,7 +26,7 @@ import {
   type DemoFrame,
   type ScheduleItemInput,
   type SettingsUpdate,
-} from '@bustle/shared';
+} from '@busward/shared';
 import { buildApp } from '../app.ts';
 import { createMonitor } from '../engine/monitor-loop.ts';
 import { planDevice } from '../engine/plan-device.ts';

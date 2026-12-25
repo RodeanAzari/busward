@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { DemoData } from '@bustle/shared';
+import { DemoData } from '@busward/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import { DEMO_DATA_FILE, generateDemo, type GenerateResult } from './generate.ts';
 import { remapIds, serializeDemo, stableId } from './serialize.ts';

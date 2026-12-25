@@ -1,4 +1,4 @@
-import type { PlanVehicleResponse } from '@bustle/shared';
+import type { PlanVehicleResponse } from '@busward/shared';
 import { describe, expect, it } from 'vitest';
 import { wheresMyBusRoute, wheresMyBusView } from './wheres-my-bus';
 

@@ -1,4 +1,4 @@
-import type { ScheduleItem } from '@bustle/shared';
+import type { ScheduleItem } from '@busward/shared';
 import { formatClock } from '../class-entry/clock';
 import { formatDate } from '../class-entry/dates';
 import { place } from '../onboarding/class-summary';

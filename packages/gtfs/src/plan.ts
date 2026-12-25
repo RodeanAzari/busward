@@ -1,6 +1,6 @@
 // One student's commutes for one date (CLAUDE.md §5.1–§5.2, §2.4 #6). Pure: data in, plan out.
 
-import { serviceDayOrigin, serviceTimeToInstant, TRANSIT_TZ } from '@bustle/shared';
+import { serviceDayOrigin, serviceTimeToInstant, TRANSIT_TZ } from '@busward/shared';
 import { chooseOutbound, chooseReturn, earliest } from './choose.ts';
 import {
   campusBlocks,

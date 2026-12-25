@@ -3,11 +3,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { indexLive } from '@bustle/gtfs/live';
-import type { WatchOption } from '@bustle/gtfs/monitor';
-import { parseStaticZip } from '@bustle/gtfs/static';
-import { indexFeed, type FeedIndex } from '@bustle/gtfs/timetable';
-import { serviceTimeToInstant } from '@bustle/shared';
+import { indexLive } from '@busward/gtfs/live';
+import type { WatchOption } from '@busward/gtfs/monitor';
+import { parseStaticZip } from '@busward/gtfs/static';
+import { indexFeed, type FeedIndex } from '@busward/gtfs/timetable';
+import { serviceTimeToInstant } from '@busward/shared';
 import { namesFrom } from './monitor-loop.ts';
 import {
   formatMessage,

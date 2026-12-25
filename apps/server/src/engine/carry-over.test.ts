@@ -6,10 +6,10 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { INITIAL_STATE } from '@bustle/gtfs/monitor';
-import { planDay } from '@bustle/gtfs/plan';
-import { parseStaticZip } from '@bustle/gtfs/static';
-import { indexFeed, timetableOn } from '@bustle/gtfs/timetable';
+import { INITIAL_STATE } from '@busward/gtfs/monitor';
+import { planDay } from '@busward/gtfs/plan';
+import { parseStaticZip } from '@busward/gtfs/static';
+import { indexFeed, timetableOn } from '@busward/gtfs/timetable';
 import { z } from 'zod';
 import { translate } from './carry-over.ts';
 

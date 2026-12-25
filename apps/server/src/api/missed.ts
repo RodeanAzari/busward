@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { MissedResponse } from '@bustle/shared';
+import { MissedResponse } from '@busward/shared';
 import { z } from 'zod';
 import type { Monitor } from '../engine/monitor-loop.ts';
 import { deviceIdOf } from './auth.ts';

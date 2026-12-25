@@ -1,5 +1,5 @@
-import { termFor, type AcademicCalendar } from '@bustle/campus/calendar';
-import { transitDate } from '@bustle/shared';
+import { termFor, type AcademicCalendar } from '@busward/campus/calendar';
+import { transitDate } from '@busward/shared';
 import { academicCalendar } from '../campus/calendar';
 import { strings } from '../strings';
 import { fill } from '../strings/format';

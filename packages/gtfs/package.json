@@ -1,5 +1,5 @@
 {
-  "name": "@bustle/gtfs",
+  "name": "@busward/gtfs",
   "private": true,
   "type": "module",
   "exports": {
@@ -35,7 +35,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@bustle/shared": "workspace:*",
+    "@busward/shared": "workspace:*",
     "fflate": "0.8.3",
     "gtfs-realtime-bindings": "3.0.0",
     "zod": "4.6.7"

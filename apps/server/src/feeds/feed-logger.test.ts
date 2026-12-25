@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import type pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { decodeTripUpdates, type TripUpdatesFeed } from '@bustle/gtfs/rt';
+import { decodeTripUpdates, type TripUpdatesFeed } from '@busward/gtfs/rt';
 import type { Db } from '../db/insert-rows.ts';
 import { freshTestDb, testDatabaseUrl } from '../db/test-db.ts';
 import { createFeedLogger } from './feed-logger.ts';

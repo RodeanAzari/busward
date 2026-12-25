@@ -1,4 +1,4 @@
-import type { ScheduleItem, SkipRequest } from '@bustle/shared';
+import type { ScheduleItem, SkipRequest } from '@busward/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';

@@ -7,7 +7,7 @@ import {
   ScheduleItemsResponse,
   SettingsResponse,
   StopsResponse,
-} from '@bustle/shared';
+} from '@busward/shared';
 import { freshTestPool, testDatabaseUrl } from '../db/test-db.ts';
 import {
   apiApp,

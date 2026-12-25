@@ -6,7 +6,7 @@ import {
   ScheduleItem,
   ScheduleItemInput,
   ScheduleItemsResponse,
-} from '@bustle/shared';
+} from '@busward/shared';
 import { deviceIdOf } from './auth.ts';
 import { inTransaction, type ApiDeps } from './deps.ts';
 import { ApiError, parseRequest } from './errors.ts';

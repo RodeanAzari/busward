@@ -6,8 +6,8 @@ import {
   type AcademicCalendar,
   type Building,
   type DateRange,
-} from '@bustle/campus';
-import { CampusResponse } from '@bustle/shared';
+} from '@busward/campus';
+import { CampusResponse } from '@busward/shared';
 import { ApiError } from './errors.ts';
 
 const range = (r: DateRange) => ({ start: r.start.toString(), end: r.end.toString() });

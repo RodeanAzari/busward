@@ -1,4 +1,4 @@
-# CLAUDE.md — Bustle (working name)
+# CLAUDE.md — Busward
 
 A zero-touch commute alarm for Western University students in London, Ontario. The student
 imports their class schedule once and picks a home bus stop; from then on the app pushes "leave
@@ -43,7 +43,7 @@ automatically). A reference like "CLAUDE.md §5.5" in code or docs means §5.5 o
 - **Never:** ask for Western credentials or scrape behind Western's login; commit secrets or
   `.env*`; invent the shape of LTC data (capture real fixtures instead); use LTC or Western
   logos; add analytics, ad-network or tracking SDKs; touch the frozen `RodeanAzari/bustle`
-  repo (work only in `RodeanAzari/bustle-v2`).
+  repo (work only in `RodeanAzari/busward`).
 - **Parallel work:** keep 2–3 sessions building. The lead hands independent parts to agents in
   git worktrees (one branch each, touching different files), reviews and merges their PRs.
   Give each agent its own test database (`bustle_<name>_test`).
@@ -79,6 +79,13 @@ automatically). A reference like "CLAUDE.md §5.5" in code or docs means §5.5 o
   installed on the phone before main serves code that uses it: build from the branch, merge,
   then move the main checkout. No preview builds unless the founders ask.
 - The machine runs several agents at once; heavy test runs can time out (see failure modes).
+
+## The old name
+
+The product was "Bustle" until 2026-12-25. These live identifiers keep it, because changing them breaks
+the installed app, the server or local setups: Fly app `bustle-api` and database `bustle-db`, Expo
+project `@bustle/bustle`, bundle ID, URL scheme, on-phone storage keys (`bustle.*`), `BUSTLE_API_URL`,
+and the local database user. Don't "fix" them; the bundle ID and scheme change with founder item H3.
 
 ## Build targets
 
@@ -222,7 +229,7 @@ pnpm campus:walks / map:tiles              Valhalla walk times / map tiles and f
 
 ## Legal one-liners (spec §11)
 
-We are independent: the About screen and every store listing say "Bustle is not affiliated
+We are independent: the About screen and every store listing say "Busward is not affiliated
 with or endorsed by London Transit Commission or Western University", with the LTC open data
 source link. No LTC or Western logos or "official". Attributions owed: LTC (encouraged),
 OpenStreetMap (ODbL), Environment and Climate Change Canada (required).

@@ -12,7 +12,7 @@ import {
   SkipsResponse,
   transitDate,
   type Skip,
-} from '@bustle/shared';
+} from '@busward/shared';
 import { blockItemIds } from '../engine/plan-device.ts';
 import { deviceIdOf } from './auth.ts';
 import { inTransaction, type ApiDeps } from './deps.ts';
