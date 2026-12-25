@@ -808,7 +808,8 @@ const enStrings = {
   // Demo mode (src/demo, CLAUDE.md §12.1). Not designed; founders review the wording.
   demo: {
     welcomeLink: 'See a demo',
-    welcomeLinkHint: 'Shows Busward with a recorded commute. Nothing is set up, and nothing about you is sent.',
+    welcomeLinkHint:
+      'Shows Busward with a recorded commute. Nothing is set up, and nothing about you is sent.',
     // The marker on every screen while in the demo: words, not colour alone.
     marker: 'Demo',
     markerA11y: 'Demo mode: recorded sample data, not your own',
