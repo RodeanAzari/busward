@@ -142,7 +142,6 @@ const enStrings = {
   tabs: {
     today: { title: 'Today', accessibilityLabel: 'Today, your commutes for today' },
     schedule: { title: 'Schedule', accessibilityLabel: 'Schedule, your classes' },
-    // Phase 2 (P2-8); the tab shows only in development builds (__DEV__) for now.
     map: { title: 'Map', accessibilityLabel: 'Map, your stops and campus' },
     stops: { title: 'Stops', accessibilityLabel: 'Stops, departures from your stops' },
     settings: { title: 'Settings', accessibilityLabel: 'Settings' },
@@ -809,12 +808,12 @@ const enStrings = {
   // Demo mode (src/demo, CLAUDE.md §12.1). Not designed; founders review the wording.
   demo: {
     welcomeLink: 'See a demo',
-    welcomeLinkHint: 'Shows Busward with a recorded commute. Nothing is set up or sent.',
+    welcomeLinkHint: 'Shows Busward with a recorded commute. Nothing is set up, and nothing about you is sent.',
     // The marker on every screen while in the demo: words, not colour alone.
     marker: 'Demo',
     markerA11y: 'Demo mode: recorded sample data, not your own',
     intro:
-      'This is a demo. It replays a recorded trip using real London Transit data, moved to the time on your phone. Nothing is sent to a server.',
+      'This is a demo. It replays a recorded trip using real London Transit data, moved to the time on your phone. Nothing about you is sent to a server. Only the map picture is downloaded.',
     timesNote: 'Times are London, Ontario time.',
     sendAlert: 'Send test alert now',
     sendAlertHint: 'Moves the demo to the moment Busward sends the leave alert, then sends it',
@@ -878,7 +877,7 @@ const enStrings = {
     settingsOffDetail: 'Off: leave times use the walk time you set',
     settingsBlocked: 'Location is off for Busward in your phone’s settings. Tap to open them.',
   },
-  // ---- P2-8 Map tab (19-map, first slice; development builds only for now) ----
+  // ---- P2-8 Map tab (19-map) ----
   map: {
     title: 'Map',
     mapLabel: 'Map of London around campus',
@@ -909,7 +908,7 @@ const enStrings = {
     kilometres: '{km} km',
     busNotYet: 'Your bus shows here from 20 min before you leave',
   },
-  // "Where's my bus" (08; Phase 2, development builds only, 2026-12-08). Founders review the
+  // "Where's my bus" (08, 2026-12-08). Founders review the
   // wording.
   wheresMyBus: {
     back: 'Back to map',

@@ -24,7 +24,7 @@ Busward picks another one. You don't need to open the app or start a trip.
 | <img src="docs/screenshots/trip.png" alt="A trip step by step: leave home, board, get off, arrive 10 minutes before class" width="240"> | <img src="docs/screenshots/stops.png" alt="The next buses from the home stop, live and scheduled" width="240"> | <img src="docs/screenshots/schedule.png" alt="Classes by day, with the bus to campus and the bus home" width="240"> |
 
 _The app's own screens, rendered in a browser with a made-up student and bus data recorded on
-30 November 2026. The Map and "Where's my bus" are only in development builds for now._
+30 November 2026._
 
 ## Status
 

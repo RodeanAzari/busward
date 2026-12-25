@@ -1,7 +1,6 @@
 // Tab bar icons, copied from the tab bars in design/screens (06-today, 10-stops, 11-settings,
 // 16-schedule): 24×24 viewBox, 2 px stroke, round caps and joins, no fill (DESIGN.md "Icons
-// are simple 2 px stroke line icons"). Drawn by TabIcon.tsx. Map is Phase 2 (development builds
-// only for now).
+// are simple 2 px stroke line icons"). Drawn by TabIcon.tsx.
 
 export type IconShape =
   | { kind: 'path'; d: string }

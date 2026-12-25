@@ -2357,3 +2357,15 @@ walks stand. `/today` now works out `campus_data` from the rows: "verified" when
 is in a checked building, else "stand_in". The app's estimates note therefore appears only when a class
 is in a building not on our list (possible for classes saved before the building picker), and its words
 now say that. The demo class moved from "NS", a code that does not exist, to "NSC".
+
+**2026-12-25: The live map ships at launch (founder decision).** This replaces the four-tab launch bar
+(DECISIONS 2026-11-18) and the development-only gate (2026-12-07): the Map tab and "Where's my bus"
+are now in release builds. Demo mode replays the bus too, because a store reviewer will open the tab:
+`pnpm demo:generate` records the server's own answers from the bus positions in the same capture.
+120 s after the last recorded frame the demo falls back to the answer with no live feed, so an old
+position is never shown as live. The demo ignores the phone's position. Its map picture is downloaded
+from our server without the device's id, so the demo text no longer says that nothing is sent.
+
+**2026-12-25: No setting to keep course names on the phone (founder decision).** The spec's idea of
+sending the server "Class" instead of the label is dropped. Lock-screen alerts still leave the course
+name out unless the student turns it on.

@@ -116,8 +116,48 @@ describe.skipIf(testDatabaseUrl === undefined)(
       const ids = doc.stops.stops.map((s) => s.stop_id).sort();
       expect(ids).toContain('DUNDADE2');
       const campus = doc.frames[0]?.today.commutes[0]?.primary?.legs.at(-1)?.to_stop_id;
-      expect(ids).toEqual(['DUNDADE2', campus].sort());
-      for (const f of doc.frames) expect(Object.keys(f.departures).sort()).toEqual(ids);
+      for (const f of doc.frames) {
+        expect(Object.keys(f.departures).sort()).toEqual(['DUNDADE2', campus].sort());
+      }
+      // The rest are the stops on the bus's way, so "Where's my bus" can name each one.
+      const onTheWay = doc.frames.flatMap((f) =>
+        Object.values(f.vehicles).flatMap((v) => (v.progress?.stops ?? []).map((s) => s.stop_id)),
+      );
+      expect(ids).toEqual([...new Set(['DUNDADE2', campus, ...onTheWay])].sort());
+    });
+
+    it('replays the real bus on the map: on its trip, nearer each time, no longer than it was', () => {
+      // LTC's Vehicle Positions in the same capture had a bus on 2314261 in every snapshot, 20
+      // stops before DUNDADE2 at the first poll and 15 at the last.
+      const seen = doc.frames.map((f) => f.vehicles['2314261']);
+      for (const v of seen) {
+        expect(v?.vehicle?.status).toBe('on_this_trip');
+        expect(v?.vehicle?.age_seconds).toBeLessThanOrEqual(120);
+      }
+      const away = seen.map((v) => v?.progress?.stops_away ?? NaN);
+      expect(away[0]).toBe(20);
+      expect(away.at(-1)).toBe(15);
+      expect(away).toEqual([...away].sort((a, b) => b - a));
+      // The backup's bus was still on the trip before, and must say so.
+      expect(doc.frames[0]?.vehicles['2314226']?.vehicle?.status).toBe('finishing_previous_trip');
+    });
+
+    it('has a route, and no live claim, for every bus the map can show', () => {
+      const last = doc.frames.at(-1)?.today.commutes ?? [];
+      const options = last.flatMap((c) => [
+        ...(c.primary ? [c.primary] : []),
+        ...(c.backup ? [c.backup.option] : []),
+        ...c.next,
+        ...(c.last_bus ? [c.last_bus] : []),
+      ]);
+      const buses = [...new Set(options.map((o) => o.legs[0]?.trip_id ?? ''))].sort();
+      expect(buses.length).toBeGreaterThan(2);
+      expect(Object.keys(doc.trips).sort()).toEqual(buses);
+      for (const t of Object.values(doc.trips)) {
+        expect(t.trip?.path.length).toBeGreaterThan(1);
+        expect(t.vehicle).toBeNull();
+        expect(t.progress?.departure?.live).toBe(false);
+      }
     });
   },
 );

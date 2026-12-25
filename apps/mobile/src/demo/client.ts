@@ -3,6 +3,7 @@ import {
   DeparturesResponse,
   FeedbackRequest,
   PauseRequest,
+  PlanVehicleResponse,
   Places,
   ScheduleItem,
   ScheduleItemInput,
@@ -10,6 +11,8 @@ import {
   SettingsUpdate,
   SkipRequest,
   TodayResponse,
+  TripVehicleRequest,
+  TripVehicleResponse,
   type DemoData,
   type Skip,
 } from '@busward/shared';
@@ -17,6 +20,7 @@ import type { ApiClient, AuthedRequest } from '../api/client';
 import { ApiClientError } from '../api/errors';
 import { parseBody, type RawResponse } from '../api/http';
 import { addDays, transitToday } from '../class-entry/dates';
+import { MAX_POSITION_AGE_SECS } from '../map/bus';
 import { dayOffset, frameAt, shiftScheduleItem, shiftValue } from './shift';
 import { applyOverlay, missedAnswer } from './today-overlay';
 
@@ -136,6 +140,32 @@ export function createDemoClient(deps: DemoClientDeps): ApiClient {
     };
   }
 
+  /** A bus's route and, while the recording runs, where LTC had it (§4.1: no position after 120 s). */
+  function tripVehicle(tripId: string): TripVehicleResponse {
+    const base = data.trips[tripId];
+    if (base === undefined) throw notFound();
+    const f = frame();
+    const live = f.vehicles[tripId];
+    const ageSecs = Math.floor((deps.now() - Date.parse(f.at) - deps.shift()) / 1000);
+    if (live === undefined || ageSecs > MAX_POSITION_AGE_SECS) {
+      return TripVehicleResponse.parse(shifted(base));
+    }
+    // The position is older by the time since its frame, so "updated … ago" stays true.
+    const vehicle =
+      live.vehicle === null
+        ? null
+        : { ...live.vehicle, age_seconds: live.vehicle.age_seconds + Math.max(0, ageSecs) };
+    return TripVehicleResponse.parse(shifted({ ...live, vehicle, trip: base.trip }));
+  }
+
+  /** "Where's my bus": the bus to campus Today shows now, so the backup after "I missed it". */
+  function planVehicle(planId: string): PlanVehicleResponse {
+    const c = commute(planId);
+    const leg = (c.monitor?.primary ?? c.primary)?.legs[0];
+    if (c.kind !== 'outbound' || leg === undefined) throw notFound();
+    return PlanVehicleResponse.parse({ plan_id: planId, ...tripVehicle(leg.trip_id) });
+  }
+
   const sameSkip = (a: Skip, b: Skip) => a.date === b.date && a.item_id === b.item_id;
   function addSkip(skip: Skip): void {
     if (!skips.some((s) => sameSkip(s, skip))) skips = [...skips, skip];
@@ -144,11 +174,15 @@ export function createDemoClient(deps: DemoClientDeps): ApiClient {
   function request(r: AuthedRequest): RawResponse {
     const { path, query } = splitPath(r.path);
     const route = `${r.method} ${path}`;
+    const plan = /^GET \/v1\/plans\/([^/]+)\/vehicle$/.exec(route)?.[1];
+    if (plan !== undefined) return ok(planVehicle(decodeURIComponent(plan)));
     switch (route) {
       case 'GET /v1/departures':
         return ok(departures(query.get('stop_id') ?? ''));
       case 'GET /v1/alerts':
         return ok(alerts((query.get('routes') ?? '').split(',')));
+      case 'POST /v1/trips/vehicle':
+        return ok(tripVehicle(parseBody(TripVehicleRequest, r.body).trip_id));
       case 'GET /v1/skips':
         return ok({ skips });
       case 'POST /v1/skips': {

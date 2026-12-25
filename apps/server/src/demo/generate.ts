@@ -11,21 +11,25 @@ import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { indexLive, type LiveIndex } from '@busward/gtfs/live';
 import { decodeAlerts, type AlertsFeed } from '@busward/gtfs/rt-alerts';
+import { decodeVehiclePositions, type VehiclePositionsFeed } from '@busward/gtfs/rt-vehicles';
 import {
   AlertsResponse,
   CreateDeviceResponse,
   DemoData,
   DemoMessage,
+  DemoVehicle,
   DeparturesResponse,
   PlacesResponse,
   ScheduleItemsResponse,
   SettingsResponse,
   StopsResponse,
   TodayResponse,
+  TripVehicleResponse,
   transitDate,
   type DemoFrame,
   type ScheduleItemInput,
   type SettingsUpdate,
+  type TodayOption,
 } from '@busward/shared';
 import { buildApp } from '../app.ts';
 import { createMonitor } from '../engine/monitor-loop.ts';
@@ -95,10 +99,13 @@ export async function generateDemo(input: GenerateInput): Promise<GenerateResult
   const dir = join(FIXTURES_DIR, fixture);
   const snapshots = await loadSnapshots(dir);
   const polls = pollsFrom(snapshots);
+  const vehiclesByName = new Map<string, VehiclePositionsFeed>();
   const alertsByName = new Map<string, AlertsFeed>();
   for (const s of snapshots) {
     const bytes = new Uint8Array(await readFile(join(dir, 'rt', s.name, 'alerts.pb')));
     alertsByName.set(s.name, decodeAlerts(bytes));
+    const vehicles = await readFile(join(dir, 'rt', s.name, 'vehiclePositions.pb'));
+    vehiclesByName.set(s.name, decodeVehiclePositions(new Uint8Array(vehicles)));
   }
   const first = polls[0];
   if (first === undefined) throw new Error('demo: no polls');
@@ -130,8 +137,8 @@ export async function generateDemo(input: GenerateInput): Promise<GenerateResult
     currentAlerts: () =>
       poll.snapshot === null ? null : (alertsByName.get(poll.snapshot.name) ?? null),
     currentTripUpdates: () => poll.snapshot?.feed ?? null,
-    // The demo recording holds no vehicle positions.
-    currentVehiclePositions: () => null,
+    currentVehiclePositions: () =>
+      poll.snapshot === null ? null : (vehiclesByName.get(poll.snapshot.name) ?? null),
     checkDatabase: () => Promise.resolve(true),
     staticFeedVersion: () => Promise.resolve(null),
     realtimeFeedAgeSeconds: () => null,
@@ -177,6 +184,17 @@ export async function generateDemo(input: GenerateInput): Promise<GenerateResult
     if (homeStop === undefined || campusStop === undefined)
       throw new Error('demo: plan has no legs');
     const usedStops = new Set(legs.flatMap((l) => [l.from_stop_id, l.to_stop_id]));
+    const tripVehicle = async (l: TodayOption['legs'][number]) =>
+      TripVehicleResponse.parse(
+        await api.post('/v1/trips/vehicle', {
+          trip_id: l.trip_id,
+          service_date: l.service_date,
+          from_stop_id: l.from_stop_id,
+          to_stop_id: l.to_stop_id,
+        }),
+      );
+    // The map shows an option's first bus only (apps/mobile/src/map/next-trip.ts).
+    const firstLegs = (of: readonly TodayOption[]) => of.flatMap((o) => o.legs.slice(0, 1));
     const routes = [...new Set(legs.map((l) => l.route_id))].sort();
 
     const frames: DemoFrame[] = [];
@@ -193,17 +211,34 @@ export async function generateDemo(input: GenerateInput): Promise<GenerateResult
           await api.get(`/v1/departures?stop_id=${stop}`),
         );
       }
+      const vehicles: DemoFrame['vehicles'] = {};
+      for (const leg of firstLegs(options)) {
+        const bus = DemoVehicle.parse(await tripVehicle(leg)); // the route goes in `trips`
+        vehicles[leg.trip_id] = bus;
+        // "Where's my bus" names every stop on the bus's way.
+        for (const st of bus.progress?.stops ?? []) usedStops.add(st.stop_id);
+      }
       frames.push({
         at: now.toString(),
         today: TodayResponse.parse(await api.get('/v1/today')),
         departures,
         alerts: AlertsResponse.parse(await api.get(`/v1/alerts?routes=${routes.join(',')}`)),
+        vehicles,
       });
+    }
+
+    // With no feed: what the map says once the recording is over, and for the buses home.
+    poll = { ...poll, snapshot: null };
+    const home = (frames.at(-1)?.today.commutes ?? []).filter((c) => c.kind === 'return');
+    const homeOptions = home.flatMap((c) => [...c.next, ...(c.last_bus ? [c.last_bus] : [])]);
+    const trips: DemoData['trips'] = {};
+    for (const leg of firstLegs([...options, ...homeOptions])) {
+      trips[leg.trip_id] = await tripVehicle(leg);
     }
 
     const allStops = StopsResponse.parse(await api.get('/v1/stops'));
     const data = DemoData.parse({
-      version: 2,
+      version: 3,
       source: {
         fixture,
         captured_at: (snapshots[0]?.feed.timestamp ?? first.now).toString(),
@@ -214,6 +249,7 @@ export async function generateDemo(input: GenerateInput): Promise<GenerateResult
       schedule: ScheduleItemsResponse.parse(await api.get('/v1/schedule-items')),
       settings: SettingsResponse.parse(await api.get('/v1/settings')),
       stops: { ...allStops, stops: allStops.stops.filter((s) => usedStops.has(s.stop_id)) },
+      trips,
       frames,
       messages: pushed,
     });
@@ -280,6 +316,9 @@ function client(app: FastifyInstance, secret: string) {
   return {
     async get(url: string): Promise<unknown> {
       return json(await app.inject({ method: 'GET', url, headers }), 200);
+    },
+    async post(url: string, payload: object): Promise<unknown> {
+      return json(await app.inject({ method: 'POST', url, headers, payload }), 200);
     },
     async send(
       method: 'PUT' | 'POST',

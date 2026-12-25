@@ -184,8 +184,8 @@ Tasks
 
 Done when
 - Every control on these screens either works or is absent. Nothing from Phase 2 or 3 is
-  visible (no Map tab, "Where to?", coffee card, ad banner, reliability figures, Ride mode,
-  "Where's my bus?", insights).
+  visible (no "Where to?", coffee card, ad banner, Ride mode, insights). The Map tab, "Where's my
+  bus?" and reliability figures are built and ship at launch (DECISIONS 2026-12-25).
 - Live versus scheduled times are labelled everywhere and never by colour alone.
 - Maestro flows pass for onboarding, add a class and skip today.
 

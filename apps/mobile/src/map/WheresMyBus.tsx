@@ -17,7 +17,7 @@ const s = strings.wheresMyBus;
 const c = theme.colours;
 
 /**
- * "Where's my bus" (08; Phase 2, development builds only): how far the student's bus is from
+ * "Where's my bus" (08): how far the student's bus is from
  * their stop and when it leaves it, refreshed every 30 s while on screen (usePlanVehicle).
  * Reached from the Map tab's bus card. The "Riders reported" card is a later feature (P2 crowd
  * reports) and is not shown.

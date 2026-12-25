@@ -14,6 +14,7 @@ import { useToday } from '../api/today';
 import { buildings } from '../campus/buildings';
 import { Button } from '../components/Button';
 import { appConfig } from '../config';
+import { useDemoActive } from '../demo/ui';
 import { getLocationPermission } from '../location/native';
 import { strings } from '../strings';
 import { fill } from '../strings/format';
@@ -31,13 +32,13 @@ const c = theme.colours;
 const campusPoints: LngLat[] = buildings.map((b) => [b.lon, b.lat]);
 
 /**
- * 19-map (P2-8; development builds only): a self-hosted OpenStreetMap map of London around
+ * 19-map (P2-8): a self-hosted OpenStreetMap map of London around
  * campus with the student's home stops and today's campus stops. It also shows the one trip the
  * student takes next (founder decision 2026-12-09; next-trip.ts): its route whenever there is
  * one, and from 20 min before leaving until arrival LTC's live position, refreshed every 30 s
  * while the tab is on screen, or "No live position" in words, with how far the bus is. The
  * phone's own position is shown and used (on the phone only) only if location is already
- * allowed; this screen never asks (CLAUDE.md §8).
+ * allowed; this screen never asks (CLAUDE.md §8), and demo mode never uses it.
  */
 export function MapScreen() {
   const active = useScreenActive();
@@ -46,11 +47,16 @@ export function MapScreen() {
   const today = useToday(active);
   // Ticks the bus's "updated … ago" and opens or closes the trip window.
   const now = useNow(active, 10_000);
+  const demo = useDemoActive();
   const [showMe, setShowMe] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!active) return;
+    if (demo) {
+      setShowMe(false);
+      return;
+    }
     let live = true;
     // MapLibre's own location layer would ask on iOS if not yet decided, so it is drawn only
     // after the platform says "granted".
@@ -65,7 +71,7 @@ export function MapScreen() {
     return () => {
       live = false;
     };
-  }, [active]);
+  }, [active, demo]);
 
   const apiBaseUrl = appConfig.apiBaseUrl;
   const style = useMemo(

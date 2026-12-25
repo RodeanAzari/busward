@@ -24,9 +24,8 @@ describe('strings', () => {
 });
 
 describe('tabs', () => {
-  // Phase 1 has exactly four tabs (CLAUDE.md §16). Map is Phase 2 and exists only as a
-  // development-build tab (devOnlyTab in _layout.tsx, checked in tab-icons.test.ts).
-  it('the tab routes are Today, Schedule, Stops, Settings and the dev-only Map, with strings', () => {
+  // The launch build has exactly these five tabs (CLAUDE.md §16; Map since DECISIONS 2026-12-25).
+  it('the tab routes are Today, Schedule, Map, Stops and Settings, with strings', () => {
     const dir = new URL('../app/(tabs)/', import.meta.url);
     const screens = readdirSync(dir)
       .filter((f) => f.endsWith('.tsx') && !f.startsWith('_'))

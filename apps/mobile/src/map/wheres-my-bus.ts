@@ -4,7 +4,7 @@ import { fill } from '../strings/format';
 import { formatClock, minutesUntil } from '../today/time';
 import { busView } from './bus';
 
-// "Where's my bus" (08; Phase 2, development builds only; DECISIONS 2026-12-08): what to say from
+// "Where's my bus" (08; DECISIONS 2026-12-08): what to say from
 // the server's answer to GET /v1/plans/:id/vehicle. Stops away are shown only while a live
 // position (at most 120 s old, counting since the answer arrived) puts the bus on the student's
 // own trip; a bus finishing its previous trip says so instead. A departure from the timetable is
