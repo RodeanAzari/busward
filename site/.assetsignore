@@ -1,5 +1,2 @@
-# Not published: these pages still have blanks (<mark>) for the founders to fill. When a page has none
-# left, delete its line here and add it to the footer and sitemap.xml.
-privacy.html
-support.html
-delete-my-data.html
+# Pages kept off the live site while they have a blank (<mark>) for the founders to fill, one per
+# line. None now. public-pages.test.ts checks this list.

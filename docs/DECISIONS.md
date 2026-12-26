@@ -2382,3 +2382,9 @@ founder picked it from five designs; it replaces the map home page of #146. It u
 Doto), not the app's. Hosting is Cloudflare's free static hosting, chosen because the domain's DNS is
 already there. The privacy, support and data deletion pages are not published while they have a blank to
 fill: `site/.assetsignore` holds them back and `public-pages.test.ts` enforces it.
+
+**2026-12-25: The privacy policy, support and data deletion pages are finished (founder decision).** They
+say Floki is run by its founders under that name (no company is registered yet), give `hello@floki.ca`,
+name the founders as responsible for privacy, and leave out a mailing address. They say the app sends no
+crash reports, which is true while no Sentry account exists. **Before a build ships with `SENTRY_DSN` set,
+the policy and the deletion page must describe Sentry again** (region, how long reports are kept).
