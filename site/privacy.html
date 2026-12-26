@@ -64,8 +64,8 @@
       <h2>What we store on our server</h2>
       <p>
         When you set up Floki, our server gives your phone a random device ID. Everything in this
-        table is stored under that ID. Together it can say a lot about your week, so we treat it as
-        personal information even though your name is not on it.
+        table is stored under that ID. Someone who saw it could work out where you are likely to be
+        and when, so we treat it as personal information even though your name is not on it.
       </p>
       <div class="table" tabindex="0" role="region" aria-label="What we store on our server">
         <table>
@@ -120,7 +120,10 @@
               <td>12 months. After 30 days we remove the link to your device ID</td>
             </tr>
             <tr>
-              <td>Your latest position during a trip, if you allow it</td>
+              <td>
+                Your latest position during a trip, if you allow it, and the walking time we work
+                out from it
+              </td>
               <td>To re-plan the trip from where you are</td>
               <td>Deleted when the trip ends. A nightly check deletes any older than 24 hours</td>
             </tr>
@@ -174,6 +177,10 @@
           sent to us.
         </li>
         <li>The secret key that identifies your phone, kept in your phone's secure storage.</li>
+        <li>
+          A few small notes, such as whether "Use my location on trips" is on and which alerts you
+          have already answered about.
+        </li>
       </ul>
 
       <h2>Crash reports</h2>
@@ -197,8 +204,8 @@
 
       <h2>Who else handles your data</h2>
       <p>
-        These companies handle data for us so the app can work. We don't give your data to anyone
-        else, unless the law requires it.
+        These companies handle data so that the app, this website and our email can work. We don't
+        give your data to anyone else, unless the law requires it.
       </p>
       <div class="table" tabindex="0" role="region" aria-label="Companies that handle data for us">
         <table>
@@ -215,7 +222,7 @@
               <td>Runs our server and database, so it holds everything in the first table</td>
               <td>
                 Toronto, Canada. Backups are stored in Canada, in Amazon Web Services' Montreal
-                region
+                region. Fly.io itself is a United States company
               </td>
             </tr>
             <tr>
@@ -230,6 +237,19 @@
               <td>Delivers the alert to your phone</td>
               <td>Their own servers, which may be outside Canada</td>
             </tr>
+            <tr>
+              <td>Cloudflare</td>
+              <td>
+                Runs this website and passes on email sent to hello@floki.ca. It handles nothing
+                from the app
+              </td>
+              <td>Its servers around the world. It is a United States company</td>
+            </tr>
+            <tr>
+              <td>Google (Gmail)</td>
+              <td>Holds the inbox where we read email sent to hello@floki.ca</td>
+              <td>Its own servers, which may be outside Canada</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -238,8 +258,14 @@
         code only if you turn on "Class names on lock screen".
       </p>
       <p>
-        Data handled outside Canada is subject to the laws of that country, and its courts, police
-        and security agencies may be able to get access to it.
+        Fly.io, Expo and Cloudflare handle data on our behalf, under terms that limit what they may
+        do with it and require them to protect it. We stay responsible for your data, and we expect
+        these companies to protect it as well as this policy says we do.
+      </p>
+      <p>
+        Data handled outside Canada, or by a company based outside Canada, can be subject to the
+        laws of that country, and its courts, police and security agencies may be able to get access
+        to it.
       </p>
       <p>
         Bus times come from London Transit Commission and weather from Environment and Climate
@@ -247,6 +273,12 @@
         OpenStreetMap contributors and comes from our own server, which keeps no record of the parts
         you look at. To show your bus, the app tells our server which bus it is; we don't store
         that.
+      </p>
+
+      <h2>This website</h2>
+      <p>
+        floki.ca sets no cookies, has no analytics and loads nothing from other companies.
+        Cloudflare sees your IP address when you open a page, as any web host does.
       </p>
 
       <h2>How we protect it</h2>
@@ -270,7 +302,8 @@
         <li>
           <strong>Change your mind:</strong> you can turn off notifications or location in your
           phone's settings. Without notifications, Floki can't alert you, but you can still open it
-          to see your buses.
+          to see your buses. To stop us using your data at all, delete it. Floki can't send you
+          alerts after that, unless you set it up again.
         </li>
         <li>
           <strong>Ask us:</strong> write to us with any question, request or complaint about your
@@ -284,8 +317,8 @@
 
       <h2>If you write to us</h2>
       <p>
-        We receive your email address and whatever you put in the message. We use them only to
-        answer you, and delete them within 12 months.
+        We receive your email address and whatever you put in the message, through Cloudflare and
+        Gmail. We use them only to answer you, and delete them within 12 months.
       </p>
 
       <h2>Age</h2>
@@ -298,7 +331,10 @@
       </p>
 
       <h2>Contact</h2>
-      <p>Floki's founders are responsible for privacy.</p>
+      <p>
+        Floki's founders are responsible for privacy and for following this policy. Write to them at
+        this address about anything here, including to see or correct your data.
+      </p>
       <p>Email: <a href="mailto:hello@floki.ca">hello@floki.ca</a></p>
     </main>
     <footer>

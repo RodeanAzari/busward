@@ -2398,6 +2398,16 @@ that break a screen without a crash are not reported, and store reports are hard
 Adding a crash reporter later needs a founder decision, a new build, and changes to SPEC §9, the policy
 and both store forms.
 
+**2026-12-25: The privacy policy was reviewed against the code (founder decision).** Claude compared every
+statement with the server, the app and the live site, and with the Privacy Commissioner's guidance on
+openness, consent and processing across borders, Google Play's policy rules and Apple's guideline 5.1.1.
+This is not legal advice. Retention, logs, export, deletion and the location rules matched. Added:
+Cloudflare and Gmail (website visits and support email), Fly.io being a United States company, what
+withdrawing consent means, the walking time worked out from a position, the small notes kept on the phone,
+what someone could learn from the data, and that we stay responsible for what these companies do. Change
+the policy when a company is registered (its legal name and address) and when a company that handles data
+is added.
+
 **2026-12-25: The uptime monitor is our own small Cloudflare Worker (`apps/monitor`).** The founder asked
 for the monitor to be set up. Outside services need a new account; Cloudflare already hosts the website, is
 separate from Fly, and is free at this size. It follows the entry of 2026-12-08: `/v1/health` every minute,
