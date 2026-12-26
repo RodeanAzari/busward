@@ -666,7 +666,6 @@ have the final policy reviewed.
 | Commute plans, notification log | Operate, debug, dedupe | 30 days |
 | Alert feedback | Improve accuracy | 12 months, unlinked from device after 30 days |
 | Crowd reports | Aggregate full-bus stats | Unlinked from device after 24 h |
-| Crash reports | Fix bugs | Per provider default, PII scrubbing on, no IP storage |
 | Trip history (per trip: planned vs outcome) — Phase 2 | Personal insights (F12) | 12 months; the user can clear it at any time |
 | In-app choices (skips, backups taken) — Phase 2 | Personalisation (F6) | Same as device |
 | Location during trip windows (Ride mode) — Phase 3 | Boarding detection, on-trip alerts, missed-bus detection, better bus positions | Raw points deleted within 24 h; the walking minutes worked out from them cleared when the trip ends (2026-12-25); only anonymous bus observations are kept |
@@ -686,10 +685,10 @@ Labels default to the course code.
   and both store privacy forms, in the same PR.
 - Nightly job enforces every retention period above. It has tests.
 - Push payloads carry no more than what appears on the lock screen.
-- No third party may receive user data except: the push provider (token + message), the crash
-  reporter (scrubbed diagnostics) and, from Phase 2, the founder-approved geocoding provider
-  (typed addresses, sent from our server without any device identifier). Each one is named in
-  the privacy policy. Map tiles come from our own server, so no map provider sees a student.
+- No third party may receive user data except: the push provider (token + message) and, from
+  Phase 2, the founder-approved geocoding provider (typed addresses, sent from our server without
+  any device identifier). Each one is named in the privacy policy. The app has no crash reporter.
+  Map tiles come from our own server, so no map provider sees a student.
 - Before any build with Ride mode or friends features is submitted, the privacy policy and both
   store privacy forms must be updated (location and contacts-like data change the answers).
 - Users are assumed to be adults or near-adults; the app is not directed at children. Set store
@@ -724,7 +723,7 @@ dependency; a founder account takeover; secrets committed to the repo.
 ### 10.2 Mobile app
 
 - **Storage:** the device secret lives only in the platform keystore (`expo-secure-store`).
-  Nothing sensitive in AsyncStorage, logs or crash reports. Schedule cache may sit in app storage but is excluded from cloud and device backups
+  Nothing sensitive in AsyncStorage or logs. Schedule cache may sit in app storage but is excluded from cloud and device backups
   (Android `allowBackup` off or a backup exclusion; iOS excluded from iCloud backup).
 - **Network:** HTTPS only. No cleartext exceptions (iOS App Transport Security left on; Android
   `usesCleartextTraffic=false`). The app talks only to our API and the approved map provider.
@@ -903,8 +902,8 @@ App Store Connect checklist
 - [ ] Bundle ID, signing, push notification capability (APNs key uploaded to Expo)
 - [ ] Time Sensitive Notifications capability
 - [ ] **App Privacy** answers matching §9. Starting point (founders confirm): User Content
-      (schedule) and Identifiers (device/push identifier) used for App Functionality;
-      Diagnostics (crash data). Not linked to identity, not used for tracking. No tracking, so no
+      (schedule) and Identifiers (device/push identifier) used for App Functionality.
+      Not linked to identity, not used for tracking. No tracking, so no
       App Tracking Transparency prompt. Phase 2 (map, planner) and Phase 3 (Ride mode) add Precise
       Location, and Search History may apply to the planner; update before submitting.
 - [ ] Privacy manifest (`PrivacyInfo.xcprivacy`) present, including required-reason API
@@ -930,8 +929,8 @@ Review guidelines most likely to bite (read the current text)
   Never unlock an app feature with a code or payment without revisiting this guideline.
 - **5.1.1 Data collection:** privacy policy in the listing and in the app, consent, data
   minimisation, no forced sign-in, and a way to delete data in-app.
-- **5.1.2 Data use and sharing:** name every third party that receives data (push, crash
-  reporter, later maps and geocoding) and send them only what the feature needs.
+- **5.1.2 Data use and sharing:** name every third party that receives data (push,
+  later maps and geocoding) and send them only what the feature needs.
 - **5.1.5 Location:** only for the stated purpose. "Always" access must be justified by a
   feature the reviewer can see (automatic boarding detection); explain it in the review notes.
 - **5.2 Intellectual property:** no third-party marks without permission → §11.
@@ -953,12 +952,12 @@ Accounts and tooling
 - Upload an Android App Bundle; use Play App Signing.
 - Apps targeting Android 15 or later must support 16 KB memory pages (in force since
   2025-11-01). This bites through native libraries: before adopting any native module (text
-  recognition, maps, crash reporter), confirm it is 16 KB compatible and run the bundle check.
+  recognition, maps), confirm it is 16 KB compatible and run the bundle check.
 
 Play Console checklist
 - [ ] Store listing + §11 disclaimer and LTC source link in the description
 - [ ] **Data safety** form matching §9 (collected: app activity/user content, device or other
-      IDs, diagnostics; encrypted in transit; user can request deletion; not shared)
+      IDs; encrypted in transit; user can request deletion; not shared)
 - [ ] Privacy policy URL in the listing and reachable inside the app
 - [ ] A public web page explaining how to delete data (in addition to the in-app button)
 - [ ] Content rating questionnaire (unrated apps are not allowed)
@@ -990,8 +989,8 @@ https://support.google.com/googleplay/android-developer/answer/9514050 (governme
 | | Launch (Phase 1) | Phase 2: map, planner | With partners, deals, ads (§2.6) | Phase 3: Ride mode |
 |---|---|---|---|---|
 | Location permission | Optional, while-in-use, stays on device | While-in-use; position sent for map and planner requests | No change; never used for ads | While-in-use; then optional "Always" as a later release |
-| Apple App Privacy | User content, identifiers, diagnostics | Add precise location; consider search history | Add advertising data only if anything per-user is collected (it should not be) | Location linked to the device for app functionality |
-| Google Data safety | Same three categories | Add location (collected, not shared for ads); name providers | Declare ads | Add background location if the "Always" level ships |
+| Apple App Privacy | User content, identifiers | Add precise location; consider search history | Add advertising data only if anything per-user is collected (it should not be) | Location linked to the device for app functionality |
+| Google Data safety | Same categories | Add location (collected, not shared for ads); name providers | Declare ads | Add background location if the "Always" level ships |
 | Google declarations | Government information | No new ones | "Contains ads" | Foreground-service (location) declaration; background-location form, in-app disclosure and demo video for "Always" |
 | Apple review notes | Demo mode, including the map | How to try the planner | Where paid items appear and how they are labelled | Why location is needed, how to see boarding detection in demo mode |
 | Ratings questionnaires | Complete | No change | Redo both (advertising) | No change |

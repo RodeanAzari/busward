@@ -14,8 +14,7 @@
 // the 24 h rule in case the monitor is not running.
 // - Shared arrival links: expire when the trip ends (Phase 2).
 // Rows handled elsewhere: push tokens reported invalid are cleared by the receipts check
-// (notify/notifier.ts); home stops and settings go with their device (cascade); crash reports
-// live with the provider; ad totals are aggregates with no device link.
+// (notify/notifier.ts); home stops and settings go with their device (cascade); ad totals are aggregates with no device link.
 
 import type pg from 'pg';
 import { TRANSIT_TZ, transitDate, type Clock } from '@floki/shared';

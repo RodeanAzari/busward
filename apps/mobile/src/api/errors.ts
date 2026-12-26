@@ -20,7 +20,7 @@ export type ApiErrorKind =
 
 /**
  * The one error type the API client throws. Messages never contain the device secret or any
- * request or response body (CLAUDE.md §8 logging), so they are safe to report to Sentry.
+ * request or response body (CLAUDE.md §8 logging), so they are safe to log.
  */
 export class ApiClientError extends Error {
   readonly kind: ApiErrorKind;

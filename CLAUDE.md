@@ -215,7 +215,7 @@ pnpm campus:walks / map:tiles              Valhalla walk times / map tiles and f
 - No account, name, email, student number or advertising ID. Home *stop*, not home address.
 - Location: only for trips, explained before the system prompt, never for ads; the app must
   stay usable if declined. Raw positions are kept only as the spec allows (§9 table).
-- No third party gets user data except the push provider, the crash reporter and
+- No third party gets user data except the push provider and
   founder-approved maps/geocoding providers. Delete-my-data and export work in one tap.
 - A new data field needs founder approval plus updates to spec §9, the privacy policy and both
   store privacy forms, in the same PR.
