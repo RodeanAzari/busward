@@ -2407,3 +2407,11 @@ withdrawing consent means, the walking time worked out from a position, the smal
 what someone could learn from the data, and that we stay responsible for what these companies do. Change
 the policy when a company is registered (its legal name and address) and when a company that handles data
 is added.
+
+**2026-12-25: The uptime monitor is our own small Cloudflare Worker (`apps/monitor`).** The founder asked
+for the monitor to be set up. Outside services need a new account; Cloudflare already hosts the website, is
+separate from Fly, and is free at this size. It follows the entry of 2026-12-08: `/v1/health` every minute,
+`/v1/health/feeds` every 5 minutes, one email after two failures in a row and one on recovery. When the
+server is down the feeds are not checked. The state is in a Durable Object, because Cloudflare's key-value
+store can return an old value and would then email twice. It sees no user data. Its limit: if Cloudflare
+itself is down, nobody is told.
