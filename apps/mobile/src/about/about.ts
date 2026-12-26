@@ -22,12 +22,11 @@ export interface AboutLinksConfig {
   supportUrl?: string;
 }
 
-/**
- * TODO(H7): the privacy policy and support contact do not exist yet. Set them here once the
- * founders publish them. Until then their rows are not shown: §12.0 forbids placeholder text and
- * dead links, so nothing is invented.
- */
-export const aboutLinksConfig: AboutLinksConfig = {};
+/** Our own pages (site/ in this repo), live since 2026-12-25. */
+export const aboutLinksConfig: AboutLinksConfig = {
+  privacyPolicyUrl: 'https://floki.ca/privacy',
+  supportUrl: 'https://floki.ca/support',
+};
 
 export type AboutLinkKind = 'openData' | 'privacy' | 'support';
 export interface AboutLink {
