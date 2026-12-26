@@ -74,7 +74,7 @@ describe('every public page', () => {
   it.each(pages)('%s links only to pages, files and headings that exist', (file) => {
     const html = read(`site/${file}`);
     const targets = [...html.matchAll(/\b(?:href|src)="([^"]*)"/g)].map((m) => m[1] ?? '');
-    const local = targets.filter((t) => !t.startsWith('https://'));
+    const local = targets.filter((t) => !/^(https:\/\/|mailto:)/.test(t));
     expect(local.length).toBeGreaterThan(0);
     for (const target of local) {
       // The 404 page is served at any path, so its addresses must start at the root.
