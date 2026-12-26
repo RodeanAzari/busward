@@ -1,143 +1,87 @@
-/* The public website. Colours and type from docs/DESIGN.md ("Grape"). No build step. */
+/* The public website, "Pull the cord": the page is the inside of a bus. No build step. */
 @font-face {
-  font-family: Sora;
-  src: url('fonts/sora-700.woff2') format('woff2');
-  font-weight: 700;
+  font-family: Doto;
+  src: url(fonts/doto-900.woff2);
+  font-weight: 900;
   font-display: swap;
 }
 @font-face {
-  font-family: Inter;
-  src: url('fonts/inter-400.woff2') format('woff2');
-  font-weight: 400;
+  font-family: Figtree;
+  src: url(fonts/figtree.woff2);
+  font-weight: 400 900;
   font-display: swap;
 }
-@font-face {
-  font-family: Inter;
-  src: url('fonts/inter-600.woff2') format('woff2');
-  font-weight: 600;
-  font-display: swap;
-}
-
 :root {
-  --bg: #f7f3ff;
-  --card: #fff;
-  --border: #e2d6fa;
-  --ink: #1e1433;
-  --muted: #5b5170;
-  --accent: #6d28d9;
-  --control: #8e82a8;
-  --tag: #f9a8d4;
-  --tag-ink: #4a0d2e;
-  --gutter: clamp(1.25rem, 5vw, 4rem);
-  --section: clamp(4rem, 9vw, 7rem);
+  --wall: #ede5ff;
+  --panel: #fff;
+  --purple: #6d28d9;
+  --deep: #2a1055;
+  --cord: #ffc91f;
+  --led: #ffb52e;
+  --pink: #f9a8d4;
+  --muted: #5b4a80;
+  --gut: clamp(1.1rem, 4.5vw, 4rem);
 }
-
 * {
   box-sizing: border-box;
 }
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
 body {
   margin: 0;
-  overflow-x: clip; /* the map is 100vw wide, which counts the scrollbar */
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--wall);
+  color: var(--deep);
   font:
-    400 1.0625rem/1.6 Inter,
+    500 1.1rem/1.5 Figtree,
     system-ui,
     sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  text-wrap: pretty;
 }
 h1,
 h2,
 h3 {
-  font-family: Sora, system-ui, sans-serif;
-  font-weight: 700;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
-h1 {
-  margin: 0 0 1.25rem;
-  font-size: clamp(2.1rem, 1.6rem + 2vw, 3rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-h2 {
-  margin: 2.75rem 0 0.75rem;
-  font-size: 1.5rem;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-h3 {
-  margin: 1.75rem 0 0.25rem;
-  font-size: 1.125rem;
-  line-height: 1.35;
-}
-h3 + p {
-  margin-top: 0;
-}
-p,
-li,
-dd {
-  text-wrap: pretty;
-}
-strong {
-  font-weight: 600;
-}
 a {
-  color: var(--accent);
+  color: inherit;
   text-underline-offset: 0.2em;
 }
 :focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-li {
-  margin-bottom: 0.4rem;
-}
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-/* Header and footer, the same on every page */
-.skip {
-  position: absolute;
-  left: -999rem;
-}
-.skip:focus {
-  left: var(--gutter);
-  z-index: 1;
-  padding: 0.75rem 1rem;
-  background: var(--card);
-}
-header,
-main,
-footer {
-  max-width: 84rem;
-  margin: 0 auto;
-  padding-inline: var(--gutter);
+  outline: 4px solid var(--purple);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding-block: 0.75rem;
+  gap: 1rem;
+  padding: 0.7rem var(--gut);
+  background: var(--purple);
+  color: #fff;
+}
+header :focus-visible {
+  outline-color: #fff;
 }
 .brand {
   display: flex;
   align-items: center;
   gap: 0.6rem;
   min-height: 44px;
-  color: var(--ink);
-  font:
-    700 1.25rem/1 Sora,
-    system-ui,
-    sans-serif;
+  font-size: 1.4rem;
+  font-weight: 900;
   text-decoration: none;
+}
+header nav {
+  font-weight: 700;
 }
 nav ul {
   display: flex;
@@ -147,385 +91,399 @@ nav ul {
   padding: 0;
   list-style: none;
 }
-nav li {
-  margin: 0;
-}
 nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--ink);
   text-decoration: none;
 }
-nav a:hover,
-nav a[aria-current] {
+nav a:hover {
   text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
 }
-footer {
-  margin-top: var(--section);
-  padding-block: 1.5rem 3rem;
+.bus {
+  position: relative;
+}
+/* The sign at the front of the bus */
+.led {
+  display: grid;
+  align-content: center;
+  padding: clamp(1rem, 2.4vw, 1.75rem) var(--gut);
+  background: #160a2c;
+  color: var(--led);
+  min-height: 13rem;
+}
+.led .title {
+  font:
+    900 clamp(2rem, 4.5vw, 4.4rem)/1.02 Doto,
+    monospace;
+  letter-spacing: -0.03em;
+}
+.led .body {
+  margin-top: 0.7rem;
+  font-size: clamp(1.05rem, 1.7vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+/* The cord hangs across the bus and is the one control */
+.pull {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  width: 100%;
+  height: 6.6rem;
+  margin-top: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  overflow: visible;
+}
+.pull svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 9rem;
+  overflow: visible;
+}
+.pull span {
+  position: absolute;
+  left: 50%;
+  top: 3.2rem;
+  translate: -50% 0;
+  padding: 0.7rem 1.4rem 0.75rem;
+  border-radius: 99px;
+  background: var(--cord);
+  color: var(--deep);
+  font:
+    900 1.15rem/1 Figtree,
+    sans-serif;
+  white-space: nowrap;
+}
+.pull:focus-visible {
+  outline: none;
+}
+.pull:focus-visible span {
+  outline: 4px solid var(--purple);
+  outline-offset: 3px;
+}
+.pull:hover span {
+  background: #ffdb66;
+}
+.pull.down span,
+.pull.down path {
+  transform: translateY(16px);
+}
+.pull span,
+.pull path {
+  transition: transform 0.16s;
+}
+.hero {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  padding: 7.5rem var(--gut) clamp(2.5rem, 5vw, 4rem);
+  align-items: end;
+}
+.hero h1 {
+  font-size: clamp(2.9rem, 6vw, 5.6rem);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+}
+.hero p {
+  max-width: 32rem;
+}
+.hero p + p {
+  margin-top: 0.75rem;
+  font-weight: 800;
+}
+/* Windows on London going by */
+.windows {
+  position: relative;
+  height: clamp(11rem, 22vw, 19rem);
+  overflow: hidden;
+  background: #a9dcf5;
+}
+.windows > svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, var(--purple) 0 14px, #0000 14px calc(33.34% - 0px));
+  border-block: 14px solid var(--purple);
+  box-shadow: inset -14px 0 var(--purple);
+}
+.windows .flakes {
+  opacity: 0;
+}
+.windows.snow {
+  background: #cfd8e6;
+}
+.windows.snow .flakes {
+  opacity: 1;
+}
+.windows.night {
+  background: #231a52;
+}
+.lit {
+  fill: var(--lit, #fff);
+}
+.windows.night {
+  --lit: #ffd76a;
+}
+@keyframes ride {
+  to {
+    translate: -50% 0;
+  }
+}
+.moving > svg {
+  animation: ride 1.5s cubic-bezier(0.45, 0, 0.3, 1);
+}
+/* The route strip above the door: every situation, one stop each */
+.strip {
+  padding: clamp(2.5rem, 5vw, 4rem) var(--gut) clamp(3rem, 7vw, 6rem);
+  background: var(--panel);
+}
+.home h2 {
+  font-size: clamp(2rem, 4.2vw, 3.6rem);
+}
+.stops {
+  display: grid;
+  margin: 2.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.stops li {
+  position: relative;
+  padding: 0 0 1.6rem 2.6rem;
+}
+.stops li::before {
+  content: '';
+  position: absolute;
+  left: 0.65rem;
+  top: 0.6rem;
+  bottom: -0.6rem;
+  width: 8px;
+  background: var(--purple);
+}
+.stops li:last-child::before {
+  display: none;
+}
+.stops li::after {
+  content: '';
+  position: absolute;
+  left: 0.1rem;
+  top: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 6px solid var(--purple);
+  border-radius: 50%;
+  background: #fff;
+}
+.stops li.on::after {
+  background: var(--cord);
+}
+.stops h3 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+.stops p {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 1.02rem;
+  line-height: 1.42;
 }
-footer p {
-  max-width: 46rem;
+/* Ad cards in the rail over the seats */
+.rail {
+  padding: clamp(2.5rem, 6vw, 5rem) var(--gut);
+  border-top: 14px solid var(--purple);
+}
+.cards {
+  display: grid;
+  gap: 1rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cards li {
+  padding: 1.75rem 1.75rem 2rem;
+}
+.cards h3 {
+  font-size: 1.9rem;
+}
+.cards p {
+  margin-top: 0.7rem;
+}
+.c1 {
+  background: var(--pink);
+}
+.c2 {
+  background: var(--purple);
+  color: #fff;
+}
+.c3 {
+  background: var(--cord);
+}
+.seat {
+  display: grid;
+  gap: 1.5rem 4rem;
+  padding: clamp(3rem, 7vw, 6rem) var(--gut);
+  background: var(--deep);
+  color: #fff;
+}
+.seat p {
+  max-width: 38rem;
+}
+.seat p + p {
+  margin-top: 1rem;
 }
 footer nav {
-  font-size: 1rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+footer {
+  padding: 2rem var(--gut) 3rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+footer p {
+  max-width: 50rem;
+  margin-bottom: 0.7rem;
+}
+@media (min-width: 60rem) {
+  .led {
+    min-height: 14.75rem;
+  }
+  .hero {
+    grid-template-columns: 1.35fr 1fr;
+  }
+  .cards {
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 0;
+  }
+  .seat {
+    grid-template-columns: 1fr 1.1fr;
+  }
+  .stops {
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .stops li {
+    padding: 2.6rem 1.25rem 0 0;
+  }
+  .stops li::before {
+    left: 0.6rem;
+    right: -0.6rem;
+    top: 0.56rem;
+    bottom: auto;
+    width: auto;
+    height: 8px;
+  }
+}
+@media (max-width: 40rem) {
+  header li:first-child {
+    display: none;
+  }
+  .frame {
+    background: repeating-linear-gradient(90deg, var(--purple) 0 10px, #0000 10px 50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moving > svg {
+    animation: none;
+  }
+  .pull span,
+  .pull path {
+    transition: none;
+  }
+}
+
+.skip {
+  position: absolute;
+  left: -999rem;
+}
+.skip:focus {
+  left: var(--gut);
+  z-index: 3;
+  padding: 0.75rem 1rem;
+  background: var(--panel);
 }
 
 /* Text pages */
 .text {
-  padding-top: clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(2rem, 5vw, 4rem) var(--gut) clamp(3rem, 7vw, 6rem);
+  background: var(--panel);
+  border-bottom: 14px solid var(--purple);
 }
 .text > * {
   max-width: 42rem;
 }
-.table {
-  overflow-x: auto;
+.text h1 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(2.3rem, 4.6vw, 3.8rem);
 }
-.text > .table {
+.text h2 {
+  margin: 2.75rem 0 0.75rem;
+  font-size: 1.65rem;
+}
+.text h3 {
+  margin: 1.75rem 0 0.25rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+.text p + p,
+.text p + ul,
+.text p + ol,
+.text ul + p,
+.text ol + p,
+.text .table + p {
+  margin-top: 1rem;
+}
+.text ul,
+.text ol {
+  margin: 0.75rem 0;
+  padding-left: 1.4rem;
+}
+.text li {
+  margin-bottom: 0.4rem;
+}
+.text .table {
   max-width: 56rem;
+  margin: 1rem 0;
+  overflow-x: auto;
 }
 table {
   width: 100%;
   min-width: 34rem;
   border-collapse: collapse;
-  background: var(--card);
   font-size: 1rem;
 }
 th,
 td {
   padding: 0.7rem 0.85rem;
-  border: 1px solid var(--border);
+  border: 2px solid var(--wall);
   text-align: left;
   vertical-align: top;
 }
 th {
-  font-weight: 600;
+  background: var(--wall);
 }
-/* A blank the founders must fill in before publishing. */
+/* A blank the founders must fill in. A page with one is not published (.assetsignore). */
 mark {
   background: #fce7f3;
   color: #831843;
-  font-weight: 600;
-}
-
-/* Home: opening */
-.intro {
-  display: grid;
-  gap: 1rem clamp(2rem, 6vw, 6rem);
-  align-items: end;
-  padding-block: clamp(1rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem);
-}
-.intro h1 {
-  margin: 0;
-  font-size: clamp(2.5rem, 1.5rem + 4.2vw, 5rem);
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-.intro p {
-  max-width: 34rem;
-  margin: 0;
-}
-.intro p + p {
-  margin-top: 0.75rem;
-  font-weight: 600;
-}
-
-/* Home: the trip. Phones see half of the map at a time and it slides along with the bus. */
-.map {
-  --k: 1.75;
-  position: relative;
-  left: 50%;
-  width: min(100vw, 120rem);
-  margin-left: calc(min(100vw, 120rem) / -2);
-  overflow: hidden;
-  background: #ece6f8;
-}
-.map svg {
-  display: block;
-  width: 200vw;
-  height: auto;
-  transform: translateX(-74vw);
-  transition: transform 1.8s ease-in-out;
-}
-.map[data-view='campus'] svg {
-  transform: translateX(-20vw);
-}
-.mark {
-  transform: scale(var(--k));
-}
-.map text {
-  fill: var(--ink);
-  stroke: #fff;
-  stroke-width: 4px;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  font:
-    600 16px Inter,
-    system-ui,
-    sans-serif;
-}
-/* Near the right edge of a phone's map, so the label runs back from the bus. */
-#bus-label {
-  text-anchor: end;
-  transform: translateX(18px);
-}
-.map .number {
-  fill: #fff;
-  stroke: none;
-  font:
-    700 19px Sora,
-    system-ui,
-    sans-serif;
-}
-.credit {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  margin: 0;
-  padding: 0.1rem 0.5rem;
-  background: var(--card);
-  font-size: 0.75rem;
-}
-.credit a {
-  color: var(--muted);
-}
-.alert {
-  display: grid;
-  grid-template-columns: 40px 1fr;
-  gap: 0.85rem;
-  align-content: start;
-  min-height: 8.25rem;
-  margin-top: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 1.35rem;
-  background: var(--card);
-}
-.alert p {
-  margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-.alert .title {
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-.moments {
-  display: grid;
-  gap: 0.5rem;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.moments li {
-  position: relative;
-  margin: 0;
-  padding: 0.75rem 0 0.75rem 1.1rem;
-  border-left: 4px solid var(--border);
-}
-.moments li.now {
-  border-color: var(--accent);
-}
-.moments h3 {
-  margin: 0;
-  font-size: 1.625rem;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-.moments p {
-  margin: 0.35rem 0 0;
-}
-.moments button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-}
-/* The whole moment is the target, not just its time. */
-.moments button::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-.moments button:focus-visible {
-  outline: none;
-}
-.moments button:focus-visible::after {
-  outline: 3px solid var(--accent);
-  outline-offset: 6px;
-}
-.moments .now h3,
-.moments li:hover button {
-  color: var(--accent);
+  font-weight: 700;
 }
 .note {
   max-width: 46rem;
-  margin: 1.5rem 0 0;
+  margin-top: 2rem;
   color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-/* Home: the sections below the trip */
-.home section {
-  margin-top: var(--section);
-}
-.home h2 {
-  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
-  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
-  line-height: 1.12;
-  letter-spacing: -0.025em;
-}
-.home section h3 {
-  margin-top: 0;
-}
-.home section p {
-  max-width: 36rem;
-}
-.steps {
-  display: grid;
-  gap: 2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-.steps li {
-  display: grid;
-  grid-template-columns: 3.25rem 1fr;
-  margin: 0;
-  counter-increment: step;
-}
-.steps li::before {
-  content: counter(step);
-  color: var(--accent);
-  font:
-    700 3rem/0.85 Sora,
-    system-ui,
-    sans-serif;
-}
-.steps p,
-.screens p {
-  margin: 0.35rem 0 0;
-}
-.cases {
-  display: grid;
-  margin: 0;
-}
-.cases dt {
-  font:
-    700 1.125rem/1.4 Sora,
-    system-ui,
-    sans-serif;
-}
-.cases dd {
-  max-width: 40rem;
-  margin: 0.25rem 0 1.75rem;
-}
-.screens {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(16rem, 1fr));
-  gap: clamp(1.5rem, 4vw, 4rem);
-  margin-inline: calc(var(--gutter) * -1);
-  padding-inline: var(--gutter);
-  overflow-x: auto;
-  scroll-padding-inline: var(--gutter);
-  scroll-snap-type: x proximity;
-}
-.screens figure {
-  max-width: 20rem;
-  margin: 0;
-  scroll-snap-align: start;
-}
-.screens img {
-  border: 1px solid var(--control);
-  border-radius: 1.75rem;
-}
-.screens figcaption {
-  padding: 1rem 0 0.5rem;
-}
-.keeps {
-  display: grid;
-  gap: 2rem clamp(2rem, 6vw, 6rem);
-}
-.keeps ul {
-  margin: 0.75rem 0 0;
-  padding-left: 1.2rem;
-}
-
-@media (min-width: 48rem) {
-  .map {
-    --k: 1.8;
-  }
-  #bus-label {
-    text-anchor: middle;
-    transform: none;
-  }
-  .alert {
-    min-height: 0;
-  }
-  .map svg,
-  .map[data-view='campus'] svg {
-    width: 100%;
-    transform: none;
-  }
-  .moments {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.5rem;
-  }
-  .moments li {
-    padding: 1rem 0 0;
-    border-top: 4px solid var(--border);
-    border-left: 0;
-  }
-  .steps {
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(1.5rem, 4vw, 4rem);
-  }
-  .steps li {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-    align-content: start;
-  }
-  .cases {
-    grid-template-columns: minmax(12rem, 1fr) 2.4fr;
-    gap: 1.5rem 2rem;
-  }
-  .cases dd {
-    margin: 0;
-  }
-  .keeps {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-@media (min-width: 64rem) {
-  .map {
-    --k: 1.25;
-  }
-  .intro {
-    grid-template-columns: 1.35fr 1fr;
-  }
-  .trip {
-    position: relative;
-  }
-  /* The empty south-east corner of the map */
-  .alert {
-    position: absolute;
-    right: 0;
-    bottom: 2.5rem;
-    width: 25rem;
-    margin: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .map svg {
-    transition: none;
-  }
+  font-size: 1rem;
 }

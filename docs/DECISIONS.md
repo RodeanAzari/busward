@@ -2376,3 +2376,9 @@ the word, so the store name will need more words. Trademarks and Google Play are
 the app, server texts, packages (`@floki/*`), site, docs and the GitHub repo. Entries above keep the
 name of their day. The live identifiers that kept "bustle" still do (CLAUDE.md "The old names"). The
 label under the phone's icon changes with the next build.
+
+**2026-12-25: The website is "Pull the cord", live at floki.ca on Cloudflare (founder decision).** The
+founder picked it from five designs; it replaces the map home page of #146. It uses its own fonts (Figtree,
+Doto), not the app's. Hosting is Cloudflare's free static hosting, chosen because the domain's DNS is
+already there. The privacy, support and data deletion pages are not published while they have a blank to
+fill: `site/.assetsignore` holds them back and `public-pages.test.ts` enforces it.
