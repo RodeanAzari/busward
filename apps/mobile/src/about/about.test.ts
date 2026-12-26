@@ -32,6 +32,18 @@ describe('aboutLinks', () => {
     expect(() => aboutLinks(aboutLinksConfig)).not.toThrow();
   });
 
+  it('ships a privacy policy and a support link, each to a page the website publishes', () => {
+    const site = (file: string) =>
+      readFileSync(new URL(`../../../../site/${file}`, import.meta.url), 'utf8');
+    const ours = aboutLinks(aboutLinksConfig).filter((l) => l.kind !== 'openData');
+    expect(ours.map((l) => l.kind)).toEqual(['privacy', 'support']);
+    for (const { url } of ours) {
+      // The sitemap lists exactly the published pages (public-pages.test.ts).
+      expect(site('sitemap.xml')).toContain(`<loc>${url}</loc>`);
+    }
+    expect(site('privacy.html')).toContain('<h1>Floki privacy policy</h1>');
+  });
+
   it('adds the privacy policy and support rows once configured, in that order', () => {
     expect(
       aboutLinks({

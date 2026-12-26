@@ -35,7 +35,7 @@ const linkText: Record<
 /**
  * About (not designed; CLAUDE.md §11): the independence disclaimer, the estimates notice, the
  * version, links and data credits. Links open in the system browser or mail app, never a WebView (§10.2).
- * Privacy policy and support rows appear once configured in about/about.ts (H7).
+ * The privacy policy and support addresses are set in about/about.ts.
  */
 export default function About() {
   const [openFailed, setOpenFailed] = useState(false);
