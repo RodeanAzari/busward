@@ -103,6 +103,7 @@ change with founder item H3. The founders' private folder is still `~/busward-pr
 | iOS | Waits on Apple enrolment and a confirmed bundle ID (founder items H2, H3) |
 | Server | Fly.io app `bustle-api` (Toronto) + Managed Postgres `bustle-db`. Deploy by hand: `~/.fly/bin/flyctl deploy --app bustle-api --ha=false --remote-only`; migrations run as the release command. **Run `pnpm map:tiles` first in the checkout you deploy from** (git-ignored `data/map/`), or the Docker build fails |
 | Website | `site/` to Cloudflare (`floki.ca`, `wrangler.jsonc`). Deploy by hand: `npx wrangler@4 deploy` (needs `npx wrangler@4 login` once). Pages with a `<mark>` blank stay in `site/.assetsignore` |
+| Uptime monitor | `apps/monitor` to Cloudflare, emails the founder when the server or a feed is down. Deploy by hand from that folder: `npx wrangler@4 deploy` |
 
 ## Stack (change only with founder approval)
 

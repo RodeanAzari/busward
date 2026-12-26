@@ -1,0 +1,17 @@
+// The uptime monitor (docs/SPEC.md §5.5): runs on Cloudflare, so it still works when Fly is down.
+// Deploy by hand from this folder: npx wrangler@4 deploy
+// The address it writes to is the secret ALERT_TO (npx wrangler@4 secret put ALERT_TO). It must be
+// a verified destination address in the account's Email Routing; those sends are free.
+{
+  "name": "floki-monitor",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": { "API_URL": "https://bustle-api.fly.dev" },
+  "send_email": [{ "name": "EMAIL" }],
+  "durable_objects": { "bindings": [{ "name": "MONITOR", "class_name": "Monitor" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Monitor"] }],
+}

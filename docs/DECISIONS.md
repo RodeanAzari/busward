@@ -2397,3 +2397,11 @@ stays true, and the condition in the entry on the policy pages above no longer a
 that break a screen without a crash are not reported, and store reports are harder to trace to our code.
 Adding a crash reporter later needs a founder decision, a new build, and changes to SPEC §9, the policy
 and both store forms.
+
+**2026-12-25: The uptime monitor is our own small Cloudflare Worker (`apps/monitor`).** The founder asked
+for the monitor to be set up. Outside services need a new account; Cloudflare already hosts the website, is
+separate from Fly, and is free at this size. It follows the entry of 2026-12-08: `/v1/health` every minute,
+`/v1/health/feeds` every 5 minutes, one email after two failures in a row and one on recovery. When the
+server is down the feeds are not checked. The state is in a Durable Object, because Cloudflare's key-value
+store can return an old value and would then email twice. It sees no user data. Its limit: if Cloudflare
+itself is down, nobody is told.
