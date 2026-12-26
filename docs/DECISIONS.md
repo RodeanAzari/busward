@@ -2388,3 +2388,12 @@ say Floki is run by its founders under that name (no company is registered yet),
 name the founders as responsible for privacy, and leave out a mailing address. They say the app sends no
 crash reports, which is true while no Sentry account exists. **Before a build ships with `SENTRY_DSN` set,
 the policy and the deletion page must describe Sentry again** (region, how long reports are kept).
+
+**2026-12-25: No crash reporter; Sentry is removed (founder decision).** This reverses 2026-12-23
+"Crash reporting (Sentry)". It never ran: no account was opened and no build had a `SENTRY_DSN`. Alerts
+are sent by the server, so an app crash does not stop them, and Google Play and Apple report crashes from
+users who agreed to share them, without an SDK. The privacy policy's "the app does not send crash reports"
+stays true, and the condition in the entry on the policy pages above no longer applies. The cost: errors
+that break a screen without a crash are not reported, and store reports are harder to trace to our code.
+Adding a crash reporter later needs a founder decision, a new build, and changes to SPEC §9, the policy
+and both store forms.
